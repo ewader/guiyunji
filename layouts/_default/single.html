@@ -1,5 +1,6 @@
 {{ define "main" }}
-{{ $min := math.Ceil (div (float .WordCount) 400.0) }}
+{{ $chars := div (len .Plain) 3 }}{{/* 中文按 UTF-8 三字节一字估字符数；.WordCount 对中文不切词，会把一万字算成几十个词 */}}
+{{ $min := math.Ceil (div (float $chars) 500.0) }}
 {{ if lt $min 1 }}{{ $min = 1 }}{{ end }}
 {{ $terms := .GetTerms "categories" }}
 
