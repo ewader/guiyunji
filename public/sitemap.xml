@@ -2,7 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.guiyun.org/tags/</loc>
-    <lastmod>2026-12-03T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-04T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/</loc>
+    <lastmod>2026-12-04T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/</loc>
+    <lastmod>2026-12-04T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/spring-wine-brewing/</loc>
+    <lastmod>2026-12-04T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/</loc>
+    <lastmod>2026-12-04T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/%E9%A5%AE%E9%A3%9F/</loc>
+    <lastmod>2026-12-04T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/</loc>
@@ -13,19 +33,7 @@
     <lastmod>2026-12-03T08:00:00+08:00</lastmod>
   </url>
   <url>
-    <loc>https://www.guiyun.org/categories/</loc>
-    <lastmod>2026-12-03T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/</loc>
-    <lastmod>2026-12-03T08:00:00+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://www.guiyun.org/posts/winter-bi-cang/</loc>
-    <lastmod>2026-12-03T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/posts/</loc>
     <lastmod>2026-12-03T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -38,10 +46,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/winter-radish-frost-sweet/</loc>
-    <lastmod>2026-12-01T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/categories/%E9%A5%AE%E9%A3%9F/</loc>
     <lastmod>2026-12-01T08:00:00+08:00</lastmod>
   </url>
   <url>
