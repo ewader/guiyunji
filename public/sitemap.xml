@@ -2,19 +2,35 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.guiyun.org/tags/</loc>
-    <lastmod>2026-12-06T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/major-snow-daxue/</loc>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/tags/%E5%86%AC%E8%97%8F/</loc>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/tags/%E4%BA%8C%E5%8D%81%E5%9B%9B%E8%8A%82%E6%B0%94/</loc>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/categories/</loc>
-    <lastmod>2026-12-06T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/</loc>
-    <lastmod>2026-12-06T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/</loc>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/</loc>
-    <lastmod>2026-12-06T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-07T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/snow-landscape-painting/</loc>
@@ -29,10 +45,6 @@
     <lastmod>2026-12-05T08:00:00+08:00</lastmod>
   </url>
   <url>
-    <loc>https://www.guiyun.org/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/</loc>
-    <lastmod>2026-12-05T08:00:00+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://www.guiyun.org/posts/spring-wine-brewing/</loc>
     <lastmod>2026-12-04T08:00:00+08:00</lastmod>
   </url>
@@ -42,10 +54,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/</loc>
-    <lastmod>2026-12-03T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/tags/%E5%86%AC%E8%97%8F/</loc>
     <lastmod>2026-12-03T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -123,10 +131,6 @@
   <url>
     <loc>https://www.guiyun.org/posts/tang-pozi-winter/</loc>
     <lastmod>2026-11-23T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/tags/%E4%BA%8C%E5%8D%81%E5%9B%9B%E8%8A%82%E6%B0%94/</loc>
-    <lastmod>2026-11-22T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/minor-snow-xiaoxue/</loc>
