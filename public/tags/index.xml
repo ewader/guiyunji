@@ -10,21 +10,42 @@
 		
 		
 		
-			<lastBuildDate>Mon, 07 Dec 2026 08:00:00 +0800</lastBuildDate>
+			<lastBuildDate>Tue, 08 Dec 2026 08:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="https://www.guiyun.org/tags/index.xml" rel="self" type="application/rss+xml" />
 			<item>
-				<title>大雪</title>
-				<link>https://www.guiyun.org/tags/%E5%A4%A7%E9%9B%AA/</link>
-				<pubDate>Mon, 07 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/tags/%E5%A4%A7%E9%9B%AA/</guid>
+				<title>茶事</title>
+				<link>https://www.guiyun.org/tags/%E8%8C%B6%E4%BA%8B/</link>
+				<pubDate>Tue, 08 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E8%8C%B6%E4%BA%8B/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>冬藏</title>
 				<link>https://www.guiyun.org/tags/%E5%86%AC%E8%97%8F/</link>
-				<pubDate>Mon, 07 Dec 2026 08:00:00 +0800</pubDate>
+				<pubDate>Tue, 08 Dec 2026 08:00:00 +0800</pubDate>
 				<guid>https://www.guiyun.org/tags/%E5%86%AC%E8%97%8F/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>煎茶</title>
+				<link>https://www.guiyun.org/tags/%E7%85%8E%E8%8C%B6/</link>
+				<pubDate>Tue, 08 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E7%85%8E%E8%8C%B6/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>雪水</title>
+				<link>https://www.guiyun.org/tags/%E9%9B%AA%E6%B0%B4/</link>
+				<pubDate>Tue, 08 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E9%9B%AA%E6%B0%B4/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>大雪</title>
+				<link>https://www.guiyun.org/tags/%E5%A4%A7%E9%9B%AA/</link>
+				<pubDate>Mon, 07 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E5%A4%A7%E9%9B%AA/</guid>
 				<description></description>
 			</item>
 			<item>
