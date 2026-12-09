@@ -1,0 +1,21 @@
+{{- /*
+  站内检索索引 → /search-index.json
+  只收 posts 下已刊文章（buildFuture=false 时未来文章本就不入构建）。
+  正文取 Plain（已去标签），压掉换行与连续空白，前端按下标截取上下文。
+*/ -}}
+{{- $pages := where site.RegularPages "Section" "posts" -}}
+[
+{{- range $i, $p := $pages }}
+{{- if $i }},{{ end }}
+{{- $cat := "" -}}
+{{- with $p.Params.categories }}{{ $cat = index . 0 }}{{ end -}}
+{{- dict
+      "title" $p.Title
+      "url" $p.RelPermalink
+      "date" ($p.Date.Format "2006.01.02")
+      "cat" $cat
+      "tags" ($p.Params.tags | default slice)
+      "text" ($p.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace)
+    | jsonify -}}
+{{- end }}
+]

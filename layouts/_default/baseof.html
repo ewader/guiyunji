@@ -6,12 +6,14 @@
   <meta name="theme-color" content="#f5f0e5">
 
   {{/* ── 描述：页面自述 → 文章摘要 → 列表页自动生成 → 站点兜底 ── */}}
+  {{/* search 页是功能页，不参与下面的列表页分页与收录逻辑 ── */}}
+  {{ $isSearch := eq .Type "search" }}
   {{ $desc := .Site.Params.description }}
   {{ if .Description }}
     {{ $desc = .Description }}
   {{ else if and .IsPage .Section }}
     {{ $desc = .Summary | plainify | truncate 110 }}
-  {{ else if in (slice "section" "term") .Kind }}
+  {{ else if and (in (slice "section" "term") .Kind) (not $isSearch) }}
     {{ $names := slice }}
     {{ $pool := .Pages }}
     {{ with .Paginator }}{{ $pool = .Pages }}{{ end }}
@@ -41,7 +43,7 @@
         {{ $pageTitle = printf "%s · %s（第 %d 页）— %s" $.Title $label .PageNumber $.Site.Title }}
       {{ end }}
     {{ end }}
-  {{ else if in (slice "section" "term") .Kind }}
+  {{ else if and (in (slice "section" "term") .Kind) (not $isSearch) }}
     {{ with .Paginator }}
       {{ if gt .PageNumber 1 }}
         {{ $pageTitle = printf "%s（第 %d 页）— %s" $.Title .PageNumber $.Site.Title }}
@@ -52,7 +54,7 @@
 
   {{/* ── canonical：分页页自指，避免第 2 页起被误判为重复内容 ── */}}
   {{ $canonical := .Permalink }}
-  {{ if in (slice "section" "term") .Kind }}
+  {{ if and (in (slice "section" "term") .Kind) (not $isSearch) }}
     {{ with .Paginator }}{{ $canonical = .URL | absURL }}{{ end }}
   {{ end }}
   <link rel="canonical" href="{{ $canonical }}">
@@ -60,6 +62,8 @@
   {{/* ── 收录策略：只挂一两篇的标签页不参与索引（分类页是主导航，一律照常收录） ── */}}
   {{ if eq .Kind "404" }}
     <meta name="robots" content="noindex,nofollow">
+  {{ else if $isSearch }}
+    <meta name="robots" content="noindex,follow">
   {{ else if and (eq .Kind "term") (eq .Type "tags") (lt (len .Pages) 3) }}
     <meta name="robots" content="noindex,follow">
   {{ end }}
@@ -76,7 +80,7 @@
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
 
   {{/* main.css 改动后把下面这串日期改掉，否则老访客吃缓存还是旧样式 */}}
-  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261119c">
+  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261209a">
 
   {{ with .OutputFormats.Get "RSS" }}
     <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">

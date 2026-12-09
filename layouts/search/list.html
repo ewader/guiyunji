@@ -1,0 +1,49 @@
+{{ define "main" }}
+{{ $posts := where site.RegularPages "Section" "posts" }}
+
+<div class="page-head container">
+  <nav class="breadcrumb" aria-label="路径">
+    <a href="{{ "/" | relURL }}">首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>搜索</span>
+  </nav>
+
+  <div class="page-head-row">
+    <div>
+      <p class="sec-label">检 索　·　全 站</p>
+      <h1 class="page-title">搜索</h1>
+      <p class="page-desc">{{ .Params.description }}</p>
+    </div>
+    <div class="page-meta">
+      <span>共 {{ len $posts }} 篇可检索</span>
+      <span>标题 · 正文 · 标签</span>
+    </div>
+  </div>
+</div>
+
+<div class="search-wrap container" id="searchWrap" data-index="{{ "search-index.json" | relURL }}">
+  <form class="search-form" id="searchForm" role="search" action="{{ "/search/" | relURL }}" method="get">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="8.6" cy="8.6" r="6.1"></circle>
+      <path d="M13.2 13.2l4.3 4.3"></path>
+    </svg>
+    <input id="searchInput" name="q" type="search" placeholder="输入字词，如「冬至」「苏轼」「青瓷」"
+           autocomplete="off" spellcheck="false" aria-label="搜索关键词">
+    <button class="search-clear" id="searchClear" type="button" hidden>清空</button>
+  </form>
+
+  <p class="search-meta" id="searchMeta">索引载入中……</p>
+
+  <div class="search-suggest" id="searchSuggest">
+    <span class="search-suggest-label">试 试</span>
+    <button type="button" data-q="冬至">冬至</button>
+    <button type="button" data-q="苏轼">苏轼</button>
+    <button type="button" data-q="青瓷">青瓷</button>
+    <button type="button" data-q="茶">茶</button>
+  </div>
+
+  <div class="search-results" id="searchResults" aria-live="polite"></div>
+</div>
+
+<script src="{{ "js/search.js" | relURL }}" defer></script>
+{{ end }}

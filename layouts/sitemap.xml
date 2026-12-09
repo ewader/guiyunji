@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   {{- range .Data.Pages }}
   {{- $skip := false }}
+  {{- if eq .Type "search" }}{{ $skip = true }}{{ end }}
   {{- if and (eq .Kind "term") (eq .Type "tags") }}
     {{- if lt (len .Pages) 3 }}{{ $skip = true }}{{ end }}
   {{- end }}

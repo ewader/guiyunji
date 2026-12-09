@@ -116,9 +116,16 @@ path = "page"
     enabled = true
     maxItems = 5
 
+# 搜索索引（站内检索用，见 layouts/index.searchindex.json）
+[outputFormats.SearchIndex]
+  mediaType = "application/json"
+  baseName = "search-index"
+  isPlainText = true
+  notAlternative = true
+
 # 输出格式
 [outputs]
-  home = ["HTML", "RSS"]
+  home = ["HTML", "RSS", "SearchIndex"]
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]
 

@@ -1,3 +1,7 @@
 # 订阅源为公开内容，允许任意来源读取（原先写死单一来源，域名迁移后放开）
 /index.xml
   Access-Control-Allow-Origin: *
+
+# 站内检索索引：内容每天更新，缓存一小时足以，避免每次进搜索页都整份重拉
+/search-index.json
+  Cache-Control: public, max-age=3600
