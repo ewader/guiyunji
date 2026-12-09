@@ -1,38 +1,36 @@
-<header class="site-header" id="siteHeader">
-  <div class="header-inner container">
-    <a href="{{ "/" | relURL }}" class="header-logo">
-      <img class="logo-mark" src="{{ "images/logo-mark.png" | relURL }}" alt="" width="66" height="52">
-      <span class="logo-textwrap">
-        <span class="logo-text">{{ .Site.Title }}</span>
-        <span class="logo-sub">GUIYUN&nbsp;COLLECTION</span>
+<header class="site-head" id="siteHead">
+  <div class="head-in">
+    <a class="brand" href="{{ "/" | relURL }}" aria-label="{{ .Site.Title }} 首页">
+      <img src="{{ "images/logo-mark.png" | relURL }}" alt="" width="40" height="32">
+      <span>
+        <span class="brand-name">{{ .Site.Title }}</span>
+        <span class="brand-sub">GUIYUN&nbsp;COLLECTION</span>
       </span>
     </a>
 
-    <nav class="header-nav" id="headerNav">
+    <form class="search" action="{{ "/search/" | relURL }}" method="get" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input type="search" name="q" placeholder="搜文章、节气、器物……" aria-label="站内搜索"
+             autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </form>
+
+    <nav class="nav" id="siteNav" aria-label="主导航">
       {{ $currentURL := .RelPermalink }}
       {{ range .Site.Menus.main }}
-        {{ $isActive := or (eq $currentURL .URL) (eq $currentURL (printf "%s/" .URL)) (and (ne .URL "/") (hasPrefix $currentURL .URL)) }}
-        <a href="{{ .URL }}" class="nav-link{{ if $isActive }} active{{ end }}">{{ .Name }}</a>
+        {{ $u := .URL }}
+        {{ $active := or (eq $currentURL $u) (and (ne $u "/") (hasPrefix $currentURL $u)) }}
+        <a href="{{ $u | relURL }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Name }}</a>
       {{ end }}
     </nav>
 
-    <div class="header-actions">
-      <a class="icon-link" href="{{ "/search/" | relURL }}" aria-label="搜索" title="搜索">
-        <svg viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="8" cy="8" r="5.3"></circle>
-          <path d="M11.9 11.9l3.8 3.8"></path>
-        </svg>
-      </a>
-      <a class="icon-link" href="{{ "index.xml" | relURL }}" aria-label="订阅更新" title="订阅更新">
-        <svg viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="4" cy="14" r="1.6" fill="currentColor" stroke="none"></circle>
-          <path d="M3.4 9.2a5.4 5.4 0 0 1 5.4 5.4"></path>
-          <path d="M3.4 4.4a10.2 10.2 0 0 1 10.2 10.2"></path>
-        </svg>
-      </a>
-      <span class="sep"></span>
-      <a class="subscribe" href="{{ "index.xml" | relURL }}">订阅</a>
-      <button class="header-toggle" id="headerToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="headerNav">
+    <div class="head-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="切换夜读模式">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <a class="sub sub-btn" href="{{ "index.xml" | relURL }}">订阅</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
         <span></span><span></span><span></span>
       </button>
     </div>

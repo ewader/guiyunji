@@ -1,0 +1,73 @@
+{{ define "main" }}
+{{ $solar := slice
+  "立春" "雨水" "惊蛰" "春分" "清明" "谷雨"
+  "立夏" "小满" "芒种" "夏至" "小暑" "大暑"
+  "立秋" "处暑" "白露" "秋分" "寒露" "霜降"
+  "立冬" "小雪" "大雪" "冬至" "小寒" "大寒" }}
+{{ $sm := partial "solar-index.html" . }}
+{{ $written := 0 }}
+{{ range $solar }}{{ with index $sm . }}{{ $written = add $written 1 }}{{ end }}{{ end }}
+
+<div class="page-head container">
+  <nav class="breadcrumb" aria-label="路径">
+    <a href="{{ "/" | relURL }}">首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>时令</span>
+  </nav>
+
+  <div class="page-head-row">
+    <div>
+      <p class="sec-label">岁 时　·　节 令</p>
+      <h1 class="page-title">时令</h1>
+      <p class="page-desc">{{ .Params.description }}</p>
+    </div>
+    <div class="page-meta">
+      <span>二十四节气</span>
+      <span>已写 {{ $written }} / 24 节</span>
+    </div>
+  </div>
+</div>
+
+{{ partial "solar-section.html" (dict "head" false "more" false "page" .) }}
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-label">节 令 随 笔</p>
+        <h2 class="sec-title">按节气编次</h2>
+      </div>
+      <span class="sec-en">In Order of the Year</span>
+      {{ with site.GetPage "/categories/岁时节令" }}
+        <a class="sec-more" href="{{ .RelPermalink }}">岁时节令 {{ len .Pages }} 篇 →</a>
+      {{ end }}
+    </div>
+
+    <div class="archive">
+      {{ range $i, $n := $solar }}
+        {{ with index $sm $n }}
+          {{ $p := . }}
+          <a class="archive-item" href="{{ $p.RelPermalink }}">
+            <div class="archive-index">
+              <span>第 {{ add $i 1 }} 节</span><span class="dot" aria-hidden="true">·</span>
+              <span>{{ $n }}</span><span class="dot" aria-hidden="true">·</span>
+              <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time>
+            </div>
+            <h2 class="archive-title">{{ $p.Title }}</h2>
+            <p class="archive-excerpt">{{ $p.Summary | plainify | truncate 72 }}</p>
+          </a>
+        {{ else }}
+          <div class="archive-item is-todo">
+            <div class="archive-index">
+              <span>第 {{ add $i 1 }} 节</span><span class="dot" aria-hidden="true">·</span>
+              <span>{{ $n }}</span><span class="dot" aria-hidden="true">·</span>
+              <span>待补</span>
+            </div>
+            <h2 class="archive-title">尚无文章</h2>
+          </div>
+        {{ end }}
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

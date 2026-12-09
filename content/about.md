@@ -3,6 +3,7 @@ title = "关于归云"
 date = '2026-06-15'
 draft = false
 url = '/about/'
+layout = 'about'
 description = "归云是一个记录中国传统文化、生活智慧与生命美学的安静角落。枕边有书，心中有光。"
 +++
 

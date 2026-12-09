@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>词条 on 归云集</title>
+		<link>https://www.guiyun.org/lexicon/</link>
+		<description>Recent content in 词条 on 归云集</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<atom:link href="https://www.guiyun.org/lexicon/index.xml" rel="self" type="application/rss+xml" />
+	</channel>
+</rss>

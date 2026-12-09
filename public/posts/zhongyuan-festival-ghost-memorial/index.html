@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f0e5">
+  <meta name="theme-color" content="#f5f0e5" id="themeColor">
+
+  
+  <script>
+  (function(){try{
+    var t=localStorage.getItem('gy-theme');
+    if(t!=='night'&&t!=='paper'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'night':'paper';}
+    document.documentElement.setAttribute('data-theme',t);
+  }catch(e){}})();
+  </script>
 
   
   
@@ -44,7 +53,7 @@
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
 
   
-  <link rel="stylesheet" href="/css/main.css?v=20261209a">
+  <link rel="stylesheet" href="/css/main.css?v=20261209e">
 
   
 
@@ -96,69 +105,56 @@
     
   
 </head>
-<body>
-  <header class="site-header" id="siteHeader">
-  <div class="header-inner container">
-    <a href="/" class="header-logo">
-      <img class="logo-mark" src="/images/logo-mark.png" alt="" width="66" height="52">
-      <span class="logo-textwrap">
-        <span class="logo-text">归云集</span>
-        <span class="logo-sub">GUIYUN&nbsp;COLLECTION</span>
+<body class="has-tabbar">
+  <header class="site-head" id="siteHead">
+  <div class="head-in">
+    <a class="brand" href="/" aria-label="归云集 首页">
+      <img src="/images/logo-mark.png" alt="" width="40" height="32">
+      <span>
+        <span class="brand-name">归云集</span>
+        <span class="brand-sub">GUIYUN&nbsp;COLLECTION</span>
       </span>
     </a>
 
-    <nav class="header-nav" id="headerNav">
+    <form class="search" action="/search/" method="get" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input type="search" name="q" placeholder="搜文章、节气、器物……" aria-label="站内搜索"
+             autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </form>
+
+    <nav class="nav" id="siteNav" aria-label="主导航">
       
       
         
-        <a href="/" class="nav-link">首页</a>
+        
+        <a href="/posts/" aria-current="page">随笔</a>
       
         
-        <a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4" class="nav-link">岁时节令</a>
+        
+        <a href="/lexicon/">词条</a>
       
         
-        <a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC" class="nav-link">草木虫鱼</a>
+        
+        <a href="/shiling/">时令</a>
       
         
-        <a href="/categories/%E9%A5%AE%E9%A3%9F" class="nav-link">饮食</a>
+        
+        <a href="/categories/">主题</a>
       
         
-        <a href="/categories/%E5%99%A8%E7%89%A9" class="nav-link">器物</a>
-      
         
-        <a href="/categories/%E8%89%BA%E6%9C%AF" class="nav-link">艺术</a>
-      
-        
-        <a href="/categories/%E5%B7%A5%E8%89%BA" class="nav-link">工艺</a>
-      
-        
-        <a href="/categories/%E5%BB%BA%E7%AD%91" class="nav-link">建筑</a>
-      
-        
-        <a href="/categories/%E5%8E%86%E5%8F%B2" class="nav-link">历史</a>
-      
-        
-        <a href="/about" class="nav-link">关于</a>
+        <a href="/about/">关于</a>
       
     </nav>
 
-    <div class="header-actions">
-      <a class="icon-link" href="/search/" aria-label="搜索" title="搜索">
-        <svg viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="8" cy="8" r="5.3"></circle>
-          <path d="M11.9 11.9l3.8 3.8"></path>
-        </svg>
-      </a>
-      <a class="icon-link" href="/index.xml" aria-label="订阅更新" title="订阅更新">
-        <svg viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="4" cy="14" r="1.6" fill="currentColor" stroke="none"></circle>
-          <path d="M3.4 9.2a5.4 5.4 0 0 1 5.4 5.4"></path>
-          <path d="M3.4 4.4a10.2 10.2 0 0 1 10.2 10.2"></path>
-        </svg>
-      </a>
-      <span class="sep"></span>
-      <a class="subscribe" href="/index.xml">订阅</a>
-      <button class="header-toggle" id="headerToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="headerNav">
+    <div class="head-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="切换夜读模式">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <a class="sub sub-btn" href="/index.xml">订阅</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -173,43 +169,167 @@
 
 
 
-<article class="article-page">
-  <header class="article-head container">
-    <nav class="breadcrumb" aria-label="路径">
-      <a href="/">首页</a>
-      <span class="sep" aria-hidden="true">/</span>
-      
-        <a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a>
-        <span class="sep" aria-hidden="true">/</span>
-      
-      <span>中元节：幽冥灯火中的孝道与温情</span>
-    </nav>
 
+
+
+
+
+
+  
+  
     
-      <div class="article-cats">
-        
-          <a class="article-cat" href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a>
-        
-      </div>
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+<nav class="crumb" aria-label="路径">
+  <a href="/">首页</a><span class="sep">/</span>
+  
+    <a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a><span class="sep">/</span>
+  
+  <span>中元节：幽冥灯火中的孝道与温情</span>
+</nav>
+
+<div class="article">
+  <main class="article-main">
+    
+      
+        <div class="article-series">
+          <a class="pill" href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a>
+        </div>
+      
     
 
-    <h1 class="article-title">中元节：幽冥灯火中的孝道与温情</h1>
+    <h1>中元节：幽冥灯火中的孝道与温情</h1>
 
-    <div class="article-meta">
+    <div class="article-byline">
       <span>文　归云</span>
-      <span class="meta-dot" aria-hidden="true">·</span>
+      <span class="dot">·</span>
       <time datetime="2026-08-14">2026 年 08 月 14 日</time>
-      <span class="meta-dot" aria-hidden="true">·</span>
+      <span class="dot">·</span>
       <span>阅读约 2 分钟</span>
     </div>
-  </header>
 
-  <div class="container article-layout">
-    <div class="article-main">
-      
+    
 
-      <div class="prose">
-        <p>每年农历七月十五，是道教所称的&quot;中元节&quot;，佛教谓之&quot;盂兰盆节&quot;，民间则亲切地唤作&quot;鬼节&quot;。提起这个日子，许多人会联想到神秘与禁忌，但在中国传统文化的深处，它其实是中国人表达孝道、缅怀先人、释放温情的重要时刻。</p>
+    <div class="prose">
+      <p>每年农历七月十五，是道教所称的&quot;中元节&quot;，佛教谓之&quot;盂兰盆节&quot;，民间则亲切地唤作&quot;鬼节&quot;。提起这个日子，许多人会联想到神秘与禁忌，但在中国传统文化的深处，它其实是中国人表达孝道、缅怀先人、释放温情的重要时刻。</p>
 <h2 id="儒释道三源汇流的节日">儒释道三源汇流的节日</h2>
 <p>中元节的渊源，横跨儒释道三家。道教的&quot;三元&quot;之说认为，正月十五上元天官赐福，七月十五中元地官赦罪，十月十五下元水官解厄，中元节正是地官赦罪之日。佛教的盂兰盆会则源于&quot;目连救母&quot;的故事：目犍连尊者以天眼看见母亲坠入饿鬼道受苦，佛告知他于七月十五以百味饮食供养十方僧众，方能救度。而儒家的血脉孝道，早已深植于中国人的骨髓。三股文化之流汇聚，使中元节既有道教的仪轨，又有佛门的慈悲，更承载着儒家慎终追远、祭祀祖先的孝亲传统。</p>
 <h2 id="河灯盏盏照归途">河灯盏盏照归途</h2>
@@ -220,158 +340,162 @@
 <hr>
 <p>七月半还有另一重底色——它原本是一场答谢丰收的农事典礼。若想追一追这个节日的源头，可续读：<a href="/posts/zhongyuan-autumn-tasting-origins/">《中元的本色：从秋尝之礼读懂七月半》</a>。</p>
 
-      </div>
-
-      
-        <div class="article-tags">
-          <span class="tags-label">标 签</span>
-          <div class="tags-list">
-            
-              <a class="tag" href="/tags/%E4%B8%AD%E5%85%83%E8%8A%82/">中元节</a>
-            
-              <a class="tag" href="/tags/%E7%9B%82%E5%85%B0%E7%9B%86/">盂兰盆</a>
-            
-              <a class="tag" href="/tags/%E4%BC%A0%E7%BB%9F%E8%8A%82%E6%97%A5/">传统节日</a>
-            
-              <a class="tag" href="/tags/%E5%AD%9D%E9%81%93/">孝道</a>
-            
-              <a class="tag" href="/tags/%E6%B0%91%E4%BF%97/">民俗</a>
-            
-          </div>
-        </div>
-      
-
-      <nav class="article-nav" aria-label="前后篇">
-        
-          <a class="nav-prev" href="/posts/chinese-zisha-purple-clay-teapot/">
-            <span class="nav-dir">上 一 篇</span>
-            <span class="nav-title">中国紫砂壶文化 — 泥土与茶香的千年对话</span>
-          </a>
-        
-        
-          <a class="nav-next" href="/posts/zhuangzi-xiaoyaoyou-freedom/">
-            <span class="nav-dir">下 一 篇</span>
-            <span class="nav-title">庄子与逍遥游：大鹏展翅下的精神自由</span>
-          </a>
-        
-      </nav>
     </div>
 
-    <aside class="article-side">
+    
+
+    
+      <div class="article-tags">
+        <span class="tags-label">话 题</span>
+        
+          <a class="tag" href="/tags/%E4%B8%AD%E5%85%83%E8%8A%82/">中元节</a>
+        
+          <a class="tag" href="/tags/%E7%9B%82%E5%85%B0%E7%9B%86/">盂兰盆</a>
+        
+          <a class="tag" href="/tags/%E4%BC%A0%E7%BB%9F%E8%8A%82%E6%97%A5/">传统节日</a>
+        
+          <a class="tag" href="/tags/%E5%AD%9D%E9%81%93/">孝道</a>
+        
+          <a class="tag" href="/tags/%E6%B0%91%E4%BF%97/">民俗</a>
+        
+      </div>
+    
+
+    <nav class="pager" aria-label="上下篇">
       
-        <div class="sidebar-widget">
-          <h3 class="widget-title">本 文 目 录</h3>
-          <div class="widget-body toc-body">
-            <nav id="TableOfContents">
+        
+          <a href="/posts/chinese-zisha-purple-clay-teapot/">
+            <span class="dir">← 上一篇</span>
+            <span class="t">中国紫砂壶文化 — 泥土与茶香的千年对话</span>
+          </a>
+        
+        
+          <a class="is-next" href="/posts/zhuangzi-xiaoyaoyou-freedom/">
+            <span class="dir">下一篇 →</span>
+            <span class="t">庄子与逍遥游：大鹏展翅下的精神自由</span>
+          </a>
+        
+      
+    </nav>
+  </main>
+
+  <aside class="side">
+    
+      <div>
+        <div class="widget-h">本 文 目 录</div>
+        <div class="toc-list"><nav id="TableOfContents">
   <ul>
     <li><a href="#儒释道三源汇流的节日">儒释道三源汇流的节日</a></li>
     <li><a href="#河灯盏盏照归途">河灯盏盏照归途</a></li>
     <li><a href="#慎终追远温暖依旧">慎终追远，温暖依旧</a></li>
   </ul>
-</nav>
-          </div>
-        </div>
-      
-
-      <div class="sidebar-widget">
-        <h3 class="widget-title">相 关 文 章</h3>
-        <div class="widget-body">
-          
-          
-            <a class="widget-link" href="/posts/dragon-boat-racing-culture/">龙舟竞渡：从图腾祭祀到世界赛场——端午龙舟的文化源流</a>
-          
-            <a class="widget-link" href="/posts/chinese-couplet-culture/">楹联千古事——中国对联文化</a>
-          
-            <a class="widget-link" href="/posts/chinese-kite-culture-art/">风筝：一线牵起的千年风雅</a>
-          
-            <a class="widget-link" href="/posts/lotus-summer-poetry-culture/">荷韵清风——夏日荷花的文化意象</a>
-          
-            <a class="widget-link" href="/posts/chinese-wine-culture/">中国酒文化 - 杯盏之间的千年风华</a>
-          
-        </div>
+</nav></div>
       </div>
+    
 
-      <div class="jyx jyx--sidebar" role="complementary" aria-label="镜缘轩">
-  <p class="jyx-head">
-    <span class="jyx-seal" aria-hidden="true">镜</span>
-    <span class="jyx-kicker">镜缘轩　JYX OPTICAL</span>
-  </p>
-  
-    <p class="jyx-text">写字楼里的眼镜店，二〇一二年开到现在。验光、配镜都做。</p>
-  
-  <a class="jyx-link" href="https://shop.jooj.vip/" target="_blank" rel="noopener">去店里看看 →</a>
+    <div>
+      <div class="widget-h">相 关 文 章</div>
+      <ul class="side-related">
+        
+          
+          
+            <li>
+              <a class="t" href="/posts/dragon-boat-racing-culture/">龙舟竞渡：从图腾祭祀到世界赛场——端午龙舟的文化源流</a>
+              <span class="m">岁时节令 · 06.10</span>
+            </li>
+          
+            <li>
+              <a class="t" href="/posts/chinese-couplet-culture/">楹联千古事——中国对联文化</a>
+              <span class="m">艺术 · 07.16</span>
+            </li>
+          
+            <li>
+              <a class="t" href="/posts/chinese-kite-culture-art/">风筝：一线牵起的千年风雅</a>
+              <span class="m">器物 · 07.12</span>
+            </li>
+          
+            <li>
+              <a class="t" href="/posts/lotus-summer-poetry-culture/">荷韵清风——夏日荷花的文化意象</a>
+              <span class="m">草木虫鱼 · 07.09</span>
+            </li>
+          
+        
+      </ul>
+    </div>
+  </aside>
 </div>
-
-    </aside>
-  </div>
-</article>
 
   </main>
 
-  
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <div class="footer-logo">
-          <span class="footer-seal" aria-hidden="true">归</span>
-          <span class="footer-name">归云集</span>
-        </div>
-        <p class="footer-desc">一纸松烟，半帘山色。辑录二十四节气之流转、诸子百家之思辨，与琴棋书画、窑火织绣里的中国。</p>
-      </div>
-
-      <div class="footer-cols">
-        <div>
-          <h4 class="footer-heading">卷 目</h4>
-          <div class="footer-links-inline">
-            
-              
-                <a class="footer-link" href="/categories/%E5%B7%A5%E8%89%BA/">工艺</a>
-              
-                <a class="footer-link" href="/categories/%E9%A5%AE%E9%A3%9F/">饮食</a>
-              
-                <a class="footer-link" href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a>
-              
-              <a class="footer-link" href="/categories/">全部卷目</a>
-            
-          </div>
-        </div>
-
-        <div>
-          <h4 class="footer-heading">岁 时</h4>
-          <div class="footer-links-inline">
-            <a class="footer-link" href="/#solar">二十四节气</a>
-            
-              <a class="footer-link" href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a>
-            
-            
-              <a class="footer-link" href="/categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/">传统文化</a>
-            
-          </div>
-        </div>
-
-        <div>
-          <h4 class="footer-heading">其 他</h4>
-          <div class="footer-links-inline">
-            <a class="footer-link" href="/about/">关于本集</a>
-            <a class="footer-link" href="/posts/">全部文章</a>
-            <a class="footer-link" href="/search/">站内搜索</a>
-            <a class="footer-link" href="/index.xml">订阅更新</a>
-            <a class="footer-link" href="https://shop.jooj.vip/" target="_blank" rel="noopener">镜缘轩</a>
-          </div>
-        </div>
-      </div>
+  <footer class="site-foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-brand">归云集</div>
+      <p class="foot-tag">云归何处　自在东西<br>一纸松烟，半帘山色。</p>
     </div>
 
-    <div class="footer-bottom">
-      <span>以宣纸为底　以松烟为墨</span>
-      <span>&copy; 2026 归云集</span>
+    <div>
+      <div class="foot-h">主 题</div>
+      <ul class="foot-links">
+        
+          <li><a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a></li>
+        
+          <li><a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a></li>
+        
+          <li><a href="/categories/%E9%A5%AE%E9%A3%9F/">饮食</a></li>
+        
+          <li><a href="/categories/%E5%99%A8%E7%89%A9/">器物</a></li>
+        
+      </ul>
+    </div>
+
+    <div>
+      <div class="foot-h">时 令</div>
+      <ul class="foot-links">
+        <li><a href="/shiling/">二十四节气</a></li>
+        <li><a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a></li>
+        <li><a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a></li>
+        <li><a href="/lexicon/">词条</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="foot-h">其 他</div>
+      <ul class="foot-links">
+        <li><a href="/about/">关于本集</a></li>
+        <li><a href="/posts/">全部文章</a></li>
+        <li><a href="/categories/">分类卷目</a></li>
+        <li><a href="/index.xml">RSS 订阅</a></li>
+      </ul>
     </div>
   </div>
-</footer>
+
+  <div class="foot-bottom">
+    <span>以宣纸为底　以松烟为墨</span>
+    <span>&copy; 2026 归云集</span>
+  </div>
+</footer><nav class="tabbar" aria-label="快捷入口">
+  <a href="/posts/" class="is-on">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 17h6"/></svg>
+    随笔
+  </a>
+  <a href="/lexicon/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/><path d="M6.5 8.5h2M15.5 8.5h2"/></svg>
+    词条
+  </a>
+  <a href="/shiling/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+    时令
+  </a>
+  <a href="/categories/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>
+    主题
+  </a>
+</nav>
 
 
   
-  <script src="/js/main.js"></script>
+  
+  <script src="/js/main.js" defer></script>
 </body>
 </html>

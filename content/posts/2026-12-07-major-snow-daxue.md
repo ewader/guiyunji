@@ -8,6 +8,12 @@ image = '/images/posts/major-snow-daxue/cover.jpg'
 images = ['/images/posts/major-snow-daxue/cover.jpg']
 url = '/posts/major-snow-daxue/'
 slug = 'major-snow-daxue'
+sources = [
+  '《月令七十二候集解》· 元 · 吴澄　「大者，盛也。至此而雪盛矣。」',
+  '《齐民要术》· 北魏 · 贾思勰　卷八「脯腊」篇',
+  '《白氏长庆集》· 唐 · 白居易　《问刘十九》',
+  '二十四节气太阳黄经度数　大雪：255°',
+]
 +++
 雪是后半夜落下来的。清早推门，院里石桌鼓成一张白面饼，边角还留着风扫过的波纹。檐下那几串蒜，瓣缝里塞了细雪，白得发亮。鸡在窝里不肯出来，人踩出去的一串脚印，前头那半截已经叫新雪填平了。
 

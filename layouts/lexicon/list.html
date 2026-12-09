@@ -1,0 +1,46 @@
+{{ define "main" }}
+{{ $items := where (where site.RegularPages "Section" "posts") "Params.lexicon" true }}
+{{ $items = $items.ByDate.Reverse }}
+{{ $hasSources := 0 }}
+{{ range $items }}{{ if .Params.sources }}{{ $hasSources = add $hasSources 1 }}{{ end }}{{ end }}
+
+<div class="page-head container">
+  <nav class="breadcrumb" aria-label="路径">
+    <a href="{{ "/" | relURL }}">首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>词条</span>
+  </nav>
+
+  <div class="page-head-row">
+    <div>
+      <p class="sec-label">知 识 整 理　·　条 目</p>
+      <h1 class="page-title">词条</h1>
+      <p class="page-desc">{{ .Params.description }}</p>
+    </div>
+    <div class="page-meta">
+      <span>共 {{ len $items }} 条</span>
+      <span>有参考来源 {{ $hasSources }} 条</span>
+    </div>
+  </div>
+</div>
+
+<div class="container term-note">
+  <p class="lexicon-rule">体例：每条只做陈述与考据，不写个人感受；须标明可核验的参考来源。未标来源者，视为待补。</p>
+</div>
+
+<div class="container">
+  <ul class="lexicon-grid">
+    {{ range $items }}
+      {{ $cat := "" }}{{ with .Params.categories }}{{ $cat = delimit . " · " }}{{ end }}
+      <li>
+        <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <span class="s">{{ $cat }}　{{ if .Params.sources }}<b class="is-ok">有参考来源</b>{{ else }}<b>缺参考来源</b>{{ end }}</span>
+      </li>
+    {{ end }}
+  </ul>
+</div>
+
+<div class="container">
+  <div class="prose about-wrap" style="padding-left:0;padding-right:0">{{ .Content }}</div>
+</div>
+{{ end }}

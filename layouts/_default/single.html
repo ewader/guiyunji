@@ -1,105 +1,203 @@
 {{ define "main" }}
-{{ $chars := div (len .Plain) 3 }}{{/* 中文按 UTF-8 三字节一字估字符数；.WordCount 对中文不切词，会把一万字算成几十个词 */}}
+{{/* 中文按 UTF-8 三字节一字估字符数；.WordCount 对中文不切词，会把一万字算成几十个词 */}}
+{{ $chars := div (len .Plain) 3 }}
 {{ $min := math.Ceil (div (float $chars) 500.0) }}
 {{ if lt $min 1 }}{{ $min = 1 }}{{ end }}
 {{ $terms := .GetTerms "categories" }}
 
-<article class="article-page">
-  <header class="article-head container">
-    <nav class="breadcrumb" aria-label="路径">
-      <a href="{{ "/" | relURL }}">首页</a>
-      <span class="sep" aria-hidden="true">/</span>
-      {{ with index $terms 0 }}
-        <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
-        <span class="sep" aria-hidden="true">/</span>
-      {{ end }}
-      <span>{{ .Title }}</span>
-    </nav>
+{{/* ── 二十四节气系列：判定本篇属于哪一节，及其前后节 ──────────────── */}}
+{{ $solar := slice
+  "立春" "雨水" "惊蛰" "春分" "清明" "谷雨"
+  "立夏" "小满" "芒种" "夏至" "小暑" "大暑"
+  "立秋" "处暑" "白露" "秋分" "寒露" "霜降"
+  "立冬" "小雪" "大雪" "冬至" "小寒" "大寒" }}
+{{ $sm := partial "solar-index.html" . }}
+{{ $term := "" }}
+{{ range $solar }}
+  {{ $n := . }}
+  {{ with index $sm $n }}
+    {{ if eq .RelPermalink $.RelPermalink }}{{ $term = $n }}{{ end }}
+  {{ end }}
+{{ end }}
 
-    {{ with $terms }}
-      <div class="article-cats">
-        {{ range first 2 . }}
-          <a class="article-cat" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+{{ $termIdx := -1 }}
+{{ $prevTerm := "" }}{{ $nextTerm := "" }}
+{{ if $term }}
+  {{ range $i, $n := $solar }}
+    {{ if eq $n $term }}{{ $termIdx = $i }}{{ end }}
+  {{ end }}
+  {{ if gt $termIdx 0 }}{{ $prevTerm = index $solar (sub $termIdx 1) }}{{ end }}
+  {{ if lt $termIdx 23 }}{{ $nextTerm = index $solar (add $termIdx 1) }}{{ end }}
+{{ end }}
+
+{{/* 本篇节气的交节时刻（取文章年份的数据） */}}
+{{ $termAt := "" }}{{ $nextAt := "" }}
+{{ if $term }}
+  {{ $yr := .Date.Year }}
+  {{ range site.Data.solartimes.years }}
+    {{ if eq .year $yr }}
+      {{ range .terms }}
+        {{ if eq .name $term }}{{ $termAt = .at }}{{ end }}
+        {{ if and $nextTerm (eq .name $nextTerm) }}{{ $nextAt = .at }}{{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+<nav class="crumb" aria-label="路径">
+  <a href="{{ "/" | relURL }}">首页</a><span class="sep">/</span>
+  {{ with index $terms 0 }}
+    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a><span class="sep">/</span>
+  {{ end }}
+  <span>{{ .Title }}</span>
+</nav>
+
+<div class="article">
+  <main class="article-main">
+    {{ if $term }}
+      <div class="article-series">
+        <b>二十四节气</b>
+        <span>第 {{ add $termIdx 1 }} 节 / 共 24 节</span>
+        {{ if $termAt }}
+          <span class="pill">{{ $term }} · {{ replace $termAt "-" "." }} 交节{{ if $nextAt }} → {{ replace $nextAt "-" "." }} {{ $nextTerm }}{{ end }}</span>
+        {{ end }}
+      </div>
+    {{ else }}
+      {{ with $terms }}
+        <div class="article-series">
+          {{ range first 2 . }}<a class="pill" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+        </div>
+      {{ end }}
+    {{ end }}
+
+    <h1>{{ .Title }}</h1>
+
+    <div class="article-byline">
+      <span>文　{{ .Site.Params.author | default .Site.Title }}</span>
+      <span class="dot">·</span>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006 年 01 月 02 日" }}</time>
+      <span class="dot">·</span>
+      <span>阅读约 {{ $min }} 分钟</span>
+    </div>
+
+    {{ with .Params.image }}
+      <figure class="article-cover">
+        <img src="{{ . | relURL }}" alt="{{ $.Title }}" loading="eager" fetchpriority="high" decoding="async">
+        {{ with $.Params.imageCaption }}<figcaption>{{ . }}</figcaption>{{ end }}
+      </figure>
+    {{ end }}
+
+    <div class="prose">
+      {{ .Content }}
+    </div>
+
+    {{ with .Params.sources }}
+      <div class="sources">
+        <div class="sources-h">参 考 来 源</div>
+        <ol>
+          {{ range . }}<li>{{ . }}</li>{{ end }}
+        </ol>
+      </div>
+    {{ end }}
+
+    {{ if .Params.tags }}
+      <div class="article-tags">
+        <span class="tags-label">话 题</span>
+        {{ range .Params.tags }}
+          <a class="tag" href="{{ "/tags/" | relURL }}{{ . | urlize }}/">{{ . }}</a>
         {{ end }}
       </div>
     {{ end }}
 
-    <h1 class="article-title">{{ .Title }}</h1>
-
-    <div class="article-meta">
-      <span>文　{{ .Site.Params.author | default .Site.Title }}</span>
-      <span class="meta-dot" aria-hidden="true">·</span>
-      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006 年 01 月 02 日" }}</time>
-      <span class="meta-dot" aria-hidden="true">·</span>
-      <span>阅读约 {{ $min }} 分钟</span>
-    </div>
-  </header>
-
-  <div class="container article-layout">
-    <div class="article-main">
-      {{ with .Params.image }}
-        <figure class="article-cover">
-          <img src="{{ . | relURL }}" alt="{{ $.Title }}" loading="eager" fetchpriority="high" decoding="async">
-        </figure>
-      {{ end }}
-
-      <div class="prose">
-        {{ .Content }}
-      </div>
-
-      {{ if .Params.tags }}
-        <div class="article-tags">
-          <span class="tags-label">标 签</span>
-          <div class="tags-list">
-            {{ range .Params.tags }}
-              <a class="tag" href="{{ "/tags/" | relURL }}{{ . | urlize }}/">{{ . }}</a>
-            {{ end }}
-          </div>
-        </div>
-      {{ end }}
-
-      <nav class="article-nav" aria-label="前后篇">
+    <nav class="pager" aria-label="上下篇">
+      {{ if $term }}
+        {{ with $prevTerm }}
+          {{ $pt := . }}
+          {{ with index $sm $pt }}
+            <a href="{{ .RelPermalink }}">
+              <span class="dir">← 上一节 · {{ $pt }}</span>
+              <span class="t">{{ .Title }}</span>
+            </a>
+          {{ else }}
+            <a class="is-todo" aria-disabled="true">
+              <span class="dir">← 上一节 · {{ $pt }}</span>
+              <span class="t">待补</span>
+            </a>
+          {{ end }}
+        {{ end }}
+        {{ with $nextTerm }}
+          {{ $nt := . }}
+          {{ with index $sm $nt }}
+            <a class="is-next" href="{{ .RelPermalink }}">
+              <span class="dir">下一节 · {{ $nt }} →</span>
+              <span class="t">{{ .Title }}</span>
+            </a>
+          {{ else }}
+            <a class="is-next is-todo" aria-disabled="true">
+              <span class="dir">下一节 · {{ $nt }} →</span>
+              <span class="t">待补</span>
+            </a>
+          {{ end }}
+        {{ end }}
+      {{ else }}
         {{ with .PrevInSection }}
-          <a class="nav-prev" href="{{ .RelPermalink }}">
-            <span class="nav-dir">上 一 篇</span>
-            <span class="nav-title">{{ .Title }}</span>
+          <a href="{{ .RelPermalink }}">
+            <span class="dir">← 上一篇</span>
+            <span class="t">{{ .Title }}</span>
           </a>
         {{ end }}
         {{ with .NextInSection }}
-          <a class="nav-next" href="{{ .RelPermalink }}">
-            <span class="nav-dir">下 一 篇</span>
-            <span class="nav-title">{{ .Title }}</span>
+          <a class="is-next" href="{{ .RelPermalink }}">
+            <span class="dir">下一篇 →</span>
+            <span class="t">{{ .Title }}</span>
           </a>
         {{ end }}
-      </nav>
-    </div>
-
-    <aside class="article-side">
-      {{ if .TableOfContents }}
-        <div class="sidebar-widget">
-          <h3 class="widget-title">本 文 目 录</h3>
-          <div class="widget-body toc-body">
-            {{ .TableOfContents }}
-          </div>
-        </div>
       {{ end }}
+    </nav>
+  </main>
 
-      <div class="sidebar-widget">
-        <h3 class="widget-title">相 关 文 章</h3>
-        <div class="widget-body">
-          {{ $related := where (.Site.RegularPages.Related .) "Permalink" "ne" .Permalink | first 5 }}
-          {{ range $related }}
-            <a class="widget-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
-          {{ else }}
-            {{ range first 4 (where (where .Site.RegularPages "Section" "posts") "Permalink" "ne" .Permalink) }}
-              <a class="widget-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
+  <aside class="side">
+    {{ if .TableOfContents }}
+      <div>
+        <div class="widget-h">本 文 目 录</div>
+        <div class="toc-list">{{ .TableOfContents }}</div>
+      </div>
+    {{ end }}
+
+    <div>
+      <div class="widget-h">{{ if $term }}同 在 此 时 令{{ else }}相 关 文 章{{ end }}</div>
+      <ul class="side-related">
+        {{ if $term }}
+          {{ $pool := slice }}
+          {{ with site.GetPage "/categories/岁时节令" }}
+            {{ range .Pages.ByDate.Reverse }}
+              {{ if ne .RelPermalink $.RelPermalink }}{{ $pool = $pool | append . }}{{ end }}
             {{ end }}
           {{ end }}
-        </div>
-      </div>
-
-      {{ if eq .Section "posts" }}{{ partial "jyx.html" (dict "variant" "sidebar" "page" .) }}{{ end }}
-    </aside>
-  </div>
-</article>
+          {{ range first 4 $pool }}
+            <li>
+              <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
+              <span class="m">{{ with .Params.categories }}{{ index . 0 }} · {{ end }}{{ .Date.Format "01.02" }}</span>
+            </li>
+          {{ end }}
+        {{ else }}
+          {{ $related := where (.Site.RegularPages.Related .) "Permalink" "ne" .Permalink | first 4 }}
+          {{ range $related }}
+            <li>
+              <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
+              <span class="m">{{ with .Params.categories }}{{ index . 0 }} · {{ end }}{{ .Date.Format "01.02" }}</span>
+            </li>
+          {{ else }}
+            {{ range first 4 (where (where .Site.RegularPages "Section" "posts") "Permalink" "ne" .Permalink) }}
+              <li>
+                <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
+                <span class="m">{{ with .Params.categories }}{{ index . 0 }} · {{ end }}{{ .Date.Format "01.02" }}</span>
+              </li>
+            {{ end }}
+          {{ end }}
+        {{ end }}
+      </ul>
+    </div>
+  </aside>
+</div>
 {{ end }}

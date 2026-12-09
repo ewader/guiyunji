@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ $chars := div (len .Plain) 3 }}
+{{ $min := math.Ceil (div (float $chars) 500.0) }}
+{{ if lt $min 1 }}{{ $min = 1 }}{{ end }}
+
+<nav class="crumb" aria-label="路径">
+  <a href="{{ "/" | relURL }}">首页</a><span class="sep">/</span><span>{{ .Title }}</span>
+</nav>
+
+<div class="about-wrap" style="padding-top:22px">
+  <header class="article-series" style="margin-bottom:14px">
+    <b>{{ .Title }}</b>
+    <span>{{ .Date.Format "2006.01.02" }}</span>
+  </header>
+  <h1 style="font-size:32px;font-weight:600;line-height:1.55;letter-spacing:.05em;color:var(--ink);margin-bottom:26px">{{ .Title }}</h1>
+  <div class="prose">{{ .Content }}</div>
+</div>
+{{ end }}

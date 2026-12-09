@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f0e5">
+  <meta name="theme-color" content="#f5f0e5" id="themeColor">
+
+  
+  <script>
+  (function(){try{
+    var t=localStorage.getItem('gy-theme');
+    if(t!=='night'&&t!=='paper'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'night':'paper';}
+    document.documentElement.setAttribute('data-theme',t);
+  }catch(e){}})();
+  </script>
 
   
   
@@ -44,7 +53,7 @@
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
 
   
-  <link rel="stylesheet" href="/css/main.css?v=20261209a">
+  <link rel="stylesheet" href="/css/main.css?v=20261209e">
 
   
 
@@ -94,69 +103,56 @@
     
   
 </head>
-<body>
-  <header class="site-header" id="siteHeader">
-  <div class="header-inner container">
-    <a href="/" class="header-logo">
-      <img class="logo-mark" src="/images/logo-mark.png" alt="" width="66" height="52">
-      <span class="logo-textwrap">
-        <span class="logo-text">归云集</span>
-        <span class="logo-sub">GUIYUN&nbsp;COLLECTION</span>
+<body class="has-tabbar">
+  <header class="site-head" id="siteHead">
+  <div class="head-in">
+    <a class="brand" href="/" aria-label="归云集 首页">
+      <img src="/images/logo-mark.png" alt="" width="40" height="32">
+      <span>
+        <span class="brand-name">归云集</span>
+        <span class="brand-sub">GUIYUN&nbsp;COLLECTION</span>
       </span>
     </a>
 
-    <nav class="header-nav" id="headerNav">
+    <form class="search" action="/search/" method="get" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input type="search" name="q" placeholder="搜文章、节气、器物……" aria-label="站内搜索"
+             autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </form>
+
+    <nav class="nav" id="siteNav" aria-label="主导航">
       
       
         
-        <a href="/" class="nav-link">首页</a>
+        
+        <a href="/posts/" aria-current="page">随笔</a>
       
         
-        <a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4" class="nav-link">岁时节令</a>
+        
+        <a href="/lexicon/">词条</a>
       
         
-        <a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC" class="nav-link">草木虫鱼</a>
+        
+        <a href="/shiling/">时令</a>
       
         
-        <a href="/categories/%E9%A5%AE%E9%A3%9F" class="nav-link">饮食</a>
+        
+        <a href="/categories/">主题</a>
       
         
-        <a href="/categories/%E5%99%A8%E7%89%A9" class="nav-link">器物</a>
-      
         
-        <a href="/categories/%E8%89%BA%E6%9C%AF" class="nav-link">艺术</a>
-      
-        
-        <a href="/categories/%E5%B7%A5%E8%89%BA" class="nav-link">工艺</a>
-      
-        
-        <a href="/categories/%E5%BB%BA%E7%AD%91" class="nav-link">建筑</a>
-      
-        
-        <a href="/categories/%E5%8E%86%E5%8F%B2" class="nav-link">历史</a>
-      
-        
-        <a href="/about" class="nav-link">关于</a>
+        <a href="/about/">关于</a>
       
     </nav>
 
-    <div class="header-actions">
-      <a class="icon-link" href="/search/" aria-label="搜索" title="搜索">
-        <svg viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="8" cy="8" r="5.3"></circle>
-          <path d="M11.9 11.9l3.8 3.8"></path>
-        </svg>
-      </a>
-      <a class="icon-link" href="/index.xml" aria-label="订阅更新" title="订阅更新">
-        <svg viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="4" cy="14" r="1.6" fill="currentColor" stroke="none"></circle>
-          <path d="M3.4 9.2a5.4 5.4 0 0 1 5.4 5.4"></path>
-          <path d="M3.4 4.4a10.2 10.2 0 0 1 10.2 10.2"></path>
-        </svg>
-      </a>
-      <span class="sep"></span>
-      <a class="subscribe" href="/index.xml">订阅</a>
-      <button class="header-toggle" id="headerToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="headerNav">
+    <div class="head-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="切换夜读模式">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+      <a class="sub sub-btn" href="/index.xml">订阅</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -171,47 +167,172 @@
 
 
 
-<article class="article-page">
-  <header class="article-head container">
-    <nav class="breadcrumb" aria-label="路径">
-      <a href="/">首页</a>
-      <span class="sep" aria-hidden="true">/</span>
-      
-        <a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a>
-        <span class="sep" aria-hidden="true">/</span>
-      
-      <span>橘：霜后丹黄，自有岁寒心</span>
-    </nav>
 
+
+
+
+
+
+  
+  
     
-      <div class="article-cats">
-        
-          <a class="article-cat" href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a>
-        
-      </div>
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+    
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+<nav class="crumb" aria-label="路径">
+  <a href="/">首页</a><span class="sep">/</span>
+  
+    <a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a><span class="sep">/</span>
+  
+  <span>橘：霜后丹黄，自有岁寒心</span>
+</nav>
+
+<div class="article">
+  <main class="article-main">
+    
+      
+        <div class="article-series">
+          <a class="pill" href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a>
+        </div>
+      
     
 
-    <h1 class="article-title">橘：霜后丹黄，自有岁寒心</h1>
+    <h1>橘：霜后丹黄，自有岁寒心</h1>
 
-    <div class="article-meta">
+    <div class="article-byline">
       <span>文　归云</span>
-      <span class="meta-dot" aria-hidden="true">·</span>
+      <span class="dot">·</span>
       <time datetime="2026-11-05">2026 年 11 月 05 日</time>
-      <span class="meta-dot" aria-hidden="true">·</span>
+      <span class="dot">·</span>
       <span>阅读约 6 分钟</span>
     </div>
-  </header>
 
-  <div class="container article-layout">
-    <div class="article-main">
-      
-        <figure class="article-cover">
-          <img src="/images/posts/tangerine-south-country/cover.jpg" alt="橘：霜后丹黄，自有岁寒心" loading="eager" fetchpriority="high" decoding="async">
-        </figure>
-      
+    
+      <figure class="article-cover">
+        <img src="/images/posts/tangerine-south-country/cover.jpg" alt="橘：霜后丹黄，自有岁寒心" loading="eager" fetchpriority="high" decoding="async">
+        
+      </figure>
+    
 
-      <div class="prose">
-        <p>江南的园子这时候最好看：枇杷开了头花，乌桕落尽了叶，只剩一树白籽；而橘树是唯一还绿着的，叶子厚，颜色深，被夜里的霜一打，反倒亮起来。枝上挂着果，一半青，一半黄，青的还硬，黄的已经透了，太阳斜过来的时候，整棵树像被人从里头点了一盏灯。</p>
+    <div class="prose">
+      <p>江南的园子这时候最好看：枇杷开了头花，乌桕落尽了叶，只剩一树白籽；而橘树是唯一还绿着的，叶子厚，颜色深，被夜里的霜一打，反倒亮起来。枝上挂着果，一半青，一半黄，青的还硬，黄的已经透了，太阳斜过来的时候，整棵树像被人从里头点了一盏灯。</p>
 <p>橘子不是稀罕物。可越是日常的东西，越容易被写过千百年而无人细看。它在《尚书》里是贡物，在屈原笔下是君子，在陆绩怀里是孝心，在张九龄的诗里是操守，到了年根底下，又变成供桌上那两枚讨口彩的果子。一枚果子走完这几程，也就走完了中国人的大半套心思。</p>
 <h2 id="厥包橘柚一颗果子进贡了三千年">厥包橘柚：一颗果子进贡了三千年</h2>
 <p>橘的原生地在中国南方。最早把它写进典册的，是《尚书·禹贡》。讲扬州那一节，田赋之外单列一句：&ldquo;厥包橘柚锡贡&rdquo;——把橘和柚包好，进献给天子。这是全书里少见以果品入贡的记载，说明在很早的时候，橘就已经不是山里自生自落的野果，而是有人栽、有人管、有人按季送出去的地方名产。</p>
@@ -256,49 +377,50 @@
 <p>而它的好，终究要落到手上。霜后的橘子，皮与肉之间那层白络松了，指甲一掐就开，一瓣一瓣掰下来，汁水顺着指缝淌。屋里烧着炭，窗外有霜，剥橘子的声音又轻又脆。中国人的冬日，有很多是这样的时刻——不隆重，不远大，只是一枚果子在手里慢慢变小。</p>
 <p>橘树不善言辞，被种在哪里就在哪里结果，霜来了也不落叶。屈原说它&quot;受命不迁&rdquo;，张九龄说它&quot;自有岁寒心&rdquo;，说的其实是一种很笨的活法：不挪窝，不声张，把该做的事一年一年做下去。这大约也是许多中国人家过的日子——不指望一树果子换千户侯，只盼着霜降之后，枝上还有几枚红的，够一家人分。</p>
 
-      </div>
-
-      
-        <div class="article-tags">
-          <span class="tags-label">标 签</span>
-          <div class="tags-list">
-            
-              <a class="tag" href="/tags/%E6%A9%98/">橘</a>
-            
-              <a class="tag" href="/tags/%E7%89%A9%E5%80%99/">物候</a>
-            
-              <a class="tag" href="/tags/%E5%B1%88%E5%8E%9F/">屈原</a>
-            
-              <a class="tag" href="/tags/%E5%B2%81%E6%9C%9D%E6%B8%85%E4%BE%9B/">岁朝清供</a>
-            
-              <a class="tag" href="/tags/%E8%AF%97%E8%AF%8D/">诗词</a>
-            
-          </div>
-        </div>
-      
-
-      <nav class="article-nav" aria-label="前后篇">
-        
-          <a class="nav-prev" href="/posts/hongyan-wild-goose/">
-            <span class="nav-dir">上 一 篇</span>
-            <span class="nav-title">鸿雁：一字横秋，帛书千里</span>
-          </a>
-        
-        
-          <a class="nav-next" href="/posts/hand-warmer-winter/">
-            <span class="nav-dir">下 一 篇</span>
-            <span class="nav-title">手炉：袖底一炉冬日暖</span>
-          </a>
-        
-      </nav>
     </div>
 
-    <aside class="article-side">
+    
+
+    
+      <div class="article-tags">
+        <span class="tags-label">话 题</span>
+        
+          <a class="tag" href="/tags/%E6%A9%98/">橘</a>
+        
+          <a class="tag" href="/tags/%E7%89%A9%E5%80%99/">物候</a>
+        
+          <a class="tag" href="/tags/%E5%B1%88%E5%8E%9F/">屈原</a>
+        
+          <a class="tag" href="/tags/%E5%B2%81%E6%9C%9D%E6%B8%85%E4%BE%9B/">岁朝清供</a>
+        
+          <a class="tag" href="/tags/%E8%AF%97%E8%AF%8D/">诗词</a>
+        
+      </div>
+    
+
+    <nav class="pager" aria-label="上下篇">
       
-        <div class="sidebar-widget">
-          <h3 class="widget-title">本 文 目 录</h3>
-          <div class="widget-body toc-body">
-            <nav id="TableOfContents">
+        
+          <a href="/posts/hongyan-wild-goose/">
+            <span class="dir">← 上一篇</span>
+            <span class="t">鸿雁：一字横秋，帛书千里</span>
+          </a>
+        
+        
+          <a class="is-next" href="/posts/hand-warmer-winter/">
+            <span class="dir">下一篇 →</span>
+            <span class="t">手炉：袖底一炉冬日暖</span>
+          </a>
+        
+      
+    </nav>
+  </main>
+
+  <aside class="side">
+    
+      <div>
+        <div class="widget-h">本 文 目 录</div>
+        <div class="toc-list"><nav id="TableOfContents">
   <ul>
     <li><a href="#厥包橘柚一颗果子进贡了三千年">厥包橘柚：一颗果子进贡了三千年</a></li>
     <li><a href="#后皇嘉树第一首写给树的诗">后皇嘉树：第一首写给树的诗</a></li>
@@ -306,110 +428,113 @@
     <li><a href="#自有岁寒心">自有岁寒心</a></li>
     <li><a href="#洞庭霜后一枚果子里的年景">洞庭霜后：一枚果子里的年景</a></li>
   </ul>
-</nav>
-          </div>
-        </div>
-      
-
-      <div class="sidebar-widget">
-        <h3 class="widget-title">相 关 文 章</h3>
-        <div class="widget-body">
-          
-          
-            <a class="widget-link" href="/posts/hongyan-wild-goose/">鸿雁：一字横秋，帛书千里</a>
-          
-            <a class="widget-link" href="/posts/dragon-boat-poetry-culture/">端午诗词：一纸端阳，千古辞章</a>
-          
-            <a class="widget-link" href="/posts/persimmon-culture/">柿：霜后枝头的一树如意红</a>
-          
-            <a class="widget-link" href="/posts/chinese-osmanthus-culture/">桂花：秋来第一香的东方意蕴</a>
-          
-            <a class="widget-link" href="/posts/chinese-firefly-culture/">流萤照夜：夏夜微光里的诗意中国</a>
-          
-        </div>
+</nav></div>
       </div>
+    
 
-      <div class="jyx jyx--sidebar" role="complementary" aria-label="镜缘轩">
-  <p class="jyx-head">
-    <span class="jyx-seal" aria-hidden="true">镜</span>
-    <span class="jyx-kicker">镜缘轩　JYX OPTICAL</span>
-  </p>
-  
-    <p class="jyx-text">写字楼里的眼镜店，二〇一二年开到现在。验光、配镜都做。</p>
-  
-  <a class="jyx-link" href="https://shop.jooj.vip/" target="_blank" rel="noopener">去店里看看 →</a>
+    <div>
+      <div class="widget-h">相 关 文 章</div>
+      <ul class="side-related">
+        
+          
+          
+            <li>
+              <a class="t" href="/posts/hongyan-wild-goose/">鸿雁：一字横秋，帛书千里</a>
+              <span class="m">草木虫鱼 · 11.04</span>
+            </li>
+          
+            <li>
+              <a class="t" href="/posts/dragon-boat-poetry-culture/">端午诗词：一纸端阳，千古辞章</a>
+              <span class="m">艺术 · 06.14</span>
+            </li>
+          
+            <li>
+              <a class="t" href="/posts/persimmon-culture/">柿：霜后枝头的一树如意红</a>
+              <span class="m">草木虫鱼 · 10.28</span>
+            </li>
+          
+            <li>
+              <a class="t" href="/posts/chinese-osmanthus-culture/">桂花：秋来第一香的东方意蕴</a>
+              <span class="m">草木虫鱼 · 09.08</span>
+            </li>
+          
+        
+      </ul>
+    </div>
+  </aside>
 </div>
-
-    </aside>
-  </div>
-</article>
 
   </main>
 
-  
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <div class="footer-logo">
-          <span class="footer-seal" aria-hidden="true">归</span>
-          <span class="footer-name">归云集</span>
-        </div>
-        <p class="footer-desc">一纸松烟，半帘山色。辑录二十四节气之流转、诸子百家之思辨，与琴棋书画、窑火织绣里的中国。</p>
-      </div>
-
-      <div class="footer-cols">
-        <div>
-          <h4 class="footer-heading">卷 目</h4>
-          <div class="footer-links-inline">
-            
-              
-                <a class="footer-link" href="/categories/%E5%B7%A5%E8%89%BA/">工艺</a>
-              
-                <a class="footer-link" href="/categories/%E9%A5%AE%E9%A3%9F/">饮食</a>
-              
-                <a class="footer-link" href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a>
-              
-              <a class="footer-link" href="/categories/">全部卷目</a>
-            
-          </div>
-        </div>
-
-        <div>
-          <h4 class="footer-heading">岁 时</h4>
-          <div class="footer-links-inline">
-            <a class="footer-link" href="/#solar">二十四节气</a>
-            
-              <a class="footer-link" href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a>
-            
-            
-              <a class="footer-link" href="/categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/">传统文化</a>
-            
-          </div>
-        </div>
-
-        <div>
-          <h4 class="footer-heading">其 他</h4>
-          <div class="footer-links-inline">
-            <a class="footer-link" href="/about/">关于本集</a>
-            <a class="footer-link" href="/posts/">全部文章</a>
-            <a class="footer-link" href="/search/">站内搜索</a>
-            <a class="footer-link" href="/index.xml">订阅更新</a>
-            <a class="footer-link" href="https://shop.jooj.vip/" target="_blank" rel="noopener">镜缘轩</a>
-          </div>
-        </div>
-      </div>
+  <footer class="site-foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-brand">归云集</div>
+      <p class="foot-tag">云归何处　自在东西<br>一纸松烟，半帘山色。</p>
     </div>
 
-    <div class="footer-bottom">
-      <span>以宣纸为底　以松烟为墨</span>
-      <span>&copy; 2026 归云集</span>
+    <div>
+      <div class="foot-h">主 题</div>
+      <ul class="foot-links">
+        
+          <li><a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a></li>
+        
+          <li><a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a></li>
+        
+          <li><a href="/categories/%E9%A5%AE%E9%A3%9F/">饮食</a></li>
+        
+          <li><a href="/categories/%E5%99%A8%E7%89%A9/">器物</a></li>
+        
+      </ul>
+    </div>
+
+    <div>
+      <div class="foot-h">时 令</div>
+      <ul class="foot-links">
+        <li><a href="/shiling/">二十四节气</a></li>
+        <li><a href="/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/">岁时节令</a></li>
+        <li><a href="/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/">草木虫鱼</a></li>
+        <li><a href="/lexicon/">词条</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="foot-h">其 他</div>
+      <ul class="foot-links">
+        <li><a href="/about/">关于本集</a></li>
+        <li><a href="/posts/">全部文章</a></li>
+        <li><a href="/categories/">分类卷目</a></li>
+        <li><a href="/index.xml">RSS 订阅</a></li>
+      </ul>
     </div>
   </div>
-</footer>
+
+  <div class="foot-bottom">
+    <span>以宣纸为底　以松烟为墨</span>
+    <span>&copy; 2026 归云集</span>
+  </div>
+</footer><nav class="tabbar" aria-label="快捷入口">
+  <a href="/posts/" class="is-on">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 17h6"/></svg>
+    随笔
+  </a>
+  <a href="/lexicon/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/><path d="M6.5 8.5h2M15.5 8.5h2"/></svg>
+    词条
+  </a>
+  <a href="/shiling/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+    时令
+  </a>
+  <a href="/categories/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>
+    主题
+  </a>
+</nav>
 
 
   
-  <script src="/js/main.js"></script>
+  
+  <script src="/js/main.js" defer></script>
 </body>
 </html>

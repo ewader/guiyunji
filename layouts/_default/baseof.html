@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f0e5">
+  <meta name="theme-color" content="#f5f0e5" id="themeColor">
+
+  {{/* 夜读模式：先落 data-theme 再上样式，避免首屏闪白 */}}
+  <script>
+  (function(){try{
+    var t=localStorage.getItem('gy-theme');
+    if(t!=='night'&&t!=='paper'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'night':'paper';}
+    document.documentElement.setAttribute('data-theme',t);
+  }catch(e){}})();
+  </script>
 
   {{/* ── 描述：页面自述 → 文章摘要 → 列表页自动生成 → 站点兜底 ── */}}
   {{/* search 页是功能页，不参与下面的列表页分页与收录逻辑 ── */}}
@@ -79,8 +88,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
 
-  {{/* main.css 改动后把下面这串日期改掉，否则老访客吃缓存还是旧样式 */}}
-  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261209a">
+  {{/* main.css 改动后把下面这串版本号改掉，否则老访客吃缓存还是旧样式 */}}
+  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261209e">
 
   {{ with .OutputFormats.Get "RSS" }}
     <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
@@ -155,7 +164,7 @@
     {{ end }}
   {{ end }}
 </head>
-<body{{ if .IsHome }} class="home"{{ end }}>
+<body class="has-tabbar{{ if .IsHome }} home{{ end }}">
   {{ partial "header.html" . }}
 
   <main>
@@ -164,13 +173,13 @@
 
   {{ partial "footer.html" . }}
 
-  {{ if .IsHome }}
-    <script src="{{ "js/lunar.min.js" | relURL }}"></script>
-    {{ with resources.Get "almanac.js" }}
-      {{ $almanac := . | fingerprint }}
-      <script src="{{ $almanac.RelPermalink }}"></script>
+  {{/* 节气时间轴只在需要它的页面上加载（首页、时令专页） */}}
+  {{ if or .IsHome (eq .Section "shiling") }}
+    {{ with resources.Get "solar.js" }}
+      {{ $solar := . | fingerprint }}
+      <script src="{{ $solar.RelPermalink }}" defer></script>
     {{ end }}
   {{ end }}
-  <script src="{{ "js/main.js" | relURL }}"></script>
+  <script src="{{ "js/main.js" | relURL }}" defer></script>
 </body>
 </html>

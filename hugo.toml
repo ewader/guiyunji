@@ -25,47 +25,29 @@ path = "page"
   tag = "tags"
 
 # 菜单配置
+# 只列四个内容入口；八个分类通过「主题」页（/categories/）进入。
+# 新增分类要加菜单项，否则用户点不进去——这条教训写在 .workbuddy/memory。
 [menu]
   [[menu.main]]
-    name = "首页"
-    url = "/"
+    name = "随笔"
+    url = "/posts/"
     weight = 1
   [[menu.main]]
-    name = "岁时节令"
-    url = "/categories/岁时节令"
+    name = "词条"
+    url = "/lexicon/"
     weight = 2
   [[menu.main]]
-    name = "草木虫鱼"
-    url = "/categories/草木虫鱼"
+    name = "时令"
+    url = "/shiling/"
     weight = 3
   [[menu.main]]
-    name = "饮食"
-    url = "/categories/饮食"
+    name = "主题"
+    url = "/categories/"
     weight = 4
   [[menu.main]]
-    name = "器物"
-    url = "/categories/器物"
-    weight = 5
-  [[menu.main]]
-    name = "艺术"
-    url = "/categories/艺术"
-    weight = 6
-  [[menu.main]]
-    name = "工艺"
-    url = "/categories/工艺"
-    weight = 7
-  [[menu.main]]
-    name = "建筑"
-    url = "/categories/建筑"
-    weight = 8
-  [[menu.main]]
-    name = "历史"
-    url = "/categories/历史"
-    weight = 9
-  [[menu.main]]
     name = "关于"
-    url = "/about"
-    weight = 10
+    url = "/about/"
+    weight = 5
 
 # 参数配置
 [params]

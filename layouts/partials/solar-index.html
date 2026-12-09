@@ -1,0 +1,22 @@
+{{- /*
+  solar-index.html — 节气名 → 节气专文
+  只认「节气名：…」或「节气名节…」开头的节气专文，避免把「小雪前四日…」误算进来。
+  返回 dict：{"大雪": Page, "冬至": Page, ...}（未写的节气不在 dict 里）
+  用法：{{ $sm := partial "solar-index.html" . }}{{ with index $sm "大雪" }}…{{ end }}
+*/ -}}
+{{- $solar := slice
+  "立春" "雨水" "惊蛰" "春分" "清明" "谷雨"
+  "立夏" "小满" "芒种" "夏至" "小暑" "大暑"
+  "立秋" "处暑" "白露" "秋分" "寒露" "霜降"
+  "立冬" "小雪" "大雪" "冬至" "小寒" "大寒" -}}
+{{- $map := dict -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+  {{- $p := . -}}
+  {{- range $solar -}}
+    {{- $t := . -}}
+    {{- if and (not (index $map $t)) (or (hasPrefix $p.Title (printf "%s：" $t)) (hasPrefix $p.Title (printf "%s节" $t))) -}}
+      {{- $map = merge $map (dict $t $p) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $map -}}

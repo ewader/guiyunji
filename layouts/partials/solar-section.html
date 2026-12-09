@@ -1,0 +1,76 @@
+{{- /*
+  solar-section.html — 二十四节气时间轴（首页「时令」卷 / 时令专页共用）
+  参数：dict
+    head  是否输出区块标题（默认 true）
+    more  是否输出「时令专栏 →」链接（默认 true）
+  日期不写死：data/solar-times.yaml 给出交节时刻，日期由时刻推导；
+  「当前节气」与已写／待补状态由 assets/solar.js 在浏览器端判定。
+*/ -}}
+{{- $head := true -}}
+{{- $more := true -}}
+{{- if isset . "head" }}{{ $head = .head }}{{ end -}}
+{{- if isset . "more" }}{{ $more = .more }}{{ end -}}
+
+{{- $solar := slice
+  "立春" "雨水" "惊蛰" "春分" "清明" "谷雨"
+  "立夏" "小满" "芒种" "夏至" "小暑" "大暑"
+  "立秋" "处暑" "白露" "秋分" "寒露" "霜降"
+  "立冬" "小雪" "大雪" "冬至" "小寒" "大寒" -}}
+{{- $sm := partial "solar-index.html" . -}}
+
+{{- /* 键：节气名；值：该节气专文路径 */ -}}
+{{- $links := dict -}}
+{{- range $solar -}}
+  {{- $t := . -}}
+  {{- with index $sm $t }}{{ $links = merge $links (dict $t .RelPermalink) }}{{ end -}}
+{{- end -}}
+
+{{- $notes := dict -}}
+{{- range site.Data.solarnotes.notes -}}
+  {{- $notes = merge $notes (dict .term (dict "text" .text "cite" (.cite | default ""))) -}}
+{{- end -}}
+
+{{- /* 年份切换只给前后几年，别把整张表都摆出来 */ -}}
+{{- $from := sub now.Year 1 -}}
+{{- $to := add now.Year 2 -}}
+{{- $years := slice -}}
+{{- range site.Data.solartimes.years -}}
+  {{- if and (ge .year $from) (le .year $to) -}}
+    {{- $terms := dict -}}
+    {{- range .terms -}}
+      {{- $terms = merge $terms (dict .name .at) -}}
+    {{- end -}}
+    {{- $years = $years | append (dict "year" .year "fixed" .fixed "terms" $terms) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $payload := dict "order" $solar "years" $years "links" $links "notes" $notes -}}
+
+<section class="sec" id="solar">
+  <div class="wrap">
+    {{ if $head }}
+      <div class="sec-head">
+        <div>
+          <p class="sec-label">卷 二　·　时 令</p>
+          <h2 class="sec-title">二十四节气</h2>
+        </div>
+        <span class="sec-en">24 Solar Terms</span>
+        {{ if $more }}<a class="sec-more" href="{{ "/shiling/" | relURL }}">时令专栏 →</a>{{ end }}
+      </div>
+    {{ end }}
+
+    <div class="solar-now" id="solarNow"></div>
+
+    <div class="solar-track" id="solarTrack" aria-label="二十四节气"></div>
+
+    <div class="solar-legend">
+      <span><i class="lg-now"></i>当前节气</span>
+      <span><i class="lg-past"></i>已写</span>
+      <span><i class="lg-todo"></i>待补（尚无文章）</span>
+      <span><i class="lg-edge"></i>近午夜交节，日期易错</span>
+      <span class="solar-note" id="solarBarNote"></span>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="solarData">{{ $payload | jsonify | safeJS }}</script>

@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{ $isTerm := eq .Kind "term" }}
+{{ $isCat := and $isTerm (eq .Type "categories") }}
 {{ $title := .Title }}
 {{ if $isTerm }}{{ $title = partial "category-name" (dict "slug" .Data.Term "default" .Data.Term) }}{{ end }}
 {{ $allCats := site.GetPage "/categories" }}
@@ -8,18 +9,22 @@
   <nav class="breadcrumb" aria-label="路径">
     <a href="{{ "/" | relURL }}">首页</a>
     <span class="sep" aria-hidden="true">/</span>
-    {{ if $isTerm }}
-      <a href="{{ "/categories/" | relURL }}">分类</a>
+    {{ if $isCat }}
+      <a href="{{ "/categories/" | relURL }}">主题</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span>{{ $title }}</span>
+    {{ else if $isTerm }}
+      <span>标签</span>
       <span class="sep" aria-hidden="true">/</span>
       <span>{{ $title }}</span>
     {{ else }}
-      <span>文章</span>
+      <span>全部文章</span>
     {{ end }}
   </nav>
 
   <div class="page-head-row">
     <div>
-      <p class="sec-label">卷 目　·　{{ if $isTerm }}分 类{{ else }}文 章{{ end }}</p>
+      <p class="sec-label">{{ if $isCat }}主 题{{ else if $isTerm }}标 签{{ else }}卷 目{{ end }}</p>
       <h1 class="page-title">{{ $title }}</h1>
       <p class="page-desc">{{ .Params.description | default (printf "此卷辑录 %d 篇，按时间倒序排列。" (len .Pages)) }}</p>
     </div>
@@ -43,39 +48,41 @@
   <a class="chip{{ if not $isTerm }} is-active{{ end }}" href="{{ "/posts/" | relURL }}">全部</a>
   {{ range $ordered }}
     {{ $name := partial "category-name" (dict "slug" .Data.Term "default" .Title) }}
-    <a class="chip{{ if and $isTerm (eq .Data.Term $.Data.Term) }} is-active{{ end }}" href="{{ .RelPermalink }}">{{ $name }}</a>
+    <a class="chip{{ if and $isCat (eq .Data.Term $.Data.Term) }} is-active{{ end }}" href="{{ .RelPermalink }}">{{ $name }}<span class="chip-n">{{ len .Pages }}</span></a>
   {{ end }}
+  <a class="chip" href="{{ "/lexicon/" | relURL }}">词条</a>
 </div>
 {{ end }}
 
 <div class="archive container">
-  {{ range $i, $p := .Paginator.Pages }}
+  {{ $pager := .Paginator }}
+  {{ range $i, $p := $pager.Pages }}
     {{ $cat := "" }}{{ with $p.Params.categories }}{{ $cat = index . 0 }}{{ end }}
     <a class="archive-item" href="{{ $p.RelPermalink }}">
       <div class="archive-index">
-        <span>{{ printf "%02d" (add $i 1) }}</span>
+        <span>{{ printf "%02d" (add (mul (sub $pager.PageNumber 1) $pager.PagerSize) (add $i 1)) }}</span>
         <span class="dot" aria-hidden="true">·</span>
         <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time>
         {{ if not $isTerm }}{{ with $cat }}<span class="dot" aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}{{ end }}
+        {{ if $p.Params.lexicon }}<span class="dot" aria-hidden="true">·</span><span>词条</span>{{ end }}
       </div>
       <h2 class="archive-title">{{ $p.Title }}</h2>
-      <p class="archive-excerpt">{{ $p.Summary | plainify | truncate 52 }}</p>
+      <p class="archive-excerpt">{{ $p.Summary | plainify | truncate 72 }}</p>
     </a>
   {{ end }}
 </div>
 
-{{ $pag := .Paginator }}
-{{ if gt $pag.TotalPages 1 }}
+{{ if gt $pager.TotalPages 1 }}
 <nav class="pagination container" aria-label="分页">
-  {{ if $pag.HasPrev }}<a class="page-link" href="{{ $pag.Prev.URL }}">上一页</a>{{ end }}
-  {{ range $pag.Pagers }}
-    {{ if eq .PageNumber $pag.PageNumber }}
+  {{ if $pager.HasPrev }}<a class="page-link" href="{{ $pager.Prev.URL }}">上一页</a>{{ end }}
+  {{ range $pager.Pagers }}
+    {{ if eq .PageNumber $pager.PageNumber }}
       <span class="page-current">{{ .PageNumber }}</span>
     {{ else }}
       <a class="page-link" href="{{ .URL }}">{{ .PageNumber }}</a>
     {{ end }}
   {{ end }}
-  {{ if $pag.HasNext }}<a class="page-link" href="{{ $pag.Next.URL }}">下一页</a>{{ end }}
+  {{ if $pager.HasNext }}<a class="page-link" href="{{ $pager.Next.URL }}">下一页</a>{{ end }}
 </nav>
 {{ end }}
 {{ end }}
