@@ -2,7 +2,7 @@
 title = '曝书——读书人的夏日仪式'
 date = '2026-07-07T08:00:00+08:00'
 draft = false
-categories = ['传统文化']
+categories = ['岁时节令']
 tags = ['曝书', '天贶节', '书文化', '文人雅趣', '夏日民俗']
 url = '/posts/sunning-books-summer-ritual/'
 slug = 'sunning-books-summer-ritual'

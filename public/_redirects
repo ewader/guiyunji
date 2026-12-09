@@ -16,17 +16,23 @@
 /categories/%E8%8A%82%E6%B0%94%E6%B0%91%E4%BF%97    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4    301
 /categories/%E8%8A%82%E6%B0%94%E6%B0%91%E4%BF%97/*    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/:splat    301
 
-# 民俗 → 传统文化
-/categories/民俗    /categories/传统文化    301
-/categories/民俗/*    /categories/传统文化/:splat    301
-/categories/%E6%B0%91%E4%BF%97    /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96    301
-/categories/%E6%B0%91%E4%BF%97/*    /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/:splat    301
+# 民俗 → 岁时节令
+/categories/民俗    /categories/岁时节令    301
+/categories/民俗/*    /categories/岁时节令/:splat    301
+/categories/%E6%B0%91%E4%BF%97    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4    301
+/categories/%E6%B0%91%E4%BF%97/*    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/:splat    301
 
-# 诸子百家 → 传统文化
-/categories/诸子百家    /categories/传统文化    301
-/categories/诸子百家/*    /categories/传统文化/:splat    301
-/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6    /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96    301
-/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6/*    /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/:splat    301
+# 诸子百家 → 历史
+/categories/诸子百家    /categories/历史    301
+/categories/诸子百家/*    /categories/历史/:splat    301
+/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6    /categories/%E5%8E%86%E5%8F%B2    301
+/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6/*    /categories/%E5%8E%86%E5%8F%B2/:splat    301
+
+# 传统文化（2026-12 撤销）：七篇按内容归入岁时节令／器物／历史，旧分类页 301 到总目
+/categories/传统文化    /categories/    301
+/categories/传统文化/*    /categories/    301
+/categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96    /categories/    301
+/categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/*    /categories/    301
 
 # 茶道 → 饮食（茶道、茶文化两篇已归饮食）
 /categories/茶道    /categories/饮食    301

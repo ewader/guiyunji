@@ -1,0 +1,14 @@
+{{- /* 分类卡片（首页「主题」卷与 /categories/ 总目共用）
+       参数：分类 term 页对象 */ -}}
+{{- $p := . -}}
+{{- $name := $p.LinkTitle -}}
+<a class="topic{{ if eq $name "岁时节令" }} is-season{{ end }}" href="{{ $p.RelPermalink }}">
+  <span class="topic-top">
+    <span class="topic-name">{{ $name }}</span>
+    <span class="topic-count">{{ len $p.Pages }} 篇</span>
+  </span>
+  {{ with index site.Data.topics $name }}<span class="topic-desc">{{ . }}</span>{{ end }}
+  <ul class="topic-list">
+    {{ range first 3 $p.Pages.ByDate.Reverse }}<li>{{ .Title }}</li>{{ end }}
+  </ul>
+</a>

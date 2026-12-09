@@ -447,7 +447,7 @@ button{font:inherit;color:inherit}
 .page-current{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff}
 
 /* ── 13. 卷目（分类总览） ──────────────────────────────────────────────── */
-.term-grid{padding:28px 0 8px}
+.term-grid{padding:28px 0 56px}
 .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .cat-block{border:1px solid var(--rule);background:var(--paper-2);padding:22px 20px;
   display:flex;flex-direction:column;gap:8px;transition:.22s var(--ease)}
@@ -498,6 +498,14 @@ button{font:inherit;color:inherit}
 .lexicon-grid .s b.is-ok{color:var(--bamboo)}
 
 .term-note{padding:22px 0 0}
+
+/* 词条分组 */
+.lex-group{margin-top:34px}
+.lex-group-head{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;
+  border-bottom:1px solid var(--rule-strong)}
+.lex-group-name{font-size:17px;font-weight:600;letter-spacing:.16em;color:var(--ink)}
+.lex-group-n{font-family:var(--sans);font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.lex-group .lexicon-grid{padding-top:2px}
 
 /* ── 16. 关于 / 404 ────────────────────────────────────────────────────── */
 .about-wrap{max-width:760px;margin:0 auto;padding:36px var(--gutter) 0}

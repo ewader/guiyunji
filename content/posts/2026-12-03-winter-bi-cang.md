@@ -2,7 +2,7 @@
 title = '天地闭藏的那几日'
 date = '2026-12-03T08:00:00+08:00'
 draft = false
-categories = ['传统文化']
+categories = ['岁时节令']
 tags = ['冬藏', '月令', '黄帝内经', '雪夜']
 image = '/images/posts/winter-bi-cang/cover.jpg'
 images = ['/images/posts/winter-bi-cang/cover.jpg']

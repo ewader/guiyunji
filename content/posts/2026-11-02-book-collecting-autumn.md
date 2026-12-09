@@ -2,7 +2,7 @@
 title = '曝书：霜天晒，去蠹鱼'
 date = '2026-11-02T08:00:00+08:00'
 draft = false
-categories = ['传统文化']
+categories = ['器物']
 tags = ['曝书', '藏书', '典籍', '蠹鱼', '立冬']
 image = '/images/posts/book-collecting-autumn/cover.jpg'
 images = ['/images/posts/book-collecting-autumn/cover.jpg']

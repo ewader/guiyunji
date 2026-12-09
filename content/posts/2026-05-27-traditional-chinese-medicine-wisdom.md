@@ -2,7 +2,7 @@
 title = '中医智慧：千年传承的生命哲学'
 date = '2026-05-27T08:00:00+08:00'
 draft = false
-categories = ['传统文化']
+categories = ['历史']
 tags = ['中医', '中药', '黄帝内经', '阴阳五行', '养生']
 url = '/posts/traditional-chinese-medicine-wisdom/'
 slug = 'traditional-chinese-medicine-wisdom'

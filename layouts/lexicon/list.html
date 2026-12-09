@@ -1,8 +1,17 @@
 {{ define "main" }}
 {{ $items := where (where site.RegularPages "Section" "posts") "Params.lexicon" true }}
-{{ $items = $items.ByDate.Reverse }}
 {{ $hasSources := 0 }}
 {{ range $items }}{{ if .Params.sources }}{{ $hasSources = add $hasSources 1 }}{{ end }}{{ end }}
+
+{{/* 按首分类分组，组内按标题排；分类顺序沿用 categoryOrder */}}
+{{ $groups := dict }}
+{{ range $items }}
+  {{ $c := "其他" }}
+  {{ with .Params.categories }}{{ $c = index . 0 }}{{ end }}
+  {{ $old := index $groups $c }}
+  {{ if not $old }}{{ $old = slice }}{{ end }}
+  {{ $groups = merge $groups (dict $c ($old | append .)) }}
+{{ end }}
 
 <div class="page-head container">
   <nav class="breadcrumb" aria-label="路径">
@@ -25,22 +34,44 @@
 </div>
 
 <div class="container term-note">
-  <p class="lexicon-rule">体例：每条只做陈述与考据，不写个人感受；须标明可核验的参考来源。未标来源者，视为待补。</p>
+  <p class="lexicon-rule">体例：每条只做陈述与考据，不写个人感受；开头一句定义，其后按历史、工艺、类别、文化意义逐节展开；末尾列出可核验的参考来源。与随笔分栏，不混在一起。</p>
 </div>
 
 <div class="container">
-  <ul class="lexicon-grid">
-    {{ range $items }}
-      {{ $cat := "" }}{{ with .Params.categories }}{{ $cat = delimit . " · " }}{{ end }}
-      <li>
-        <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
-        <span class="s">{{ $cat }}　{{ if .Params.sources }}<b class="is-ok">有参考来源</b>{{ else }}<b>缺参考来源</b>{{ end }}</span>
-      </li>
+  {{ $order := site.Params.categoryOrder | default slice }}
+  {{ range $order }}
+    {{ $c := . }}
+    {{ with index $groups $c }}
+      <section class="lex-group">
+        <div class="lex-group-head">
+          <h2 class="lex-group-name">{{ $c }}</h2>
+          <span class="lex-group-n">{{ len . }} 条</span>
+        </div>
+        <ul class="lexicon-grid">
+          {{ range . }}
+            <li>
+              <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
+              <span class="s">{{ range .Params.categories }}{{ . }}　{{ end }}{{ if .Params.sources }}<b class="is-ok">有参考来源</b>{{ else }}<b>缺参考来源</b>{{ end }}</span>
+            </li>
+          {{ end }}
+        </ul>
+      </section>
     {{ end }}
-  </ul>
+  {{ end }}
+
+  {{ with index $groups "其他" }}
+    <section class="lex-group">
+      <div class="lex-group-head"><h2 class="lex-group-name">其他</h2><span class="lex-group-n">{{ len . }} 条</span></div>
+      <ul class="lexicon-grid">
+        {{ range . }}
+          <li><a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
 </div>
 
-<div class="container">
-  <div class="prose about-wrap" style="padding-left:0;padding-right:0">{{ .Content }}</div>
-</div>
+{{ with .Content }}
+  <div class="container"><div class="prose term-note">{{ . }}</div></div>
+{{ end }}
 {{ end }}

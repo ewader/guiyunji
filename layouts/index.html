@@ -56,20 +56,7 @@
 
     <div class="topic-grid">
       {{ range first 8 $order }}
-        {{ $name := . }}
-        {{ with site.GetPage (printf "/categories/%s" $name) }}
-          {{ $pages := .Pages.ByDate.Reverse }}
-          <a class="topic{{ if eq $name "岁时节令" }} is-season{{ end }}" href="{{ .RelPermalink }}">
-            <span class="topic-top">
-              <span class="topic-name">{{ .LinkTitle }}</span>
-              <span class="topic-count">{{ len $pages }} 篇</span>
-            </span>
-            {{ with index site.Data.topics $name }}<span class="topic-desc">{{ . }}</span>{{ end }}
-            <ul class="topic-list">
-              {{ range first 3 $pages }}<li>{{ .Title }}</li>{{ end }}
-            </ul>
-          </a>
-        {{ end }}
+        {{ with site.GetPage (printf "/categories/%s" .) }}{{ partial "topic-card.html" . }}{{ end }}
       {{ end }}
     </div>
   </div>
