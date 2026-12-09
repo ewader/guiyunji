@@ -265,7 +265,7 @@ button{font:inherit;color:inherit}
 
 /* ── 9. 卷五：词条 ─────────────────────────────────────────────────────── */
 .lexicon{border:1px dashed var(--rule-strong);background:var(--paper-2);padding:28px 30px}
-.lexicon-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+.lexicon-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:8px;flex-wrap:wrap}
 .lexicon-title{font-size:20px;font-weight:600;letter-spacing:.18em;color:var(--ink)}
 .lexicon-note{font-family:var(--sans);font-size:12px;letter-spacing:.1em;color:var(--muted)}
 .lexicon-rule{font-size:13px;line-height:1.9;color:var(--muted);margin-bottom:20px;
