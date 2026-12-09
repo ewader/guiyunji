@@ -84,9 +84,45 @@
     return best;
   })();
 
+  /* 上方释义卡：既显示当前节气，也可被悬停／聚焦替换 */
+  var state = { entry: null, cur: null, hover: null };
+
+  function cardHTML(entry, name) {
+    var t = entry.terms[name] ? parse(entry.year, entry.terms[name]) : null;
+    var note = NOTES[name] || {};
+    var written = !!LINKS[name];
+    var isCur = !!(state.cur && state.cur.name === name);
+    var word = isCur ? '' : (t && t.date <= now ? '　·　已过' : '　·　未到');
+
+    return '<div class="solar-now-name">' + name +
+        '<small>' + entry.year + '.' + (t ? t.md + '　' + t.hm : '—') + ' 交节' + word +
+        (t && t.edge ? '<br><b>近午夜交节，日期为当天</b>' : '') + '</small>' +
+      '</div>' +
+      '<p class="solar-now-text">' + (note.text || '') +
+        (note.cite ? '<cite>—— ' + note.cite + '</cite>' : '') + '</p>' +
+      (written
+        ? '<a class="solar-now-link" href="' + LINKS[name] + '">读这一节 →</a>'
+        : '<span class="solar-now-link is-todo">待补</span>');
+  }
+
+  function showCard(name) {
+    if (!nowEl || !state.entry) return;
+    if (name) {
+      nowEl.innerHTML = cardHTML(state.entry, name);
+      nowEl.classList.toggle('is-preview', !(state.cur && state.cur.name === name));
+      return;
+    }
+    nowEl.innerHTML =
+      '<div class="solar-now-name">—<small>该年尚未交节</small></div>' +
+      '<p class="solar-now-text">所选年份的第一个节气尚未到来。</p>';
+    nowEl.classList.remove('is-preview');
+  }
+
   function render(entry) {
     if (!entry) return;
-    var cur = currentTerm(entry);
+    state.entry = entry;
+    state.cur = currentTerm(entry);
+    state.hover = null;
 
     /* 时间轴 */
     track.innerHTML = ORDER.map(function (name) {
@@ -94,7 +130,7 @@
       var t = at ? parse(entry.year, at) : null;
       var written = !!LINKS[name];
       var cls = ['solar-cell'];
-      var isNow = cur && name === cur.name;
+      var isNow = state.cur && name === state.cur.name;
       if (isNow) cls.push('is-now');
       else if (!written) cls.push('is-todo');
       else cls.push('is-past');
@@ -108,29 +144,10 @@
       var title = name + '　' + entry.year + '.' + (t ? t.md + ' ' + t.hm : '') + ' 交节' +
         (t && t.edge ? '（近午夜，日期以当天为准）' : '') +
         (written ? '' : '　尚无文章');
-      return '<div class="' + cls.join(' ') + '" title="' + title + '">' + body + '</div>';
+      return '<div class="' + cls.join(' ') + '" data-term="' + name + '" title="' + title + '">' + body + '</div>';
     }).join('');
 
-    /* 当前节气卡 */
-    if (!nowEl) return;
-    if (cur) {
-      var note = NOTES[cur.name] || {};
-      var written = !!LINKS[cur.name];
-      nowEl.innerHTML =
-        '<div class="solar-now-name">' + cur.name +
-          '<small>' + entry.year + '.' + cur.md + '　' + cur.hm + ' 交节' +
-          (cur.edge ? '<br><b>近午夜交节，日期为当天</b>' : '') + '</small>' +
-        '</div>' +
-        '<p class="solar-now-text">' + (note.text || '') +
-          (note.cite ? '<cite>—— ' + note.cite + '</cite>' : '') + '</p>' +
-        (written
-          ? '<a class="solar-now-link" href="' + LINKS[cur.name] + '">读这一节 →</a>'
-          : '<span class="solar-now-link is-todo">待补</span>');
-    } else {
-      nowEl.innerHTML =
-        '<div class="solar-now-name">—<small>该年尚未交节</small></div>' +
-        '<p class="solar-now-text">所选年份的第一个节气尚未到来。</p>';
-    }
+    showCard(state.cur ? state.cur.name : null);
 
     /* 图例末尾的补注 */
     if (noteEl) {
@@ -142,16 +159,42 @@
     }
   }
 
+  /* 悬停／聚焦某个节气 → 上方卡片换成它；移开 → 回到当前节气 */
+  function preview(target) {
+    if (!target || !target.closest) return;
+    var cell = target.closest('.solar-cell');
+    if (!cell) return;
+    var name = cell.getAttribute('data-term');
+    if (!name || name === state.hover) return;
+    state.hover = name;
+    showCard(name);
+  }
+  function restore() {
+    if (state.hover === null) return;
+    state.hover = null;
+    showCard(state.cur ? state.cur.name : null);
+  }
+
+  track.addEventListener('mouseover', function (e) { preview(e.target); });
+  track.addEventListener('mouseleave', restore);
+  track.addEventListener('focusin', function (e) { preview(e.target); });
+  track.addEventListener('focusout', restore);
+  track.addEventListener('click', function (e) {
+    /* 待补的节气没有链接，点一下也在上方看它的释义 */
+    if (e.target.closest('a')) return;
+    preview(e.target);
+  });
+
   render(yearEntry(activeYear));
 
   /* 跨过交节时刻后自动刷新高亮（页面长开时） */
   var timer = setInterval(function () {
-    var before = track.querySelector('.is-now');
     var entry = yearEntry(activeYear);
     if (!entry) return;
     var cur = currentTerm(entry);
     var name = cur ? cur.name : null;
-    if ((before ? before.querySelector('.n').textContent : null) !== name) {
+    var was = state.cur ? state.cur.name : null;
+    if (name !== was && state.hover === null) {
       render(entry);
       clearInterval(timer);
     }

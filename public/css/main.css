@@ -228,7 +228,10 @@ button{font:inherit;color:inherit}
 .solar-legend .lg-todo{border-style:dashed;background:none}
 .solar-legend .lg-edge{width:5px;height:5px;border:0;border-radius:50%;
   background:var(--bronze);vertical-align:2px}
+.solar-tip{color:var(--muted-2);letter-spacing:.06em}
 .solar-note{margin-left:auto;color:var(--muted-2);letter-spacing:.06em}
+.solar-now.is-preview{border-color:var(--rule-strong);background:var(--paper)}
+.solar-cell.is-todo{cursor:pointer}
 
 /* ── 7. 卷三：主题 ─────────────────────────────────────────────────────── */
 .topic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
