@@ -1,0 +1,25 @@
+{{ define "main" }}
+<div class="page-head container">
+  <nav class="breadcrumb" aria-label="路径">
+    <a href="{{ "/" | relURL }}">首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>体例</span>
+  </nav>
+
+  <div class="page-head-row">
+    <div>
+      <p class="sec-label">编 辑　·　规 矩</p>
+      <h1 class="page-title">{{ .Title }}</h1>
+      <p class="page-desc">{{ .Params.description }}</p>
+    </div>
+    <div class="page-meta">
+      <span>{{ .Lastmod.Format "2006.01" }} 修订</span>
+      <span>规则与理由并列</span>
+    </div>
+  </div>
+</div>
+
+<div class="about-wrap">
+  <div class="prose">{{ .Content }}</div>
+</div>
+{{ end }}

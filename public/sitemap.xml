@@ -25,6 +25,10 @@
     <lastmod>2026-12-11T08:00:00+08:00</lastmod>
   </url>
   <url>
+    <loc>https://www.guiyun.org/tili/</loc>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.guiyun.org/posts/warm-inkstone/</loc>
     <lastmod>2026-12-11T08:00:00+08:00</lastmod>
   </url>
@@ -761,5 +765,8 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/shiling/</loc>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/yinshu/</loc>
   </url>
 </urlset>

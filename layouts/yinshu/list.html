@@ -1,0 +1,78 @@
+{{ define "main" }}
+{{ $idx := partial "sources-index.html" . }}
+{{ $lex := where (where site.RegularPages "Section" "posts") "Params.lexicon" true }}
+
+<div class="page-head container">
+  <nav class="breadcrumb" aria-label="路径">
+    <a href="{{ "/" | relURL }}">首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>引书</span>
+  </nav>
+
+  <div class="page-head-row">
+    <div>
+      <p class="sec-label">书 目　·　出 处</p>
+      <h1 class="page-title">引书总目</h1>
+      <p class="page-desc">{{ .Params.description }}</p>
+    </div>
+    <div class="page-meta">
+      <span>共 {{ $idx.nBooks }} 种</span>
+      <span>按被引篇数排</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="book-stats">
+    <div>
+      <b>{{ $idx.nBooks }}</b>
+      <span>引书种数</span>
+    </div>
+    <div>
+      <b>{{ $idx.nWith }}</b>
+      <span>已列来源篇数</span>
+    </div>
+    <div class="is-warn">
+      <b>{{ $idx.nGap }}</b>
+      <span>来源待补篇数</span>
+    </div>
+    <div>
+      <b>{{ len $lex }}</b>
+      <span>词条（来源齐备）</span>
+    </div>
+  </div>
+
+  {{ if $idx.books }}
+    <div class="book-list">
+      {{ range $i, $b := $idx.books }}
+        <div class="book-row">
+          <span class="bk-no">{{ printf "%02d" (add $i 1) }}</span>
+          <div class="bk-main">
+            <span class="bk-nm">{{ if $b.quoted }}《{{ $b.title }}》{{ else }}{{ $b.title }}{{ end }}</span>
+            {{ with $b.note }}<span class="bk-au">{{ . }}</span>{{ end }}
+            <div class="bk-refs">
+              {{ range $b.pages }}
+                <a href="{{ .url }}">{{ .title }}{{ with .cat }}<i>{{ . }}</i>{{ end }}</a>
+              {{ end }}
+            </div>
+          </div>
+          <span class="bk-ct">{{ $b.n }} 篇</span>
+        </div>
+      {{ end }}
+    </div>
+  {{ else }}
+    <p class="search-empty">还没有任何一篇填写参考来源。</p>
+  {{ end }}
+
+  {{ if gt $idx.nGap 0 }}
+    <div class="gap-box">
+      <h3>另有 {{ $idx.nGap }} 篇正文引了书，文末尚未列来源</h3>
+      <p>这些篇目的正文里出现书名，但 front matter 没有写 <code>sources</code>，因此不进上表。补齐办法是作者回原文核对，把确实引用的书写进 sources；不从前端自动抽取，避免把正文顺带提到的书名也算成出处。</p>
+      <ul>
+        <li>词条 {{ len $lex }} 条已全部列来源，可直接核对。</li>
+        <li>节气文与随笔多数尚未列，随文补写，补一篇上表就多一种。</li>
+      </ul>
+    </div>
+  {{ end }}
+</div>
+{{ end }}

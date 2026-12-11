@@ -63,11 +63,11 @@
         {{ end }}
       </div>
     {{ else }}
-      {{ with $terms }}
-        <div class="article-series">
-          {{ range first 2 . }}<a class="pill" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
-        </div>
-      {{ end }}
+      <div class="article-series">
+        {{ if .Params.lexicon }}<b>词条</b><span>条目式整理 · 须列来源</span>{{ end }}
+        {{ with $terms }}{{ range first 2 . }}<a class="pill" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
+        {{ if .Params.lexicon }}<span class="pill">{{ with .Params.sources }}{{ len . }}{{ else }}0{{ end }} 种来源</span>{{ end }}
+      </div>
     {{ end }}
 
     <h1>{{ .Title }}</h1>
@@ -107,7 +107,7 @@
 
     {{ with .Params.sources }}
       <div class="sources">
-        <div class="sources-h">参 考 来 源</div>
+        <div class="sources-h">本 篇 引 书　{{ len . }} 种</div>
         <ol>
           {{ range . }}<li>{{ . }}</li>{{ end }}
         </ol>
@@ -171,17 +171,55 @@
   </main>
 
   <aside class="side">
+    {{ $catName := "" }}{{ with index $terms 0 }}{{ $catName = .LinkTitle }}{{ end }}
+    <div class="side-card">
+      <div class="widget-h">{{ if .Params.lexicon }}本 条{{ else }}本 篇{{ end }}</div>
+      <dl class="kv-list">
+        {{ if .Params.lexicon }}
+          <div class="kv"><dt>体例</dt><dd>条目</dd></div>
+        {{ end }}
+        {{ with $catName }}<div class="kv"><dt>类</dt><dd>{{ . }}</dd></div>{{ end }}
+        {{ if $term }}<div class="kv"><dt>令</dt><dd>{{ $term }}</dd></div>{{ end }}
+        <div class="kv"><dt>字数</dt><dd>{{ $chars }}</dd></div>
+        <div class="kv"><dt>引书</dt><dd>{{ with .Params.sources }}<b>{{ len . }}</b> 种{{ else }}—{{ end }}</dd></div>
+        <div class="kv"><dt>来源</dt><dd>{{ if .Params.sources }}已列{{ else }}<b>待补</b>{{ end }}</dd></div>
+      </dl>
+    </div>
+
     {{ if .TableOfContents }}
-      <div>
+      <div class="side-card">
         <div class="widget-h">本 文 目 录</div>
         <div class="toc-list">{{ .TableOfContents }}</div>
       </div>
     {{ end }}
 
-    <div>
-      <div class="widget-h">{{ if $term }}同 在 此 时 令{{ else }}相 关 文 章{{ end }}</div>
+    <div class="side-card">
+      <div class="widget-h">{{ if $term }}同 在 此 时 令{{ else if .Params.lexicon }}同 类 词 条{{ else }}相 关 文 章{{ end }}</div>
       <ul class="side-related">
-        {{ if $term }}
+        {{ if and .Params.lexicon (not $term) }}
+          {{ $pool := slice }}
+          {{ with index (.GetTerms "categories") 0 }}
+            {{ $catTerm := . }}
+            {{ range $catTerm.Pages }}
+              {{ $lp := . }}
+              {{ if and $lp.Params.lexicon (ne $lp.RelPermalink $.RelPermalink) }}
+                {{ $pool = $pool | append $lp }}
+              {{ end }}
+            {{ end }}
+          {{ end }}
+          {{ if eq (len $pool) 0 }}
+            {{ range where site.RegularPages "Params.lexicon" true }}
+              {{ $lp := . }}
+              {{ if ne $lp.RelPermalink $.RelPermalink }}{{ $pool = $pool | append $lp }}{{ end }}
+            {{ end }}
+          {{ end }}
+          {{ range first 4 $pool }}
+            <li>
+              <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
+              <span class="m">{{ with .Params.categories }}{{ index . 0 }} · {{ end }}{{ .Date.Format "01.02" }}</span>
+            </li>
+          {{ end }}
+        {{ else if $term }}
           {{ $pool := slice }}
           {{ with site.GetPage "/categories/岁时节令" }}
             {{ range .Pages.ByDate.Reverse }}

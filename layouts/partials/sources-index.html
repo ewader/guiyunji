@@ -1,0 +1,51 @@
+{{- /*
+  sources-index.html — 汇总全站 front matter 的 sources，生成「引书总目」数据
+  返回 dict：
+    books  [{title, note, pages:[{title,url,cat}], n}]  按引用篇数降序
+    nBooks 种数
+    nWith  已列来源篇数
+    nGap   正文引了《》却没列来源的篇数
+  只读 sources 字段，不猜正文引了什么——引书总目须可核验。
+*/ -}}
+{{- $reg := dict -}}
+{{- $nWith := 0 -}}
+{{- $nGap := 0 -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+  {{- $p := . -}}
+  {{- $cat := "" -}}
+  {{- with .Params.categories }}{{ $cat = index . 0 }}{{ end -}}
+  {{- if .Params.sources -}}
+    {{- $nWith = add $nWith 1 -}}
+    {{- range .Params.sources -}}
+      {{- $s := . -}}
+      {{- $match := findRE `《[^》]+》` $s 1 -}}
+      {{- $title := $s -}}
+      {{- $note := "" -}}
+      {{- $quoted := false -}}
+      {{- if $match -}}
+        {{- $raw := index $match 0 -}}
+        {{- $title = replaceRE `[《》]` "" $raw -}}
+        {{- $quoted = true -}}
+        {{- $note = replace $s $raw "" -}}
+      {{- end -}}
+      {{- $note = replaceRE `^[\s·，、　]+` "" $note -}}
+      {{- $note = replaceRE `[\s·，、　]+$` "" $note -}}
+      {{- $note = $note | truncate 46 -}}
+      {{- $item := index $reg $title -}}
+      {{- $pages := slice -}}
+      {{- if $item -}}{{- $pages = $item.pages -}}{{- end -}}
+      {{- $urls := slice -}}
+      {{- range $pages }}{{ $urls = $urls | append .url }}{{ end -}}
+      {{- if not (in $urls $p.RelPermalink) -}}
+        {{- $pages = $pages | append (dict "title" $p.Title "url" $p.RelPermalink "cat" $cat) -}}
+      {{- end -}}
+      {{- $reg = merge $reg (dict $title (dict "title" $title "note" $note "quoted" $quoted "pages" $pages "n" (len $pages))) -}}
+    {{- end -}}
+  {{- else if findRE `《[^》]+》` .Plain 1 -}}
+    {{- $nGap = add $nGap 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- $books := slice -}}
+{{- range $k, $v := $reg }}{{ $books = $books | append $v }}{{ end -}}
+{{- $books = sort $books "n" "desc" -}}
+{{- return (dict "books" $books "nBooks" (len $books) "nWith" $nWith "nGap" $nGap) -}}
