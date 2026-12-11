@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
   initHeaderScroll();
   initMobileMenu();
   initThemeToggle();
+  initSearchShortcut();
   initSmoothScroll();
   initBackToTop();
   initTocHighlight();
@@ -116,6 +117,24 @@ function initThemeToggle() {
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
   }
+}
+
+/* ── 全站「/」聚焦搜索框（搜索页有自己的处理） ── */
+function initSearchShortcut() {
+  var form = document.querySelector('.search');
+  var input = form && form.querySelector('input[type="search"]');
+  if (!input) return;
+  if (window.location.pathname.indexOf('/search/') === 0) return;
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var el = document.activeElement;
+    var tag = el ? el.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) return;
+    if (window.getComputedStyle(form).display === 'none') return;
+    e.preventDefault();
+    input.focus();
+  });
 }
 
 /* ── 站内锚点平滑滚动 ── */

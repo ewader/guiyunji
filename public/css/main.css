@@ -7,22 +7,22 @@
 /* ── 0. 自托管字体（不再依赖 Google Fonts） ─────────────────────────────── */
 @font-face{
   font-family:"Noto Serif SC";font-style:normal;font-weight:400;font-display:swap;
-  src:url("../fonts/noto-serif-sc-400.woff2?v=20261211b") format("woff2");
+  src:url("../fonts/noto-serif-sc-400.woff2?v=20261211c") format("woff2");
 }
 @font-face{
   font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
-  src:url("../fonts/noto-serif-sc-600.woff2?v=20261211b") format("woff2");
+  src:url("../fonts/noto-serif-sc-600.woff2?v=20261211c") format("woff2");
 }
 @font-face{
   font-family:"LXGW WenKai";font-style:normal;font-weight:400;font-display:swap;
-  src:url("../fonts/lxgw-wenkai-400.woff2?v=20261211b") format("woff2");
+  src:url("../fonts/lxgw-wenkai-400.woff2?v=20261211c") format("woff2");
 }
 
 /* ── 1. 设计令牌 ───────────────────────────────────────────────────────── */
 :root{
   --paper:#f5f0e5; --paper-2:#f7f1e4; --paper-3:#efe8da; --paper-4:#e8e1d2;
   --ink:#191815; --ink-body:#2e2b24; --ink-soft:#5a5447;
-  --muted:#6f6858; --muted-2:#a29a88;
+  --muted:#6f6858; --muted-2:#746c5c;
   --rule:#ded5c2; --rule-2:#e2dac9; --rule-strong:#d5cbb8;
   --cinnabar:#a63328; --cinnabar-deep:#7c231c; --cinnabar-soft:#c1685a;
   --bamboo:#6f8065; --bronze:#9a7b4f; --dai:#2e4048;
@@ -45,7 +45,7 @@
 [data-theme="night"]{
   --paper:#1a1917; --paper-2:#211f1c; --paper-3:#28261f; --paper-4:#302d25;
   --ink:#ece6d8; --ink-body:#d6cfc0; --ink-soft:#a8a091;
-  --muted:#8b8371; --muted-2:#6f6858;
+  --muted:#8b8371; --muted-2:#8b8371;
   --rule:#35322a; --rule-2:#2e2b24; --rule-strong:#454137;
   --cinnabar:#c9594c; --cinnabar-deep:#e07a6c; --cinnabar-soft:#a8503f;
   --bamboo:#8a9c7e; --bronze:#b39363; --dai:#5b7480;
@@ -211,7 +211,7 @@ button{font:inherit;color:inherit}
 .solar-cell .d{font-family:var(--sans);font-size:10px;letter-spacing:.02em;
   color:var(--muted-2);display:block;margin-top:3px;line-height:1.4}
 .solar-cell .t{font-family:var(--sans);font-size:9px;letter-spacing:0;
-  color:var(--muted-2);display:block;margin-top:1px;opacity:.85;line-height:1.4}
+  color:var(--muted-2);display:block;margin-top:1px;line-height:1.4}
 .solar-cell:hover{border-color:var(--cinnabar);background:var(--paper)}
 
 /* 已写：实底、墨色字、下缘一道竹青线——一眼看得出「这一节有文章」 */
@@ -225,8 +225,8 @@ button{font:inherit;color:inherit}
 /* 待补：虚线、字更淡、日期用朱砂浅色——明确「还没有」 */
 .solar-cell.is-todo{border-style:dashed;border-color:var(--rule-strong);background:none;opacity:1}
 .solar-cell.is-todo .n{color:var(--muted-2);font-weight:400}
-.solar-cell.is-todo .d{color:var(--cinnabar-soft)}
-.solar-cell.is-todo .t{color:var(--muted-2);opacity:.7}
+.solar-cell.is-todo .d{color:var(--cinnabar-deep)}
+.solar-cell.is-todo .t{color:var(--muted-2)}
 
 .solar-cell.is-now{border-color:var(--cinnabar);background:var(--cinnabar);opacity:1;border-style:solid}
 .solar-cell.is-now .n{color:#fff;font-weight:600}
@@ -630,6 +630,7 @@ button{font:inherit;color:inherit}
   .topic-grid,.cat-grid{grid-template-columns:repeat(2,1fr)}
   .posts{grid-template-columns:repeat(2,1fr)}
   .article{grid-template-columns:1fr;gap:0}
+  .article-main{margin-inline:auto}
   .side{position:static;margin-top:44px;padding-top:28px;border-top:1px solid var(--rule)}
   .solar-track{grid-template-columns:repeat(12,1fr)}
   .foot-in{grid-template-columns:1fr 1fr}
