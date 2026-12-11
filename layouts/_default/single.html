@@ -91,6 +91,20 @@
       {{ .Content }}
     </div>
 
+    {{/* 阅读量 · 点赞：数据由 /api/metrics 异步拉取，脚本没跑起来就整块不显示 */}}
+    <div class="article-metrics" id="articleMetrics" data-path="{{ .RelPermalink }}">
+      <span class="metric">
+        <span class="metric-num" data-views>—</span><span class="metric-unit">阅</span>
+      </span>
+      <span class="metric-sep" aria-hidden="true">·</span>
+      <button class="like-btn" type="button" data-like aria-pressed="false" aria-label="为这篇文章点一赞">
+        <svg class="like-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 20.1 4.9 13a4.6 4.6 0 0 1 0-6.5 4.6 4.6 0 0 1 6.5 0l.6.6.6-.6a4.6 4.6 0 0 1 6.5 0 4.6 4.6 0 0 1 0 6.5Z"/>
+        </svg>
+        <span class="like-num" data-likes>—</span>
+      </button>
+    </div>
+
     {{ with .Params.sources }}
       <div class="sources">
         <div class="sources-h">参 考 来 源</div>

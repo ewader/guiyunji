@@ -371,6 +371,33 @@ button{font:inherit;color:inherit}
   transition:.2s}
 .tag:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
 
+/* 阅读量 · 点赞：数字由 /api/metrics 异步填，未拿到数据前整块隐藏，避免出现空「—」 */
+.article-metrics{display:none;align-items:center;gap:14px;margin:34px 0 0;
+  padding-top:20px;border-top:1px solid var(--rule);
+  font-family:var(--sans);font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.article-metrics.is-ready{display:flex}
+.metric{display:inline-flex;align-items:baseline;gap:5px}
+.metric-num{font-family:var(--serif);font-size:15px;letter-spacing:.02em;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums}
+.metric-unit{color:var(--muted)}
+.metric-sep{color:var(--rule-strong)}
+.like-btn{display:inline-flex;align-items:center;gap:6px;background:none;
+  border:1px solid transparent;padding:5px 10px 5px 8px;border-radius:var(--radius);
+  cursor:pointer;color:var(--muted);font-family:var(--sans);font-size:12px;
+  letter-spacing:.14em;transition:.2s var(--ease)}
+.like-btn:hover{border-color:var(--rule-strong);color:var(--cinnabar)}
+.like-btn:disabled{cursor:default}
+.like-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linejoin:round;transition:.2s var(--ease)}
+.like-num{font-family:var(--serif);font-size:15px;letter-spacing:.02em;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums}
+.like-btn.is-liked{color:var(--cinnabar);border-color:var(--cinnabar-soft)}
+.like-btn.is-liked .like-icon{fill:var(--cinnabar);stroke:var(--cinnabar)}
+.like-btn.is-liked .like-num{color:var(--cinnabar)}
+.article-metrics.is-popping .like-icon{animation:like-pop .45s var(--ease)}
+@keyframes like-pop{0%{transform:scale(1)}35%{transform:scale(1.35)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.article-metrics.is-popping .like-icon{animation:none}}
+
 .side{position:sticky;top:calc(var(--head-h) + 24px);display:flex;flex-direction:column;gap:32px}
 .widget-h{font-family:var(--sans);font-size:11px;letter-spacing:.24em;color:var(--muted);
   padding-bottom:11px;border-bottom:1px solid var(--rule);margin-bottom:14px}
