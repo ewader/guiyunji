@@ -5,3 +5,7 @@
 # 站内检索索引：内容每天更新，缓存一小时足以，避免每次进搜索页都整份重拉
 /search-index.json
   Cache-Control: public, max-age=3600
+
+# 自托管字体带版本号，可长缓存；换字体时同步改 ?v=
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

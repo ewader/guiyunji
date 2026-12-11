@@ -22,6 +22,7 @@
         {{ $active := or (eq $currentURL $u) (and (ne $u "/") (hasPrefix $currentURL $u)) }}
         <a href="{{ $u | relURL }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Name }}</a>
       {{ end }}
+      <a class="nav-search" href="{{ "/search/" | relURL }}">搜索</a>
     </nav>
 
     <div class="head-actions">

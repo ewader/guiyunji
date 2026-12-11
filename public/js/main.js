@@ -11,15 +11,37 @@ document.addEventListener('DOMContentLoaded', function () {
   initTocHighlight();
 });
 
-/* ── 页头滚动阴影 ── */
+/* ── 页头滚动阴影与收起 ── */
 function initHeaderScroll() {
   var header = document.getElementById('siteHead');
   if (!header) return;
+  var nav = document.getElementById('siteNav');
+  var lastY = window.scrollY;
+  var ticking = false;
+
   function update() {
-    header.classList.toggle('is-scrolled', window.scrollY > 8);
+    var y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 8);
+    var menuOpen = nav && nav.classList.contains('is-open');
+    var focused = header.contains(document.activeElement);
+    if (menuOpen || focused || y < 120) {
+      header.classList.remove('is-hidden');
+    } else if (y > lastY + 4) {
+      header.classList.add('is-hidden');
+    } else if (y < lastY - 4) {
+      header.classList.remove('is-hidden');
+    }
+    lastY = y;
+    ticking = false;
   }
+
   update();
-  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }, { passive: true });
 }
 
 /* ── 移动端菜单 ── */
@@ -58,7 +80,7 @@ function initMobileMenu() {
   });
 
   window.addEventListener('resize', function () {
-    if (window.innerWidth > 860 && nav.classList.contains('is-open')) setOpen(false);
+    if (window.innerWidth > 960 && nav.classList.contains('is-open')) setOpen(false);
   });
 }
 
