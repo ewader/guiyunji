@@ -7,15 +7,15 @@
 /* ── 0. 自托管字体（不再依赖 Google Fonts） ─────────────────────────────── */
 @font-face{
   font-family:"Noto Serif SC";font-style:normal;font-weight:400;font-display:swap;
-  src:url("../fonts/noto-serif-sc-400.woff2?v=20261211c") format("woff2");
+  src:url("../fonts/noto-serif-sc-400.woff2?v=20261212a") format("woff2");
 }
 @font-face{
   font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
-  src:url("../fonts/noto-serif-sc-600.woff2?v=20261211c") format("woff2");
+  src:url("../fonts/noto-serif-sc-600.woff2?v=20261212a") format("woff2");
 }
 @font-face{
   font-family:"LXGW WenKai";font-style:normal;font-weight:400;font-display:swap;
-  src:url("../fonts/lxgw-wenkai-400.woff2?v=20261211c") format("woff2");
+  src:url("../fonts/lxgw-wenkai-400.woff2?v=20261212a") format("woff2");
 }
 
 /* ── 1. 设计令牌 ───────────────────────────────────────────────────────── */
@@ -672,6 +672,7 @@ button{font:inherit;color:inherit}
   .hero-grid > div{order:1}
   .hero-fig{order:2}
   .hero-title{font-size:26px;line-height:1.55}
+  .seal,.foot-tag{font-family:"Kaiti SC","KaiTi","STKaiti",var(--serif)}
   .sec{padding:34px 0}
   .sec-title{font-size:22px}
   .solar-now{grid-template-columns:1fr;gap:14px;padding:18px 20px}

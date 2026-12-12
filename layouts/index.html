@@ -11,13 +11,15 @@
 {{ $leadMin := math.Ceil (div (float $leadChars) 500.0) }}
 {{ if lt $leadMin 1 }}{{ $leadMin = 1 }}{{ end }}
 {{ $leadImg := $lead.Params.image | default (.Site.Params.heroImage | default "images/theme/hero-ink.jpg") }}
+{{ $leadSmall := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" $leadImg) }}
+{{ $leadHasSmall := and (hasSuffix $leadImg ".jpg") (os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $leadSmall))) }}
 
 <section class="hero">
   <div class="wrap">
     <div class="hero-grid">
       <figure class="hero-fig">
         <a href="{{ $lead.RelPermalink }}">
-          <img src="{{ $leadImg | relURL }}" alt="{{ $lead.Title }}" width="735" height="490" loading="eager" fetchpriority="high">
+          <img src="{{ $leadImg | relURL }}"{{ if $leadHasSmall }} srcset="{{ $leadSmall | relURL }} 700w, {{ $leadImg | relURL }} 1400w" sizes="(max-width:720px) calc(100vw - 40px), (max-width:1120px) min(720px, 100vw - 64px), 640px"{{ end }} alt="{{ $lead.Title }}" width="735" height="490" loading="eager" fetchpriority="high">
         </a>
         <span class="seal" aria-hidden="true">云</span>
       </figure>
@@ -78,9 +80,11 @@
       {{ range first 6 $essays }}
         {{ $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
         {{ $img := .Params.image | default ((index (slice "images/theme/thumb-plum.jpg" "images/theme/thumb-guqin.jpg" "images/theme/thumb-porcelain.jpg") (mod (len .Title) 3))) }}
+{{ $imgSmall := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" $img) }}
+{{ $imgHasSmall := and (hasSuffix $img ".jpg") (os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $imgSmall))) }}
         <a class="post" href="{{ .RelPermalink }}">
           <div class="post-fig">
-            <img src="{{ $img | relURL }}" alt="" loading="lazy" width="360" height="240">
+            <img src="{{ $img | relURL }}"{{ if $imgHasSmall }} srcset="{{ $imgSmall | relURL }} 700w, {{ $img | relURL }} 1400w" sizes="(max-width:720px) calc(100vw - 40px), (max-width:1120px) 45vw, 280px"{{ end }} alt="" loading="lazy" width="360" height="240">
           </div>
           <div class="post-meta">
             {{ with $cat }}<span class="post-cat">{{ . }}</span>{{ end }}

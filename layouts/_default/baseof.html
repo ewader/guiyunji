@@ -84,10 +84,10 @@
   {{ with .Site.Params.googleSiteVerification }}<meta name="google-site-verification" content="{{ . }}">{{ end }}
   {{ with .Site.Params.baiduSiteVerification }}<meta name="baidu-site-verification" content="{{ . }}">{{ end }}
 
-  <link rel="preload" href="{{ "fonts/noto-serif-sc-400.woff2" | relURL }}?v=20261211c" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ "fonts/noto-serif-sc-600.woff2" | relURL }}?v=20261212a" as="font" type="font/woff2" crossorigin>
 
   {{/* main.css 改动后把下面这串版本号改掉，否则老访客吃缓存还是旧样式 */}}
-  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261211c">
+  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261212a">
 
   {{ with .OutputFormats.Get "RSS" }}
     <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">

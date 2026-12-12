@@ -24,6 +24,7 @@ cd public && python3 -m http.server 8099   # 本地看效果
 - 文章：`content/posts/YYYY-MM-DD-<english-slug>.md`，`date` 固定 `T08:00:00+08:00`
 - front matter 必带 `image`（单数，模板读这个）与 `images`（社交分享），都指向 `/images/posts/<slug>/cover.jpg`
 - 封面：3:2，1400×934，JPG；站内风格是绢本设色／工笔小品，主体偏一侧、大片留白
+- 每篇封面另存一张 `cover-700.jpg`（700px 宽，q82），页面用 `srcset` 按屏幕选小图；没有这张也能上线，只是手机仍下原图
 - 出图与裁切脚本在 `~/bin/ai-illustration.py`、`~/bin/cover-crop.py`，用法见技能 `guiyun-daily-article`
 
 ## 目录

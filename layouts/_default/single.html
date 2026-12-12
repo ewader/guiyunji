@@ -81,8 +81,10 @@
     </div>
 
     {{ with .Params.image }}
+{{ $coverSmall := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" .) }}
+{{ $coverHasSmall := and (hasSuffix . ".jpg") (os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $coverSmall))) }}
       <figure class="article-cover">
-        <img src="{{ . | relURL }}" alt="{{ $.Title }}" loading="eager" fetchpriority="high" decoding="async">
+        <img src="{{ . | relURL }}"{{ if $coverHasSmall }} srcset="{{ $coverSmall | relURL }} 700w, {{ . | relURL }} 1400w" sizes="(max-width:720px) calc(100vw - 40px), 640px"{{ end }} alt="{{ $.Title }}" loading="eager" fetchpriority="high" decoding="async">
         {{ with $.Params.imageCaption }}<figcaption>{{ . }}</figcaption>{{ end }}
       </figure>
     {{ end }}
