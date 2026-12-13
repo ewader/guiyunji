@@ -84,25 +84,67 @@
     return best;
   })();
 
-  /* 上方释义卡：既显示当前节气，也可被悬停／聚焦替换 */
+  /* 上方「时令笺」：既显示当前节气，也可被悬停／聚焦替换 */
   var state = { entry: null, cur: null, hover: null };
+
+  var SEASON = ['春', '夏', '秋', '冬'];
+  var SEASON_IDX = ['孟', '仲', '季'];
+  var MONTH = ['正月', '二月', '三月', '四月', '五月', '六月',
+    '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  var HOU_LABEL = ['初候', '二候', '三候'];
+
+  function termMeta(name) {
+    var i = ORDER.indexOf(name);
+    if (i < 0) return null;
+    return {
+      i: i,
+      season: SEASON_IDX[Math.floor((i % 6) / 2)] + SEASON[Math.floor(i / 6)],
+      month: MONTH[Math.floor(i / 2)] + (i % 2 === 0 ? '节' : '中'),
+      deg: (315 + i * 15) % 360
+    };
+  }
 
   function cardHTML(entry, name) {
     var t = entry.terms[name] ? parse(entry.year, entry.terms[name]) : null;
     var note = NOTES[name] || {};
     var written = !!LINKS[name];
     var isCur = !!(state.cur && state.cur.name === name);
-    var word = isCur ? '' : (t && t.date <= now ? '　·　已过' : '　·　未到');
+    var meta = termMeta(name) || { i: 0, season: '', month: '', deg: 0 };
+    var when = '';
+    if (t) {
+      when = '<b>' + entry.year + '.' + t.md + ' ' + t.hm + ' 交节</b>' +
+        (isCur ? '当下之节' : (t.date <= now ? '已过' : '未到')) +
+        (t.edge ? '　·　近午夜交节' : '');
+    }
 
-    return '<div class="solar-now-name">' + name +
-        '<small>' + entry.year + '.' + (t ? t.md + '　' + t.hm : '—') + ' 交节' + word +
-        (t && t.edge ? '<br><b>近午夜交节，日期为当天</b>' : '') + '</small>' +
+    var hou = '';
+    if (note.hou && note.hou.length === 3) {
+      hou = '<div class="sc-hou">' + note.hou.map(function (h, k) {
+        return '<div><span>' + HOU_LABEL[k] + '</span><b>' + h + '</b></div>';
+      }).join('') + '</div>';
+    }
+
+    return '<span class="wm" aria-hidden="true">' + SEASON[Math.floor(meta.i / 6)] + '</span>' +
+      '<div class="sc-top">' +
+        '<span class="sec-tag">时令笺</span>' +
+        '<span class="sc-season">' + meta.season + ' · ' + meta.month + '</span>' +
+        '<span class="sc-idx">第 ' + (meta.i + 1) + ' 节 / 24</span>' +
       '</div>' +
-      '<p class="solar-now-text">' + (note.text || '') +
-        (note.cite ? '<cite>—— ' + note.cite + '</cite>' : '') + '</p>' +
-      (written
-        ? '<a class="solar-now-link" href="' + LINKS[name] + '">读这一节 →</a>'
-        : '<span class="solar-now-link is-todo">待补</span>');
+      '<div class="sc-main">' +
+        '<div class="sc-name">' + name + '<small>太阳黄经 ' + meta.deg + '°</small></div>' +
+        (when ? '<div class="sc-at">' + when + '</div>' : '') +
+      '</div>' +
+      hou +
+      (note.text
+        ? '<p class="sc-note">' + note.text +
+          (note.cite ? '<cite>—— ' + note.cite + '</cite>' : '') + '</p>'
+        : '') +
+      '<div class="sc-foot">' +
+        (written
+          ? '<a class="sc-link" href="' + LINKS[name] + '">读这一节 →</a>'
+          : '<span class="sc-link is-todo">这一节的文章还没写</span>') +
+        '<span class="sc-hint">悬停时间轴可换看</span>' +
+      '</div>';
   }
 
   function showCard(name) {
@@ -113,8 +155,8 @@
       return;
     }
     nowEl.innerHTML =
-      '<div class="solar-now-name">—<small>该年尚未交节</small></div>' +
-      '<p class="solar-now-text">所选年份的第一个节气尚未到来。</p>';
+      '<div class="sc-top"><span class="sec-tag">时令笺</span><span class="sc-season">二十四节气</span></div>' +
+      '<div class="sc-main"><div class="sc-name">—<small>该年尚未交节</small></div></div>';
     nowEl.classList.remove('is-preview');
   }
 

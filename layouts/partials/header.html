@@ -1,18 +1,17 @@
 <header class="site-head" id="siteHead">
   <div class="head-in">
     <a class="brand" href="{{ "/" | relURL }}" aria-label="{{ .Site.Title }} 首页">
-      <img src="{{ "images/logo-mark.png" | relURL }}" alt="" width="40" height="32">
-      <span>
+      <span class="brand-seal" aria-hidden="true">归</span>
+      <span class="brand-txt">
         <span class="brand-name">{{ .Site.Title }}</span>
-        <span class="brand-sub">GUIYUN&nbsp;COLLECTION</span>
+        <span class="brand-sub">Guiyun · Oriental Aesthetics</span>
       </span>
     </a>
 
     <form class="search" action="{{ "/search/" | relURL }}" method="get" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input type="search" name="q" placeholder="搜文章、节气、器物……" aria-label="站内搜索"
+      <input type="search" name="q" placeholder="搜文章、节气、器物" aria-label="站内搜索"
              autocomplete="off" spellcheck="false">
-      <kbd>/</kbd>
     </form>
 
     <nav class="nav" id="siteNav" aria-label="主导航">

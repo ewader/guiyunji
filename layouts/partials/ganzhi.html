@@ -1,0 +1,5 @@
+{{- /* 干支纪年：给首屏题头、页脚落款用。返回如「丙午」 */ -}}
+{{- $stems := slice "甲" "乙" "丙" "丁" "戊" "己" "庚" "辛" "壬" "癸" -}}
+{{- $branches := slice "子" "丑" "寅" "卯" "辰" "巳" "午" "未" "申" "酉" "戌" "亥" -}}
+{{- $y := now.Year -}}
+{{- return printf "%s%s" (index $stems (mod (sub $y 4) 10)) (index $branches (mod (sub $y 4) 12)) -}}

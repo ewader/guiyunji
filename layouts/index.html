@@ -2,113 +2,123 @@
 {{ $posts := where site.RegularPages "Section" "posts" }}
 {{ $essays := where $posts "Params.lexicon" "ne" true }}
 {{ $lexicon := where $posts "Params.lexicon" true }}
+{{ $gz := partial "ganzhi.html" . }}
 
-{{/* ── 卷一：最新一篇（主视觉） ────────────────────────────────────── */}}
+{{/* ── 卷一：首屏 · 左文右笺 ────────────────────────────────────────── */}}
 {{ $lead := index $essays 0 }}
 {{ if not $lead }}{{ $lead = index $posts 0 }}{{ end }}
-{{ $leadCat := "" }}{{ with $lead.Params.categories }}{{ $leadCat = index . 0 }}{{ end }}
-{{ $leadChars := div (len $lead.Plain) 3 }}
-{{ $leadMin := math.Ceil (div (float $leadChars) 500.0) }}
-{{ if lt $leadMin 1 }}{{ $leadMin = 1 }}{{ end }}
-{{ $leadImg := $lead.Params.image | default (.Site.Params.heroImage | default "images/theme/hero-ink.jpg") }}
-{{ $leadSmall := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" $leadImg) }}
-{{ $leadHasSmall := and (hasSuffix $leadImg ".jpg") (os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $leadSmall))) }}
 
 <section class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <figure class="hero-fig">
-        <a href="{{ $lead.RelPermalink }}">
-          <img src="{{ $leadImg | relURL }}"{{ if $leadHasSmall }} srcset="{{ $leadSmall | relURL }} 700w, {{ $leadImg | relURL }} 1400w" sizes="(max-width:720px) calc(100vw - 40px), (max-width:1120px) min(720px, 100vw - 64px), 640px"{{ end }} alt="{{ $lead.Title }}" width="735" height="490" loading="eager" fetchpriority="high">
-        </a>
-        <span class="seal" aria-hidden="true">云</span>
-      </figure>
-      <div>
-        <div class="hero-kicker">
-          <span class="kicker-tag">最新一篇</span>
-          <span class="kicker-date">{{ $lead.Date.Format "2006.01.02" }}{{ with $leadCat }}　·　{{ . }}{{ end }}</span>
-        </div>
-        <h1 class="hero-title"><a href="{{ $lead.RelPermalink }}">{{ $lead.Title }}</a></h1>
-        <p class="hero-lead">{{ $lead.Summary | plainify | truncate 120 }}</p>
-        <p class="hero-meta">文　{{ .Site.Params.author | default .Site.Title }}　·　阅读约 {{ $leadMin }} 分钟　·　{{ $leadChars }} 字</p>
+  <div class="wrap hero-in">
+    <div class="hero-left">
+      <div class="hero-col" aria-hidden="true">
+        <span class="hero-vertical">万物静观皆自得</span>
+        <span class="hero-seal">岁时记</span>
+      </div>
+      <div class="hero-copy">
+        <p class="hero-kicker">{{ $gz }}年 · 时令风物志</p>
+        <h1 class="hero-h1">云归何处，<br><em>自在东西。</em></h1>
+        <p class="hero-lead">{{ .Site.Params.tagline | default "一纸松烟，半帘山色。辑录二十四节气之流转，与琴棋书画、窑火织绣里的中国。" }}</p>
         <div class="hero-actions">
           <a class="hero-cta" href="{{ $lead.RelPermalink }}">展卷阅读</a>
-          <a class="hero-cta ghost" href="{{ "/posts/" | relURL }}">全部文章</a>
+          <a class="hero-cta ghost" href="{{ "/shiling/" | relURL }}">观四时色谱</a>
         </div>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="solar-card" id="solarNow">
+        <div class="sc-top"><span class="sec-tag">时令笺</span><span class="sc-season">二十四节气</span></div>
+        <div class="sc-main"><div class="sc-name">时令<small>正在按交节时刻推算当前节气</small></div></div>
       </div>
     </div>
   </div>
 </section>
 
-{{/* ── 卷二：时令 ──────────────────────────────────────────────────── */}}
-{{ partial "solar-section.html" (dict "head" true "more" true "page" .) }}
+{{/* ── 卷二：雅集风物志（最新六篇） ──────────────────────────────────── */}}
+<section class="sec" id="latest">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-eyebrow"><span class="sec-tag">卷一</span><span>案头清供 · Archives</span></p>
+        <h2 class="sec-title">雅集风物志</h2>
+      </div>
+      <div class="cat-tabs">
+        <a class="cat-tab is-on" href="{{ "/posts/" | relURL }}">全部卷帙</a>
+        {{ $order := .Site.Params.categoryOrder | default slice }}
+        {{ range first 5 $order }}
+          {{ with site.GetPage (printf "/categories/%s" .) }}
+            {{ if gt (len .Pages) 0 }}<a class="cat-tab" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+          {{ end }}
+        {{ end }}
+      </div>
+    </div>
 
-{{/* ── 卷三：主题 ──────────────────────────────────────────────────── */}}
-{{ $order := .Site.Params.categoryOrder | default slice }}
+    <div class="posts">
+      {{ range first 6 $essays }}
+        {{ $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+        {{ $chars := div (len .Plain) 3 }}
+        {{ $min := math.Ceil (div (float $chars) 500.0) }}
+        {{ if lt $min 1 }}{{ $min = 1 }}{{ end }}
+        {{ $img := .Params.image | default ((index (slice "images/theme/thumb-plum.jpg" "images/theme/thumb-guqin.jpg" "images/theme/thumb-porcelain.jpg") (mod (len .Title) 3))) }}
+        {{ $imgSmall := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" $img) }}
+        {{ $imgHasSmall := and (hasSuffix $img ".jpg") (os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $imgSmall))) }}
+        <a class="post" href="{{ .RelPermalink }}">
+          <div class="post-fig">
+            <img src="{{ $img | relURL }}"{{ if $imgHasSmall }} srcset="{{ $imgSmall | relURL }} 700w, {{ $img | relURL }} 1400w" sizes="(max-width:720px) calc(100vw - 40px), (max-width:1120px) 45vw, 360px"{{ end }} alt="" loading="lazy" width="360" height="240">
+          </div>
+          <div class="post-body">
+            <div class="post-meta">
+              {{ with $cat }}<span class="post-cat">{{ . }}</span>{{ end }}
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+            </div>
+            <h3 class="post-title">{{ .Title }}</h3>
+            <p class="post-excerpt">{{ .Summary | plainify | truncate 66 }}</p>
+            <div class="post-foot">
+              <span>阅读约 {{ $min }} 分钟</span>
+              <span class="more">展卷细读 →</span>
+            </div>
+          </div>
+        </a>
+      {{ end }}
+    </div>
+  </div>
+</section>
+
+{{/* ── 卷三：二十四节气时间轴 ────────────────────────────────────────── */}}
+{{ partial "solar-section.html" (dict "head" true "more" true "now" false "page" .) }}
+
+{{/* ── 卷四：主题 ────────────────────────────────────────────────────── */}}
+{{ $catOrder := .Site.Params.categoryOrder | default slice }}
 <section class="sec" id="topics">
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-label">卷 三　·　主 题</p>
-        <h2 class="sec-title">主题</h2>
+        <p class="sec-eyebrow"><span class="sec-tag">卷三</span><span>九卷分类 · Topics</span></p>
+        <h2 class="sec-title">按卷寻访</h2>
       </div>
-      <span class="sec-en">Topics</span>
-      <a class="sec-more" href="{{ "/categories/" | relURL }}">按主题浏览 →</a>
+      <a class="sec-more" href="{{ "/categories/" | relURL }}">分类总览 →</a>
     </div>
 
     <div class="topic-grid">
-      {{ range first 8 $order }}
+      {{ range first 8 $catOrder }}
         {{ with site.GetPage (printf "/categories/%s" .) }}{{ partial "topic-card.html" . }}{{ end }}
       {{ end }}
     </div>
   </div>
 </section>
 
-{{/* ── 卷四：随笔 ──────────────────────────────────────────────────── */}}
-<section class="sec" id="latest">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="sec-label">卷 四　·　随 笔</p>
-        <h2 class="sec-title">随笔</h2>
-      </div>
-      <span class="sec-en">Essays</span>
-      <a class="sec-more" href="{{ "/posts/" | relURL }}">全部 {{ len $essays }} 篇 →</a>
-    </div>
-
-    <div class="posts">
-      {{ range first 6 $essays }}
-        {{ $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
-        {{ $img := .Params.image | default ((index (slice "images/theme/thumb-plum.jpg" "images/theme/thumb-guqin.jpg" "images/theme/thumb-porcelain.jpg") (mod (len .Title) 3))) }}
-{{ $imgSmall := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" $img) }}
-{{ $imgHasSmall := and (hasSuffix $img ".jpg") (os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $imgSmall))) }}
-        <a class="post" href="{{ .RelPermalink }}">
-          <div class="post-fig">
-            <img src="{{ $img | relURL }}"{{ if $imgHasSmall }} srcset="{{ $imgSmall | relURL }} 700w, {{ $img | relURL }} 1400w" sizes="(max-width:720px) calc(100vw - 40px), (max-width:1120px) 45vw, 280px"{{ end }} alt="" loading="lazy" width="360" height="240">
-          </div>
-          <div class="post-meta">
-            {{ with $cat }}<span class="post-cat">{{ . }}</span>{{ end }}
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-          </div>
-          <h3 class="post-title">{{ .Title }}</h3>
-          <p class="post-excerpt">{{ .Summary | plainify | truncate 68 }}</p>
-        </a>
-      {{ end }}
-    </div>
-  </div>
-</section>
-
-{{/* ── 卷五：词条 ──────────────────────────────────────────────────── */}}
+{{/* ── 卷五：词条 ────────────────────────────────────────────────────── */}}
 {{ with $lexicon }}
 <section class="sec" id="lexicon">
   <div class="wrap">
     <div class="lexicon">
       <div class="lexicon-head">
         <div>
-          <p class="sec-label">卷 五　·　词 条</p>
-          <h2 class="lexicon-title">词条</h2>
+          <p class="sec-eyebrow"><span class="sec-tag">卷五</span><span>一物一条 · Lexicon</span></p>
+          <h2 class="lexicon-title">器物词条</h2>
         </div>
-        <span class="lexicon-note">知识整理 · 与随笔分栏</span>
+        <span class="lexicon-note">条目式整理 · 与随笔分栏</span>
         <a class="sec-more" href="{{ "/lexicon/" | relURL }}">全部 {{ len . }} 条 →</a>
       </div>
       <p class="lexicon-rule">这一栏是条目式的知识整理，不写个人感受。体例要求：每条须标明参考来源，可核验。首页不推词条，仅在此处陈列。</p>

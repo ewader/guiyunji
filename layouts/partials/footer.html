@@ -1,4 +1,5 @@
-{{- /* 页脚：四栏 + 移动端底栏。分类链接按 categoryOrder 取，取不到就跳过（不写死） */ -}}
+{{- /* 页脚：四栏（牌记 / 风物卷帙 / 书房雅事 / 竖排题记）+ 移动端底栏。
+       分类链接按 categoryOrder 取，取不到就跳过（不写死）。 */ -}}
 {{- $order := site.Params.categoryOrder | default slice -}}
 {{- $topics := slice -}}
 {{- range $order -}}
@@ -6,50 +7,56 @@
     {{- if lt (len $topics) 4 -}}{{- $topics = $topics | append . -}}{{- end -}}
   {{- end -}}
 {{- end -}}
+{{- $gz := partial "ganzhi.html" . -}}
 
 <footer class="site-foot">
   <div class="foot-in">
     <div>
-      <div class="foot-brand">{{ .Site.Title }}</div>
-      <p class="foot-tag">{{ .Site.Params.subtitle | default "云归何处　自在东西" }}<br>一纸松烟，半帘山色。</p>
+      <div class="foot-brand-row">
+        <span class="foot-seal">归云集</span>
+        <span class="foot-brand">东方风物志</span>
+      </div>
+      <p class="foot-tag">{{ .Site.Params.subtitle | default "云归何处　自在东西" }}<br>{{ .Site.Params.tagline | default "以宣纸为底，以松烟为墨。" }}</p>
     </div>
 
     <div>
-      <div class="foot-h">主 题</div>
+      <div class="foot-h">风 物 卷 帙</div>
       <ul class="foot-links">
+        <li><a href="{{ "/shiling/" | relURL }}">二十四节气</a></li>
         {{ range $topics }}
           <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
         {{ end }}
-      </ul>
-    </div>
-
-    <div>
-      <div class="foot-h">时 令</div>
-      <ul class="foot-links">
-        <li><a href="{{ "/shiling/" | relURL }}">二十四节气</a></li>
-        {{ with site.GetPage "/categories/岁时节令" }}<li><a href="{{ .RelPermalink }}">岁时节令</a></li>{{ end }}
-        {{ with site.GetPage "/categories/草木虫鱼" }}<li><a href="{{ .RelPermalink }}">草木虫鱼</a></li>{{ end }}
         <li><a href="{{ "/lexicon/" | relURL }}">词条</a></li>
+        <li><a href="{{ "/categories/" | relURL }}">分类卷目</a></li>
       </ul>
     </div>
 
     <div>
-      <div class="foot-h">其 他</div>
+      <div class="foot-h">书 房 雅 事</div>
       <ul class="foot-links">
+        <li><a href="{{ "/posts/" | relURL }}">全部文章</a></li>
         <li><a href="{{ "/yinshu/" | relURL }}">引书总目</a></li>
         <li><a href="{{ "/renpu/" | relURL }}">人谱</a></li>
         <li><a href="{{ "/tili/" | relURL }}">体例</a></li>
         <li><a href="{{ "/about/" | relURL }}">关于本集</a></li>
-        <li><a href="{{ "/posts/" | relURL }}">全部文章</a></li>
-        <li><a href="{{ "/categories/" | relURL }}">分类卷目</a></li>
         <li><a href="{{ "index.xml" | relURL }}">RSS 订阅</a></li>
       </ul>
+    </div>
+
+    <div>
+      <div class="foot-motto">
+        <div class="foot-motto-txt">山中何所有　岭上多白云</div>
+        <div class="foot-motto-seal">
+          <span class="foot-seal">清欢</span>
+          <span class="foot-motto-year">{{ $gz }}冬</span>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="foot-bottom">
-    <span>以宣纸为底　以松烟为墨</span>
-    <span>&copy; {{ now.Year }} {{ .Site.Title }}</span>
+    <span>&copy; {{ now.Year }} {{ .Site.Title }}　·　以宣纸为底，以松烟为墨</span>
+    <span>素履以往　致敬中国传统文化</span>
   </div>
 </footer>
 
