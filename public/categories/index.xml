@@ -15,58 +15,58 @@
 			<atom:link href="https://www.guiyun.org/categories/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>建筑</title>
-				<link>https://www.guiyun.org/categories/%E5%BB%BA%E7%AD%91/</link>
+				<link>https://www.guiyun.org/categories/jianzhu/</link>
 				<pubDate>Sun, 13 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E5%BB%BA%E7%AD%91/</guid>
+				<guid>https://www.guiyun.org/categories/jianzhu/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>草木虫鱼</title>
-				<link>https://www.guiyun.org/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/</link>
+				<link>https://www.guiyun.org/categories/caomu-chongyu/</link>
 				<pubDate>Sat, 12 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/</guid>
+				<guid>https://www.guiyun.org/categories/caomu-chongyu/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>器物</title>
-				<link>https://www.guiyun.org/categories/%E5%99%A8%E7%89%A9/</link>
+				<link>https://www.guiyun.org/categories/qiwu/</link>
 				<pubDate>Fri, 11 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E5%99%A8%E7%89%A9/</guid>
+				<guid>https://www.guiyun.org/categories/qiwu/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>历史</title>
-				<link>https://www.guiyun.org/categories/%E5%8E%86%E5%8F%B2/</link>
+				<link>https://www.guiyun.org/categories/lishi/</link>
 				<pubDate>Thu, 10 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E5%8E%86%E5%8F%B2/</guid>
+				<guid>https://www.guiyun.org/categories/lishi/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>工艺</title>
-				<link>https://www.guiyun.org/categories/%E5%B7%A5%E8%89%BA/</link>
+				<link>https://www.guiyun.org/categories/gongyi/</link>
 				<pubDate>Wed, 09 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E5%B7%A5%E8%89%BA/</guid>
+				<guid>https://www.guiyun.org/categories/gongyi/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>饮食</title>
-				<link>https://www.guiyun.org/categories/%E9%A5%AE%E9%A3%9F/</link>
+				<link>https://www.guiyun.org/categories/yinshi/</link>
 				<pubDate>Tue, 08 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E9%A5%AE%E9%A3%9F/</guid>
+				<guid>https://www.guiyun.org/categories/yinshi/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>岁时节令</title>
-				<link>https://www.guiyun.org/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/</link>
+				<link>https://www.guiyun.org/categories/suishi-jieling/</link>
 				<pubDate>Mon, 07 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/</guid>
+				<guid>https://www.guiyun.org/categories/suishi-jieling/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>艺术</title>
-				<link>https://www.guiyun.org/categories/%E8%89%BA%E6%9C%AF/</link>
+				<link>https://www.guiyun.org/categories/yishu/</link>
 				<pubDate>Sun, 06 Dec 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/categories/%E8%89%BA%E6%9C%AF/</guid>
+				<guid>https://www.guiyun.org/categories/yishu/</guid>
 				<description></description>
 			</item>
 	</channel>

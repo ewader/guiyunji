@@ -1,59 +1,92 @@
-# 分类体系调整（2026-10）：旧分类页 301 到新归属，避免外链与搜索快照 404
+# 分类 URL 拼音化（2026-12-13）：/categories/汉字/ → /categories/pinyin/
 #
-# 重要：Cloudflare Pages 的 _redirects 是按「请求的百分号编码路径」匹配的，
-# 中文原样写不生效（实测：只写中文时 /categories/民俗/ 仍 404）。
-# 因此每条规则同时写中文与编码两种形式，分页用 /* 通配。
+# Cloudflare Pages 的 _redirects 按「请求的百分号编码路径」匹配，中文原样写不生效，
+# 所以每条规则同时写中文与编码两种形式，分页用 /* 通配。
 
-# 传统节日 → 岁时节令
-/categories/传统节日    /categories/岁时节令    301
-/categories/传统节日/*    /categories/岁时节令/:splat    301
-/categories/%E4%BC%A0%E7%BB%9F%E8%8A%82%E6%97%A5    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4    301
-/categories/%E4%BC%A0%E7%BB%9F%E8%8A%82%E6%97%A5/*    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/:splat    301
+# 现行八卷：旧汉字 URL → 新拼音 URL
+/categories/岁时节令    /categories/suishi-jieling    301
+/categories/岁时节令/*    /categories/suishi-jieling/:splat    301
+/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4    /categories/suishi-jieling    301
+/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/*    /categories/suishi-jieling/:splat    301
 
-# 节气民俗 → 岁时节令
-/categories/节气民俗    /categories/岁时节令    301
-/categories/节气民俗/*    /categories/岁时节令/:splat    301
-/categories/%E8%8A%82%E6%B0%94%E6%B0%91%E4%BF%97    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4    301
-/categories/%E8%8A%82%E6%B0%94%E6%B0%91%E4%BF%97/*    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/:splat    301
+/categories/草木虫鱼    /categories/caomu-chongyu    301
+/categories/草木虫鱼/*    /categories/caomu-chongyu/:splat    301
+/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC    /categories/caomu-chongyu    301
+/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/*    /categories/caomu-chongyu/:splat    301
 
-# 民俗 → 岁时节令
-/categories/民俗    /categories/岁时节令    301
-/categories/民俗/*    /categories/岁时节令/:splat    301
-/categories/%E6%B0%91%E4%BF%97    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4    301
-/categories/%E6%B0%91%E4%BF%97/*    /categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/:splat    301
+/categories/饮食    /categories/yinshi    301
+/categories/饮食/*    /categories/yinshi/:splat    301
+/categories/%E9%A5%AE%E9%A3%9F    /categories/yinshi    301
+/categories/%E9%A5%AE%E9%A3%9F/*    /categories/yinshi/:splat    301
 
-# 诸子百家 → 历史
-/categories/诸子百家    /categories/历史    301
-/categories/诸子百家/*    /categories/历史/:splat    301
-/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6    /categories/%E5%8E%86%E5%8F%B2    301
-/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6/*    /categories/%E5%8E%86%E5%8F%B2/:splat    301
+/categories/器物    /categories/qiwu    301
+/categories/器物/*    /categories/qiwu/:splat    301
+/categories/%E5%99%A8%E7%89%A9    /categories/qiwu    301
+/categories/%E5%99%A8%E7%89%A9/*    /categories/qiwu/:splat    301
+
+/categories/艺术    /categories/yishu    301
+/categories/艺术/*    /categories/yishu/:splat    301
+/categories/%E8%89%BA%E6%9C%AF    /categories/yishu    301
+/categories/%E8%89%BA%E6%9C%AF/*    /categories/yishu/:splat    301
+
+/categories/工艺    /categories/gongyi    301
+/categories/工艺/*    /categories/gongyi/:splat    301
+/categories/%E5%B7%A5%E8%89%BA    /categories/gongyi    301
+/categories/%E5%B7%A5%E8%89%BA/*    /categories/gongyi/:splat    301
+
+/categories/建筑    /categories/jianzhu    301
+/categories/建筑/*    /categories/jianzhu/:splat    301
+/categories/%E5%BB%BA%E7%AD%91    /categories/jianzhu    301
+/categories/%E5%BB%BA%E7%AD%91/*    /categories/jianzhu/:splat    301
+
+/categories/历史    /categories/lishi    301
+/categories/历史/*    /categories/lishi/:splat    301
+/categories/%E5%8E%86%E5%8F%B2    /categories/lishi    301
+/categories/%E5%8E%86%E5%8F%B2/*    /categories/lishi/:splat    301
+
+# 历史上已撤销的分类：直接 301 到现行卷（避免二次跳转）
+/categories/传统节日    /categories/suishi-jieling    301
+/categories/传统节日/*    /categories/suishi-jieling/:splat    301
+/categories/%E4%BC%A0%E7%BB%9F%E8%8A%82%E6%97%A5    /categories/suishi-jieling    301
+/categories/%E4%BC%A0%E7%BB%9F%E8%8A%82%E6%97%A5/*    /categories/suishi-jieling/:splat    301
+
+/categories/节气民俗    /categories/suishi-jieling    301
+/categories/节气民俗/*    /categories/suishi-jieling/:splat    301
+/categories/%E8%8A%82%E6%B0%94%E6%B0%91%E4%BF%97    /categories/suishi-jieling    301
+/categories/%E8%8A%82%E6%B0%94%E6%B0%91%E4%BF%97/*    /categories/suishi-jieling/:splat    301
+
+/categories/民俗    /categories/suishi-jieling    301
+/categories/民俗/*    /categories/suishi-jieling/:splat    301
+/categories/%E6%B0%91%E4%BF%97    /categories/suishi-jieling    301
+/categories/%E6%B0%91%E4%BF%97/*    /categories/suishi-jieling/:splat    301
+
+/categories/诸子百家    /categories/lishi    301
+/categories/诸子百家/*    /categories/lishi/:splat    301
+/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6    /categories/lishi    301
+/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6/*    /categories/lishi/:splat    301
+
+/categories/茶道    /categories/yinshi    301
+/categories/茶道/*    /categories/yinshi/:splat    301
+/categories/%E8%8C%B6%E9%81%93    /categories/yinshi    301
+/categories/%E8%8C%B6%E9%81%93/*    /categories/yinshi/:splat    301
+
+/categories/汉服    /categories/qiwu    301
+/categories/汉服/*    /categories/qiwu/:splat    301
+/categories/%E6%B1%89%E6%9C%8D    /categories/qiwu    301
+/categories/%E6%B1%89%E6%9C%8D/*    /categories/qiwu/:splat    301
+
+/categories/诗词    /categories/yishu    301
+/categories/诗词/*    /categories/yishu/:splat    301
+/categories/%E8%AF%97%E8%AF%8D    /categories/yishu    301
+/categories/%E8%AF%97%E8%AF%8D/*    /categories/yishu/:splat    301
+
+/categories/书画    /categories/yishu    301
+/categories/书画/*    /categories/yishu/:splat    301
+/categories/%E4%B9%A6%E7%94%BB    /categories/yishu    301
+/categories/%E4%B9%A6%E7%94%BB/*    /categories/yishu/:splat    301
 
 # 传统文化（2026-12 撤销）：七篇按内容归入岁时节令／器物／历史，旧分类页 301 到总目
 /categories/传统文化    /categories/    301
 /categories/传统文化/*    /categories/    301
 /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96    /categories/    301
 /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/*    /categories/    301
-
-# 茶道 → 饮食（茶道、茶文化两篇已归饮食）
-/categories/茶道    /categories/饮食    301
-/categories/茶道/*    /categories/饮食/:splat    301
-/categories/%E8%8C%B6%E9%81%93    /categories/%E9%A5%AE%E9%A3%9F    301
-/categories/%E8%8C%B6%E9%81%93/*    /categories/%E9%A5%AE%E9%A3%9F/:splat    301
-
-# 汉服 → 器物
-/categories/汉服    /categories/器物    301
-/categories/汉服/*    /categories/器物/:splat    301
-/categories/%E6%B1%89%E6%9C%8D    /categories/%E5%99%A8%E7%89%A9    301
-/categories/%E6%B1%89%E6%9C%8D/*    /categories/%E5%99%A8%E7%89%A9/:splat    301
-
-# 诗词 → 艺术
-/categories/诗词    /categories/艺术    301
-/categories/诗词/*    /categories/艺术/:splat    301
-/categories/%E8%AF%97%E8%AF%8D    /categories/%E8%89%BA%E6%9C%AF    301
-/categories/%E8%AF%97%E8%AF%8D/*    /categories/%E8%89%BA%E6%9C%AF/:splat    301
-
-# 书画 → 艺术
-/categories/书画    /categories/艺术    301
-/categories/书画/*    /categories/艺术/:splat    301
-/categories/%E4%B9%A6%E7%94%BB    /categories/%E8%89%BA%E6%9C%AF    301
-/categories/%E4%B9%A6%E7%94%BB/*    /categories/%E8%89%BA%E6%9C%AF/:splat    301
