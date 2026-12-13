@@ -2,6 +2,15 @@
 {{ $idx := partial "sources-index.html" . }}
 {{ $lex := where (where site.RegularPages "Section" "posts") "Params.lexicon" true }}
 
+{{/* 按卷归拢，组内按被引篇数降序；同名书跨卷时在各卷下各列一次 */}}
+{{ $byCat := dict }}
+{{ range $idx.rows }}
+  {{ $c := .cat }}
+  {{ $old := index $byCat $c }}
+  {{ if not $old }}{{ $old = slice }}{{ end }}
+  {{ $byCat = merge $byCat (dict $c ($old | append .)) }}
+{{ end }}
+
 <div class="page-head container">
   <nav class="breadcrumb" aria-label="路径">
     <a href="{{ "/" | relURL }}">首页</a>
@@ -17,7 +26,7 @@
     </div>
     <div class="page-meta">
       <span>共 {{ $idx.nBooks }} 种</span>
-      <span>按被引篇数排</span>
+      <span>按卷分列</span>
     </div>
   </div>
 </div>
@@ -42,24 +51,65 @@
     </div>
   </div>
 
-  {{ if $idx.books }}
-    <div class="book-list">
-      {{ range $i, $b := $idx.books }}
-        <div class="book-row">
-          <span class="bk-no">{{ printf "%02d" (add $i 1) }}</span>
-          <div class="bk-main">
-            <span class="bk-nm">{{ if $b.quoted }}《{{ $b.title }}》{{ else }}{{ $b.title }}{{ end }}</span>
-            {{ with $b.note }}<span class="bk-au">{{ . }}</span>{{ end }}
-            <div class="bk-refs">
-              {{ range $b.pages }}
-                <a href="{{ .url }}">{{ .title }}{{ with .cat }}<i>{{ . }}</i>{{ end }}</a>
-              {{ end }}
-            </div>
+  <p class="bk-hint">按卷分列，点卷名展开，组内按被引篇数排。同一部书若跨卷被引，在各卷下各列一次。</p>
+
+  {{ if $idx.rows }}
+    {{ range site.Params.categoryOrder | default slice }}
+      {{ $c := . }}
+      {{ with index $byCat $c }}
+        {{ $sum := 0 }}{{ range . }}{{ $sum = add $sum .n }}{{ end }}
+        <details class="bk-group">
+          <summary class="bk-group-head">
+            <span class="bk-group-mark" aria-hidden="true"></span>
+            <span class="bk-group-name">{{ $c }}</span>
+            <span class="bk-group-n">{{ len . }} 种 · {{ $sum }} 篇</span>
+          </summary>
+          <div class="book-list">
+            {{ range $i, $b := sort . "n" "desc" }}
+              <div class="book-row">
+                <span class="bk-no">{{ printf "%02d" (add $i 1) }}</span>
+                <div class="bk-main">
+                  <span class="bk-nm">{{ if $b.quoted }}《{{ $b.title }}》{{ else }}{{ $b.title }}{{ end }}</span>
+                  {{ with $b.note }}<span class="bk-au">{{ . }}</span>{{ end }}
+                  <div class="bk-refs">
+                    {{ range $b.pages }}
+                      <a href="{{ .url }}">{{ .title }}</a>
+                    {{ end }}
+                  </div>
+                </div>
+                <span class="bk-ct">{{ $b.n }} 篇</span>
+              </div>
+            {{ end }}
           </div>
-          <span class="bk-ct">{{ $b.n }} 篇</span>
-        </div>
+        </details>
       {{ end }}
-    </div>
+    {{ end }}
+
+    {{ with index $byCat "其他" }}
+      {{ $sum := 0 }}{{ range . }}{{ $sum = add $sum .n }}{{ end }}
+      <details class="bk-group">
+        <summary class="bk-group-head">
+          <span class="bk-group-mark" aria-hidden="true"></span>
+          <span class="bk-group-name">其他</span>
+          <span class="bk-group-n">{{ len . }} 种 · {{ $sum }} 篇</span>
+        </summary>
+        <div class="book-list">
+          {{ range $i, $b := sort . "n" "desc" }}
+            <div class="book-row">
+              <span class="bk-no">{{ printf "%02d" (add $i 1) }}</span>
+              <div class="bk-main">
+                <span class="bk-nm">{{ if $b.quoted }}《{{ $b.title }}》{{ else }}{{ $b.title }}{{ end }}</span>
+                {{ with $b.note }}<span class="bk-au">{{ . }}</span>{{ end }}
+                <div class="bk-refs">
+                  {{ range $b.pages }}<a href="{{ .url }}">{{ .title }}</a>{{ end }}
+                </div>
+              </div>
+              <span class="bk-ct">{{ $b.n }} 篇</span>
+            </div>
+          {{ end }}
+        </div>
+      </details>
+    {{ end }}
   {{ else }}
     <p class="search-empty">还没有任何一篇填写参考来源。</p>
   {{ end }}

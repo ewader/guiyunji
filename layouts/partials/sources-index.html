@@ -1,18 +1,19 @@
 {{- /*
   sources-index.html — 汇总全站 front matter 的 sources，生成「引书总目」数据
   返回 dict：
-    books  [{title, note, pages:[{title,url,cat}], n}]  按引用篇数降序
-    nBooks 种数
+    rows   [{cat, title, note, quoted, pages:[{title,url,cat}], n}]  按「卷」分开记，同名书跨卷分列
+    nBooks 去重后的种数
     nWith  已列来源篇数
     nGap   正文引了《》却没列来源的篇数
   只读 sources 字段，不猜正文引了什么——引书总目须可核验。
 */ -}}
 {{- $reg := dict -}}
+{{- $uniq := dict -}}
 {{- $nWith := 0 -}}
 {{- $nGap := 0 -}}
 {{- range where site.RegularPages "Section" "posts" -}}
   {{- $p := . -}}
-  {{- $cat := "" -}}
+  {{- $cat := "其他" -}}
   {{- with .Params.categories }}{{ $cat = index . 0 }}{{ end -}}
   {{- if .Params.sources -}}
     {{- $nWith = add $nWith 1 -}}
@@ -31,7 +32,8 @@
       {{- $note = replaceRE `^[\s·，、　]+` "" $note -}}
       {{- $note = replaceRE `[\s·，、　]+$` "" $note -}}
       {{- $note = $note | truncate 46 -}}
-      {{- $item := index $reg $title -}}
+      {{- $key := printf "%s|%s" $cat $title -}}
+      {{- $item := index $reg $key -}}
       {{- $pages := slice -}}
       {{- if $item -}}{{- $pages = $item.pages -}}{{- end -}}
       {{- $urls := slice -}}
@@ -39,13 +41,13 @@
       {{- if not (in $urls $p.RelPermalink) -}}
         {{- $pages = $pages | append (dict "title" $p.Title "url" $p.RelPermalink "cat" $cat) -}}
       {{- end -}}
-      {{- $reg = merge $reg (dict $title (dict "title" $title "note" $note "quoted" $quoted "pages" $pages "n" (len $pages))) -}}
+      {{- $reg = merge $reg (dict $key (dict "cat" $cat "title" $title "note" $note "quoted" $quoted "pages" $pages "n" (len $pages))) -}}
+      {{- if not (index $uniq $title) -}}{{- $uniq = merge $uniq (dict $title true) -}}{{- end -}}
     {{- end -}}
   {{- else if findRE `《[^》]+》` .Plain 1 -}}
     {{- $nGap = add $nGap 1 -}}
   {{- end -}}
 {{- end -}}
-{{- $books := slice -}}
-{{- range $k, $v := $reg }}{{ $books = $books | append $v }}{{ end -}}
-{{- $books = sort $books "n" "desc" -}}
-{{- return (dict "books" $books "nBooks" (len $books) "nWith" $nWith "nGap" $nGap) -}}
+{{- $rows := slice -}}
+{{- range $k, $v := $reg }}{{ $rows = $rows | append $v }}{{ end -}}
+{{- return (dict "rows" $rows "nBooks" (len $uniq) "nWith" $nWith "nGap" $nGap) -}}
