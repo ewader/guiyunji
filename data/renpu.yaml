@@ -6,7 +6,7 @@ eras:
       - name: '孔子'
         alias: '仲尼'
         identity: '春秋思想家，儒家创始者'
-        quote: '孔子听说，只讲了九个字："成事不说，遂事不谏，既往不咎。"'
+        quote: '孔子听说，只讲了九个字：「成事不说，遂事不谏，既往不咎。」'
         posts:
           - 'tan-hua-gong-old-quilt'
           - 'dongxue-winter-school'
@@ -134,7 +134,7 @@ eras:
       - name: '杜牧'
         alias: '牧之 · 樊川居士'
         identity: '唐代诗人'
-        quote: '杜牧曾写道："天阶夜色凉如水，卧看牵牛织女星。"'
+        quote: '杜牧曾写道：「天阶夜色凉如水，卧看牵牛织女星。」'
         posts:
           - 'ginkgo-gold'
           - 'hongyan-wild-goose'
@@ -231,7 +231,7 @@ eras:
       - name: '李清照'
         alias: '易安'
         identity: '宋代词人'
-        quote: '李清照"兴尽晚回舟，误入藕花深处"，则写出了少女的烂漫与荷塘的幽深。'
+        quote: '李清照「兴尽晚回舟，误入藕花深处」，则写出了少女的烂漫与荷塘的幽深。'
         posts:
           - 'hongyan-wild-goose'
           - 'book-collecting-autumn'
@@ -257,7 +257,7 @@ eras:
       - name: '张岱'
         alias: '宗子 · 陶庵'
         identity: '明末清初文学家'
-        quote: '明末张岱在《西湖七月半》里写道："西湖七月半，一无可看，止可看看七月半之人。"'
+        quote: '明末张岱在《西湖七月半》里写道：「西湖七月半，一无可看，止可看看七月半之人。」'
         posts:
           - 'snow-landscape-painting'
           - 'shuoshu-winter-night'
@@ -266,7 +266,7 @@ eras:
       - name: '徐渭'
         alias: '文长 · 青藤老人'
         identity: '明代书画家、文学家'
-        quote: '徐渭一生潦倒，却将画中葡萄视为"笔底明珠"。'
+        quote: '徐渭一生潦倒，却将画中葡萄视为「笔底明珠」。'
         posts:
           - 'chinese-grape-culture'
           - 'chinese-painting-poetic-expression'
