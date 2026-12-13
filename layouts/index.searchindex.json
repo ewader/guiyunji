@@ -1,21 +1,58 @@
 {{- /*
   站内检索索引 → /search-index.json
-  只收 posts 下已刊文章（buildFuture=false 时未来文章本就不入构建）。
-  正文取 Plain（已去标签），压掉换行与连续空白，前端按下标截取上下文。
+  收：posts 下已刊文章（含词条）；人谱、引书总目、时令三个索引页。
+  后三者由模板与 data 生成，.Plain 里没有内容，这里按数据拼一段检索文本补上，
+  否则搜「苏轼」「茶经」找不到人谱与引书。
 */ -}}
-{{- $pages := where site.RegularPages "Section" "posts" -}}
-[
-{{- range $i, $p := $pages }}
-{{- if $i }},{{ end }}
-{{- $cat := "" -}}
-{{- with $p.Params.categories }}{{ $cat = index . 0 }}{{ end -}}
-{{- dict
-      "title" $p.Title
-      "url" $p.RelPermalink
-      "date" ($p.Date.Format "2006.01.02")
-      "cat" $cat
-      "tags" ($p.Params.tags | default slice)
-      "text" ($p.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace)
-    | jsonify -}}
-{{- end }}
-]
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $entries := slice -}}
+{{- range $posts -}}
+  {{- $cat := "" -}}
+  {{- with .Params.categories }}{{ $cat = index . 0 }}{{ end -}}
+  {{- $entries = $entries | append (dict
+        "title" .Title
+        "url" .RelPermalink
+        "date" (.Date.Format "2006.01.02")
+        "cat" $cat
+        "tags" (.Params.tags | default slice)
+        "text" (.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace)) -}}
+{{- end -}}
+
+{{/* 引书总目：把各篇 sources 汇总成一段，搜书名能落到总目 */}}
+{{- $sources := slice -}}
+{{- range $posts -}}
+  {{- range .Params.sources -}}{{ $sources = $sources | append . }}{{- end -}}
+{{- end -}}
+{{- $sources = uniq $sources -}}
+
+{{/* 人谱：姓名、字号、身份、朝代与引文 */}}
+{{- $people := slice -}}
+{{- range site.Data.renpu.eras -}}
+  {{- $era := .name -}}
+  {{- range .people -}}
+    {{- $people = $people | append (printf "%s %s %s %s %s" .name (.alias | default "") (.identity | default "") (.quote | default "") $era) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $solar := slice
+  "立春" "雨水" "惊蛰" "春分" "清明" "谷雨"
+  "立夏" "小满" "芒种" "夏至" "小暑" "大暑"
+  "立秋" "处暑" "白露" "秋分" "寒露" "霜降"
+  "立冬" "小雪" "大雪" "冬至" "小寒" "大寒" -}}
+
+{{- with site.GetPage "/renpu" -}}
+  {{- $entries = $entries | append (dict "title" .Title "url" .RelPermalink "date" ""
+        "cat" "索引" "tags" (slice "人谱" "人物" "索引")
+        "text" (printf "%s %s" (.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) (delimit $people "　"))) -}}
+{{- end -}}
+{{- with site.GetPage "/yinshu" -}}
+  {{- $entries = $entries | append (dict "title" .Title "url" .RelPermalink "date" ""
+        "cat" "索引" "tags" (slice "引书" "来源" "索引")
+        "text" (printf "%s %s" (.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) (delimit $sources "　"))) -}}
+{{- end -}}
+{{- with site.GetPage "/shiling" -}}
+  {{- $entries = $entries | append (dict "title" .Title "url" .RelPermalink "date" ""
+        "cat" "索引" "tags" (slice "节气" "时令" "索引")
+        "text" (printf "%s 交节时刻 当前节气 二十四节气 %s" (.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) (delimit $solar "　"))) -}}
+{{- end -}}
+{{- $entries | jsonify -}}

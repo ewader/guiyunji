@@ -127,7 +127,9 @@
       a.href = d.url;
       a.innerHTML =
         '<div class="archive-index">' +
-        '<time datetime="' + esc(d.dateISO) + '">' + esc(d.date) + '</time>' +
+        (d.date
+          ? '<time datetime="' + esc(d.dateISO) + '">' + esc(d.date) + '</time>'
+          : '') +
         (d.cat
           ? '<span class="dot" aria-hidden="true">·</span><span>' + esc(d.cat) + '</span>'
           : '') +

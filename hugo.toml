@@ -45,13 +45,17 @@ path = "page"
     url = "/yinshu/"
     weight = 4
   [[menu.main]]
+    name = "人谱"
+    url = "/renpu/"
+    weight = 5
+  [[menu.main]]
     name = "主题"
     url = "/categories/"
-    weight = 5
+    weight = 6
   [[menu.main]]
     name = "关于"
     url = "/about/"
-    weight = 6
+    weight = 7
 
 # 参数配置
 [params]

@@ -8,6 +8,14 @@
    中文 webfont 子集永远追不上新文章里的生僻字，缺字就回退，粗细不一。
    正文与标题改用系统宋体，楷体用系统楷体；零下载，覆盖全。 */
 
+/* 印记用楷体（LXGW WenKai Lite 子集，SIL OFL 1.1）：只覆盖印章、题记、
+   卷目名这类固定文案，71 字、15KB。开放文本仍走系统楷体，不押字体。 */
+@font-face{
+  font-family:"GuiyunKai";
+  src:url("/fonts/guiyun-kai.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
 /* ── 1. 设计令牌 ───────────────────────────────────────────────────────── */
 :root{
   --paper:#f5f0e5; --paper-2:#f7f1e4; --paper-3:#efe8da; --paper-4:#e8e1d2;
@@ -15,10 +23,11 @@
   --muted:#6f6858; --muted-2:#746c5c;
   --rule:#ded5c2; --rule-2:#e2dac9; --rule-strong:#d5cbb8;
   --cinnabar:#a63328; --cinnabar-deep:#7c231c; --cinnabar-soft:#c1685a;
-  --bamboo:#6f8065; --bronze:#9a7b4f; --dai:#2e4048;
+  --bamboo:#5d7053; --bronze:#806639; --dai:#2e4048; --seal:#a63328; --seal-hi:#8f3229;
 
   --serif:"Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
   --kai:"LXGW WenKai","Kaiti SC","KaiTi","STKaiti",serif;
+  --kai-deco:"GuiyunKai",var(--kai);
   --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
 
   --content:1200px; --gutter:48px; --radius:2px;
@@ -37,7 +46,7 @@
   --ink:#ece6d8; --ink-body:#d6cfc0; --ink-soft:#a8a091;
   --muted:#8b8371; --muted-2:#8b8371;
   --rule:#35322a; --rule-2:#2e2b24; --rule-strong:#454137;
-  --cinnabar:#c9594c; --cinnabar-deep:#e07a6c; --cinnabar-soft:#a8503f;
+  --cinnabar:#d9705f; --cinnabar-deep:#e07a6c; --cinnabar-soft:#a8503f; --seal:#a8453a; --seal-hi:#b8524a;
   --bamboo:#8a9c7e; --bronze:#b39363; --dai:#5b7480;
   --foot-bg:#131211;
 }
@@ -55,7 +64,7 @@ body{
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%;height:auto}
 button{font:inherit;color:inherit}
-::selection{background:var(--cinnabar);color:#fff}
+::selection{background:var(--seal);color:#fff}
 .wrap{max-width:var(--content);margin:0 auto;padding:0 var(--gutter)}
 .container{max-width:var(--content);margin:0 auto;padding:0 var(--gutter)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -118,7 +127,7 @@ button{font:inherit;color:inherit}
 .sub{font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:var(--cinnabar);
   border:1px solid var(--cinnabar);border-radius:var(--radius);padding:5px 12px;
   transition:.2s var(--ease)}
-.sub:hover{background:var(--cinnabar);color:#fff}
+.sub:hover{background:var(--seal);color:#fff}
 
 .nav-toggle{display:none;width:34px;height:34px;background:none;border:1px solid var(--rule-strong);
   border-radius:var(--radius);cursor:pointer;padding:9px 8px;flex-direction:column;
@@ -148,13 +157,13 @@ button{font:inherit;color:inherit}
 .hero-fig img{width:100%;aspect-ratio:3/2;object-fit:cover}
 .seal{
   position:absolute;right:28px;bottom:28px;width:38px;height:38px;
-  background:var(--cinnabar);color:#fff;font-family:var(--kai);font-size:19px;
+  background:var(--seal);color:#fff;font-family:var(--kai-deco);font-size:19px;
   display:grid;place-items:center;border-radius:2px;letter-spacing:0;
 }
 .hero-kicker{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .kicker-tag{
   font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#fff;
-  background:var(--cinnabar);padding:4px 10px;border-radius:var(--radius);
+  background:var(--seal);padding:4px 10px;border-radius:var(--radius);
 }
 .kicker-date{font-family:var(--sans);font-size:12px;letter-spacing:.14em;color:var(--muted)}
 .hero-title{font-size:38px;font-weight:600;line-height:1.5;letter-spacing:.06em;
@@ -166,9 +175,9 @@ button{font:inherit;color:inherit}
   margin-bottom:26px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px}
 .hero-cta{display:inline-flex;align-items:center;gap:10px;
-  background:var(--cinnabar);color:#fff;font-size:14px;letter-spacing:.2em;
+  background:var(--seal);color:#fff;font-size:14px;letter-spacing:.2em;
   padding:12px 28px;border-radius:var(--radius);transition:.2s var(--ease)}
-.hero-cta:hover{background:var(--cinnabar-deep)}
+.hero-cta:hover{background:var(--seal-hi)}
 .hero-cta.ghost{background:none;color:var(--ink-soft);border:1px solid var(--rule-strong)}
 .hero-cta.ghost:hover{border-color:var(--cinnabar);color:var(--cinnabar);background:none}
 
@@ -218,7 +227,7 @@ button{font:inherit;color:inherit}
 .solar-cell.is-todo .d{color:var(--cinnabar-deep)}
 .solar-cell.is-todo .t{color:var(--muted-2)}
 
-.solar-cell.is-now{border-color:var(--cinnabar);background:var(--cinnabar);opacity:1;border-style:solid}
+.solar-cell.is-now{border-color:var(--seal);background:var(--seal);opacity:1;border-style:solid}
 .solar-cell.is-now .n{color:#fff;font-weight:600}
 .solar-cell.is-now .d,.solar-cell.is-now .t{color:rgba(255,255,255,.78)}
 .solar-cell.is-edge::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;
@@ -229,7 +238,7 @@ button{font:inherit;color:inherit}
   font-size:11px;letter-spacing:.1em;color:var(--muted);flex-wrap:wrap}
 .solar-legend i{display:inline-block;width:11px;height:13px;margin-right:6px;
   vertical-align:-2px;border:1px solid var(--rule-strong)}
-.solar-legend .lg-now{background:var(--cinnabar);border-color:var(--cinnabar)}
+.solar-legend .lg-now{background:var(--seal);border-color:var(--seal)}
 .solar-legend .lg-past{background:var(--paper-3);border-color:var(--rule-strong);
   border-bottom:2px solid var(--bamboo)}
 .solar-legend .lg-todo{border-style:dashed;background:none}
@@ -295,7 +304,7 @@ button{font:inherit;color:inherit}
 .foot-in{max-width:var(--content);margin:0 auto;padding:0 var(--gutter);
   display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
 .foot-brand{font-size:20px;letter-spacing:.24em;color:var(--foot-ink-hi);margin-bottom:12px}
-.foot-tag{font-family:var(--kai);font-size:15px;letter-spacing:.12em;color:var(--foot-ink-dim);
+.foot-tag{font-family:var(--kai-deco);font-size:15px;letter-spacing:.12em;color:var(--foot-ink-dim);
   line-height:1.9}
 .foot-h{font-family:var(--sans);font-size:11px;letter-spacing:.26em;color:var(--foot-ink-dim);
   margin-bottom:14px}
@@ -331,8 +340,8 @@ button{font:inherit;color:inherit}
 .article-byline .dot{color:var(--rule-strong)}
 
 .article-cover{background:var(--paper-3);border:1px solid var(--rule);padding:14px;
-  margin-bottom:32px}
-.article-cover img{width:100%;aspect-ratio:3/2;object-fit:cover}
+  margin-bottom:24px}
+.article-cover img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center}
 .article-cover figcaption{font-family:var(--kai);font-size:13px;color:var(--muted);
   text-align:center;margin-top:10px;letter-spacing:.1em}
 
@@ -464,7 +473,7 @@ button{font:inherit;color:inherit}
   border:1px solid var(--rule-strong);padding:4px 13px;border-radius:var(--radius);
   transition:.2s;display:inline-flex;align-items:center;gap:7px}
 .chip:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
-.chip.is-active{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff}
+.chip.is-active{background:var(--seal);border-color:var(--seal);color:#fff}
 .chip-n{font-family:var(--sans);font-size:10px;opacity:.7}
 
 .archive{padding:10px 0 0}
@@ -491,7 +500,7 @@ button{font:inherit;color:inherit}
   border:1px solid var(--rule-strong);border-radius:var(--radius);color:var(--ink-soft);
   transition:.2s}
 .page-link:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
-.page-current{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff}
+.page-current{background:var(--seal);border-color:var(--seal);color:#fff}
 
 /* ── 13. 卷目（分类总览） ──────────────────────────────────────────────── */
 .term-grid{padding:28px 0 56px}
@@ -499,8 +508,8 @@ button{font:inherit;color:inherit}
 .cat-block{border:1px solid var(--rule);background:var(--paper-2);padding:22px 20px;
   display:flex;flex-direction:column;gap:8px;transition:.22s var(--ease)}
 .cat-block:hover{border-color:var(--cinnabar);transform:translateY(-2px)}
-.cat-seal{width:34px;height:34px;display:grid;place-items:center;background:var(--cinnabar);
-  color:#fff;font-family:var(--kai);font-size:18px;border-radius:2px;margin-bottom:4px}
+.cat-seal{width:34px;height:34px;display:grid;place-items:center;background:var(--seal);
+  color:#fff;font-family:var(--kai-deco);font-size:18px;border-radius:2px;margin-bottom:4px}
 .cat-name{font-size:20px;font-weight:600;letter-spacing:.14em;color:var(--ink)}
 .cat-count{font-family:var(--sans);font-size:11px;letter-spacing:.1em;color:var(--muted)}
 .term-cloud{padding-bottom:40px}
@@ -592,7 +601,7 @@ button{font:inherit;color:inherit}
 .error-page{min-height:52vh;display:grid;place-items:center;padding:80px 0}
 .error-content{text-align:center}
 .error-seal{width:58px;height:58px;margin:0 auto 22px;display:grid;place-items:center;
-  background:var(--cinnabar);color:#fff;font-family:var(--kai);font-size:28px;border-radius:2px}
+  background:var(--seal);color:#fff;font-family:var(--kai-deco);font-size:28px;border-radius:2px}
 .error-title{font-size:56px;letter-spacing:.1em;color:var(--ink);line-height:1.2;font-weight:600}
 .error-line{width:44px;height:2px;background:var(--cinnabar);margin:20px auto}
 .error-text{font-size:17px;color:var(--ink-soft);letter-spacing:.1em}
@@ -642,7 +651,7 @@ button{font:inherit;color:inherit}
   .nav a[aria-current="page"]::after{display:none}
   .nav a[aria-current="page"]{color:var(--cinnabar)}
   .sub-btn{display:none}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;
     z-index:65;background:var(--paper-2);border-top:1px solid var(--rule);
     padding-bottom:env(safe-area-inset-bottom)}
   .tabbar a{padding:9px 0 8px;text-align:center;font-family:var(--sans);font-size:11px;
@@ -662,7 +671,7 @@ button{font:inherit;color:inherit}
   .hero-grid > div{order:1}
   .hero-fig{order:2}
   .hero-title{font-size:26px;line-height:1.55}
-  .seal,.foot-tag{font-family:"Kaiti SC","KaiTi","STKaiti",var(--serif)}
+  .seal,.foot-tag{font-family:var(--kai-deco)}
   .sec{padding:34px 0}
   .sec-title{font-size:22px}
   .solar-now{grid-template-columns:1fr;gap:14px;padding:18px 20px}
@@ -702,7 +711,7 @@ button{font:inherit;color:inherit}
 .rp-era{margin-top:34px}
 .rp-era-head{display:flex;align-items:baseline;gap:14px;padding-bottom:10px;
   border-bottom:1px solid var(--rule-strong)}
-.rp-era-name{font-family:var(--kai);font-size:20px;font-weight:600;letter-spacing:.3em;
+.rp-era-name{font-family:var(--kai-deco);font-size:20px;font-weight:600;letter-spacing:.3em;
   color:var(--cinnabar)}
 .rp-era-n{font-family:var(--sans);font-size:11px;letter-spacing:.12em;color:var(--muted)}
 .rp-item{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 30px;
