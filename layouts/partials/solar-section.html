@@ -61,7 +61,28 @@
       </div>
     {{ end }}
 
-    {{ if $now }}<div class="solar-card solar-card--page" id="solarNow"></div>{{ end }}
+    {{ if $now }}
+    <div class="solar-hero">
+      <div class="solar-card solar-card--page" id="solarNow"></div>
+      <aside class="solar-aside" aria-label="本年节气摘要">
+        <div class="sa-head">
+          <span class="sec-tag">本年</span>
+          <span class="sa-year">{{ now.Year }}</span>
+        </div>
+        <div class="sa-stat">
+          <div><b>{{ len $links }}</b><span>已写</span></div>
+          <div><b>{{ sub (len $solar) (len $links) }}</b><span>待补</span></div>
+          <div><b>{{ len $solar }}</b><span>共二十四节</span></div>
+        </div>
+        <div class="sa-bar" aria-hidden="true"><i style="width:{{ div (mul 100 (len $links)) 24 }}%"></i></div>
+        <div class="sa-next">
+          <span class="sa-k">下一次交节</span>
+          <b id="solarNext">——</b>
+        </div>
+        <p class="sa-note">悬停或点按时间轴上的节气，可换看它的三候与古注；节气当天写作的那一篇，从卡片的「读这一节」进去。</p>
+      </aside>
+    </div>
+    {{ end }}
 
     <div class="solar-track" id="solarTrack" aria-label="二十四节气"></div>
 

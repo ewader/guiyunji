@@ -239,7 +239,30 @@ button{font:inherit;color:inherit}
 }
 .solar-card:hover{border-color:var(--rule-strong)}
 .solar-card.is-preview{border-color:var(--celadon)}
-.solar-card--page{max-width:620px;margin-bottom:28px}
+/* 时令专页：左「时令笺」、右「本年摘要」两栏 */
+.solar-hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;
+  align-items:stretch;margin-bottom:26px}
+.solar-card--page{max-width:none;margin-bottom:0}
+.solar-aside{border:1px solid var(--rule);border-radius:var(--radius);
+  background:var(--card);padding:26px 26px 24px;display:flex;flex-direction:column;
+  gap:18px;justify-content:space-between}
+.sa-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;
+  border-bottom:1px solid var(--rule)}
+.sa-year{font-family:var(--sans);font-size:11.5px;letter-spacing:.16em;color:var(--muted)}
+.sa-stat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.sa-stat > div + div{border-left:1px solid var(--rule)}
+.sa-stat b{display:block;font-size:30px;font-weight:600;color:var(--ink);
+  line-height:1.3;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.sa-stat span{font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;color:var(--muted)}
+.sa-bar{height:4px;border-radius:2px;background:var(--rule);overflow:hidden;margin-top:-4px}
+.sa-bar i{display:block;height:100%;background:var(--celadon);border-radius:2px}
+.sa-next{background:var(--paper-3);border:1px solid var(--rule);border-radius:8px;
+  padding:13px 15px}
+.sa-k{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.18em;
+  color:var(--celadon-deep);margin-bottom:5px}
+.sa-next b{font-size:16px;font-weight:600;color:var(--ink);letter-spacing:.06em;
+  font-variant-numeric:tabular-nums}
+.sa-note{font-size:12px;line-height:1.9;color:var(--muted);letter-spacing:.02em}
 .solar-card .wm{position:absolute;right:2px;top:-16px;font-family:var(--kai);
   font-size:96px;line-height:1;color:var(--celadon);opacity:.12;
   pointer-events:none;user-select:none}
@@ -749,6 +772,7 @@ button{font:inherit;color:inherit}
   .article-main{margin-inline:auto}
   .side{position:static;margin-top:44px;padding-top:28px;border-top:1px solid var(--rule)}
   .solar-track{grid-template-columns:repeat(12,1fr)}
+  .solar-hero{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
   .foot-in{grid-template-columns:1fr 1fr;gap:36px}
   .search{flex-basis:160px;margin-left:16px}
   .nav a{padding:5px 10px;font-size:13px}
@@ -794,6 +818,8 @@ button{font:inherit;color:inherit}
   .hero-lead{font-size:14.5px}
   .solar-card{padding:22px 20px 20px}
   .sc-name{font-size:32px}
+  .solar-hero{grid-template-columns:1fr;gap:18px}
+  .solar-aside{padding:22px 20px}
 }
 
 @media (max-width:720px){

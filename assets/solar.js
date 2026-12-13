@@ -55,6 +55,22 @@
     return null;
   }
 
+  /* 下一次交节：跨年份取最近的未来节气（时令专页右侧摘要用） */
+  function nextTerm() {
+    var best = null;
+    YEARS.forEach(function (entry) {
+      ORDER.forEach(function (name) {
+        var at = entry.terms[name];
+        if (!at) return;
+        var t = parse(entry.year, at);
+        if (t.date > now && (!best || t.date < best.date)) {
+          best = { name: name, date: t.date, md: t.md, hm: t.hm };
+        }
+      });
+    });
+    return best;
+  }
+
   /* 当前节气：本年已交节且最晚者；若一个都没交节（1 月初），退回上一年的大寒 */
   function currentTerm(entry) {
     var best = null;
@@ -190,6 +206,15 @@
     }).join('');
 
     showCard(state.cur ? state.cur.name : null);
+
+    /* 时令专页右侧：下一次交节 */
+    var nextEl = document.getElementById('solarNext');
+    if (nextEl) {
+      var nx = nextTerm();
+      nextEl.textContent = nx
+        ? nx.name + '　' + nx.md + ' ' + nx.hm
+        : '——';
+    }
 
     /* 图例末尾的补注 */
     if (noteEl) {
