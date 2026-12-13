@@ -1,9 +1,16 @@
 {{ define "main" }}
 {{ $items := where (where site.RegularPages "Section" "posts") "Params.lexicon" true }}
-{{ $hasSources := 0 }}
-{{ range $items }}{{ if .Params.sources }}{{ $hasSources = add $hasSources 1 }}{{ end }}{{ end }}
+{{ $items = sort $items "Params.name" }}
 
-{{/* 按首分类分组，组内按标题排；分类顺序沿用 categoryOrder */}}
+{{/* 统计 */}}
+{{ $aliasN := 0 }}{{ $defN := 0 }}{{ $relN := 0 }}
+{{ range $items }}
+  {{ with .Params.aliases }}{{ $aliasN = add $aliasN (len .) }}{{ end }}
+  {{ if .Params.summary }}{{ $defN = add $defN 1 }}{{ end }}
+  {{ with .Params.related }}{{ $relN = add $relN (len .) }}{{ end }}
+{{ end }}
+
+{{/* 按卷分组，顺序沿用 categoryOrder；组内按正名排 */}}
 {{ $groups := dict }}
 {{ range $items }}
   {{ $c := "其他" }}
@@ -12,6 +19,19 @@
   {{ if not $old }}{{ $old = slice }}{{ end }}
   {{ $groups = merge $groups (dict $c ($old | append .)) }}
 {{ end }}
+
+{{/* 按首字分组（取正名首字） */}}
+{{ $chars := slice }}
+{{ $byChar := dict }}
+{{ range $items }}
+  {{ $nm := .Title }}
+  {{ with .Params.name }}{{ $nm = . }}{{ end }}
+  {{ $c := substr $nm 0 1 }}
+  {{ $old := index $byChar $c }}
+  {{ if not $old }}{{ $old = slice }}{{ $chars = $chars | append $c }}{{ end }}
+  {{ $byChar = merge $byChar (dict $c ($old | append .)) }}
+{{ end }}
+{{ $chars = sort $chars }}
 
 <div class="page-head container">
   <nav class="breadcrumb" aria-label="路径">
@@ -28,30 +48,73 @@
     </div>
     <div class="page-meta">
       <span>共 {{ len $items }} 条</span>
-      <span>有参考来源 {{ $hasSources }} 条</span>
+      <span>别名 {{ $aliasN }} 个</span>
+      <span>关联随笔 {{ $relN }} 处</span>
     </div>
   </div>
 </div>
 
 <div class="container term-note">
-  <p class="lexicon-rule">体例：每条只做陈述与考据，不写个人感受；开头一句定义，其后按历史、工艺、类别、文化意义逐节展开；末尾列出可核验的参考来源。与随笔分栏，不混在一起。</p>
+  <p class="lexicon-rule">体例：一物一条。正名为物，别名同物异称，一句定义只作陈述；其后按历史、工艺、类别、文化意义逐节展开，末尾列出可核验的参考来源。关联随笔指正文里真写到这件东西的篇目。</p>
 </div>
 
-<div class="container">
+<nav class="lex-nav container" aria-label="词条索引">
+  <div class="lex-nav-row">
+    <span class="lex-nav-label">按 卷</span>
+    <span class="lex-nav-links">
+      {{ $order := site.Params.categoryOrder | default slice }}
+      {{ range $i, $c := $order }}
+        {{ with index $groups $c }}
+          <a href="#juan-{{ add $i 1 }}">{{ $c }}<i>{{ len . }}</i></a>
+        {{ end }}
+      {{ end }}
+      {{ with index $groups "其他" }}<a href="#juan-9">其他<i>{{ len . }}</i></a>{{ end }}
+    </span>
+  </div>
+  <div class="lex-nav-row">
+    <span class="lex-nav-label">按 首 字</span>
+    <span class="lex-nav-links is-zi">
+      {{ range $chars }}<a href="#zi-{{ . }}">{{ . }}</a>{{ end }}
+    </span>
+  </div>
+</nav>
+
+<div class="container lex-body">
   {{ $order := site.Params.categoryOrder | default slice }}
-  {{ range $order }}
-    {{ $c := . }}
+  {{ range $i, $c := $order }}
     {{ with index $groups $c }}
-      <section class="lex-group">
+      <section class="lex-group" id="juan-{{ add $i 1 }}">
         <div class="lex-group-head">
           <h2 class="lex-group-name">{{ $c }}</h2>
           <span class="lex-group-n">{{ len . }} 条</span>
         </div>
-        <ul class="lexicon-grid">
+        <ul class="lex-list">
           {{ range . }}
-            <li>
-              <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
-              <span class="s">{{ range .Params.categories }}{{ . }}　{{ end }}{{ if .Params.sources }}<b class="is-ok">有参考来源</b>{{ else }}<b>缺参考来源</b>{{ end }}</span>
+            {{ $nm := .Title }}{{ with .Params.name }}{{ $nm = . }}{{ end }}
+            <li class="lex-item">
+              <div class="lex-item-head">
+                <a class="lex-name" href="{{ .RelPermalink }}">{{ $nm }}</a>
+                {{ with .Params.aliases }}<span class="lex-alias">又名 {{ delimit . "、" }}</span>{{ end }}
+              </div>
+              {{ with .Params.summary }}<p class="lex-sum">{{ . }}</p>{{ end }}
+              <div class="lex-meta">
+                <span>{{ range $j, $cc := .Params.categories }}{{ if $j }}　{{ end }}{{ $cc }}{{ end }}</span>
+                {{ with .Params.related }}
+                  <span class="lex-rel">关联随笔 {{ len . }} 篇</span>
+                {{ else }}
+                  <span class="lex-rel is-none">暂无关联随笔</span>
+                {{ end }}
+                {{ if .Params.sources }}<b class="is-ok">有参考来源</b>{{ else }}<b>缺参考来源</b>{{ end }}
+              </div>
+              {{ with .Params.related }}
+                <div class="lex-refs">
+                  {{ range . }}
+                    {{ with site.GetPage (printf "/posts/%s" .) }}
+                      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                    {{ end }}
+                  {{ end }}
+                </div>
+              {{ end }}
             </li>
           {{ end }}
         </ul>
@@ -60,16 +123,40 @@
   {{ end }}
 
   {{ with index $groups "其他" }}
-    <section class="lex-group">
+    <section class="lex-group" id="juan-9">
       <div class="lex-group-head"><h2 class="lex-group-name">其他</h2><span class="lex-group-n">{{ len . }} 条</span></div>
-      <ul class="lexicon-grid">
+      <ul class="lex-list">
         {{ range . }}
-          <li><a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+          {{ $nm := .Title }}{{ with .Params.name }}{{ $nm = . }}{{ end }}
+          <li class="lex-item">
+            <div class="lex-item-head"><a class="lex-name" href="{{ .RelPermalink }}">{{ $nm }}</a></div>
+            {{ with .Params.summary }}<p class="lex-sum">{{ . }}</p>{{ end }}
+          </li>
         {{ end }}
       </ul>
     </section>
   {{ end }}
 </div>
+
+<section class="container lex-alpha">
+  <div class="lex-alpha-head">
+    <h2 class="lex-alpha-title">首 字 索 引</h2>
+    <span class="lex-group-n">共 {{ len $chars }} 字</span>
+  </div>
+  <div class="lex-alpha-grid">
+    {{ range $chars }}
+      <div class="lex-zi" id="zi-{{ . }}">
+        <span class="lex-zi-c">{{ . }}</span>
+        <ul class="lex-zi-list">
+          {{ range index $byChar . }}
+            {{ $nm := .Title }}{{ with .Params.name }}{{ $nm = . }}{{ end }}
+            <li><a href="{{ .RelPermalink }}">{{ $nm }}</a></li>
+          {{ end }}
+        </ul>
+      </div>
+    {{ end }}
+  </div>
+</section>
 
 {{ with .Content }}
   <div class="container"><div class="prose term-note">{{ . }}</div></div>

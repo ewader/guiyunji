@@ -4,6 +4,9 @@
 {{ $title := .Title }}
 {{ if $isTerm }}{{ $title = partial "category-name" (dict "slug" .Data.Term "default" .Data.Term) }}{{ end }}
 {{ $allCats := site.GetPage "/categories" }}
+{{/* /posts/ 是随笔档案，词条只在 /lexicon/ 陈列；分类、标签页照旧包含词条 */}}
+{{ $pages := .Pages }}
+{{ if and (eq .Section "posts") (not $isTerm) }}{{ $pages = where .Pages "Params.lexicon" "ne" true }}{{ end }}
 
 <div class="page-head container">
   <nav class="breadcrumb" aria-label="路径">
@@ -26,10 +29,10 @@
     <div>
       <p class="sec-label">{{ if $isCat }}主 题{{ else if $isTerm }}标 签{{ else }}卷 目{{ end }}</p>
       <h1 class="page-title">{{ $title }}</h1>
-      <p class="page-desc">{{ .Params.description | default (printf "此卷辑录 %d 篇，按时间倒序排列。" (len .Pages)) }}</p>
+      <p class="page-desc">{{ .Params.description | default (printf "此卷辑录 %d 篇，按时间倒序排列。" (len $pages)) }}</p>
     </div>
     <div class="page-meta">
-      <span>共 {{ len .Pages }} 篇</span>
+      <span>共 {{ len $pages }} 篇</span>
       <span>按时间倒序</span>
     </div>
   </div>
@@ -55,7 +58,7 @@
 {{ end }}
 
 <div class="archive container">
-  {{ $pager := .Paginator }}
+  {{ $pager := .Paginate $pages }}
   {{ range $i, $p := $pager.Pages }}
     {{ $cat := "" }}{{ with $p.Params.categories }}{{ $cat = index . 0 }}{{ end }}
     <a class="archive-item" href="{{ $p.RelPermalink }}">

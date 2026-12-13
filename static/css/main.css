@@ -730,3 +730,73 @@ button{font:inherit;color:inherit}
   .rp-quote{font-size:15px;padding-left:12px}
   .rp-refs a{max-width:100%}
 }
+
+/* ── 18. 词条索引（物谱式） ───────────────────────────────────────────────
+   一物一条：正名 + 别名 + 一句定义 + 关联篇目。按卷分组，另附首字索引。
+   导航是纯锚点，不引脚本。 */
+.lex-nav{display:flex;flex-direction:column;gap:10px;padding:26px 0 0}
+.lex-nav-row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+  padding-bottom:10px;border-bottom:1px dashed var(--rule)}
+.lex-nav-label{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--muted);
+  flex:0 0 auto}
+.lex-nav-links{display:flex;flex-wrap:wrap;gap:6px 14px;min-width:0}
+.lex-nav-links a{font-size:14px;letter-spacing:.04em;color:var(--ink-soft);
+  transition:color .2s}
+.lex-nav-links a:hover{color:var(--cinnabar)}
+.lex-nav-links i{font-family:var(--sans);font-style:normal;font-size:10px;letter-spacing:.05em;
+  color:var(--muted);margin-left:3px}
+.lex-nav-links.is-zi{gap:4px}
+.lex-nav-links.is-zi a{font-family:var(--kai);font-size:16px;letter-spacing:.06em;
+  min-width:26px;text-align:center;border:1px solid var(--rule);
+  border-radius:var(--radius);padding:0 6px;line-height:1.9}
+.lex-nav-links.is-zi a:hover{border-color:var(--cinnabar)}
+
+.lex-body{padding-bottom:8px}
+.lex-group{margin-top:34px;scroll-margin-top:88px}
+.lex-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;
+  list-style:none;padding-top:2px}
+.lex-item{padding:18px 0;border-bottom:1px solid var(--rule);min-width:0}
+.lex-item-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lex-name{font-family:var(--kai);font-size:20px;font-weight:600;letter-spacing:.1em;
+  color:var(--ink);line-height:1.6;transition:color .2s}
+.lex-item:hover .lex-name{color:var(--cinnabar)}
+.lex-alias{font-family:var(--sans);font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+.lex-sum{font-size:14px;line-height:1.95;color:var(--ink-soft);margin-top:4px;letter-spacing:.02em}
+.lex-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;
+  font-family:var(--sans);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.lex-meta b{font-weight:500;color:var(--bronze)}
+.lex-meta b.is-ok{color:var(--bamboo)}
+.lex-rel.is-none{color:var(--muted-2);opacity:.72}
+.lex-refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lex-refs a{max-width:100%;font-size:12px;letter-spacing:.03em;color:var(--muted);
+  border:1px solid var(--rule);border-radius:var(--radius);padding:1px 8px;line-height:1.9;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.2s}
+.lex-refs a:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
+
+.lex-alpha{margin-top:46px;padding-bottom:56px}
+.lex-alpha-head{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;
+  border-bottom:1px solid var(--rule-strong)}
+.lex-alpha-title{font-size:17px;font-weight:600;letter-spacing:.16em;color:var(--ink)}
+.lex-alpha-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;
+  padding-top:6px}
+.lex-zi{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 10px;
+  padding:12px 0;border-bottom:1px solid var(--rule);scroll-margin-top:88px}
+.lex-zi-c{font-family:var(--kai);font-size:22px;font-weight:600;color:var(--cinnabar);
+  line-height:1.5;text-align:center}
+.lex-zi-list{list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;min-width:0}
+.lex-zi-list a{font-size:14px;letter-spacing:.04em;color:var(--ink-soft);transition:color .2s}
+.lex-zi-list a:hover{color:var(--cinnabar)}
+
+@media (max-width:980px){
+  .lex-alpha-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .lex-nav{padding-top:20px}
+  .lex-nav-row{gap:8px 12px}
+  .lex-list{grid-template-columns:1fr}
+  .lex-item{padding:15px 0}
+  .lex-name{font-size:18px}
+  .lex-sum{font-size:13.5px}
+  .lex-alpha-grid{grid-template-columns:1fr}
+  .lex-alpha{padding-bottom:40px}
+}
