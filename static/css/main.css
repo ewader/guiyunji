@@ -442,7 +442,7 @@ button{font:inherit;color:inherit}
   border:1px solid var(--rule);background:var(--paper-2);border-radius:var(--radius);
   padding:14px 18px;align-self:start}
 .foot-motto-txt{writing-mode:vertical-rl;text-orientation:upright;font-size:12px;
-  letter-spacing:.3em;color:var(--foot-ink-dim);line-height:1.9;height:96px}
+  letter-spacing:.3em;color:var(--foot-ink-dim);line-height:2;height:82px}
 .foot-motto-seal{display:flex;flex-direction:column;align-items:center;gap:7px}
 .foot-motto-seal .foot-seal{background:var(--cinnabar);color:#fbf8f0;border-color:var(--cinnabar);
   font-size:11px;padding:6px 3px;writing-mode:vertical-rl;text-orientation:upright}
