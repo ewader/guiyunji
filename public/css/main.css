@@ -4,19 +4,9 @@
    版式参照 design/mockup/guiyun-redesign.html，勿随手改动令牌值。
    ========================================================================== */
 
-/* ── 0. 自托管字体（不再依赖 Google Fonts） ─────────────────────────────── */
-@font-face{
-  font-family:"Noto Serif SC";font-style:normal;font-weight:400;font-display:swap;
-  src:url("../fonts/noto-serif-sc-400.woff2?v=20261212a") format("woff2");
-}
-@font-face{
-  font-family:"Noto Serif SC";font-style:normal;font-weight:600;font-display:swap;
-  src:url("../fonts/noto-serif-sc-600.woff2?v=20261212a") format("woff2");
-}
-@font-face{
-  font-family:"LXGW WenKai";font-style:normal;font-weight:400;font-display:swap;
-  src:url("../fonts/lxgw-wenkai-400.woff2?v=20261212a") format("woff2");
-}
+/* ── 0. 系统字体栈（2026-12-13 去掉自托管子集） ───────────────────────────
+   中文 webfont 子集永远追不上新文章里的生僻字，缺字就回退，粗细不一。
+   正文与标题改用系统宋体，楷体用系统楷体；零下载，覆盖全。 */
 
 /* ── 1. 设计令牌 ───────────────────────────────────────────────────────── */
 :root{
@@ -27,9 +17,9 @@
   --cinnabar:#a63328; --cinnabar-deep:#7c231c; --cinnabar-soft:#c1685a;
   --bamboo:#6f8065; --bronze:#9a7b4f; --dai:#2e4048;
 
-  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
-  --kai:"LXGW WenKai","Kaiti SC","KaiTi","STKaiti","Noto Serif SC",serif;
-  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
+  --kai:"LXGW WenKai","Kaiti SC","KaiTi","STKaiti",serif;
+  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
 
   --content:1200px; --gutter:48px; --radius:2px;
   --ease:cubic-bezier(.25,.46,.45,.94);
