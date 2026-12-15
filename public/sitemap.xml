@@ -2,26 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.guiyun.org/tags/</loc>
-    <lastmod>2026-12-14T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/tags/%E5%86%AC%E6%97%A5/</loc>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/winter-bamboo-shoot/</loc>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/</loc>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/</loc>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/</loc>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/tags/%E6%97%B6%E4%BB%A4/</loc>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/yinshi/</loc>
+    <lastmod>2026-12-15T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/winter-drum/</loc>
     <lastmod>2026-12-14T08:00:00+08:00</lastmod>
   </url>
   <url>
-    <loc>https://www.guiyun.org/categories/</loc>
-    <lastmod>2026-12-14T08:00:00+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://www.guiyun.org/categories/gongyi/</loc>
-    <lastmod>2026-12-14T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/</loc>
-    <lastmod>2026-12-14T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/posts/</loc>
     <lastmod>2026-12-14T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -86,10 +102,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/buried-snow-tea/</loc>
-    <lastmod>2026-12-08T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/categories/yinshi/</loc>
     <lastmod>2026-12-08T08:00:00+08:00</lastmod>
   </url>
   <url>
