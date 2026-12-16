@@ -858,6 +858,7 @@ button{font:inherit;color:inherit}
   .article-cover{padding:10px}
   .prose{font-size:16px}
   .prose h2{font-size:19px}
+  .prose-lex h2.lex-seg{font-size:22px;gap:10px;margin:36px 0 14px;padding:14px 0 9px}
   .foot-in{grid-template-columns:1fr}
   .foot-motto{justify-content:flex-start}
   .foot-bottom{justify-content:flex-start}
