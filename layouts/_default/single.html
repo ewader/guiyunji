@@ -64,13 +64,14 @@
       </div>
     {{ else }}
       <div class="article-series">
-        {{ if .Params.lexicon }}<b>词条</b><span>条目式整理 · 须列来源</span>{{ end }}
+        {{ if .Params.lexicon }}<b>词条</b><span>物事源引 · 一物一条</span>{{ end }}
         {{ with $terms }}{{ range first 2 . }}<a class="pill" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
-        {{ if .Params.lexicon }}<span class="pill">{{ with .Params.sources }}{{ len . }}{{ else }}0{{ end }} 种来源</span>{{ end }}
+        {{ if .Params.lexicon }}<span class="pill">{{ with .Params.sources }}{{ len . }}{{ else }}0{{ end }} 种引书</span>{{ end }}
       </div>
     {{ end }}
 
     <h1>{{ .Title }}</h1>
+    {{ if and .Params.lexicon .Params.aliases }}<p class="lex-alias-line">又名　{{ delimit .Params.aliases "　·　" }}</p>{{ end }}
 
     <div class="article-byline">
       <span>文　{{ .Site.Params.author | default .Site.Title }}</span>
@@ -89,9 +90,23 @@
       </figure>
     {{ end }}
 
-    <div class="prose">
-      {{ .Content }}
+    {{ $content := printf "%s" .Content }}
+    {{ if .Params.lexicon }}
+      {{/* 词条正文按「物 · 事 · 源」三段排，段标换成大字段引＋拉丁小标 */}}
+      {{ $content = replaceRE "(?s)<h2[^>]*>\\s*物\\s*</h2>" "<h2 class=\"lex-seg\" id=\"物\"><span class=\"lex-seg-k\">物</span><span class=\"lex-seg-en\">WHAT</span></h2>" $content }}
+      {{ $content = replaceRE "(?s)<h2[^>]*>\\s*事\\s*</h2>" "<h2 class=\"lex-seg\" id=\"事\"><span class=\"lex-seg-k\">事</span><span class=\"lex-seg-en\">HOW</span></h2>" $content }}
+      {{ $content = replaceRE "(?s)<h2[^>]*>\\s*源\\s*</h2>" "<h2 class=\"lex-seg\" id=\"源\"><span class=\"lex-seg-k\">源</span><span class=\"lex-seg-en\">ORIGIN</span></h2>" $content }}
+    {{ end }}
+    <div class="prose{{ if .Params.lexicon }} prose-lex{{ end }}">
+      {{ $content | safeHTML }}
     </div>
+
+    {{ if .Params.lexicon }}{{ with .Params.related }}
+    <div class="lex-seealso">
+      <span class="lex-seealso-k">另 见</span>
+      {{ range $i, $r := . }}{{ with site.GetPage (printf "/posts/%s" $r) }}{{ if $i }}<span class="sep" aria-hidden="true">·</span>{{ end }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+    </div>
+    {{ end }}{{ end }}
 
     {{/* 阅读量 · 点赞：数据由 /api/metrics 异步拉取，脚本没跑起来就整块不显示 */}}
     <div class="article-metrics" id="articleMetrics" data-path="{{ .RelPermalink }}">
@@ -178,7 +193,7 @@
       <div class="widget-h">{{ if .Params.lexicon }}本 条{{ else }}本 篇{{ end }}</div>
       <dl class="kv-list">
         {{ if .Params.lexicon }}
-          <div class="kv"><dt>体例</dt><dd>条目</dd></div>
+          <div class="kv"><dt>体例</dt><dd>物事源引</dd></div>
         {{ end }}
         {{ with $catName }}<div class="kv"><dt>类</dt><dd>{{ . }}</dd></div>{{ end }}
         {{ if $term }}<div class="kv"><dt>令</dt><dd>{{ $term }}</dd></div>{{ end }}
