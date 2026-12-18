@@ -14,6 +14,27 @@
 		
 			<atom:link href="https://www.guiyun.org/tags/index.xml" rel="self" type="application/rss+xml" />
 			<item>
+				<title>灯</title>
+				<link>https://www.guiyun.org/tags/%E7%81%AF/</link>
+				<pubDate>Fri, 18 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E7%81%AF/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>灯芯</title>
+				<link>https://www.guiyun.org/tags/%E7%81%AF%E8%8A%AF/</link>
+				<pubDate>Fri, 18 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E7%81%AF%E8%8A%AF/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>灯盏</title>
+				<link>https://www.guiyun.org/tags/%E7%81%AF%E7%9B%8F/</link>
+				<pubDate>Fri, 18 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E7%81%AF%E7%9B%8F/</guid>
+				<description></description>
+			</item>
+			<item>
 				<title>冬小麦</title>
 				<link>https://www.guiyun.org/tags/%E5%86%AC%E5%B0%8F%E9%BA%A6/</link>
 				<pubDate>Fri, 18 Dec 2026 08:00:00 +0800</pubDate>
@@ -46,6 +67,20 @@
 				<link>https://www.guiyun.org/tags/%E9%9B%AA/</link>
 				<pubDate>Fri, 18 Dec 2026 08:00:00 +0800</pubDate>
 				<guid>https://www.guiyun.org/tags/%E9%9B%AA/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>长信宫灯</title>
+				<link>https://www.guiyun.org/tags/%E9%95%BF%E4%BF%A1%E5%AE%AB%E7%81%AF/</link>
+				<pubDate>Fri, 18 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E9%95%BF%E4%BF%A1%E5%AE%AB%E7%81%AF/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>走马灯</title>
+				<link>https://www.guiyun.org/tags/%E8%B5%B0%E9%A9%AC%E7%81%AF/</link>
+				<pubDate>Fri, 18 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E8%B5%B0%E9%A9%AC%E7%81%AF/</guid>
 				<description></description>
 			</item>
 			<item>
@@ -725,13 +760,6 @@
 				<link>https://www.guiyun.org/tags/%E7%81%AF%E8%8A%B1/</link>
 				<pubDate>Mon, 30 Nov 2026 08:00:00 +0800</pubDate>
 				<guid>https://www.guiyun.org/tags/%E7%81%AF%E8%8A%B1/</guid>
-				<description></description>
-			</item>
-			<item>
-				<title>灯芯</title>
-				<link>https://www.guiyun.org/tags/%E7%81%AF%E8%8A%AF/</link>
-				<pubDate>Mon, 30 Nov 2026 08:00:00 +0800</pubDate>
-				<guid>https://www.guiyun.org/tags/%E7%81%AF%E8%8A%AF/</guid>
 				<description></description>
 			</item>
 			<item>
