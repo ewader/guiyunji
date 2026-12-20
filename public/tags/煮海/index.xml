@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>煮海 on 归云集</title>
+		<link>https://www.guiyun.org/tags/%E7%85%AE%E6%B5%B7/</link>
+		<description>Recent content in 煮海 on 归云集</description>
+		<generator>Hugo</generator>
+		<language>zh-CN</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 20 Dec 2026 08:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://www.guiyun.org/tags/%E7%85%AE%E6%B5%B7/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>盐</title>
+				<link>https://www.guiyun.org/posts/yan-salt/</link>
+				<pubDate>Sun, 20 Dec 2026 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/posts/yan-salt/</guid>
+				<description>海水、盐井里熬晒出的白色结晶，调百味，腌冬藏，也是历代榷卖的大宗。</description>
+			</item>
+	</channel>
+</rss>
