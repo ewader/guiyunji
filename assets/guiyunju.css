@@ -382,11 +382,27 @@
 .gyj .alm-detail .ad-text i{font-style:normal;color:var(--muted);margin-left:6px}
 .gyj .alm-detail .ad-link{display:inline-block;margin-top:3px;font-size:12px;color:var(--celadon);text-decoration:none;border-bottom:1px solid rgba(91,122,114,.35)}
 .gyj .alm-detail .ad-link:hover{border-color:var(--celadon)}
-.gyj .alm-journal .note-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.gyj .alm-journal .note-list li{display:flex;align-items:baseline;gap:10px;font-size:12.5px;color:var(--ink-soft);line-height:1.7}
-.gyj .alm-journal .note-list li b{flex:0 0 auto;font-weight:400;font-family:var(--serif);font-size:11.5px;color:var(--muted);min-width:52px}
-.gyj .alm-journal .note-list li span{font-family:var(--kai);letter-spacing:.02em}
-.gyj .alm-journal .note-empty{margin:0;font-size:12px;color:var(--muted)}
+/* 手记：时间轴 */
+.gyj .jlist{list-style:none;margin:0;padding:0;position:relative}
+.gyj .jlist::before{content:"";position:absolute;left:64px;top:10px;bottom:10px;width:1px;background:var(--rule)}
+.gyj .jday{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px;font-family:var(--kai);font-size:14.5px;color:var(--ink);letter-spacing:.06em;position:relative;z-index:1}
+.gyj .jday:first-child{margin-top:0}
+.gyj .jday span{background:var(--paper-2);padding-right:6px;min-width:66px}
+.gyj .jday i{font-style:normal;font-family:var(--serif);font-size:11px;color:var(--muted);letter-spacing:0}
+.gyj .jrow{display:flex;align-items:flex-start;gap:10px;padding:5px 0;font-size:13px;color:var(--ink-soft);line-height:1.65}
+.gyj .jrow .jtime{flex:0 0 42px;text-align:right;font-size:11.5px;color:var(--muted);padding-top:3px;font-variant-numeric:tabular-nums}
+.gyj .jrow .jk{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--kai);font-style:normal;font-size:12px;color:var(--celadon);position:relative;z-index:1}
+.gyj .jrow .jbody{flex:1;min-width:0;padding-top:1px}
+.gyj .jrow .jbody b{font-weight:600;color:var(--ink)}
+.gyj .jrow .jnote{color:var(--muted);font-size:11.5px;margin-left:5px}
+.gyj .jrow.k-event .jbody{font-family:var(--kai);letter-spacing:.02em}
+.gyj .jrow.k-harvest .jk{color:var(--cinnabar);border-color:rgba(184,59,42,.45);background:#fdf7f4}
+.gyj .jrow.k-cook .jk{color:#8a6a2a;border-color:rgba(176,135,52,.5);background:#fbf6e8}
+.gyj .jrow.k-seal .jk,.gyj .jrow.k-open .jk{color:var(--celadon);border-color:rgba(91,122,114,.5);background:var(--celadon-wash)}
+.gyj .jempty{margin:6px 0;font-size:12.5px;color:var(--muted);line-height:1.8}
+.gyj .jpager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
+.gyj .jpager[hidden]{display:none}
+.gyj .jpager .jp-info{font-size:12px;color:var(--muted)}
 
 .gyj .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
   background:var(--ink);color:#f7f4eb;font-size:13px;padding:9px 20px;border-radius:999px;
@@ -450,10 +466,11 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .tools{flex:0 0 auto}
   .gyj .seedbag{min-width:0;flex:1 1 100%}
   .gyj .seed{min-height:44px;padding:6px 10px 6px 7px}
-  .gyj .dock{width:100%;border-radius:16px;padding:5px 4px;gap:2px;justify-content:space-between;flex-wrap:nowrap}
+  .gyj .dock{width:100%;border-radius:16px;padding:5px 4px;gap:2px;justify-content:space-between;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .gyj .dock::-webkit-scrollbar{display:none}
   .gyj .dock-group{gap:0;flex-wrap:nowrap}
   .gyj .dock-sep{display:none}
-  .gyj .dock .tool,.gyj .dock-btn{width:auto;min-width:37px;height:46px;padding:2px 2px;font-size:9.5px}
+  .gyj .dock .tool,.gyj .dock-btn{width:auto;min-width:31px;height:46px;padding:2px 1px;font-size:9px}
   .gyj .dock .tool svg,.gyj .dock-btn svg{width:20px;height:20px}
   .gyj .dock-group:last-child{border-left:1px solid var(--rule);padding-left:3px;margin-left:2px}
   .gyj .sheet-mask{padding:0;align-items:flex-end}

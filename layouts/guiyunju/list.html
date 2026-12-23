@@ -55,7 +55,7 @@
         <p class="eyebrow">归 云 居</p>
         <h1>半山一亩，与云同闲</h1>
       </div>
-      <div class="tip">先锄地松土，再下种；每天浇水、见草就锄，到日子就收。<br>当令长得快、收 2 份，非时慢一半、收 1 份；田边小图标里是种子、仓廪、灶台、农书和节气。</div>
+      <div class="tip">先锄地松土，再下种；每天浇水、见草就锄，到日子就收。<br>当令长得快、收 2 份，非时慢一半、收 1 份；田边小图标里是种子、仓廪、灶台、农书、手记和节气。</div>
     </div>
 
     <div class="gyj-stage s-winter wx-sunny" id="stage">
@@ -193,6 +193,9 @@
         <button class="dock-btn" data-sheet="book" type="button" title="农书：山居图鉴">
           <svg viewBox="0 0 24 24"><path d="M5 5 a2 2 0 0 1 2 -2 h12 v16 h-12 a2 2 0 0 0 -2 2z"/><path d="M5 19 a2 2 0 0 1 2 -2 h12"/><path d="M10 8 h6 M10 12 h6"/></svg><span>农书</span><i class="bdge" id="bdBook" hidden></i>
         </button>
+        <button class="dock-btn" data-sheet="journal" type="button" title="手记：每日小记、收成、做菜与封坛">
+          <svg viewBox="0 0 24 24"><path d="M6 4 v16"/><circle cx="6" cy="8" r="1.7"/><circle cx="6" cy="13" r="1.7"/><circle cx="6" cy="18" r="1.7"/><path d="M11 8 h8 M11 13 h8 M11 18 h6"/></svg><span>手记</span>
+        </button>
         <button class="dock-btn" data-sheet="season" type="button" title="节气、候笺与逛逛四时">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2 v2.5 M12 19.5 v2.5 M2 12 h2.5 M19.5 12 h2.5 M5 5 l1.8 1.8 M17.2 17.2 L19 19 M19 5 l-1.8 1.8 M6.8 17.2 L5 19"/></svg><span>节气</span>
         </button>
@@ -262,7 +265,21 @@
         </div>
         <div class="alm-detail" id="almDetail" hidden></div>
         <div class="almanac" id="almanac"></div>
-        <p class="panel-note">收过的作物、做过的吃食、来过的节气与候，都会在这里留一枚印记；点开已亮的条目，能看一句介绍和出处。每日的「山居手记」也记在下面。</p>
+        <p class="panel-note">收过的作物、做过的吃食、来过的节气与候，都会在这里留一枚印记；点开已亮的条目，能看一句介绍和出处。每日小记与农事都记在「手记」里。</p>
+      </section>
+          </section>
+          <section class="sheet-pane" data-pane="journal">
+      <section class="panel" id="journalPanel">
+        <div class="panel-head">
+          <div>
+            <p class="sec-label">山 居 手 记</p>
+            <h2 class="sec-title">来过的日子</h2>
+          </div>
+          <span class="panel-cnt" id="journalCnt">还没动笔</span>
+        </div>
+        <ol class="jlist" id="journalList"></ol>
+        <div class="jpager" id="journalPager" hidden></div>
+        <p class="panel-note">每天打开页面记一则小记；收成、做菜、封坛与启封也按日子记下来，新的在上面。每页 20 则。</p>
       </section>
           </section>
           <section class="sheet-pane" data-pane="season">
@@ -329,7 +346,7 @@
     <p class="rule-note">
       一候五日；一日只浇得进一次水，雨雪天算浇过。松过土的畦，浇一次水能保两天。生草只亏当日，隔日照长；锄掉草还能保墒。
       下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收。
-      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
+      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书、手记与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
     </p>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

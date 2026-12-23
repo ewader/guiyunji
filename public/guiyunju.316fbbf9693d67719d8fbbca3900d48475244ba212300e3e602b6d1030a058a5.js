@@ -57,6 +57,11 @@
     if (!m) return null;
     return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
   }
+  function logDay(ms) { return new Date(ms + TZ8).toISOString().slice(0, 10); }
+  function logHM(ms) {
+    var d = new Date(ms + TZ8);
+    return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+  }
   function hash01(str) {
     var h = 2166136261;
     for (var i = 0; i < str.length; i++) {
@@ -211,19 +216,28 @@
     var idx = Math.floor(hash01('ev|' + ds) * pool.length);
     return pool[Math.min(pool.length - 1, idx)];
   }
+  var LOG_CAP = 150;
+  var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1 };
+  function pushLog(e) {
+    if (!state.log) state.log = [];
+    e.at = Date.now();
+    state.log.push(e);
+    if (state.log.length > LOG_CAP) state.log.splice(0, state.log.length - LOG_CAP);
+  }
   var journalAdded = false;
+  function todayEventEntry() {
+    if (!state.log) return null;
+    for (var i = state.log.length - 1; i >= 0; i--) {
+      var e = state.log[i];
+      if (e.k === 'event' && logDay(e.at) === ctx.todayStr) return e;
+    }
+    return null;
+  }
   function ensureJournal() {
-    if (!state.journal) state.journal = {};
-    if (state.journal[ctx.todayStr]) return false;
+    if (todayEventEntry()) return false;
     var txt = pickEvent(ctx.today);
     if (!txt) return false;
-    state.journal[ctx.todayStr] = txt;
-    var keys = [];
-    for (var k in state.journal) if (Object.prototype.hasOwnProperty.call(state.journal, k)) keys.push(k);
-    if (keys.length > 120) {
-      keys.sort();
-      for (var i = 0; i < keys.length - 120; i++) delete state.journal[keys[i]];
-    }
+    pushLog({ k: 'event', t: txt });
     return true;
   }
 
@@ -349,7 +363,7 @@
   }
   function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), journal: {}, guideOff: false, sound: true, ambient: true };
+    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), log: [], guideOff: false, sound: true, ambient: true };
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -417,14 +431,56 @@
       }
     }
     if (s.met.crops.he) { s.met.crops.ou = (s.met.crops.ou || 0) + s.met.crops.he; delete s.met.crops.he; }
+    var logArr = [];
+    if (raw.log && raw.log.length) {
+      for (var li = 0; li < raw.log.length; li++) {
+        var it = raw.log[li];
+        if (!it || typeof it !== 'object') continue;
+        var lat = Math.floor(+it.at || 0);
+        var lk = String(it.k || '');
+        if (lat <= 0 || !LOG_KINDS[lk]) continue;
+        var ent = { at: lat, k: lk };
+        if (lk === 'event') {
+          if (typeof it.t !== 'string' || !it.t.trim()) continue;
+          ent.t = it.t.trim().slice(0, 120);
+        } else if (lk === 'harvest') {
+          if (!CROPS[it.id]) continue;
+          ent.id = String(it.id);
+          ent.n = Math.max(1, Math.min(99, Math.floor(+it.n || 1)));
+          if (it.g === 0) ent.g = 0;
+        } else if (lk === 'cook') {
+          var okRecipe = false;
+          for (var ri = 0; ri < RECIPES.length; ri++) if (RECIPES[ri].id === it.id) okRecipe = true;
+          if (!okRecipe) continue;
+          ent.id = String(it.id);
+        } else {
+          if (!JAR_KIND[it.kind]) continue;
+          ent.kind = String(it.kind);
+        }
+        logArr.push(ent);
+      }
+    }
+    /* 旧存档的 journal（一天一条）并进时间轴 */
     if (raw.journal && typeof raw.journal === 'object') {
+      var haveEv = {};
+      for (var ei = 0; ei < logArr.length; ei++) if (logArr[ei].k === 'event') haveEv[logDay(logArr[ei].at)] = 1;
       var jk = [];
       for (var jd in raw.journal) {
         if (!Object.prototype.hasOwnProperty.call(raw.journal, jd)) continue;
         if (/^\d{4}-\d{2}-\d{2}$/.test(jd) && typeof raw.journal[jd] === 'string' && raw.journal[jd].trim()) jk.push(jd);
       }
       jk.sort();
-      for (var ji = Math.max(0, jk.length - 120); ji < jk.length; ji++) s.journal[jk[ji]] = raw.journal[jk[ji]].trim().slice(0, 120);
+      for (var ji = 0; ji < jk.length; ji++) {
+        if (haveEv[jk[ji]]) continue;
+        var jdDay = parseDay(jk[ji]);
+        if (jdDay === null) continue;
+        logArr.push({ at: jdDay * DAY, k: 'event', t: raw.journal[jk[ji]].trim().slice(0, 120) });
+      }
+    }
+    if (logArr.length) {
+      logArr.sort(function (a, b) { return a.at - b.at; });
+      if (logArr.length > LOG_CAP) logArr = logArr.slice(logArr.length - LOG_CAP);
+      s.log = logArr;
     }
     s.guideOff = !!raw.guideOff;
     s.sound = raw.sound !== false;
@@ -2282,17 +2338,26 @@
     s += '<rect y="300" width="1000" height="300" fill="url(#groundShadeG)"/>';
     s += lawnTexture(seed, season);
     s += snowcapSvg(season);
-    /* 石板土路：厚边、亮面、碎石 */
-    var pathD = 'M 470 346 Q 520 420 600 470 T 720 562';
+    /* 石板土路：从小屋门口下来，经菜畦与荷塘之间，沿菜畦前走到田头 */
+    var pathD = 'M 798 326 C 782 362 744 368 724 404 C 716 444 718 512 708 560 C 694 582 610 578 470 578 C 370 578 262 580 158 574';
     s += '<path d="' + pathD + '" stroke="#b79468" stroke-width="32" fill="none" opacity=".55" stroke-linecap="round"/>';
     s += '<path d="' + pathD + '" stroke="#f2e3bf" stroke-width="26" fill="none" opacity=".92" stroke-linecap="round"/>';
-    s += '<path d="M 473 350 Q 522 422 602 472 T 722 564" stroke="#d0b790" stroke-width="2" fill="none" opacity=".7" stroke-dasharray="68 18 36 22"/>';
+    s += '<path d="' + pathD + '" transform="translate(2,3)" stroke="#d0b790" stroke-width="2" fill="none" opacity=".7" stroke-dasharray="68 18 36 22"/>';
     var pr = srng(seed + 5), pk = '';
-    for (var pi = 0; pi < 16; pi++) {
-      var pt = (pi + 0.4) / 16, pu = 1 - pt;
-      var px = pu * pu * 470 + 2 * pu * pt * 520 + pt * pt * 600, py = pu * pu * 346 + 2 * pu * pt * 420 + pt * pt * 470;
-      if (pt > 0.5) { var p2 = (pt - 0.5) * 2, pu2 = 1 - p2; px = pu2 * pu2 * 600 + 2 * pu2 * p2 * 600 + p2 * p2 * 720; py = pu2 * pu2 * 470 + 2 * pu2 * p2 * 562 + p2 * p2 * 562; }
-      pk += '<ellipse cx="' + fx(px + (pr() - 0.5) * 14) + '" cy="' + fx(py + (pr() - 0.5) * 10) + '" rx="' + fx(1.8 + pr() * 2.8) + '" ry="' + fx(1.2 + pr() * 1.6) + '" fill="' + (pi % 2 ? '#cbb188' : '#fff3d4') + '" opacity="' + fx(.45 + pr() * .35) + '"/>';
+    var pSeg = [
+      [[798, 326], [782, 362], [744, 368], [724, 404]],
+      [[724, 404], [716, 444], [718, 512], [708, 560]],
+      [[708, 560], [694, 582], [610, 578], [470, 578]],
+      [[470, 578], [370, 578], [262, 580], [158, 574]]
+    ], pCounts = [4, 5, 8, 7], pi = 0;
+    for (var si = 0; si < pSeg.length; si++) {
+      for (var sq = 0; sq < pCounts[si]; sq++) {
+        var sg = pSeg[si], pt = 0.08 + pr() * 0.84, pu = 1 - pt;
+        var px = pu * pu * pu * sg[0][0] + 3 * pu * pu * pt * sg[1][0] + 3 * pu * pt * pt * sg[2][0] + pt * pt * pt * sg[3][0];
+        var py = pu * pu * pu * sg[0][1] + 3 * pu * pu * pt * sg[1][1] + 3 * pu * pt * pt * sg[2][1] + pt * pt * pt * sg[3][1];
+        pk += '<ellipse cx="' + fx(px + (pr() - 0.5) * 14) + '" cy="' + fx(py + (pr() - 0.5) * 10) + '" rx="' + fx(1.8 + pr() * 2.8) + '" ry="' + fx(1.2 + pr() * 1.6) + '" fill="' + (pi % 2 ? '#cbb188' : '#fff3d4') + '" opacity="' + fx(.45 + pr() * .35) + '"/>';
+        pi++;
+      }
     }
     s += pk;
     s += fenceSvg();
@@ -2454,7 +2519,8 @@
     $('cWx').textContent = realWet ? (ctx.weather === 'snow' ? '落雪，不必浇' : '有雨，不必浇') : '';
 
     var dn = $('dayNote'), dnt = $('dayNoteTxt');
-    var dtext = (state.journal && state.journal[ctx.todayStr]) || '';
+    var evToday = todayEventEntry();
+    var dtext = evToday ? evToday.t : '';
     if (dn) dn.hidden = !dtext;
     if (dnt) dnt.textContent = dtext;
 
@@ -2528,12 +2594,13 @@
     if (bd) bd.hidden = !!email;
   }
 
-  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
+  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '手记'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
   var openSheetName = '';
   function openSheet(name) {
     var mask = $('sheetMask');
     if (!mask || !SHEET_TITLES[name]) return;
     openSheetName = name;
+    if (name === 'journal') { journalPage = 0; renderJournal(); }
     var panes = mask.querySelectorAll('.sheet-pane');
     for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('on', panes[i].getAttribute('data-pane') === name);
     $('sheetTitle').textContent = SHEET_TITLES[name][1];
@@ -2756,6 +2823,7 @@
     renderCellar();
     renderRecipes();
     renderAlmanac();
+    renderJournal();
     renderTools();
     renderAccount();
   }
@@ -2850,6 +2918,7 @@
     var amount = good ? 2 : 1;
     state.warehouse[p.seed] = Math.min(9999, (state.warehouse[p.seed] || 0) + amount);
     state.met.crops[p.seed] = (state.met.crops[p.seed] || 0) + 1;
+    pushLog({ k: 'harvest', id: p.seed, n: amount, g: good ? 1 : 0 });
     flyFrom(i, c.name);
     state.plots[i] = blankPlot();
     sfx('harvest');
@@ -2889,6 +2958,7 @@
     }
     state.dishes[r.id] = (state.dishes[r.id] || 0) + 1;
     state.met.dishes[r.id] = 1;
+    pushLog({ k: 'cook', id: r.id });
     sfx('cook');
     save(); rerender();
     showPop('膳', r.name, r.note + ' <a href="' + r.link + '">《' + r.linkTitle + '》 →</a>');
@@ -2955,6 +3025,7 @@
       if (left > 0) state.warehouse[id2] = left; else delete state.warehouse[id2];
     }
     state.cellar.push({ kind: kind, sealDay: ctx.todayStr, readyDay: dayStr(plan.readyDay), readyName: plan.readyName });
+    pushLog({ k: 'seal', kind: kind });
     sfx('plant');
     save(); rerender();
     toast('封好了' + jk.name + '，' + plan.readyName + '（' + fmtMD(plan.readyDay) + '）启封。');
@@ -2975,6 +3046,7 @@
     }
     state.cellar.splice(idx, 1);
     state.warehouse[j.kind] = Math.min(9999, (state.warehouse[j.kind] || 0) + 1);
+    pushLog({ k: 'open', kind: j.kind });
     sfx('harvest'); save(); rerender();
     var links = { labaGarlic: ['/posts/minor-cold-xiaohan/', '小寒：井沿的冰一天厚一层'], springWine: ['/posts/spring-wine-brewing/', '收了稻，先酿一缸春酒'], snowWater: ['/posts/buried-snow-tea/', '挖一坛去年埋的雪'] };
     var lk = links[j.kind];
@@ -3072,20 +3144,62 @@
         + '>' + escHtml(t) + '</button>';
     }
     html += '<div class="alm-sec"><h3>节气<span>访过 ' + tDone + ' / ' + ORDER.length + ' · 见过 ' + hDone + ' / 72 候</span></h3><div class="alm-grid terms">' + chips + '</div></div>';
-    var jk = [], j;
-    for (j in state.journal) if (Object.prototype.hasOwnProperty.call(state.journal, j) && state.journal[j]) jk.push(j);
-    jk.sort();
-    jk.reverse();
-    var jh = '';
-    for (j = 0; j < jk.length && j < 30; j++) {
-      var dm = /^\d{4}-(\d{2})-(\d{2})$/.exec(jk[j]);
-      var label = dm ? (+dm[1]) + '月' + (+dm[2]) + '日' : jk[j];
-      jh += '<li><b>' + escHtml(label) + '</b><span>' + escHtml(state.journal[jk[j]]) + '</span></li>';
-    }
-    html += '<div class="alm-sec alm-journal"><h3>山居手记<span>记了 ' + jk.length + ' 日</span></h3>'
-      + (jh ? '<ul class="note-list">' + jh + '</ul>' : '<p class="note-empty">还没有手记，明天再来看看院子。</p>') + '</div>';
     host.innerHTML = html;
     $('bookCnt').textContent = (cDone + dDone + tDone) ? '作物 ' + cDone + '/' + CROP_LIST.length + ' · 吃食 ' + dDone + '/' + RECIPES.length + ' · 节气 ' + tDone + '/' + ORDER.length : '还没开卷';
+  }
+
+  /* ───────── 手记：时间轴（每日小记、收成、做菜、封坛启封），按日子倒排分页 ───────── */
+  var JOURNAL_PAGE = 20, journalPage = 0;
+  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启' };
+  function journalText(e) {
+    if (e.k === 'event') return escHtml(e.t || '');
+    if (e.k === 'harvest') {
+      var c = CROPS[e.id];
+      return '收了 <b>' + escHtml(c ? c.name : e.id) + '</b> ×' + (e.n || 1) + (e.g === 0 ? '<span class="jnote">非时，得 1 份</span>' : '');
+    }
+    if (e.k === 'cook') {
+      var nm = e.id;
+      for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === e.id) nm = RECIPES[i].name;
+      return '做了 <b>' + escHtml(nm) + '</b>';
+    }
+    var jk = JAR_KIND[e.kind];
+    var jn = jk ? jk.name : e.kind;
+    return (e.k === 'seal' ? '封了一坛 <b>' : '启封了 <b>') + escHtml(jn) + '</b>';
+  }
+  function renderJournal() {
+    var host = $('journalList'), pager = $('journalPager'), cnt = $('journalCnt');
+    if (!host) return;
+    var log = state.log || [];
+    var total = log.length;
+    var pages = Math.max(1, Math.ceil(total / JOURNAL_PAGE));
+    if (journalPage >= pages) journalPage = pages - 1;
+    if (journalPage < 0) journalPage = 0;
+    if (cnt) cnt.textContent = total ? '共 ' + total + ' 则' : '还没动笔';
+    if (!total) {
+      host.innerHTML = '<li class="jempty">还没有手记。每天打开页面会记下一则小记；收成、做菜、封坛与启封也会一条条记进来。</li>';
+      if (pager) { pager.hidden = true; pager.innerHTML = ''; }
+      return;
+    }
+    var rev = log.slice().reverse();
+    var items = rev.slice(journalPage * JOURNAL_PAGE, journalPage * JOURNAL_PAGE + JOURNAL_PAGE);
+    var html = '', lastDay = '';
+    for (var i = 0; i < items.length; i++) {
+      var e = items[i], ds = logDay(e.at);
+      if (ds !== lastDay) {
+        html += '<li class="jday"><span>' + (+ds.slice(5, 7)) + '月' + (+ds.slice(8, 10)) + '日</span><i>' + ds.slice(0, 4) + '</i></li>';
+        lastDay = ds;
+      }
+      html += '<li class="jrow k-' + e.k + '"><span class="jtime">' + logHM(e.at) + '</span>'
+        + '<i class="jk" aria-hidden="true">' + (LOG_SEAL[e.k] || '记') + '</i>'
+        + '<span class="jbody">' + journalText(e) + '</span></li>';
+    }
+    host.innerHTML = html;
+    if (!pager) return;
+    if (pages <= 1) { pager.hidden = true; pager.innerHTML = ''; return; }
+    pager.hidden = false;
+    pager.innerHTML = '<button class="btn" type="button" data-jpage="' + (journalPage - 1) + '"' + (journalPage <= 0 ? ' disabled' : '') + '>上一页</button>'
+      + '<span class="jp-info">第 ' + (journalPage + 1) + ' / ' + pages + ' 页</span>'
+      + '<button class="btn" type="button" data-jpage="' + (journalPage + 1) + '"' + (journalPage >= pages - 1 ? ' disabled' : '') + '>下一页</button>';
   }
   function showAlm(kind, id) {
     var box = $('almDetail');
@@ -3319,7 +3433,7 @@
       for (var i = 0; i < nx.plots.length; i++) if (nx.plots[i].seed) { planted++; if (nx.plots[i].prog >= nx.plots[i].need) ready++; }
       for (k in nx.warehouse) wh += nx.warehouse[k] || 0;
       for (k in nx.dishes) wh += nx.dishes[k] || 0;
-      var jn = 0; for (k in nx.journal) jn++;
+      var jn = nx.log ? nx.log.length : 0;
       $('accConfirmTxt').textContent = '这份存档：田里 ' + planted + ' 畦（可收 ' + ready + '）· 仓廪与吃食 ' + wh + ' 份 · 窖藏 '
         + nx.cellar.length + ' 坛 · 手记 ' + jn + ' 则。导入会覆盖现在的田亩、仓廪、图鉴与手记' + (email ? '，并同步覆盖云端存档' : '') + '。';
       $('accConfirm').hidden = false;
@@ -3353,6 +3467,7 @@
     renderCellar();
     renderRecipes();
     renderAlmanac();
+    renderJournal();
     renderTools();
     renderAccount();
   }
@@ -3464,6 +3579,15 @@
       var b = e.target.closest ? e.target.closest('[data-alm]') : null;
       if (!b) return;
       showAlm(b.getAttribute('data-alm'), b.getAttribute('data-id'));
+    });
+    var jpEl = $('journalPager');
+    if (jpEl) jpEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-jpage]') : null;
+      if (!b || b.disabled) return;
+      journalPage = Math.max(0, +b.getAttribute('data-jpage') || 0);
+      renderJournal();
+      var sc = $('sheetScroll');
+      if (sc) sc.scrollTop = 0;
     });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) { checkNewDay(); ambApply(); }
