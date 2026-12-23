@@ -36,3 +36,13 @@ layouts/           模板（改动要格外小心 0.147 兼容）
 public/            构建产物，入库
 .tmp/              临时件，已 gitignore
 ```
+
+## 归云居作物同步
+
+文章里写到可种的庄稼（菜、瓜、果、粮、水生菜等），在 front matter 加一行 `guiyunju = ['荸荠']`（写常用名，多个就写列表；已有作物可写 id）。发布后跑：
+
+```bash
+python3 scripts/guiyunju-sync.py
+```
+
+脚本会列出还没进归云居的作物；管家按清单补 `data/guiyunju.yaml`（作物条目 + 食谱）、`assets/guiyunju.js` 的四阶段作物画、当令节气与文章链接。

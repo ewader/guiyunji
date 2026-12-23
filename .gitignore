@@ -17,3 +17,5 @@ resources/_gen/
 .tmp/
 generated-images/
 .tmpchk/
+
+__pycache__/

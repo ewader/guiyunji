@@ -92,6 +92,14 @@ crops:
     quote: 冬笋还没出土，先知道它鲜。
     link: /posts/winter-bamboo-shoot/
     linkTitle: 冬笋还没出土，怎么知道它鲜
+  - id: biqi
+    name: 荸荠
+    art: biqi
+    need: 4
+    at: [小雪, 大雪, 冬至, 小寒, 大寒, 立春]
+    quote: 霜一打，地底下的球茎反倒攒起糖来。
+    link: /posts/bi-qi-water-chestnut/
+    linkTitle: 谁把一冬的甜，埋进了泥里
 
 recipes:
   - id: cuoliu-baicai
@@ -179,6 +187,12 @@ recipes:
     note: 秋分收稻后封缸，立春启封；启一坛，敬一岁之始。
     link: /posts/spring-wine-brewing/
     linkTitle: 收了稻，先酿一缸春酒
+  - id: biqi-tang
+    name: 荸荠甜汤
+    uses: {biqi: 2}
+    note: 荸荠削皮切块，加水慢煮到透亮，冬夜一碗清甜。
+    link: /posts/bi-qi-water-chestnut/
+    linkTitle: 谁把一冬的甜，埋进了泥里
 
 # 二十四节气场景：天光、山色、地色、水色与当日天气概率
 terms:

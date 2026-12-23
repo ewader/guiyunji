@@ -454,6 +454,7 @@
     _grad('stripe', '#173f27', '#2a6438') +
     _grad('pod', '#8ea84a', '#d6e591') +
     _grad('root', '#e3cfae', '#fff8e8') +
+    _grad('biqic', '#4f2436', '#a85a72') +
     _grad('mud', '#7d6849', '#c2ad8a') +
     '</defs>';
 
@@ -929,6 +930,58 @@
     o += '</g>';
     return o;
   }
+  function biqiCorm(cx, cy, rx, ry, rot, cut) {
+    var s = '<g transform="translate(' + A(cx) + ',' + A(cy) + ') rotate(' + rot + ')">';
+    if (cut) {
+      s += '<ellipse rx="' + rx + '" ry="' + ry + '" fill="#fbf2e2" stroke="' + ART_INK + '" stroke-width="1.15"/>' +
+        '<ellipse rx="' + A(rx * 0.7) + '" ry="' + A(ry * 0.66) + '" fill="#fffaf0" stroke="#d9c4a8" stroke-width=".8"/>' +
+        '<path d="M' + A(-rx * 0.4) + ' 0 q ' + A(rx * 0.4) + ' ' + A(-ry * 0.3) + ' ' + A(rx * 0.8) + ' 0" stroke="#e2cfb4" stroke-width=".8" fill="none"/>';
+    } else {
+      s += '<ellipse rx="' + rx + '" ry="' + ry + '" fill="' + g('biqic') + '" stroke="' + ART_INK + '" stroke-width="1.15"/>' +
+        '<ellipse cx="' + A(-rx * 0.3) + '" cy="' + A(-ry * 0.35) + '" rx="' + A(rx * 0.34) + '" ry="' + A(ry * 0.26) + '" fill="#ffffff" opacity=".3"/>' +
+        '<path d="M' + A(-rx * 0.55) + ' ' + A(ry * 0.12) + ' q ' + A(rx * 0.55) + ' ' + A(ry * 0.34) + ' ' + A(rx * 1.1) + ' 0" stroke="#3a1c28" stroke-width=".8" fill="none" opacity=".42"/>' +
+        '<path d="M' + A(-rx * 0.2) + ' ' + A(-ry * 0.78) + ' q ' + A(rx * 0.2) + ' ' + A(-ry * 0.3) + ' ' + A(rx * 0.4) + ' 0" stroke="#3a1c28" stroke-width=".7" fill="none" opacity=".35"/>' +
+        '<path d="M0 ' + A(-ry * 0.95) + ' l-1.8 -3.4 l3.6 0 z" fill="#7f925c" stroke="' + ART_INK + '" stroke-width=".7"/>';
+    }
+    return s + '</g>';
+  }
+  function biqiStalk(x, len, lean, w) {
+    var tx = x + lean, ty = -len;
+    var d = 'M' + A(x) + ' 0 Q' + A(x + lean * 0.35) + ' ' + A(-len * 0.55) + ' ' + A(tx) + ' ' + A(ty);
+    return '<path d="' + d + '" stroke="' + ART_INK + '" stroke-width="' + A(w + 1.2) + '" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + d + '" stroke="#6f9f55" stroke-width="' + A(w) + '" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + d + '" stroke="#bfdc96" stroke-width="' + A(w * 0.34) + '" fill="none" stroke-linecap="round" opacity=".65" transform="translate(-.7,0)"/>' +
+      '<path d="M' + A(tx - w * 0.7) + ' ' + A(ty + 1) + ' l' + A(w * 0.7) + ' -' + A(w * 2.7) + ' l' + A(w * 0.8) + ' ' + A(w * 2.2) + ' z" fill="#8fb468" stroke="' + ART_INK + '" stroke-width=".7" stroke-linejoin="round"/>';
+  }
+  function biqiSVG(stage) {
+    var out = '', i;
+    if (stage === 0) {
+      out = artSoil(16, 4);
+      out += biqiCorm(0, -2, 8, 5.6, 0, false);
+      out += biqiStalk(-3, 12, -3, 2) + biqiStalk(3, 16, 4, 2.2);
+      return out;
+    }
+    if (stage === 1) {
+      out = artSoil(20, 4.6);
+      out += biqiCorm(0, -2, 9, 6.2, 0, false);
+      var s1 = [[-6, 16, 4], [0, 22, 2], [5, 19, -4], [9, 13, -6]];
+      for (i = 0; i < s1.length; i++) out += biqiStalk(s1[i][0], s1[i][1], s1[i][2], 2.1);
+      return out;
+    }
+    if (stage === 2) {
+      out = artSoil(24, 5);
+      out += biqiCorm(0, -1, 10, 6.6, 0, false);
+      var s2 = [[-10, 30, 7], [-5, 34, 4], [0, 37, 1], [6, 33, -4], [11, 28, -8], [-1, 28, 8]];
+      for (i = 0; i < s2.length; i++) out += biqiStalk(s2[i][0], s2[i][1], s2[i][2], 2.5);
+      return out;
+    }
+    out = artSoil(34, 6);
+    var s3 = [[-14, 34, 9], [-8, 39, 5], [-1, 42, 1], [6, 38, -5], [12, 32, -9], [-2, 30, 11]];
+    for (i = 0; i < s3.length; i++) out += biqiStalk(s3[i][0], s3[i][1], s3[i][2], 2.7);
+    out += biqiCorm(-15, 1, 10.5, 7, -14, false) + biqiCorm(14, 2, 10, 6.8, 12, false) + biqiCorm(0, 4, 11, 7.6, 0, false);
+    out += biqiCorm(27, 5, 8.5, 6.2, 18, true);
+    return out;
+  }
   function ouSVG(stage, pond) {
     var out = '';
     if (stage === 0) {
@@ -1013,6 +1066,7 @@
     else if (id === 'dao') s = daoSVG(stage);
     else if (id === 'ju') s = juSVG(stage);
     else if (id === 'ou') s = ouSVG(stage, pond);
+    else if (id === 'biqi') s = biqiSVG(stage);
     else if (id === 'dongsun') s = dongsunSVG(stage);
     else s = heSVG(stage);
     /* 幼苗本身体积小，在田里略放大一点才看得清 */
