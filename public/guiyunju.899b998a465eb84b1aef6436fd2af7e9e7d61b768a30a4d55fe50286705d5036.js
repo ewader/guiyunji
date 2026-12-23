@@ -446,6 +446,21 @@
     ctx.fest = null;
     var festDay = DATA.fests && DATA.fests[ctx.todayStr];
     if (festDay) ctx.fest = festDay;
+    /* 正月：从春节到二月初二前两天，房屋整月保留春节元素（灯笼、福字、鞭炮） */
+    ctx.zhengYue = false;
+    (function () {
+      var cy = null, er = null;
+      for (var fi = 0; fi < FEST_TIMELINE.length; fi++) {
+        if (FEST_TIMELINE[fi].name === '春节' && FEST_TIMELINE[fi].day <= tn) cy = FEST_TIMELINE[fi].day;
+      }
+      if (cy !== null) {
+        for (var fj = 0; fj < FEST_TIMELINE.length; fj++) {
+          if (FEST_TIMELINE[fj].name === '二月二' && FEST_TIMELINE[fj].day > cy) { er = FEST_TIMELINE[fj].day; break; }
+        }
+        var zyEnd = er !== null ? er - 2 : cy + 28;
+        if (tn >= cy && tn <= zyEnd) ctx.zhengYue = true;
+      }
+    })();
     noteVisit();
     journalAdded = ensureJournal();
     return ctx;
@@ -2510,14 +2525,14 @@
   }
   function pantryIcon(id) { return jarIconInner(id); }
 
-  function festSvg(fest, art) {
+  function festSvg(fest, art, skipLantern) {
     var has = function (n) { return art.deco && art.deco.indexOf(n) >= 0; };
     var s = '';
     if (fest === '春节') {
-      if (!has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
+      if (!skipLantern && !has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
       s += fuSvg() + firecrackersSvg(874, 266);
     } else if (fest === '元宵') {
-      if (!has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
+      if (!skipLantern && !has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
       s += tangyuanSvg(922, 356);
     } else if (fest === '二月二') {
       s += skyDragonSvg();
@@ -2546,7 +2561,7 @@
     return '<g class="moon"><circle cx="808" cy="104" r="56" fill="#fff7df" opacity=".18"/><circle cx="808" cy="104" r="36" fill="#fff9e8" opacity=".92"/><circle cx="795" cy="96" r="5" fill="#f1e2bd" opacity=".6"/><circle cx="820" cy="114" r="3.4" fill="#f1e2bd" opacity=".5"/></g>';
   }
 
-  function buildScene(term, season, pal, fest) {
+  function buildScene(term, season, pal, fest, zy) {
     var art = TERM_ART[term] || TERM_ART['冬至'];
     var seed = 1 + termIndex(term) * 97, s = '', i;
     s += sceneMountains(season, pal, seed);
@@ -2598,7 +2613,8 @@
     s += teaTableSvg(season);
     s += decoSvg(art.deco, art, season, seed);
     if (art.deco.indexOf('moon') >= 0 || fest === '中秋' || fest === '元宵') s += moonSvg();
-    if (fest) s += festSvg(fest, art);
+    if (zy) s += festSvg('春节', art);
+    if (fest) s += festSvg(fest, art, zy);
     return s;
   }
   var lastSceneKey = '';
@@ -2618,13 +2634,14 @@
     if (pal.pond) { setVar('--pond-a', vivid(pal.pond[0], 1.35, 0.99)); setVar('--pond-b', vivid(pal.pond[1], 1.4, 0.93)); }
     var art = TERM_ART[vterm] || {};
     var festName = vfest ? vfest.name : '';
+    var zyOn = !VIEW.fest && ctx.zhengYue && festName !== '春节' && festName !== '除夕';
     var hasMoon = art.deco && (art.deco.indexOf('moon') >= 0 || festName === '中秋' || festName === '元宵');
     var previewing = !!(VIEW.term || VIEW.fest);
     stage.className = 'gyj-stage s-' + vSeason + ' wx-' + viewWeather() + (hasMoon ? ' has-moon' : '') + (festName ? ' has-fest' : '') + (previewing ? ' previewing' : '');
-    var sceneKey = vterm + '|' + festName;
+    var sceneKey = vterm + '|' + festName + '|' + (zyOn ? 'zy' : '');
     if (lastSceneKey !== sceneKey) {
       var host = $('scenery');
-      if (host) host.innerHTML = buildScene(vterm, vSeason, pal, festName);
+      if (host) host.innerHTML = buildScene(vterm, vSeason, pal, festName, zyOn);
       lastSceneKey = sceneKey;
     }
     /* 日头随节气高低：夏至最高，冬至最低 */
