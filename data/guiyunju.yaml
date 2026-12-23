@@ -1,12 +1,12 @@
 # 归云居 · 作物、食谱与二十四节气场景
-# 作物 at：当令节气（当令长得快、收 2 份；非时慢一半、收 1 份）
+# 作物 at：当令节气；need：当令下约几日可收（当令长得快、收 2 份；非时慢一半、收 1 份）
 # link：归云集里写到此物的文章；quote 是收成卡上的一句话
 
 crops:
   - id: baicai
     name: 白菜
     art: baicai
-    need: 6
+    need: 3
     at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒, 立春]
     quote: 北方的冬天，从一窖白菜开始。
     link: /posts/song-winter-cabbage/
@@ -14,7 +14,7 @@ crops:
   - id: luobo
     name: 萝卜
     art: luobo
-    need: 5
+    need: 3
     at: [立春, 雨水, 惊蛰, 冬至, 小寒, 大寒]
     quote: 霜打过的萝卜，脆得像梨。
     link: /posts/winter-radish-frost-sweet/
@@ -22,7 +22,7 @@ crops:
   - id: jiuhuang
     name: 韭黄
     art: jiuhuang
-    need: 5
+    need: 2
     at: [大雪, 冬至, 小寒, 大寒, 立春]
     quote: 窖里捂出的黄，见光就绿。
     link: /posts/start-of-spring-lichun/
@@ -30,7 +30,7 @@ crops:
   - id: suan
     name: 蒜
     art: suan
-    need: 7
+    need: 4
     at: [小满, 秋分, 寒露, 霜降, 立冬, 小雪, 大雪, 冬至, 小寒]
     quote: 腊八腌上，年三十开坛。
     link: /posts/minor-cold-xiaohan/
@@ -38,7 +38,7 @@ crops:
   - id: jiucai
     name: 韭菜
     art: jiucai
-    need: 5
+    need: 2
     at: [立春, 雨水, 惊蛰, 春分, 清明, 谷雨, 立夏]
     quote: 一茬割了，一茬又起。
     link: /posts/zhai-cai-winter-pickle/
@@ -46,7 +46,7 @@ crops:
   - id: cha
     name: 茶
     art: cha
-    need: 6
+    need: 3
     at: [春分, 清明, 谷雨, 立夏]
     quote: 明前嫩芽，一芽一叶。
     link: /posts/buried-snow-tea/
@@ -54,7 +54,7 @@ crops:
   - id: gua
     name: 西瓜
     art: gua
-    need: 7
+    need: 4
     at: [夏至, 小暑, 大暑, 立秋]
     quote: 夏日炎炎，切一牙冰西瓜。
     link: /posts/chinese-watermelon-culture/
@@ -62,7 +62,7 @@ crops:
   - id: he
     name: 荷
     art: he
-    need: 8
+    need: 4
     at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋, 处暑]
     quote: 出淤泥而不染，亭亭净植。
     link: /posts/lotus-summer-poetry-culture/
@@ -70,7 +70,7 @@ crops:
   - id: dao
     name: 稻
     art: dao
-    need: 8
+    need: 4
     at: [芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分]
     quote: 稻花香里说丰年。
     link: /posts/chinese-rice-culture/
@@ -78,7 +78,7 @@ crops:
   - id: ou
     name: 藕
     art: ou
-    need: 7
+    need: 4
     at: [白露, 秋分, 寒露, 霜降, 立冬, 小雪]
     quote: 秋藕最养人，断处丝相连。
     link: /posts/chinese-lotus-culture-gentleman/
@@ -86,7 +86,7 @@ crops:
   - id: ju
     name: 菊
     art: ju
-    need: 6
+    need: 3
     at: [秋分, 寒露, 霜降, 立冬]
     quote: 采菊东篱下，悠然见南山。
     link: /posts/chrysanthemum-late-autumn/
@@ -94,7 +94,7 @@ crops:
   - id: dongsun
     name: 冬笋
     art: dongsun
-    need: 6
+    need: 3
     at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒]
     quote: 冬笋还没出土，先知道它鲜。
     link: /posts/winter-bamboo-shoot/
