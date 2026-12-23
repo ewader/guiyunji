@@ -59,14 +59,6 @@ crops:
     quote: 夏日炎炎，切一牙冰西瓜。
     link: /posts/chinese-watermelon-culture/
     linkTitle: 西瓜入华千年史：从西域贡果到消夏之王
-  - id: he
-    name: 荷
-    art: he
-    need: 4
-    at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋, 处暑]
-    quote: 出淤泥而不染，亭亭净植。
-    link: /posts/lotus-summer-poetry-culture/
-    linkTitle: 荷韵清风——夏日荷花的文化意象
   - id: dao
     name: 稻
     art: dao
@@ -76,11 +68,12 @@ crops:
     link: /posts/chinese-rice-culture/
     linkTitle: 禾乃登：处暑田头的七千年稻香
   - id: ou
-    name: 藕
+    name: 莲
     art: ou
     need: 4
-    at: [白露, 秋分, 寒露, 霜降, 立冬, 小雪]
-    quote: 秋藕最养人，断处丝相连。
+    note: 只种在池塘里（荷、莲、藕同出一株：夏有花与莲子，秋有藕）
+    at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分, 寒露, 霜降, 立冬, 小雪]
+    quote: 一株莲，夏采莲子，秋挖藕，一身都是宝。
     link: /posts/chinese-lotus-culture-gentleman/
     linkTitle: 荷文化——出淤泥而不染的君子之风
   - id: ju
@@ -140,7 +133,7 @@ recipes:
     linkTitle: 菹：秋蔬入瓮，一冬清味
   - id: lianzi-zhou
     name: 莲子粥
-    uses: {he: 2, dao: 2}
+    uses: {ou: 2, dao: 2}
     note: 莲子与米同煮，慢火熬到米开花。
     link: /posts/porridge-slow-fire-winter/
     linkTitle: 粥：一瓯慢火，暖过三冬
