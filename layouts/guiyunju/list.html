@@ -55,22 +55,7 @@
         <p class="eyebrow">归 云 居</p>
         <h1>半山一亩，与云同闲</h1>
       </div>
-      <div class="tip">先锄地松土，再下种；每天浇水、见草就锄，到日子就收。<br>当令长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定下当令与否，过季不改。</div>
-    </div>
-
-    <div class="account" id="account">
-      <div class="acc-row" id="accOut">
-        <span class="acc-lbl">山居帖</span>
-        <input id="accEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="填邮箱，收成记在云端，换设备也能接着种">
-        <button class="btn primary" id="accLogin" type="button">凭邮箱存取</button>
-      </div>
-      <div class="acc-row" id="accIn" hidden>
-        <span class="acc-who">山居帖 · <b id="accWho"></b></span>
-        <span class="acc-status" id="accStatus"></span>
-        <button class="btn" id="accSync" type="button">同步</button>
-        <button class="btn" id="accLogout" type="button">换人</button>
-      </div>
-      <p class="acc-note" id="accNote">只凭邮箱区分存档，不设口令；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。</p>
+      <div class="tip">先锄地松土，再下种；每天浇水、见草就锄，到日子就收。<br>当令长得快、收 2 份，非时慢一半、收 1 份；田边小图标里是种子、仓廪、灶台、农书和节气。</div>
     </div>
 
     <div class="gyj-stage s-winter wx-sunny" id="stage">
@@ -85,15 +70,7 @@
         </div>
       </div>
       <div class="hud hud-right">
-        <button id="btnHou" type="button">候笺</button>
         <button id="btnSound" class="on" type="button" title="声音">♪</button>
-      </div>
-
-      <div class="hou-panel" id="houPanel">
-        <h3 id="houPanelName"></h3>
-        <div class="sub" id="houPanelSub"></div>
-        <p id="houPanelText"></p>
-        <div class="cite" id="houPanelCite">《月令七十二候集解》</div>
       </div>
 
       <svg id="scene" class="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-label="归云居场景">
@@ -184,46 +161,56 @@
       <button class="guide-x" id="guideClose" type="button" title="收起提示">知道了</button>
     </div>
 
-    <div class="preview-bar" id="previewBar">
-      <span class="pv-lbl">逛逛四时</span>
-      <label class="pv-sel"><span>节气</span>
-        <select id="pvTerm" aria-label="预览节气场景">
-          <option value="">今日</option>
-          {{- range $order }}<option value="{{ . }}">{{ . }}</option>{{ end }}
-        </select>
-      </label>
-      <label class="pv-sel"><span>节日</span>
-        <select id="pvFest" aria-label="预览节日点缀">
-          <option value="">不叠</option>
-          <option value="春节">春节</option><option value="元宵">元宵</option><option value="二月二">二月二</option>
-          <option value="清明">清明</option><option value="寒食">寒食</option><option value="端午">端午</option>
-          <option value="七夕">七夕</option><option value="中秋">中秋</option><option value="重阳">重阳</option>
-          <option value="腊八">腊八</option><option value="除夕">除夕</option><option value="元旦">元旦</option>
-        </select>
-      </label>
-      <button class="pv-btn" id="pvReset" type="button" hidden>回到今日</button>
-      <span class="pv-tip" id="pvTip">只看场景，不改田里的进度</span>
-    </div>
-
-    <div class="hud-bar">
-      <div class="tools" role="group" aria-label="农具">
+    <div class="dock" id="dock" role="toolbar" aria-label="农具与山居">
+      <div class="dock-group" role="group" aria-label="农具">
         <button class="tool on" data-tool="hoe" type="button" title="锄地：松土、除草">
-          <svg viewBox="0 0 24 24"><path d="M4 20 L14 10"/><path d="M13 6 q4 -2 7 1 q-3 4 -7 3 z"/></svg>锄
+          <svg viewBox="0 0 24 24"><path d="M4 20 L14 10"/><path d="M13 6 q4 -2 7 1 q-3 4 -7 3 z"/></svg><span>锄</span>
         </button>
         <button class="tool" data-tool="water" type="button" title="浇水">
-          <svg viewBox="0 0 24 24"><path d="M5 10 h10 l-1.5 8 h-7 z"/><path d="M15 11 l5 -4"/><path d="M5 12 q-3 0 -3 -3"/><path d="M9 6 q1 -2 3 -2"/></svg>水
+          <svg viewBox="0 0 24 24"><path d="M5 10 h10 l-1.5 8 h-7 z"/><path d="M15 11 l5 -4"/><path d="M5 12 q-3 0 -3 -3"/><path d="M9 6 q1 -2 3 -2"/></svg><span>水</span>
         </button>
         <button class="tool" data-tool="basket" type="button" title="收成">
-          <svg viewBox="0 0 24 24"><path d="M4 10 h16 l-2 9 h-12 z"/><path d="M8 10 q4 -7 8 0"/><path d="M9 13 v4 M12 13 v4 M15 13 v4"/></svg>收
+          <svg viewBox="0 0 24 24"><path d="M4 10 h16 l-2 9 h-12 z"/><path d="M8 10 q4 -7 8 0"/><path d="M9 13 v4 M12 13 v4 M15 13 v4"/></svg><span>收</span>
         </button>
       </div>
-      <div class="seedbag">
-        <div class="lbl" id="seedLbl">当 令</div>
-        <div class="seeds" id="seeds"></div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="dock-group" role="group" aria-label="山居物事">
+        <button class="dock-btn" data-sheet="seeds" type="button" title="种子囊：选种子下种">
+          <svg viewBox="0 0 24 24"><path d="M12 21 v-9"/><path d="M12 12 Q 4 12 4 5 Q 12 5 12 12 Z"/><path d="M12 12 Q 20 12 20 5 Q 12 5 12 12 Z"/></svg><span>种子</span><i class="bdge" id="bdSeed" hidden></i>
+        </button>
+        <button class="dock-btn" data-sheet="store" type="button" title="仓廪与窖藏封坛">
+          <svg viewBox="0 0 24 24"><path d="M4 11 L12 5 L20 11"/><path d="M6 11 v8 h12 v-8"/><path d="M9 19 v-5 h6 v5"/><path d="M4 19 h16"/></svg><span>仓廪</span><i class="bdge" id="bdStore" hidden></i>
+        </button>
+        <button class="dock-btn" data-sheet="kitchen" type="button" title="灶台：做一道吃食">
+          <svg viewBox="0 0 24 24"><path d="M5 11 h14 v4 a7 7 0 0 1 -14 0z"/><path d="M3 11 h18"/><path d="M9 7 q-1 -2 0 -4 M14 7 q-1 -2 0 -4"/><path d="M8 21 h8"/></svg><span>灶台</span><i class="bdge" id="bdKitchen" hidden></i>
+        </button>
+        <button class="dock-btn" data-sheet="book" type="button" title="农书：山居图鉴">
+          <svg viewBox="0 0 24 24"><path d="M5 5 a2 2 0 0 1 2 -2 h12 v16 h-12 a2 2 0 0 0 -2 2z"/><path d="M5 19 a2 2 0 0 1 2 -2 h12"/><path d="M10 8 h6 M10 12 h6"/></svg><span>农书</span><i class="bdge" id="bdBook" hidden></i>
+        </button>
+        <button class="dock-btn" data-sheet="season" type="button" title="节气、候笺与逛逛四时">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2 v2.5 M12 19.5 v2.5 M2 12 h2.5 M19.5 12 h2.5 M5 5 l1.8 1.8 M17.2 17.2 L19 19 M19 5 l-1.8 1.8 M6.8 17.2 L5 19"/></svg><span>节气</span>
+        </button>
+        <button class="dock-btn" data-sheet="account" type="button" title="山居帖：邮箱存取">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20 Q 5 14 12 14 Q 19 14 19 20"/></svg><span>山居</span><i class="bdge dot" id="bdAccount" hidden></i>
+        </button>
       </div>
     </div>
 
-    <div class="panels">
+    <div class="sheet-mask" id="sheetMask" hidden>
+      <div class="sheet" id="sheetBox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-head">
+          <div><p class="sec-label" id="sheetKicker">归 云 居</p><h2 id="sheetTitle">种子囊</h2></div>
+          <button class="sheet-x" id="sheetClose" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="sheet-scroll" id="sheetScroll">
+          <section class="sheet-pane" data-pane="seeds">
+            <div class="seed-sheet">
+              <div class="lbl" id="seedLbl">当 令</div>
+              <div class="seeds" id="seeds"></div>
+              <p class="panel-note">点一样种子选中，再点地里松好的畦下种；「莲」点右边荷塘水面下种。当令长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。</p>
+            </div>
+          </section>
+          <section class="sheet-pane" data-pane="store">
       <section class="panel" id="warehousePanel">
         <div class="panel-head">
           <div>
@@ -245,7 +232,8 @@
           <div class="pantry" id="pantry"></div>
         </div>
       </section>
-
+          </section>
+          <section class="sheet-pane" data-pane="kitchen">
       <section class="panel" id="kitchenPanel">
         <div class="panel-head">
           <div>
@@ -256,7 +244,8 @@
         </div>
         <div class="recipes" id="recipes"></div>
       </section>
-
+          </section>
+          <section class="sheet-pane" data-pane="book">
       <section class="panel" id="bookPanel">
         <div class="panel-head">
           <div>
@@ -268,12 +257,61 @@
         <div class="almanac" id="almanac"></div>
         <p class="panel-note">收过的作物、做过的吃食、来过的节气与候，都会在这里留一枚印记。</p>
       </section>
+          </section>
+          <section class="sheet-pane" data-pane="season">
+            <div class="hou-panel" id="houPanel">
+              <h3 id="houPanelName"></h3>
+              <div class="sub" id="houPanelSub"></div>
+              <p id="houPanelText"></p>
+              <div class="cite" id="houPanelCite">《月令七十二候集解》</div>
+            </div>
+            <div class="preview-bar" id="previewBar">
+              <span class="pv-lbl">逛逛四时</span>
+              <label class="pv-sel"><span>节气</span>
+                <select id="pvTerm" aria-label="预览节气场景">
+                  <option value="">今日</option>
+                  {{- range $order }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+                </select>
+              </label>
+              <label class="pv-sel"><span>节日</span>
+                <select id="pvFest" aria-label="预览节日点缀">
+                  <option value="">不叠</option>
+                  <option value="春节">春节</option><option value="元宵">元宵</option><option value="二月二">二月二</option>
+                  <option value="清明">清明</option><option value="寒食">寒食</option><option value="端午">端午</option>
+                  <option value="七夕">七夕</option><option value="中秋">中秋</option><option value="重阳">重阳</option>
+                  <option value="腊八">腊八</option><option value="除夕">除夕</option><option value="元旦">元旦</option>
+                </select>
+              </label>
+              <button class="pv-btn" id="pvReset" type="button" hidden>回到今日</button>
+              <span class="pv-tip" id="pvTip">只看场景，不改田里的进度</span>
+            </div>
+          </section>
+          <section class="sheet-pane" data-pane="account">
+    <div class="account" id="account">
+      <div class="acc-row" id="accOut">
+        <span class="acc-lbl">山居帖</span>
+        <input id="accEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="填邮箱，收成记在云端，换设备也能接着种">
+        <button class="btn primary" id="accLogin" type="button">凭邮箱存取</button>
+      </div>
+      <div class="acc-row" id="accIn" hidden>
+        <span class="acc-who">山居帖 · <b id="accWho"></b></span>
+        <span class="acc-status" id="accStatus"></span>
+        <button class="btn" id="accSync" type="button">同步</button>
+        <button class="btn" id="accLogout" type="button">换人</button>
+      </div>
+      <p class="acc-note" id="accNote">只凭邮箱区分存档，不设口令；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。</p>
+    </div>
+
+
+          </section>
+        </div>
+      </div>
     </div>
 
     <p class="rule-note">
       一候五日；一日只浇得进一次水，雨雪天算浇过。松过土的畦，浇一次水能保两天。生草只亏当日，隔日照长；锄掉草还能保墒。
       下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收。
-      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。进度在每次动作后自动保存；填了邮箱的存云端，换设备填同一个邮箱就能接着种。
+      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书与节气；进度在每次动作后自动保存，填了邮箱的存云端。
     </p>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -2221,6 +2221,63 @@
   function renderTools() {
     var els = document.querySelectorAll('.gyj .tool');
     for (var i = 0; i < els.length; i++) els[i].classList.toggle('on', els[i].getAttribute('data-tool') === tool);
+    var sb = document.querySelector('.dock-btn[data-sheet="seeds"]');
+    if (sb) sb.classList.toggle('armed', state._seed !== null && state._seed !== undefined);
+    updateDockBadges();
+  }
+
+  /* 田边图标上的小角标 */
+  function updateDockBadges() {
+    var bd = $('bdSeed');
+    if (bd) { if (state._seed && CROPS[state._seed]) { bd.hidden = false; bd.textContent = CROPS[state._seed].name.slice(0, 1); } else bd.hidden = true; }
+    var total = 0, k;
+    for (k in state.warehouse) if (state.warehouse[k] > 0) total += state.warehouse[k];
+    total += (state.cellar ? state.cellar.length : 0);
+    bd = $('bdStore');
+    if (bd) { if (total > 0) { bd.hidden = false; bd.textContent = total > 99 ? '99+' : String(total); } else bd.hidden = true; }
+    var cookable = 0;
+    for (var i = 0; i < RECIPES.length; i++) if (canCook(RECIPES[i])) cookable++;
+    bd = $('bdKitchen');
+    if (bd) { if (cookable > 0) { bd.hidden = false; bd.textContent = String(cookable); } else bd.hidden = true; }
+    bd = $('bdBook');
+    if (bd) {
+      var mc = state.met.crops || {}, md = state.met.dishes || {}, mt = state.met.terms || {}, n = 0, key;
+      for (key in mc) if (mc[key] > 0) n++;
+      for (key in md) if (md[key] > 0) n++;
+      for (key in mt) if (mt[key] > 0) n++;
+      if (n > 0) { bd.hidden = false; bd.textContent = String(n); } else bd.hidden = true;
+    }
+    bd = $('bdAccount');
+    if (bd) bd.hidden = !!email;
+  }
+
+  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
+  var openSheetName = '';
+  function openSheet(name) {
+    var mask = $('sheetMask');
+    if (!mask || !SHEET_TITLES[name]) return;
+    openSheetName = name;
+    var panes = mask.querySelectorAll('.sheet-pane');
+    for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('on', panes[i].getAttribute('data-pane') === name);
+    $('sheetTitle').textContent = SHEET_TITLES[name][1];
+    $('sheetKicker').textContent = SHEET_TITLES[name][0];
+    mask.hidden = false;
+    document.body.classList.add('gyj-sheet-open');
+    var btns = document.querySelectorAll('.dock-btn[data-sheet]');
+    for (i = 0; i < btns.length; i++) btns[i].classList.toggle('open', btns[i].getAttribute('data-sheet') === name);
+    var sc = $('sheetScroll');
+    if (sc) sc.scrollTop = 0;
+    var x = $('sheetClose');
+    if (x) x.focus();
+  }
+  function closeSheet() {
+    var mask = $('sheetMask');
+    if (!mask || mask.hidden) return;
+    mask.hidden = true;
+    openSheetName = '';
+    document.body.classList.remove('gyj-sheet-open');
+    var btns = document.querySelectorAll('.dock-btn[data-sheet]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('open');
   }
 
   var WH_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
@@ -2301,6 +2358,7 @@
       else if (syncInfo.ts) { st.textContent = '云端已同步 ' + hhmm(syncInfo.ts); st.className = 'acc-status'; }
       else { st.textContent = '已连接'; st.className = 'acc-status'; }
     }
+    updateDockBadges();
   }
   function hhmm(ts) {
     var d = new Date(ts + TZ8);
@@ -2761,8 +2819,8 @@
       if (p.weed) weed++;
     }
     var txt;
-    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土；「莲」可以直接在种子囊选它、点池塘下种。';
-    else if (tilledEmpty && !seeded) txt = '② 在下面种子囊选一样种子，再点松好的畦下种。';
+    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土；「莲」可直接点「种子」选它、点池塘下种。';
+    else if (tilledEmpty && !seeded) txt = '② 点田边「种子」选一样，再点松好的畦下种。';
     else if (ready) txt = '熟了的畦角上有红点：选「收」，点它收成入仓。';
     else if (weed) txt = '草的那畦当日不长：选「锄」点掉；松过土再浇水能保两天。';
     else if (needWater) txt = '③ 选「水」点田里浇水；松过土的畦浇一次能保两天，雨雪天不用浇。';
@@ -2932,13 +2990,13 @@
       var s = e.target.closest ? e.target.closest('.seed') : null;
       if (!s) return;
       chooseSeed(s.getAttribute('data-seed'));
+      closeSheet();
     });
     $('recipes').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-cook]') : null;
       if (!b) return;
       cook(b.getAttribute('data-cook'));
     });
-    $('btnHou').addEventListener('click', function () { $('houPanel').classList.toggle('on'); });
     $('btnSound').addEventListener('click', function () {
       state.sound = !state.sound;
       this.classList.toggle('on', state.sound);
@@ -2955,9 +3013,21 @@
       setTimeout(function () { crane.classList.remove('call'); }, 1200);
     });
     var pvT = $('pvTerm'), pvF = $('pvFest'), pvR = $('pvReset');
-    if (pvT) pvT.addEventListener('change', function () { setView(this.value, pvF ? pvF.value : ''); afterViewChange(); });
-    if (pvF) pvF.addEventListener('change', function () { setView(pvT ? pvT.value : '', this.value); afterViewChange(); });
-    if (pvR) pvR.addEventListener('click', function () { clearView(); if (pvT) pvT.value = ''; if (pvF) pvF.value = ''; afterViewChange(); });
+    if (pvT) pvT.addEventListener('change', function () { setView(this.value, pvF ? pvF.value : ''); afterViewChange(); closeSheet(); });
+    if (pvF) pvF.addEventListener('change', function () { setView(pvT ? pvT.value : '', this.value); afterViewChange(); closeSheet(); });
+    if (pvR) pvR.addEventListener('click', function () { clearView(); if (pvT) pvT.value = ''; if (pvF) pvF.value = ''; afterViewChange(); closeSheet(); });
+    var dockEl = $('dock');
+    if (dockEl) dockEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.dock-btn[data-sheet]') : null;
+      if (!b) return;
+      var nm = b.getAttribute('data-sheet');
+      if (openSheetName === nm) closeSheet(); else openSheet(nm);
+    });
+    var sClose = $('sheetClose');
+    if (sClose) sClose.addEventListener('click', closeSheet);
+    var sMask = $('sheetMask');
+    if (sMask) sMask.addEventListener('click', function (e) { if (e.target === sMask) closeSheet(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     $('guideClose').addEventListener('click', function () {
       state.guideOff = true;
       $('guide').hidden = true;
