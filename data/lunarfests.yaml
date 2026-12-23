@@ -1,0 +1,123 @@
+# 农历节日（农历日期用 lunardate 换算为公历，北京时间）；元旦按公历 1 月 1 日。
+# 重新生成：见 .workbuddy/memory 中的说明。
+years:
+  - year: 2023
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 春节
+        lunar: 正月初一
+        at: "01-22"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-05"
+      - name: 二月二
+        lunar: 二月初二
+        at: "02-21"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-22"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-29"
+  - year: 2024
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-10"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-24"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-11"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-10"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-17"
+  - year: 2025
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 春节
+        lunar: 正月初一
+        at: "01-29"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-12"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-01"
+      - name: 端午
+        lunar: 五月初五
+        at: "05-31"
+      - name: 中秋
+        lunar: 八月十五
+        at: "10-06"
+  - year: 2026
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-17"
+      - name: 元宵
+        lunar: 正月十五
+        at: "03-03"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-20"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-19"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-25"
+  - year: 2027
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-06"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-20"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-09"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-09"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-15"
+  - year: 2028
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 春节
+        lunar: 正月初一
+        at: "01-26"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-09"
+      - name: 二月二
+        lunar: 二月初二
+        at: "02-26"
+      - name: 端午
+        lunar: 五月初五
+        at: "05-28"
+      - name: 中秋
+        lunar: 八月十五
+        at: "10-03"

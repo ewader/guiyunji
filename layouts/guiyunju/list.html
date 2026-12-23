@@ -21,8 +21,14 @@
 {{- range site.Data.guiyunju.terms -}}
   {{- $palette = merge $palette (dict .name (dict "season" .season "sky" .sky "ground" .ground "mtn" .mtn "pond" .pond "wx" .wx)) -}}
 {{- end -}}
+{{- $fests := dict -}}
+{{- range site.Data.lunarfests.years -}}
+  {{- $fy := .year -}}
+  {{- range .fests -}}{{- $fests = merge $fests (dict (printf "%d-%s" $fy .at) (dict "name" .name "lunar" .lunar)) -}}{{- end -}}
+{{- end -}}
 {{- $gyj := dict
   "order" $order
+  "fests" $fests
   "years" $years
   "notes" $notes
   "crops" site.Data.guiyunju.crops
@@ -67,6 +73,7 @@
     <div class="gyj-stage s-winter wx-sunny" id="stage">
       <div class="hud hud-left">
         <div class="term-tag"><b id="termName">冬至</b><span id="houName">初候</span><i class="wx" id="wxTag">晴</i></div>
+        <div class="fest-tag" id="festTag" hidden></div>
         <div class="chores" id="chores">
           <span class="chore" id="cWater">待浇 <b>0</b></span>
           <span class="chore weed" id="cWeed">有草 <b>0</b></span>

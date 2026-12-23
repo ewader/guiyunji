@@ -176,7 +176,18 @@
         ctx.houName = (pn.hou && pn.hou[ctx.hou]) || '';
         ctx.houNote = (pn.hounote && pn.hounote[ctx.hou]) || '';
         ctx.weather = weatherForDay(tn, pt);
+        ctx.previewTerm = true;
       }
+    }
+    /* 农历节日：当天在场景里加节日点缀；?fest=中秋 可单独预览 */
+    ctx.fest = null;
+    var festDay = DATA.fests && DATA.fests[ctx.todayStr];
+    if (festDay) ctx.fest = festDay;
+    var fm = /[?&]fest=([^&]+)/.exec(location.search);
+    if (fm) {
+      var fn = '';
+      try { fn = decodeURIComponent(fm[1]); } catch (e) {}
+      if (fn && FEST_ART[fn]) ctx.fest = { name: fn, lunar: FEST_LUNAR[fn] || '' };
     }
     return ctx;
   }
@@ -1485,7 +1496,140 @@
       '</g>';
   }
 
-  function buildScene(term, season, pal) {
+  /* ── 节日点缀（叠加在节气场景上，仅节日当天出现） ── */
+  var FEST_ART = { '春节': 1, '元宵': 1, '二月二': 1, '端午': 1, '中秋': 1, '元旦': 1 };
+  var FEST_LUNAR = { '春节': '正月初一', '元宵': '正月十五', '二月二': '二月初二', '端午': '五月初五', '中秋': '八月十五', '元旦': '公历一月一日' };
+
+  function fuSvg() {
+    return '<g class="fu-tag" transform="translate(798,304)"><path d="M0 -15 L15 0 L0 15 L-15 0 Z" fill="#c8422f" stroke="#a83424" stroke-width="1.2"/>' +
+      '<text x="0" y="5" text-anchor="middle" font-size="14" font-family="KaiTi,STKaiti,serif" fill="#f6d98a" transform="rotate(180)">福</text>' +
+      '<rect x="-30" y="-32" width="6" height="44" rx="1" fill="#c8422f"/><rect x="24" y="-32" width="6" height="44" rx="1" fill="#c8422f"/></g>';
+  }
+  function firecrackersSvg(x, y) {
+    var s = '<g transform="translate(' + x + ',' + y + ')"><g class="firecrackers"><path d="M0 0 L0 10" stroke="#8a5a3a" stroke-width="1.4"/>';
+    for (var i = 0; i < 5; i++) {
+      var cy = 16 + i * 9, cx = (i % 2 ? 3 : -3);
+      s += '<rect x="' + (cx - 3) + '" y="' + cy + '" width="6" height="9" rx="2" fill="#d24a34" stroke="#a83424" stroke-width=".9" transform="rotate(' + (i % 2 ? 16 : -16) + ' ' + cx + ' ' + (cy + 4) + ')"/>';
+    }
+    s += '</g></g>';
+    return s;
+  }
+  function tangyuanSvg(x, y) {
+    return '<g transform="translate(' + x + ',' + y + ')"><ellipse cx="0" cy="24" rx="34" ry="8" fill="#3a3a30" opacity=".12"/>' +
+      '<path d="M-30 8 Q -28 25 0 25 Q 28 25 30 8 Z" fill="#d9c08a" stroke="#b3965c" stroke-width="1.2"/>' +
+      '<path d="M-25 2 Q -22 20 0 20 Q 22 20 25 2 Z" fill="#eef1ea" stroke="#b9c4bd" stroke-width="1.2"/>' +
+      '<ellipse cx="0" cy="2" rx="25" ry="6" fill="#dde7e1" stroke="#b9c4bd" stroke-width="1.2"/>' +
+      '<circle cx="-11" cy="-1" r="5.6" fill="#fffdf7"/><circle cx="0" cy="-3" r="5.6" fill="#fffdf7"/><circle cx="11" cy="-1" r="5.6" fill="#fffdf7"/>' +
+      '<path d="M-8 -12 q 4 -5 0 -11 M2 -14 q 4 -5 0 -11 M11 -12 q 4 -5 0 -10" stroke="#fffdf7" stroke-width="1.6" fill="none" opacity=".85" stroke-linecap="round" class="steam-line"/></g>';
+  }
+  function mooncakeSvg(x, y) {
+    var s = '<g transform="translate(' + x + ',' + y + ')"><ellipse cx="0" cy="20" rx="36" ry="8" fill="#3a3a30" opacity=".12"/>' +
+      '<ellipse cx="0" cy="13" rx="34" ry="9" fill="#fbf8f0" stroke="#cfc3aa" stroke-width="1.2"/>' +
+      '<ellipse cx="0" cy="11" rx="26" ry="6" fill="#f1ece0"/>';
+    var cakes = [[-15, 4, '#c98a45'], [15, 4, '#d1934d'], [0, -7, '#bf7f3d']];
+    for (var i = 0; i < cakes.length; i++) {
+      var c = cakes[i];
+      s += '<g transform="translate(' + c[0] + ',' + c[1] + ')"><circle r="11" fill="' + c[2] + '" stroke="#9c672e" stroke-width="1.2"/>' +
+        '<circle r="6.4" fill="none" stroke="#9c672e" stroke-width="1" stroke-dasharray="2 2"/><circle r="2" fill="#9c672e"/></g>';
+    }
+    s += '<path d="M-30 8 q 30 12 60 0" stroke="#d9d0bd" stroke-width="1.2" fill="none"/></g>';
+    return s;
+  }
+  function aicaoSvg() {
+    return '<g transform="translate(756,272)"><path d="M0 0 L0 8" stroke="#b83b2a" stroke-width="2"/>' +
+      '<g fill="none" stroke="#6f8f5a" stroke-width="2" stroke-linecap="round"><path d="M-4 8 q -4 18 -2 36"/><path d="M0 8 q 0 20 3 40"/><path d="M4 8 q 6 18 5 36"/></g>' +
+      '<g fill="#7f9e68"><path d="M-4 14 q -10 6 -12 18 q 9 -2 12 -18z"/><path d="M0 16 q 10 6 11 20 q -9 -3 -11 -20z"/><path d="M4 16 q -8 8 -9 20 q 8 -4 9 -20z"/></g>' +
+      '<path d="M-6 9 h12" stroke="#b83b2a" stroke-width="2.4"/></g>';
+  }
+  function zongziSvg(x, y) {
+    function one(cx, cy, fill, rot) {
+      return '<g transform="translate(' + cx + ',' + cy + ') rotate(' + rot + ')"><path d="M-15 8 L0 -14 L15 8 Z" fill="' + fill + '" stroke="#4f6e3e" stroke-width="1.1"/>' +
+        '<path d="M-15 8 L0 -14 M-8 3 L8 3" stroke="#e4dcb8" stroke-width="1" fill="none" opacity=".85"/></g>';
+    }
+    return '<g transform="translate(' + x + ',' + y + ')"><ellipse cx="0" cy="24" rx="34" ry="8" fill="#3a3a30" opacity=".12"/>' +
+      '<path d="M-30 -2 Q -28 22 0 22 Q 28 22 30 -2 Z" fill="#d9c08a" stroke="#b3965c" stroke-width="1.2"/>' +
+      '<path d="M-30 -2 Q 0 6 30 -2" stroke="#b3965c" stroke-width="1" fill="none"/>' +
+      one(-12, 0, '#6f9459', -8) + one(12, 0, '#7ba262', 8) + one(0, -14, '#66905a', 0) +
+      '<path d="M-22 6 q 22 8 44 0" stroke="#b3965c" stroke-width="1" fill="none"/></g>';
+  }
+  function dragonBoatSvg(x, y) {
+    return '<g transform="translate(' + x + ',' + y + ')"><g class="boat">' +
+      '<ellipse cx="0" cy="20" rx="62" ry="9" fill="#2f5450" opacity=".16"/>' +
+      '<path d="M-60 2 Q -42 21 0 21 Q 42 21 60 2 L 50 -5 Q 30 8 0 8 Q -30 8 -50 -5 Z" fill="#b83b2a" stroke="#8f2c1f" stroke-width="1.2"/>' +
+      '<path d="M 50 -5 Q 30 8 0 8 Q -30 8 -50 -5" stroke="#e3b95a" stroke-width="2" fill="none"/>' +
+      '<path d="M-60 2 q -14 -6 -16 -22 q 12 4 16 12 z" fill="#d9a441" stroke="#b1832f" stroke-width="1"/>' +
+      '<g transform="translate(56,-2)"><path d="M0 6 q 0 -18 14 -22 q 9 8 3 20 q -7 9 -17 2z" fill="#d9a441" stroke="#b1832f" stroke-width="1.2"/>' +
+      '<circle cx="9" cy="-11" r="2" fill="#2f3431"/><path d="M12 -20 q 4 -8 10 -10 M8 -20 q -2 -8 -6 -10" stroke="#b1832f" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M15 -6 q 8 0 12 5" stroke="#b1832f" stroke-width="1.2" fill="none"/></g>' +
+      '<g fill="#f4e6c8"><circle cx="-28" cy="-6" r="5"/><circle cx="-8" cy="-7" r="5"/><circle cx="12" cy="-7" r="5"/></g>' +
+      '<g fill="#5b7a72"><path d="M-28 -10 h10 l-2 6 h-6 z"/><path d="M-8 -11 h10 l-2 6 h-6 z"/><path d="M12 -11 h10 l-2 6 h-6 z"/></g>' +
+      '<g stroke="#8a6a48" stroke-width="1.8" stroke-linecap="round"><path d="M-34 0 L-46 14"/><path d="M-14 -1 L-24 16"/><path d="M6 -1 L-4 16"/><path d="M26 -1 L16 16"/></g>' +
+      '</g></g>';
+  }
+  function skyDragonSvg() {
+    var s = '<g class="sky-dragon">', pts = [], i;
+    for (i = 0; i <= 34; i++) {
+      var t = i / 34, x = 700 - t * 360, y = 92 + Math.sin(t * Math.PI * 3.2) * 19 - t * 4;
+      var rad = 4.2 + (1 - Math.abs(t - 0.86)) * 8.5;
+      if (t > 0.9) rad = 11 - (t - 0.9) * 60;
+      pts.push([x, y, Math.max(4, rad)]);
+    }
+    for (i = pts.length - 1; i >= 0; i--) {
+      s += '<circle cx="' + fx(pts[i][0]) + '" cy="' + fx(pts[i][1]) + '" r="' + fx(pts[i][2]) + '" fill="' + (i % 2 ? '#dca845' : '#d49c3a') + '"/>';
+    }
+    for (i = 2; i < 30; i += 3) {
+      s += '<path d="M' + fx(pts[i][0] + 4) + ' ' + fx(pts[i][1] - pts[i][2] + 2) + ' l-4 -9 l9 3 z" fill="#c8573a"/>';
+    }
+    var h = pts[29];
+    s += '<g transform="translate(' + fx(h[0] - 2) + ',' + fx(h[1]) + ')">' +
+      '<ellipse cx="0" cy="0" rx="20" ry="13" fill="#dca845" stroke="#b1832f" stroke-width="1.2"/>' +
+      '<ellipse cx="-15" cy="2" rx="10" ry="7" fill="#e8bb5c" stroke="#b1832f" stroke-width="1.2"/>' +
+      '<circle cx="-8" cy="-4" r="3.4" fill="#fffdf7"/><circle cx="-9" cy="-4" r="1.6" fill="#2f3431"/>' +
+      '<path d="M-4 -12 q -4 -10 4 -14 q 0 8 6 10 M4 -12 q 4 -9 12 -10 q -4 8 -4 12" stroke="#b1832f" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M-24 4 q -10 2 -16 10 M-24 0 q -12 -2 -18 4" stroke="#b1832f" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M8 -10 q 12 -8 18 0 q -8 2 -12 8" fill="#c8573a" opacity=".9"/>' +
+      '</g>';
+    s += '<ellipse cx="752" cy="132" rx="46" ry="10" fill="#fffdf7" opacity=".7"/><ellipse cx="728" cy="126" rx="26" ry="8" fill="#fffdf7" opacity=".7"/>';
+    s += '<ellipse cx="226" cy="76" rx="40" ry="9" fill="#fffdf7" opacity=".65"/>';
+    return s + '</g>';
+  }
+  function snowmanSvg(x, y) {
+    return '<g transform="translate(' + x + ',' + y + ')"><ellipse cx="0" cy="26" rx="24" ry="6" fill="#3a3a30" opacity=".14"/>' +
+      '<circle cx="0" cy="14" r="17" fill="#fffdf7" stroke="#d6d2c6" stroke-width="1.2"/>' +
+      '<circle cx="0" cy="-12" r="12" fill="#fffdf7" stroke="#d6d2c6" stroke-width="1.2"/>' +
+      '<circle cx="-4" cy="-15" r="1.5" fill="#2f3431"/><circle cx="4" cy="-15" r="1.5" fill="#2f3431"/>' +
+      '<path d="M0 -12 l8 2 l-8 2 z" fill="#e08a3a"/>' +
+      '<path d="M-10 -22 L-7 -35 L7 -35 L10 -22 Z" fill="#c8422f"/><rect x="-11" y="-23" width="22" height="4" rx="1.5" fill="#a83424"/>' +
+      '<path d="M-10 -3 q 10 5 20 0 l2 7 q -12 5 -24 0 z" fill="#c8422f"/>' +
+      '<path d="M-17 8 l-12 -7 M17 8 l12 -7" stroke="#8a7a5f" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="0" cy="8" r="1.5" fill="#2f3431"/><circle cx="0" cy="16" r="1.5" fill="#2f3431"/></g>';
+  }
+  function festSvg(fest, art) {
+    var has = function (n) { return art.deco && art.deco.indexOf(n) >= 0; };
+    var s = '';
+    if (fest === '春节') {
+      if (!has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
+      s += fuSvg() + firecrackersSvg(874, 266);
+    } else if (fest === '元宵') {
+      if (!has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
+      s += tangyuanSvg(922, 356);
+    } else if (fest === '二月二') {
+      s += skyDragonSvg();
+    } else if (fest === '端午') {
+      s += aicaoSvg() + zongziSvg(926, 360) + dragonBoatSvg(848, 490);
+    } else if (fest === '中秋') {
+      s += mooncakeSvg(926, 354);
+    } else if (fest === '元旦') {
+      if (!has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
+      s += snowmanSvg(918, 372);
+    }
+    return s;
+  }
+  function moonSvg() {
+    return '<g class="moon"><circle cx="808" cy="104" r="56" fill="#fff7df" opacity=".18"/><circle cx="808" cy="104" r="36" fill="#fff9e8" opacity=".92"/><circle cx="795" cy="96" r="5" fill="#f1e2bd" opacity=".6"/><circle cx="820" cy="114" r="3.4" fill="#f1e2bd" opacity=".5"/></g>';
+  }
+
+  function buildScene(term, season, pal, fest) {
     var art = TERM_ART[term] || TERM_ART['冬至'];
     var seed = 1 + termIndex(term) * 97, s = '', i;
     s += sceneMountains(season, pal, seed);
@@ -1513,9 +1657,8 @@
       '<path d="M -9 3 q 15 11 27 2" stroke="#cdc3ae" stroke-width="1" fill="none"/></g></g></g></g>';
     s += grassSvg(season);
     s += decoSvg(art.deco, art, season, seed);
-    if (art.deco.indexOf('moon') >= 0) {
-      s += '<g class="moon"><circle cx="808" cy="104" r="56" fill="#fff7df" opacity=".18"/><circle cx="808" cy="104" r="36" fill="#fff9e8" opacity=".92"/><circle cx="795" cy="96" r="5" fill="#f1e2bd" opacity=".6"/><circle cx="820" cy="114" r="3.4" fill="#f1e2bd" opacity=".5"/></g>';
-    }
+    if (art.deco.indexOf('moon') >= 0 || fest === '中秋' || fest === '元宵') s += moonSvg();
+    if (fest) s += festSvg(fest, art);
     return s;
   }
   var lastSceneKey = '';
@@ -1528,12 +1671,15 @@
     if (pal.ground) { setVar('--ground', pal.ground[0]); setVar('--ground-2', pal.ground[1]); }
     if (pal.mtn) { setVar('--mtn-1', pal.mtn[0]); setVar('--mtn-2', pal.mtn[1]); }
     if (pal.pond) { setVar('--pond-a', pal.pond[0]); setVar('--pond-b', pal.pond[1]); }
-    var hasMoon = (TERM_ART[ctx.term] || {}).deco && TERM_ART[ctx.term].deco.indexOf('moon') >= 0;
-    stage.className = 'gyj-stage s-' + ctx.season + ' wx-' + ctx.weather + (hasMoon ? ' has-moon' : '');
-    if (lastSceneKey !== ctx.term) {
+    var art = TERM_ART[ctx.term] || {};
+    var festName = ctx.fest ? ctx.fest.name : '';
+    var hasMoon = art.deco && (art.deco.indexOf('moon') >= 0 || festName === '中秋' || festName === '元宵');
+    stage.className = 'gyj-stage s-' + ctx.season + ' wx-' + ctx.weather + (hasMoon ? ' has-moon' : '') + (festName ? ' has-fest' : '');
+    var sceneKey = ctx.term + '|' + festName;
+    if (lastSceneKey !== sceneKey) {
       var host = $('scenery');
-      if (host) host.innerHTML = buildScene(ctx.term, ctx.season, pal);
-      lastSceneKey = ctx.term;
+      if (host) host.innerHTML = buildScene(ctx.term, ctx.season, pal, festName);
+      lastSceneKey = sceneKey;
     }
     /* 日头随节气高低：夏至最高，冬至最低 */
     var alt = Math.cos((ctx.termIdx - 9) / 24 * Math.PI * 2);
@@ -1596,8 +1742,14 @@
     $('wxTag').textContent = WX_NAME[p.weather];
     var line = p.term + ' · ' + ['初候', '二候', '三候'][p.hou] + (p.houName ? ' ' + p.houName : '');
     if (p.isNine) line += ' · 数九第 <b>' + p.isNine.day + '</b> 日';
+    if (p.fest) line += ' · 今日<b>' + p.fest.name + '</b>';
     if (p.daysToNext > 0 && p.next) line += ' · 距' + p.next.name + ' ' + p.daysToNext + ' 日';
     $('nowLine').innerHTML = line;
+    var ft = $('festTag');
+    if (ft) {
+      if (p.fest) { ft.hidden = false; ft.textContent = p.fest.name + ' · ' + p.fest.lunar; }
+      else { ft.hidden = true; ft.textContent = ''; }
+    }
 
     var water = 0, weed = 0, ready = 0;
     for (var i = 0; i < 4; i++) {
