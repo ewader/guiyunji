@@ -19,11 +19,17 @@
     return;
   }
 
-  /* 正式域名（EdgeOne）没有 D1 绑定，存档接口走 Cloudflare Pages 的同一份函数（已放行跨域） */
+  /* 正式域名（EdgeOne）没有 D1 绑定，存档与 AI 小记接口走 Cloudflare Pages 的同一份函数（已放行跨域） */
   var API_URL = '/api/guiyunju';
+  var EVENT_API = '/api/guiyun-event';
   (function () {
     var h = location.hostname;
-    if (h === 'guiyun.org' || h === 'www.guiyun.org') API_URL = 'https://guiyunji.pages.dev/api/guiyunju';
+    if (h === 'guiyun.org' || h === 'www.guiyun.org') {
+      API_URL = 'https://guiyunji.pages.dev/api/guiyunju';
+      EVENT_API = 'https://guiyunji.pages.dev/api/guiyun-event';
+    } else if (h === 'localhost' || h === '127.0.0.1') {
+      EVENT_API = 'https://guiyunji.pages.dev/api/guiyun-event';
+    }
   })();
 
   var CROPS = {};
@@ -352,6 +358,51 @@
     return true;
   }
 
+  /* 每日小记优先用 AI 现写（服务端按天存库、全站同一份）；拿不到就留着内置句库那几条 */
+  var aiDayTried = '';
+  function recentEventTexts() {
+    var out = [];
+    if (!state.log) return out;
+    for (var i = state.log.length - 1; i >= 0 && out.length < 12; i--) {
+      var e = state.log[i];
+      if (e.k === 'event' && logDay(e.at) !== ctx.todayStr && out.indexOf(e.t) < 0) out.push(e.t);
+    }
+    return out;
+  }
+  function replaceTodayEvents(texts) {
+    if (!texts || !texts.length) return;
+    var ds = ctx.todayStr, keep = [];
+    for (var i = 0; i < (state.log || []).length; i++) {
+      var e = state.log[i];
+      if (e.k === 'event' && logDay(e.at) === ds) continue;
+      keep.push(e);
+    }
+    var now = Date.now();
+    for (var j = 0; j < texts.length && j < 2; j++) {
+      var t = String(texts[j] || '').trim().slice(0, 80);
+      if (t) keep.push({ at: now + j, k: 'event', t: t, ai: 1 });
+    }
+    keep.sort(function (a, b) { return a.at - b.at; });
+    if (keep.length > LOG_CAP) keep = keep.slice(keep.length - LOG_CAP);
+    state.log = keep;
+    renderHud();
+    renderJournal();
+    save(true);
+  }
+  function maybeAiJournal() {
+    if (aiDayTried === ctx.todayStr || typeof fetch !== 'function') return;
+    var evs = todayEvents();
+    if (evs.length && evs.some(function (e) { return e.ai; })) return;
+    aiDayTried = ctx.todayStr;
+    fetch(EVENT_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ day: ctx.todayStr, term: ctx.term, hou: ctx.hou, wx: ctx.weather, season: ctx.season, recent: recentEventTexts() })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.events && j.events.length) replaceTodayEvents(j.events);
+    }).catch(function () {});
+  }
+
   var ctx = {};
   function refreshCtx() {
     var ms = Date.now();
@@ -554,6 +605,7 @@
         if (lk === 'event') {
           if (typeof it.t !== 'string' || !it.t.trim()) continue;
           ent.t = it.t.trim().slice(0, 80);
+          if (it.ai) ent.ai = 1;
         } else if (lk === 'harvest') {
           if (!CROPS[it.id]) continue;
           ent.id = String(it.id);
@@ -2976,6 +3028,7 @@
     renderAll();
     if (changed) toast('过了一日：' + ctx.term + '，' + WX_NAME[ctx.weather] + '。田里按日子算过了。');
     save(true);
+    maybeAiJournal();
   }
 
   function rerender(justGrown) {
@@ -3789,6 +3842,7 @@
     persistLocal(true);
     save();
   }
+  maybeAiJournal();
   /* 有邮箱：打开时和云端对一次（本机有未同步改动则上传，否则取云端） */
   if (email) {
     setStatus('正在核对云端存档…');
@@ -3811,6 +3865,7 @@
       settle();
       if (journalAdded) save(true); else persistLocal(false);
       renderAll();
+      maybeAiJournal();
       setStatus('云端已同步 ' + hhmm(syncInfo.ts));
     }).catch(function () {
       setStatus('离线中：先用本机进度，联网后自动同步', true);
