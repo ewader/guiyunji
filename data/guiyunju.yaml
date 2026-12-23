@@ -70,6 +70,7 @@ crops:
   - id: ou
     name: 莲
     art: ou
+    water: true
     need: 4
     note: 只种在池塘里（荷、莲、藕同出一株：夏有花与莲子，秋有藕）
     at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分, 寒露, 霜降, 立冬, 小雪]
@@ -95,6 +96,8 @@ crops:
   - id: biqi
     name: 荸荠
     art: biqi
+    water: true
+    note: 水生，和莲一样只种在池塘里
     need: 4
     at: [小雪, 大雪, 冬至, 小寒, 大寒, 立春]
     quote: 霜一打，地底下的球茎反倒攒起糖来。
