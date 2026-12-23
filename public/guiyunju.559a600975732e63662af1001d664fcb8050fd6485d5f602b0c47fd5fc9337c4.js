@@ -198,9 +198,110 @@
     { w: 'snow', t: '雪下得无声无息，远山只剩一道白线。' },
     { w: 'snow', t: '推门一看，雪压弯了竹枝。' },
     { w: 'sunny', t: '日头很好，晒得篱笆的影子都暖了。' },
-    { w: 'cloudy', t: '天阴着，燕子贴着地面飞得很低。' }
+    { w: 'cloudy', t: '天阴着，燕子贴着地面飞得很低。' },
+    /* 春 · 补 */
+    { s: 'spring', t: '院门外传来卖花声，一担杏花才卸下。' },
+    { s: 'spring', t: '韭菜割了一茬，茬口又冒出嫩黄的尖。' },
+    { s: 'spring', t: '园里的土解了冻，踩上去软绵绵的。' },
+    { s: 'spring', t: '两只燕子落在篱笆上，歪头看了会儿院子。' },
+    { s: 'spring', t: '春雷闷闷地滚过山那边，雨点就落下来了。' },
+    { s: 'spring', t: '篱边的迎春开了几朵，黄得晃眼。' },
+    { s: 'spring', t: '蒲公英撑开了小伞，风一吹就散了。' },
+    { s: 'spring', t: '菜畦里飞来一只白粉蝶，停在新叶上。' },
+    { s: 'spring', t: '清早推开窗，山腰缠着一层薄雾。' },
+    { s: 'spring', t: '茶树枝头冒出雀舌似的新芽。' },
+    { s: 'spring', t: '老墙根的青苔绿得发亮。' },
+    { s: 'spring', t: '夜雨打在芭蕉叶上，啪嗒啪嗒响了一宿。' },
+    { s: 'spring', t: '一只蜜蜂钻进桃花心里，半天才出来。' },
+    { s: 'spring', t: '柳絮飘了一院子，像下了一场小雪。' },
+    { s: 'spring', t: '田里灌了水，映着天光白晃晃的。' },
+    { s: 'spring', t: '猫在屋檐下打盹，尾巴尖一下一下地扫。' },
+    /* 夏 · 补 */
+    { s: 'summer', t: '后半夜下了一场急雨，屋檐挂起了水帘。' },
+    { s: 'summer', t: '葡萄架下凉快，搬了张竹凳坐了半晌。' },
+    { s: 'summer', t: '蝉蜕空壳挂在树干上，还牢牢的。' },
+    { s: 'summer', t: '塘里的荷叶铺开了半面水。' },
+    { s: 'summer', t: '一只青蛙蹲在田埂上，鼓着腮帮子。' },
+    { s: 'summer', t: '日头毒，井水打上来凉得沁牙。' },
+    { s: 'summer', t: '丝瓜藤顺着篱笆爬到了顶，开了几朵黄花。' },
+    { s: 'summer', t: '傍晚起了凉风，把白天的暑气吹散了些。' },
+    { s: 'summer', t: '艾草晒在檐下，满院都是苦香。' },
+    { s: 'summer', t: '雨后墙根钻出几朵小蘑菇，白白嫩嫩。' },
+    { s: 'summer', t: '星星特别密，像是撒了一把碎米。' },
+    { s: 'summer', t: '蚊子多了，蒲扇摇得没停过。' },
+    { s: 'summer', t: '槐花开了一树，落了一地白。' },
+    { s: 'summer', t: '午睡醒来，竹席上印着一道凉痕。' },
+    { s: 'summer', t: '菜叶上的露珠，被日头一照就没了。' },
+    { s: 'summer', t: '一只蜻蜓点了一下水面，涟漪荡开去。' },
+    /* 秋 · 补 */
+    { s: 'autumn', t: '院里的桂树下落了一层金黄，扫了又落。' },
+    { s: 'autumn', t: '山楂红了，一簇一簇挂在枝头。' },
+    { s: 'autumn', t: '秋雨连着下了两天，天凉了一层。' },
+    { s: 'autumn', t: '晾在竹竿上的被子，收进来满是日头的味道。' },
+    { s: 'autumn', t: '栗子裂开了口，从树上掉下来。' },
+    { s: 'autumn', t: '稻子割了，田里留着齐整整的稻茬。' },
+    { s: 'autumn', t: '一只松鼠抱着松果，从墙头蹿过去。' },
+    { s: 'autumn', t: '露水把草叶压弯了腰。' },
+    { s: 'autumn', t: '黄昏的云烧成了橘红色。' },
+    { s: 'autumn', t: '泡了一壶新收的菊花，慢慢喝到凉。' },
+    { s: 'autumn', t: '老猫蜷在灶台边，不肯挪窝。' },
+    { s: 'autumn', t: '南瓜熟了，沉甸甸地躺在藤上。' },
+    { s: 'autumn', t: '柿子叶开始落了，一片两片铺在石桌上。' },
+    { s: 'autumn', t: '晚风里有烧秸秆的烟味，远远的。' },
+    { s: 'autumn', t: '月亮挂在柿子树上，又圆又亮。' },
+    { s: 'autumn', t: '山上的枫叶红了一小半。' },
+    /* 冬 · 补 */
+    { s: 'winter', t: '清晨的井台结了一层薄冰。' },
+    { s: 'winter', t: '屋檐下的冰凌又长了一寸。' },
+    { s: 'winter', t: '炉子上烤着红薯，香气飘了半条巷。' },
+    { s: 'winter', t: '雪停了，麻雀在雪地上跳来跳去。' },
+    { s: 'winter', t: '远山雾蒙蒙的，看不清轮廓。' },
+    { s: 'winter', t: '缸里的水面上结了一层冰花。' },
+    { s: 'winter', t: '冬日的太阳斜斜照着墙根，暖得很慢。' },
+    { s: 'winter', t: '腊梅又开了两朵，摘一朵放在窗台上。' },
+    { s: 'winter', t: '夜里北风呜呜地刮，柴门轻响。' },
+    { s: 'winter', t: '晒的萝卜干收了，收了一簸箕。' },
+    { s: 'winter', t: '一只白猫蹲在雪地里，跟雪一个颜色。' },
+    { s: 'winter', t: '天黑得早，屋里早早亮了灯。' },
+    { s: 'winter', t: '围炉煮了一壶茶，壶嘴冒着白气。' },
+    { s: 'winter', t: '雪后初晴，枝头的雪簌簌落下来。' },
+    { s: 'winter', t: '腊八近了，有人家在晒腊肉。' },
+    { s: 'winter', t: '晚来天欲雪，院里的灯显得格外暖。' },
+    /* 随天气 · 补 */
+    { w: 'rain', t: '雨丝斜斜的，把远山洗得发青。' },
+    { w: 'rain', t: '雨敲着瓦当，叮叮咚咚像弹琴。' },
+    { w: 'rain', t: '阶前积了一汪水，映着屋檐。' },
+    { w: 'snow', t: '雪花落在竹叶上，积了薄薄一层。' },
+    { w: 'snow', t: '雪光映得屋里比平时亮。' },
+    { w: 'sunny', t: '阳光把窗棂的影子投在墙上。' },
+    { w: 'cloudy', t: '云压得很低，像是要下雪。' },
+    /* 节气当天 */
+    { tm: '立春', t: '今日立春，咬一口春饼，把春天咬住。' },
+    { tm: '雨水', t: '雨水一到，田里的土就润了。' },
+    { tm: '惊蛰', t: '惊蛰一声雷，虫儿都醒了。' },
+    { tm: '春分', t: '春分昼夜平分，燕子都回来了。' },
+    { tm: '清明', t: '清明前后，种瓜点豆。' },
+    { tm: '谷雨', t: '谷雨生百谷，茶也到了最嫩的时候。' },
+    { tm: '立夏', t: '立夏称人、斗蛋，尝一口新梅。' },
+    { tm: '小满', t: '小满未满，麦粒开始灌浆。' },
+    { tm: '芒种', t: '芒种忙种，有芒的都该下地了。' },
+    { tm: '夏至', t: '夏至白昼最长，日头却才开始转弱。' },
+    { tm: '小暑', t: '小暑温风至，晒书晒被正好。' },
+    { tm: '大暑', t: '大暑最热，荷花开得正好。' },
+    { tm: '立秋', t: '立秋这天，风里有一丝凉了。' },
+    { tm: '处暑', t: '处暑出暑，暑气到此为止。' },
+    { tm: '白露', t: '白露凝在草叶上，天凉了。' },
+    { tm: '秋分', t: '秋分收稻，桂花开得最盛。' },
+    { tm: '寒露', t: '寒露重了，菊花黄了。' },
+    { tm: '霜降', t: '霜降杀百草，柿子却红透了。' },
+    { tm: '立冬', t: '立冬补冬，饺子下锅。' },
+    { tm: '小雪', t: '小雪腌菜，缸里压上石头。' },
+    { tm: '大雪', t: '大雪封山，炉火正旺。' },
+    { tm: '冬至', t: '冬至大如年，数九从今儿开始。' },
+    { tm: '小寒', t: '小寒三九，出门记得裹紧。' },
+    { tm: '大寒', t: '大寒迎年，扫尘贴福。' }
   ];
-  function pickEvent(dayN) {
+  function pickEvents(dayN) {
     var ds = dayStr(dayN);
     var t = termAtDay(dayN);
     var season = (PALETTE[t.name] || {}).season || 'winter';
@@ -210,11 +311,19 @@
       var e = EVENTS[i];
       if (e.s && e.s !== season) continue;
       if (e.w && e.w !== wx) continue;
+      if (e.tm && e.tm !== t.name) continue;
       pool.push(e.t);
     }
-    if (!pool.length) return '';
-    var idx = Math.floor(hash01('ev|' + ds) * pool.length);
-    return pool[Math.min(pool.length - 1, idx)];
+    if (!pool.length) return [];
+    var out = [];
+    var idx = Math.min(pool.length - 1, Math.floor(hash01('ev|' + ds) * pool.length));
+    out.push(pool[idx]);
+    /* 约四成的日子多来一则 */
+    if (pool.length > 1 && hash01('ev2|' + ds) < 0.45) {
+      var idx2 = (idx + 1 + Math.floor(hash01('ev3|' + ds) * (pool.length - 1))) % pool.length;
+      if (pool[idx2] !== out[0]) out.push(pool[idx2]);
+    }
+    return out;
   }
   var LOG_CAP = 1200;
   var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1 };
@@ -226,19 +335,20 @@
     if (state.log.length > LOG_CAP) state.log.splice(0, state.log.length - LOG_CAP);
   }
   var journalAdded = false;
-  function todayEventEntry() {
-    if (!state.log) return null;
-    for (var i = state.log.length - 1; i >= 0; i--) {
+  function todayEvents() {
+    var out = [];
+    if (!state.log) return out;
+    for (var i = 0; i < state.log.length; i++) {
       var e = state.log[i];
-      if (e.k === 'event' && logDay(e.at) === ctx.todayStr) return e;
+      if (e.k === 'event' && logDay(e.at) === ctx.todayStr) out.push(e);
     }
-    return null;
+    return out;
   }
   function ensureJournal() {
-    if (todayEventEntry()) return false;
-    var txt = pickEvent(ctx.today);
-    if (!txt) return false;
-    pushLog({ k: 'event', t: txt });
+    if (todayEvents().length) return false;
+    var txts = pickEvents(ctx.today);
+    if (!txts.length) return false;
+    for (var i = 0; i < txts.length; i++) pushLog({ k: 'event', t: txts[i] });
     return true;
   }
 
@@ -2576,8 +2686,8 @@
     $('cWx').textContent = realWet ? (ctx.weather === 'snow' ? '落雪，不必浇' : '有雨，不必浇') : '';
 
     var dn = $('dayNote'), dnt = $('dayNoteTxt');
-    var evToday = todayEventEntry();
-    var dtext = evToday ? evToday.t : '';
+    var evs = todayEvents(), dtext = '';
+    for (var di = 0; di < evs.length; di++) dtext += (di ? ' ' : '') + evs[di].t;
     if (dn) dn.hidden = !dtext;
     if (dnt) dnt.textContent = dtext;
 
