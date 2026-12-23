@@ -304,347 +304,610 @@
     toastT = setTimeout(function () { el.classList.remove('on'); }, 2300);
   }
 
-  /* ───────── 作物图形（SVG，随生长阶段变） ───────── */
-  function leaf(x, y, len, w, ang, fill, stroke, sw) {
-    var d = 'M0 0 C ' + w + ' ' + (-len * 0.34).toFixed(1) + ' ' + (w * 0.85).toFixed(1) + ' ' + (-len * 0.78).toFixed(1) +
-      ' 0 ' + (-len) + ' C ' + (-w * 0.85).toFixed(1) + ' ' + (-len * 0.78).toFixed(1) + ' ' + (-w) + ' ' + (-len * 0.34).toFixed(1) + ' 0 0 Z';
-    return '<path d="' + d + '" transform="translate(' + x + ',' + y + ') rotate(' + ang + ')" fill="' + fill +
-      '" stroke="' + (stroke || 'none') + '" stroke-width="' + (sw || 0.8) + '"/>';
+  /* ───────── 作物图形（SVG，中式淡彩卡通，随生长阶段变） ───────── */
+  var ART_INK = '#3d4a3a';
+  function _grad(id, bottom, top) {
+    return '<linearGradient id="ga-' + id + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + bottom + '"/><stop offset="1" stop-color="' + top + '"/></linearGradient>';
   }
-  function pinnate(ang, len, col) {
-    var out = '<g transform="rotate(' + ang + ')">';
-    out += '<path d="M0 0 L0 ' + (-len) + '" stroke="' + col + '" stroke-width="1.4" fill="none"/>';
-    for (var i = 0; i < 3; i++) {
-      var y = -len * (0.32 + 0.22 * i), w = len * (0.3 - 0.05 * i);
-      out += '<ellipse cx="' + (-w * 0.85).toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + w.toFixed(1) + '" ry="' + (w * 0.5).toFixed(1) +
-        '" transform="rotate(-26 ' + (-w * 0.85).toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + col + '" opacity=".95"/>';
-      out += '<ellipse cx="' + (w * 0.85).toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + w.toFixed(1) + '" ry="' + (w * 0.5).toFixed(1) +
-        '" transform="rotate(26 ' + (w * 0.85).toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + col + '" opacity=".95"/>';
+  var ART_DEFS = '<defs>' +
+    _grad('leaf', '#3f7d49', '#8ec86b') +
+    _grad('leaf2', '#34703f', '#74b25b') +
+    _grad('leafL', '#69a659', '#cde890') +
+    _grad('leafD', '#235a38', '#4f9150') +
+    _grad('tea', '#285c3e', '#63a45c') +
+    _grad('teaN', '#8abf5f', '#dceea0') +
+    _grad('white', '#e2d8bc', '#fffef6') +
+    '<linearGradient id="ga-bai" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e5dabe"/><stop offset=".42" stop-color="#faf6e4"/><stop offset=".78" stop-color="#d6e5aa"/><stop offset="1" stop-color="#9cc674"/></linearGradient>' +
+    _grad('garlic', '#d3c2de', '#fffdf6') +
+    _grad('radishPink', '#c8555f', '#f3a5a0') +
+    _grad('gold', '#c88a2c', '#fae088') +
+    _grad('straw', '#b48f3c', '#f3dc90') +
+    _grad('pale', '#c9a648', '#fdf1b0') +
+    _grad('pink', '#e18a9c', '#fcd6dc') +
+    _grad('pinkD', '#c45d7a', '#f2a6b7') +
+    _grad('yellow', '#e29822', '#ffe685') +
+    _grad('yellow2', '#cf7d1c', '#ffd35a') +
+    _grad('brown', '#7a5630', '#d0a35e') +
+    _grad('brownD', '#5c3f24', '#a87c44') +
+    _grad('melon', '#2c683d', '#74b256') +
+    _grad('stripe', '#173f27', '#2a6438') +
+    _grad('pod', '#8ea84a', '#d6e591') +
+    _grad('root', '#e3cfae', '#fff8e8') +
+    _grad('mud', '#7d6849', '#c2ad8a') +
+    '</defs>';
+
+  function A(n) { return Math.round(n * 10) / 10; }
+  function g(name) { return 'url(#ga-' + name + ')'; }
+  function artSoil(rx, ry) {
+    return '<ellipse cx="0" cy="1.5" rx="' + rx + '" ry="' + (ry || 5) + '" fill="#8a7352" opacity=".26"/>' +
+      '<ellipse cx="-1" cy="0.5" rx="' + A(rx * 0.62) + '" ry="' + A((ry || 5) * 0.5) + '" fill="#6f5c40" opacity=".22"/>';
+  }
+  function artStem(d, w, col) {
+    return '<path d="' + d + '" stroke="' + ART_INK + '" stroke-width="' + A(w + 1.3) + '" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + d + '" stroke="' + col + '" stroke-width="' + A(w) + '" fill="none" stroke-linecap="round"/>';
+  }
+  function artLeaf(x, y, len, w, ang, grad, opt) {
+    opt = opt || {};
+    var sw = opt.sw || 1.2, ink = opt.ink || ART_INK;
+    var d = 'M0 0 C ' + A(w * 0.95) + ' ' + A(-len * 0.16) + ' ' + A(w * 1.05) + ' ' + A(-len * 0.62) + ' ' + A(w * 0.18) + ' ' + A(-len * 0.9) +
+      ' Q 0 ' + A(-len * 1.02) + ' ' + A(-w * 0.18) + ' ' + A(-len * 0.9) +
+      ' C ' + A(-w * 1.05) + ' ' + A(-len * 0.62) + ' ' + A(-w * 0.95) + ' ' + A(-len * 0.16) + ' 0 0 Z';
+    var s = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">' +
+      '<path d="' + d + '" fill="' + grad + '" stroke="' + ink + '" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+    if (opt.vein !== false) {
+      s += '<path d="M0 -1.5 L0 ' + A(-len * 0.84) + '" stroke="' + ink + '" stroke-width="' + (opt.vw || 0.8) + '" opacity=".42" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M0 ' + A(-len * 0.34) + ' q ' + A(w * 0.45) + ' ' + A(-len * 0.14) + ' ' + A(w * 0.62) + ' ' + A(-len * 0.3) + '" stroke="' + ink + '" stroke-width="0.55" opacity=".3" fill="none"/>';
+      s += '<path d="M0 ' + A(-len * 0.34) + ' q ' + A(-w * 0.45) + ' ' + A(-len * 0.14) + ' ' + A(-w * 0.62) + ' ' + A(-len * 0.3) + '" stroke="' + ink + '" stroke-width="0.55" opacity=".3" fill="none"/>';
     }
-    out += '<ellipse cx="0" cy="' + (-len).toFixed(1) + '" rx="' + (len * 0.15).toFixed(1) + '" ry="' + (len * 0.24).toFixed(1) + '" fill="' + col + '"/>';
-    out += '</g>';
+    if (opt.shine !== false) {
+      s += '<path d="M' + A(-w * 0.42) + ' ' + A(-len * 0.3) + ' Q ' + A(-w * 0.58) + ' ' + A(-len * 0.55) + ' ' + A(-w * 0.2) + ' ' + A(-len * 0.82) + '" stroke="#ffffff" stroke-width="' + A(Math.max(0.9, w * 0.2)) + '" opacity=".32" fill="none" stroke-linecap="round"/>';
+    }
+    s += '</g>';
+    return s;
+  }
+  function ruffleLeaf(x, y, len, w, ang, grad, rib) {
+    var d = 'M0 0 C ' + A(-w) + ' ' + A(-len * 0.1) + ' ' + A(-w * 1.18) + ' ' + A(-len * 0.34) + ' ' + A(-w * 0.8) + ' ' + A(-len * 0.48) +
+      ' C ' + A(-w * 1.16) + ' ' + A(-len * 0.62) + ' ' + A(-w * 0.78) + ' ' + A(-len * 0.84) + ' ' + A(-w * 0.24) + ' ' + A(-len * 0.95) +
+      ' Q 0 ' + A(-len * 1.05) + ' ' + A(w * 0.24) + ' ' + A(-len * 0.95) +
+      ' C ' + A(w * 0.78) + ' ' + A(-len * 0.84) + ' ' + A(w * 1.16) + ' ' + A(-len * 0.62) + ' ' + A(w * 0.8) + ' ' + A(-len * 0.48) +
+      ' C ' + A(w * 1.18) + ' ' + A(-len * 0.34) + ' ' + A(w) + ' ' + A(-len * 0.1) + ' 0 0 Z';
+    var s = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">' +
+      '<path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="1.2" stroke-linejoin="round"/>';
+    if (rib) {
+      var rl = (typeof rib === 'number' ? rib : 0.7) * len;
+      s += '<path d="M0 0 L0 ' + A(-rl) + '" stroke="#f6f3e1" stroke-width="' + A(Math.max(1.6, w * 0.34)) + '" stroke-linecap="round"/>' +
+        '<path d="M0 ' + A(-rl + len * 0.1) + ' L0 ' + A(-rl - len * 0.03) + '" stroke="#f6f3e1" stroke-width="' + A(Math.max(0.8, w * 0.16)) + '" stroke-linecap="round"/>' +
+        '<path d="M0 1 L0 ' + A(-rl) + '" stroke="' + ART_INK + '" stroke-width="0.55" opacity=".26" fill="none"/>' +
+        '<path d="M0 ' + A(-len * 0.2) + ' q ' + A(-w * 0.4) + ' ' + A(-len * 0.08) + ' ' + A(-w * 0.6) + ' ' + A(-len * 0.14) + ' M0 ' + A(-len * 0.2) + ' q ' + A(w * 0.4) + ' ' + A(-len * 0.08) + ' ' + A(w * 0.6) + ' ' + A(-len * 0.14) + '" stroke="' + ART_INK + '" stroke-width="0.55" opacity=".26" fill="none"/>';
+    } else {
+      s += '<path d="M' + A(-w * 0.45) + ' ' + A(-len * 0.22) + ' Q ' + A(-w * 0.66) + ' ' + A(-len * 0.52) + ' ' + A(-w * 0.2) + ' ' + A(-len * 0.82) + '" stroke="#ffffff" stroke-width="' + A(Math.max(0.9, w * 0.18)) + '" opacity=".3" fill="none" stroke-linecap="round"/>';
+    }
+    s += '</g>';
+    return s;
+  }
+  function blade(x, y, len, curve, w, ang, grad, sw) {
+    var d = 'M' + A(-w) + ' 0 C ' + A(-w) + ' ' + A(-len * 0.4) + ' ' + A(curve * 0.4 - w * 0.55) + ' ' + A(-len * 0.78) + ' ' + A(curve) + ' ' + A(-len) +
+      ' C ' + A(curve * 0.4 + w * 0.55) + ' ' + A(-len * 0.78) + ' ' + A(w) + ' ' + A(-len * 0.4) + ' ' + A(w) + ' 0 Z';
+    return '<path d="' + d + '" transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="' + (sw || 1) + '" stroke-linejoin="round"/>';
+  }
+  function melonLeaf(x, y, len, ang, grad, opt) {
+    opt = opt || {};
+    var L = len;
+    var d = 'M0 0 C ' + A(-L * 0.25) + ' ' + A(-L * 0.08) + ' ' + A(-L * 0.55) + ' ' + A(-L * 0.2) + ' ' + A(-L * 0.5) + ' ' + A(-L * 0.4) +
+      ' C ' + A(-L * 0.72) + ' ' + A(-L * 0.36) + ' ' + A(-L * 0.7) + ' ' + A(-L * 0.62) + ' ' + A(-L * 0.42) + ' ' + A(-L * 0.62) +
+      ' C ' + A(-L * 0.45) + ' ' + A(-L * 0.86) + ' ' + A(-L * 0.18) + ' ' + A(-L * 0.82) + ' 0 ' + A(-L * 0.98) +
+      ' C ' + A(L * 0.18) + ' ' + A(-L * 0.82) + ' ' + A(L * 0.45) + ' ' + A(-L * 0.86) + ' ' + A(L * 0.42) + ' ' + A(-L * 0.62) +
+      ' C ' + A(L * 0.7) + ' ' + A(-L * 0.62) + ' ' + A(L * 0.72) + ' ' + A(-L * 0.36) + ' ' + A(L * 0.5) + ' ' + A(-L * 0.4) +
+      ' C ' + A(L * 0.55) + ' ' + A(-L * 0.2) + ' ' + A(L * 0.25) + ' ' + A(-L * 0.08) + ' 0 0 Z';
+    var s = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">' +
+      '<path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M0 -1 L0 ' + A(-L * 0.8) + ' M0 ' + A(-L * 0.2) + ' L' + A(-L * 0.36) + ' ' + A(-L * 0.5) + ' M0 ' + A(-L * 0.2) + ' L' + A(L * 0.36) + ' ' + A(-L * 0.5) + ' M0 ' + A(-L * 0.34) + ' L' + A(-L * 0.28) + ' ' + A(-L * 0.68) + ' M0 ' + A(-L * 0.34) + ' L' + A(L * 0.28) + ' ' + A(-L * 0.68) + '" stroke="' + ART_INK + '" stroke-width="0.75" opacity=".4" fill="none" stroke-linecap="round"/>';
+    if (opt.shine !== false) s += '<path d="M' + A(-L * 0.34) + ' ' + A(-L * 0.26) + ' Q ' + A(-L * 0.44) + ' ' + A(-L * 0.44) + ' ' + A(-L * 0.24) + ' ' + A(-L * 0.62) + '" stroke="#ffffff" stroke-width="1.4" opacity=".3" fill="none" stroke-linecap="round"/>';
+    s += '</g>';
+    return s;
+  }
+  function lyrate(ang, len, grad, ox, oy) {
+    var w = len * 0.205;
+    var s = '<g transform="translate(' + A(ox || 0) + ',' + A(oy || 0) + ') rotate(' + A(ang) + ')">';
+    s += artStem('M0 0 Q -1 ' + A(-len * 0.25) + ' 0 ' + A(-len * 0.48), Math.max(1.4, len * 0.055), '#7aa55e');
+    s += artLeaf(0, -len * 0.34, len * 0.34, w * 0.74, -58, grad, { sw: 0.95, vein: false, shine: false });
+    s += artLeaf(0, -len * 0.34, len * 0.34, w * 0.74, 58, grad, { sw: 0.95, vein: false, shine: false });
+    s += artLeaf(0, -len * 0.52, len * 0.32, w * 0.68, -60, grad, { sw: 0.95, vein: false, shine: false });
+    s += artLeaf(0, -len * 0.52, len * 0.32, w * 0.68, 60, grad, { sw: 0.95, vein: false, shine: false });
+    s += artLeaf(0, -len * 0.48, len * 0.56, w, 0, grad, { sw: 1.05 });
+    s += '</g>';
+    return s;
+  }
+  function petal(x, y, len, w, ang, grad, sw) {
+    var d = 'M0 0 C ' + A(w) + ' ' + A(-len * 0.28) + ' ' + A(w * 0.92) + ' ' + A(-len * 0.74) + ' 0 ' + A(-len) +
+      ' C ' + A(-w * 0.92) + ' ' + A(-len * 0.74) + ' ' + A(-w) + ' ' + A(-len * 0.28) + ' 0 0 Z';
+    return '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')"><path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="' + (sw || 0.9) + '" stroke-linejoin="round"/>' +
+      '<path d="M0 ' + A(-len * 0.1) + ' L0 ' + A(-len * 0.78) + '" stroke="' + ART_INK + '" stroke-width="0.5" opacity=".22" fill="none"/></g>';
+  }
+  function lotusPad(cx, cy, r, squash, grad, rot) {
+    var n = 32, i, a, rr, pts = [];
+    for (i = 0; i < n; i++) {
+      a = i / n * Math.PI * 2;
+      rr = r * (1 + 0.055 * Math.sin(a * 7 + (rot || 0)));
+      pts.push(A(cx + Math.cos(a) * rr) + ' ' + A(cy + Math.sin(a) * rr * squash));
+    }
+    var out = '<path d="M' + pts.join(' L') + ' Z" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="1.3" stroke-linejoin="round"/>';
+    for (i = 0; i < 12; i++) {
+      a = i / 12 * Math.PI * 2 + 0.2;
+      var ex = cx + Math.cos(a) * r * 0.9, ey = cy + Math.sin(a) * r * 0.9 * squash;
+      out += '<path d="M' + A(cx) + ' ' + A(cy + r * 0.04) + ' Q ' + A(cx + (ex - cx) * 0.5 + Math.sin(a) * 1.6) + ' ' + A(cy + (ey - cy) * 0.5) + ' ' + A(ex) + ' ' + A(ey) + '" stroke="' + ART_INK + '" stroke-width="0.6" opacity=".28" fill="none"/>';
+    }
+    out += '<circle cx="' + A(cx) + '" cy="' + A(cy + r * 0.04) + '" r="' + A(Math.max(1.4, r * 0.13)) + '" fill="#d3e6ac" stroke="' + ART_INK + '" stroke-width="0.7"/>';
+    out += '<path d="M' + A(cx - r * 0.55) + ' ' + A(cy - r * 0.3 * squash) + ' Q ' + A(cx - r * 0.15) + ' ' + A(cy - r * 0.72 * squash) + ' ' + A(cx + r * 0.38) + ' ' + A(cy - r * 0.6 * squash) + '" stroke="#ffffff" stroke-width="' + A(r * 0.1) + '" opacity=".28" fill="none" stroke-linecap="round"/>';
     return out;
   }
-  var SHADOW = '<ellipse cx="0" cy="1" rx="21" ry="5.5" fill="rgba(120,104,78,.15)"/>';
-  function stem(x1, y1, x2, y2, col, sw) {
-    return '<path d="M' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2 + '" stroke="' + col + '" stroke-width="' + (sw || 2) + '" fill="none" stroke-linecap="round"/>';
+  function lotusBloom(cx, cy, s) {
+    var out = '', i, angs = [-68, -46, -24, 0, 24, 46, 68];
+    for (i = 0; i < angs.length; i++) out += petal(cx, cy, 17 * s, 5.6 * s, angs[i], g('pinkD'), 0.9);
+    var a2 = [-52, -32, -12, 8, 28, 48];
+    for (i = 0; i < a2.length; i++) out += petal(cx, cy + 1 * s, 14 * s, 5.2 * s, a2[i], g('pink'), 0.9);
+    out += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - 3 * s) + '" rx="' + A(4.4 * s) + '" ry="' + A(3 * s) + '" fill="#f3d36d" stroke="' + ART_INK + '" stroke-width="0.8"/>';
+    out += '<circle cx="' + A(cx - 1.4 * s) + '" cy="' + A(cy - 3.6 * s) + '" r="' + A(0.8 * s) + '" fill="#b8862e"/><circle cx="' + A(cx + 1.4 * s) + '" cy="' + A(cy - 3.2 * s) + '" r="' + A(0.8 * s) + '" fill="#b8862e"/>';
+    return out;
   }
-  function pad(cx, cy, r, col) {
-    var a = 0.36;
-    var x1 = (cx + r * Math.cos(a)).toFixed(1), y1 = (cy + r * Math.sin(a)).toFixed(1);
-    var x2 = (cx + r * Math.cos(-a)).toFixed(1), y2 = (cy + r * Math.sin(-a)).toFixed(1);
-    return '<path d="M' + cx + ' ' + cy + ' L' + x1 + ' ' + y1 + ' A ' + r + ' ' + r + ' 0 1 0 ' + x2 + ' ' + y2 + ' Z" fill="' + (col || '#7a9a78') + '" stroke="#5f7d5e" stroke-width="0.9"/>' +
-      '<path d="M' + cx + ' ' + cy + ' L' + (cx - r * 0.62).toFixed(1) + ' ' + (cy - r * 0.36).toFixed(1) +
-      ' M' + cx + ' ' + cy + ' L' + (cx - r * 0.18).toFixed(1) + ' ' + (cy - r * 0.72).toFixed(1) +
-      ' M' + cx + ' ' + cy + ' L' + (cx - r * 0.7).toFixed(1) + ' ' + (cy + r * 0.3).toFixed(1) + '" stroke="#6b8a69" stroke-width="0.7" fill="none" opacity=".75"/>';
+  function lotusBud(cx, cy, s) {
+    return petal(cx, cy, 17 * s, 6 * s, -24, g('pinkD'), 0.9) + petal(cx, cy, 17 * s, 6 * s, 24, g('pinkD'), 0.9) +
+      petal(cx, cy + 1, 19 * s, 6.4 * s, 0, g('pink'), 0.9) +
+      '<path d="M' + A(cx - 3 * s) + ' ' + A(cy + 1) + ' Q ' + A(cx - 6 * s) + ' ' + A(cy - 6 * s) + ' ' + A(cx - 2 * s) + ' ' + A(cy - 11 * s) + '" stroke="#6f9a68" stroke-width="' + A(2 * s) + '" fill="none" stroke-linecap="round"/>';
   }
-  function lotus(cx, cy) {
-    var out = stem(cx, cy + 26, cx, cy, '#6f8a68', 2.2);
-    var angs = [-52, -34, -16, 0, 16, 34, 52];
-    for (var i = 0; i < angs.length; i++) {
-      out += '<ellipse cx="0" cy="-8" rx="3.6" ry="9" transform="translate(' + cx + ',' + cy + ') rotate(' + angs[i] + ')" fill="' + (i % 2 ? '#f6d9dc' : '#f3e2e4') + '" stroke="#d8bcc0" stroke-width="0.8"/>';
+  function ricePanicle(dir, len, grad, green) {
+    var out = '', i;
+    var p0 = [0, 0], p1 = [dir * 5, -len * 1.04], p2 = [dir * 16, -len * 0.64];
+    var d = 'M0 0 Q ' + A(p1[0]) + ' ' + A(p1[1]) + ' ' + A(p2[0]) + ' ' + A(p2[1]);
+    out += '<path d="' + d + '" stroke="' + ART_INK + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    out += '<path d="' + d + '" stroke="' + (green ? '#a9c574' : '#d2b055') + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    for (i = 0; i < 9; i++) {
+      var t = 0.4 + i * 0.07;
+      var x = (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0];
+      var y = (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1];
+      var tx = 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]);
+      var ty = 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+      var ang = Math.atan2(ty, tx) * 180 / Math.PI + 90;
+      var side = i % 2 ? 1 : -1;
+      var ox = Math.cos(ang * Math.PI / 180) * side * 2.4, oy = Math.sin(ang * Math.PI / 180) * side * 2.4;
+      out += '<ellipse cx="' + A(x + ox) + '" cy="' + A(y + oy) + '" rx="1.9" ry="3.2" transform="rotate(' + A(ang + side * 22) + ' ' + A(x + ox) + ' ' + A(y + oy) + ')" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="0.65"/>';
     }
-    out += '<circle cx="' + cx + '" cy="' + (cy + 1) + '" r="3" fill="#e6c98a"/>';
+    return out;
+  }
+  function chiveFlower(x, y, s, col) {
+    var out = '', i;
+    for (i = 0; i < 7; i++) {
+      var a = i * 51.4;
+      out += '<ellipse cx="0" cy="' + A(-4.4 * s) + '" rx="' + A(1.9 * s) + '" ry="' + A(3.6 * s) + '" transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(a) + ')" fill="' + (col || '#fffdf4') + '" stroke="' + ART_INK + '" stroke-width="0.6"/>';
+    }
+    out += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(1.6 * s) + '" fill="#d9c06a"/>';
     return out;
   }
 
   function baicaiSVG(stage) {
-    var out = '', i, angs;
+    var out = '', i;
     if (stage === 0) {
-      return leaf(0, 0, 11, 4, -22, '#8fae83', '#6f8a68', 0.8) + leaf(0, 0, 11, 4, 22, '#8fae83', '#6f8a68', 0.8);
+      return artSoil(13, 3.5) + artLeaf(0, 0, 12, 5.4, -40, g('leafL')) + artLeaf(0, 0, 12, 5.4, 40, g('leafL'));
     }
     if (stage === 1) {
-      angs = [-66, -40, -14, 14, 40, 66];
-      for (i = 0; i < angs.length; i++) out += leaf(0, 0, 24, 8, angs[i], '#7c9873', '#5f7558', 0.9);
-      out += leaf(0, 0, 18, 6.5, -7, '#93ad86', '#5f7558', 0.8) + leaf(0, 0, 18, 6.5, 7, '#93ad86', '#5f7558', 0.8);
+      out = artSoil(18, 4);
+      var a1 = [-66, -34, 0, 34, 66];
+      for (i = 0; i < a1.length; i++) out += artLeaf(0, -1, i === 2 ? 21 : 18, 7, a1[i], i % 2 ? g('leaf') : g('leafL'));
       return out;
     }
     if (stage === 2) {
-      angs = [-80, -54, 54, 80];
-      for (i = 0; i < angs.length; i++) out += leaf(0, 0, 34, 11, angs[i], '#7c9873', '#5f7558', 0.9);
-      out += '<ellipse cx="0" cy="-16" rx="13" ry="16" fill="#f7f3e4" stroke="#d9cfb6" stroke-width="1"/>';
-      out += leaf(0, -12, 22, 8, -18, '#8fae83', '#5f7558', 0.8) + leaf(0, -12, 22, 8, 18, '#8fae83', '#5f7558', 0.8);
+      out = artSoil(25, 5);
+      out += ruffleLeaf(0, -1, 24, 10, -74, g('leaf2'), 0.6) + ruffleLeaf(0, -1, 24, 10, 74, g('leaf2'), 0.6);
+      out += '<ellipse cx="0" cy="-13" rx="11" ry="13" fill="' + g('bai') + '" stroke="' + ART_INK + '" stroke-width="1.2"/>';
+      out += '<path d="M-5 -21 Q -2 -12 -5 -3 M4 -21 Q 2 -12 5 -3" stroke="#9c8f72" stroke-width="0.7" opacity=".45" fill="none"/>';
+      out += ruffleLeaf(0, -2, 27, 11, -48, g('leaf'), 0.5) + ruffleLeaf(0, -2, 27, 11, 48, g('leaf'), 0.5);
+      out += ruffleLeaf(0, -8, 22, 9, -20, g('leafL'), 0.52) + ruffleLeaf(0, -8, 22, 9, 20, g('leafL'), 0.52);
+      out += ruffleLeaf(0, -12, 18, 8, 0, g('leafL'), 0.5);
       return out;
     }
-    out += SHADOW;
-    angs = [-92, -70, 70, 92];
-    for (i = 0; i < angs.length; i++) out += leaf(0, 0, 38, 12, angs[i], '#6f8a68', '#586e52', 1);
-    out += '<path d="M-17 -4 C -21 -18 -19 -34 -10 -40 C -2 -45 2 -45 10 -40 C 19 -34 21 -18 17 -4 C 15 3 -15 3 -17 -4 Z" fill="#f8f4e6" stroke="#d6ccb2" stroke-width="1.1"/>';
-    out += '<path d="M-7 -40 Q -3 -20 -7 -2 M7 -40 Q 3 -20 7 -2 M0 -42 L0 -2" stroke="#e4dbc4" stroke-width="1" fill="none"/>';
-    out += leaf(0, -6, 34, 11, -104, '#7c9873', '#586e52', 0.9) + leaf(0, -6, 34, 11, 104, '#7c9873', '#586e52', 0.9);
-    out += leaf(0, -36, 24, 8, -20, '#89a47e', '#586e52', 0.9) + leaf(0, -36, 24, 8, 20, '#89a47e', '#586e52', 0.9);
-    out += leaf(0, -38, 18, 6.5, 0, '#93ad86', '#586e52', 0.8);
+    out = artSoil(31, 6);
+    out += ruffleLeaf(-17, -3, 33, 12, -74, g('leaf2'), false) + ruffleLeaf(17, -3, 33, 12, 74, g('leaf2'), false);
+    out += '<path d="M-16 -4 C -19 -15 -17 -29 -9 -38 C -4 -43 4 -43 9 -38 C 17 -29 19 -15 16 -4 C 12 3 -12 3 -16 -4 Z" fill="' + g('bai') + '" stroke="' + ART_INK + '" stroke-width="1.3" stroke-linejoin="round"/>';
+    out += '<path d="M-7 -39 Q -4 -20 -7 -3 M0 -41 L0 -2 M7 -39 Q 4 -20 7 -3" stroke="#a89a7c" stroke-width="0.8" opacity=".55" fill="none"/>';
+    out += '<path d="M-11 -12 Q -14 -22 -10 -31" stroke="#ffffff" stroke-width="2.4" opacity=".55" fill="none" stroke-linecap="round"/>';
+    out += ruffleLeaf(-15, -6, 28, 11, -52, g('leaf'), false) + ruffleLeaf(15, -6, 28, 11, 52, g('leaf'), false);
+    out += ruffleLeaf(-9, -27, 22, 9.5, -34, g('leafL'), false) + ruffleLeaf(9, -27, 22, 9.5, 34, g('leafL'), false);
+    out += ruffleLeaf(0, -29, 24, 10, 0, g('leafL'), false);
     return out;
   }
-  function luoboPlant(scale) {
-    var out = SHADOW, i, angs = [-56, -34, -12, 10, 32, 52];
-    out += '<g transform="scale(' + (scale || 1) + ')">';
-    out += '<g transform="translate(0,-14)">';
-    for (i = 0; i < angs.length; i++) out += pinnate(angs[i], 25, i % 2 ? '#6f8a68' : '#7c9873');
-    out += '</g>';
-    out += '<path d="M-9 -14 C -14 -5 -14 7 -4 17 C -1 21 1 21 4 17 C 14 7 14 -5 9 -14 Q 0 -18 -9 -14 Z" fill="#f7f2e4" stroke="#c9bb9a" stroke-width="1"/>';
-    out += '<path d="M-9 -14 C -12.5 -6 -12.5 2 -8.5 5 Q 0 9 8.5 5 C 12.5 2 12.5 -6 9 -14 Q 0 -18 -9 -14 Z" fill="#d98d7b" opacity=".9"/>';
-    out += '<path d="M-2 20 q 1 4 -1 6 M3 19 q 1 3 0 5" stroke="#c9a99a" stroke-width="1" fill="none" stroke-linecap="round"/>';
-    out += '<ellipse cx="0" cy="-15" rx="8" ry="3.2" fill="#7f9a6c"/>';
-    out += '</g>';
-    return out;
+  function luoboRoot(scale, depth) {
+    var s = '<g transform="scale(' + scale + ')">';
+    s += '<path d="M-9 -14 C -13 -3 -9 5 -1 12 Q 0 14 1 12 C 9 5 13 -3 9 -14 Q 0 -18 -9 -14 Z" fill="' + g('white') + '" stroke="' + ART_INK + '" stroke-width="1.2" stroke-linejoin="round"/>';
+    s += '<path d="M-9 -14 C -9 -8 -8 -5 -7 -3 Q 0 1 7 -3 C 8 -5 9 -8 9 -14 Q 0 -18 -9 -14 Z" fill="' + g('radishPink') + '" stroke="' + ART_INK + '" stroke-width="1.1" stroke-linejoin="round"/>';
+    s += '<path d="M-8 -8 Q 0 -5 8 -8" stroke="#ffffff" stroke-width="0.9" opacity=".4" fill="none"/>';
+    s += '<path d="M-11 -1 Q 0 1.5 11 -1 M-8 4 Q 0 6 8 4 M-4 8.5 Q 0 10 4 8.5" stroke="#b7a98c" stroke-width="0.7" opacity=".55" fill="none"/>';
+    s += '<path d="M-1 13 q -1 3 -3 4.5 M1 13 q 1 3 2 4.5" stroke="#a8977a" stroke-width="0.9" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-5 -12 Q -7 -2 -4 4" stroke="#ffffff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/>';
+    s += '</g>';
+    return s;
   }
   function luoboSVG(stage) {
     var out = '', i, angs;
     if (stage === 0) {
-      return leaf(0, 0, 10, 3.6, -20, '#8fae83', '#6f8a68', 0.8) + leaf(0, 0, 10, 3.6, 20, '#8fae83', '#6f8a68', 0.8);
+      return artSoil(13, 3.5) + artLeaf(0, 0, 12, 5.6, -42, g('leafL')) + artLeaf(0, 0, 12, 5.6, 42, g('leafL'));
     }
     if (stage === 1) {
-      angs = [-40, -16, 10, 34];
-      for (i = 0; i < angs.length; i++) out += pinnate(angs[i], 22, '#7c9873');
+      out = artSoil(18, 4);
+      angs = [-52, -18, 16, 48];
+      for (i = 0; i < angs.length; i++) out += lyrate(angs[i], 26, i % 2 ? g('leaf') : g('leafL'));
       return out;
     }
     if (stage === 2) {
-      return '<g transform="translate(0,-8)">' + luoboPlant(0.72) + '</g>';
+      out = artSoil(24, 5);
+      out += '<g transform="translate(0,3) scale(0.68)">' + luoboRoot(1) + '</g>';
+      angs = [-68, -41, -14, 14, 41, 68];
+      for (i = 0; i < angs.length; i++) out += lyrate(angs[i], 31, i % 2 ? g('leaf') : g('leafL'), 0, -2);
+      return out;
     }
-    return '<g transform="translate(0,-30)">' + luoboPlant(1) + '</g>';
+    out = artSoil(28, 6);
+    out += luoboRoot(1, 0);
+    angs = [-72, -49, -25, 0, 25, 49, 72];
+    for (i = 0; i < angs.length; i++) out += lyrate(angs[i], i === 3 ? 40 : 35, i % 2 ? g('leaf') : g('leafL'), 0, -13);
+    return out;
   }
   function jiuhuangSVG(stage) {
-    var n = stage === 0 ? 2 : stage === 1 ? 5 : stage === 2 ? 8 : 11;
-    var maxLen = stage === 0 ? 10 : stage === 1 ? 20 : stage === 2 ? 28 : 34;
+    var n = stage === 0 ? 3 : stage === 1 ? 7 : stage === 2 ? 11 : 16;
+    var maxL = stage === 0 ? 13 : stage === 1 ? 21 : stage === 2 ? 31 : 40;
     var out = '', i;
+    if (stage >= 2) out += artSoil(stage === 2 ? 18 : 23, 5);
+    if (stage === 3) out += blade(0, 0, 7, 0, 10, 0, g('white'), 1);
     for (i = 0; i < n; i++) {
-      var a = -30 + (60 / (n - 1 || 1)) * i + (i % 2 ? 3 : -3);
-      var L = maxLen * (0.82 + ((i * 7) % 5) / 10);
-      out += '<path d="M0 0 C ' + (a * 0.1).toFixed(1) + ' ' + (-L * 0.4).toFixed(1) + ' ' + (a * 0.42).toFixed(1) + ' ' + (-L * 0.78).toFixed(1) +
-        ' ' + (a * 1.05).toFixed(1) + ' ' + (-L).toFixed(1) + '" stroke="' + (stage >= 2 ? '#d9bf63' : '#c9ab52') +
-        '" stroke-width="' + (stage >= 2 ? 3.2 : 2.6) + '" fill="none" stroke-linecap="round"/>';
+      var a = n > 1 ? -26 + (52 / (n - 1)) * i : 0;
+      var L = maxL * (0.78 + ((i * 5) % 7) / 15);
+      var bend = a * 0.16 + (i % 2 ? 2.2 : -2.2);
+      out += blade(A((a / 26) * (stage >= 2 ? 5 : 2)), 0, L, bend, stage >= 2 ? 2.1 : 1.6, a * 0.55, i % 3 === 0 ? g('pale') : (i % 3 === 1 ? '#f6e7a0' : '#eed684'), stage >= 2 ? 1 : 0.85);
     }
-    if (stage >= 2) {
-      out = SHADOW + out;
-      out += '<path d="M-3 0 L-3 9 M3 0 L3 9" stroke="#efe8d2" stroke-width="3.2" stroke-linecap="round"/>';
+    if (stage === 3) {
+      out += '<path d="M-9.5 1 Q 0 -2.5 9.5 1 Q 0 5 -9.5 1 Z" fill="' + g('white') + '" opacity=".85"/>';
     }
     return out;
   }
   function suanSVG(stage) {
+    var out = '', i;
+    var clove = '<path d="M-6 0 C -8 -4 -5 -8 0 -9 C 5 -8 8 -4 6 0 Q 0 3 -6 0 Z" fill="' + g('garlic') + '" stroke="' + ART_INK + '" stroke-width="1"/>';
     if (stage === 0) {
-      return '<path d="M0 0 C 0 -6 2 -10 4 -13" stroke="#7d9478" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+      return artSoil(11, 3.5) + clove + blade(0, -5, 17, 3.5, 2.6, 0, g('leafL'));
     }
     if (stage === 1) {
-      return '<g stroke="#7d9478" stroke-width="2.4" fill="none" stroke-linecap="round">' +
-        '<path d="M0 0 C -4 -10 -6 -16 -4 -22"/><path d="M0 0 C 2 -12 3 -18 1 -24"/><path d="M0 0 C 6 -10 8 -15 7 -20"/></g>';
+      out = artSoil(14, 4) + clove;
+      var a1 = [-34, -18, 0, 18, 34];
+      for (i = 0; i < a1.length; i++) out += blade(0, -4, 24 + (i % 2) * 3, a1[i] * 0.22, 2.5, a1[i], i % 2 ? g('leaf') : g('leafL'));
+      return out;
     }
     if (stage === 2) {
-      var o = '<g stroke="#7d9478" stroke-width="2.5" fill="none" stroke-linecap="round">' +
-        '<path d="M0 0 C -8 -12 -12 -22 -11 -30"/><path d="M0 0 C -3 -14 -4 -24 -2 -32"/>' +
-        '<path d="M0 0 C 3 -14 4 -24 2 -32"/><path d="M0 0 C 8 -12 12 -22 11 -30"/></g>';
-      o += '<ellipse cx="0" cy="0" rx="7.5" ry="6.5" fill="#f5efdc" stroke="#d8cdb0" stroke-width="0.9"/>';
-      return o;
+      out = artSoil(17, 4.5) + clove;
+      var a2 = [-40, -24, -8, 8, 24, 40];
+      for (i = 0; i < a2.length; i++) out += blade(0, -4, 33 + (i % 2) * 3, a2[i] * 0.3, 2.7, a2[i], i % 2 ? g('leaf') : g('leafL'));
+      out += '<path d="M0 -20 C 1 -36 12 -42 12 -50 C 12 -55 4 -55 6 -48" stroke="' + ART_INK + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+      out += '<path d="M0 -20 C 1 -36 12 -42 12 -50 C 12 -55 4 -55 6 -48" stroke="#a8cf7c" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      return out;
     }
-    var out = SHADOW + '<g stroke="#7d9478" stroke-width="2.6" fill="none" stroke-linecap="round">';
-    var xs = [-14, -8, 0, 8, 14];
-    for (var i = 0; i < xs.length; i++) {
-      var tip = xs[i] * 1.5, mid = xs[i] * 0.5;
-      out += '<path d="M0 -4 Q ' + mid.toFixed(1) + ' -24 ' + tip.toFixed(1) + ' -34 q ' + (xs[i] > 0 ? 5 : -5) + ' -6 ' + (xs[i] > 0 ? 9 : -9) + ' -4"/>';
-    }
-    out += '</g>';
-    out += '<ellipse cx="0" cy="0" rx="11.5" ry="10.5" fill="#f7f2e2" stroke="#d8cdb0" stroke-width="1"/>';
-    out += '<path d="M-6 -5 Q 0 6 6 -5" stroke="#e2d8be" stroke-width="1" fill="none"/>';
-    out += '<path d="M-3 -11 L-3 8 M3 -11 L3 8" stroke="#e6dcc4" stroke-width="0.9" fill="none"/>';
+    out = artSoil(22, 6);
+    out += '<path d="M-12 -2 C -15 -10 -9 -16 0 -17 C 9 -16 15 -10 12 -2 C 9 3 -9 3 -12 -2 Z" fill="' + g('garlic') + '" stroke="' + ART_INK + '" stroke-width="1.2" stroke-linejoin="round"/>';
+    out += '<path d="M-6 -16 Q -8 -7 -5 -1 M0 -17 L0 -1 M6 -16 Q 8 -7 5 -1" stroke="#9a86ac" stroke-width="0.8" opacity=".6" fill="none"/>';
+    out += '<path d="M-4 2 q -1 4 -3 5 M0 2 L0 7 M4 2 q 1 4 3 5" stroke="#b9a98c" stroke-width="1" fill="none" stroke-linecap="round"/>';
+    out += '<path d="M-7 -11 Q -10 -8 -8 -4" stroke="#ffffff" stroke-width="1.8" opacity=".6" fill="none" stroke-linecap="round"/>';
+    var a3 = [-44, -27, -9, 9, 27, 44];
+    for (i = 0; i < a3.length; i++) out += blade(0, -15, 36 + (i % 2) * 4, a3[i] * 0.3, 2.8, a3[i], i % 2 ? g('leaf') : g('leafL'));
+    out += '<path d="M0 -30 C 1 -42 11 -45 12 -50 C 13 -54 7 -55 6 -50 C 8 -52 10 -50 9 -47 C 6 -42 2 -42 1 -34" stroke="' + ART_INK + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    out += '<path d="M0 -30 C 1 -42 11 -45 12 -50 C 13 -54 7 -55 6 -50 C 8 -52 10 -50 9 -47 C 6 -42 2 -42 1 -34" stroke="#a8cf7c" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    out += '<g transform="translate(5,-51) rotate(28)"><path d="M0 0 C -4 -3 -5 -7 0 -10 C 5 -7 4 -3 0 0 Z" fill="' + g('garlic') + '" stroke="' + ART_INK + '" stroke-width="0.9"/><circle cx="-1.4" cy="-4" r="1" fill="#b79bc8"/><circle cx="1.4" cy="-5" r="1" fill="#b79bc8"/></g>';
     return out;
   }
   function heSVG(stage) {
-    if (stage === 0) return '<ellipse cx="0" cy="-2" rx="5" ry="3" fill="#8fae83" stroke="#6f8a68" stroke-width="0.8"/>';
-    if (stage === 1) return pad(0, -3, 11);
-    if (stage === 2) return stem(0, 0, 0, -26, '#6f8a68', 2.4) + pad(0, -28, 15);
-    return stem(-12, 0, -12, -18, '#6f8a68', 2) + pad(-12, -20, 11) +
-      stem(6, 0, 6, -32, '#6f8a68', 2.6) + pad(6, -36, 17) +
-      lotus(20, -18);
+    var out = '', i;
+    if (stage === 0) {
+      return '<ellipse cx="0" cy="2" rx="12" ry="3" fill="none" stroke="#9db9b8" stroke-width="1" opacity=".7"/>' +
+        artStem('M0 2 Q -2 -3 1 -7', 1.6, '#7fa868') +
+        '<path d="M1 -7 C -6 -10 -7 -16 0 -18 C 5 -19 7 -14 3 -11 C 0 -9 0 -13 2 -13" fill="' + g('leafL') + '" stroke="' + ART_INK + '" stroke-width="1"/>';
+    }
+    if (stage === 1) {
+      out = '<ellipse cx="0" cy="2" rx="17" ry="3.5" fill="none" stroke="#9db9b8" stroke-width="1" opacity=".7"/>';
+      out += artStem('M0 1 Q -1 -10 0 -20', 2.2, '#7fa868');
+      out += lotusPad(0, -22, 14, 0.66, g('leaf'), 0.4);
+      return out;
+    }
+    if (stage === 2) {
+      out = '<ellipse cx="0" cy="2" rx="22" ry="4" fill="none" stroke="#9db9b8" stroke-width="1" opacity=".7"/>';
+      out += artStem('M6 1 Q 8 -8 11 -16', 2, '#7fa868');
+      out += lotusPad(12, -19, 12, 0.64, g('leaf2'), 1);
+      out += artStem('M-6 1 Q -10 -10 -7 -24', 2.4, '#7fa868');
+      out += lotusPad(-5, -28, 15, 0.68, g('leaf'), 0.2);
+      out += artStem('M16 1 Q 20 -8 19 -16', 1.6, '#7fa868');
+      out += lotusBud(19, -15, 0.78);
+      return out;
+    }
+    out = '<ellipse cx="0" cy="2" rx="27" ry="4.5" fill="none" stroke="#9db9b8" stroke-width="1" opacity=".7"/>';
+    out += artStem('M-8 1 Q -14 -8 -13 -22', 2.2, '#7fa868');
+    out += lotusPad(-15, -25, 13, 0.64, g('leaf2'), 2);
+    out += artStem('M4 1 Q 8 -14 4 -28', 2.8, '#7fa868');
+    out += lotusPad(3, -34, 19, 0.68, g('leaf'), 0.5);
+    out += artStem('M-2 1 Q -4 -14 14 -24', 2, '#7fa868');
+    out += lotusBloom(17, -24, 1.02);
+    return out;
   }
   function jiucaiSVG(stage) {
-    var n = stage === 0 ? 3 : stage === 1 ? 7 : stage === 2 ? 12 : 17;
-    var maxL = stage === 0 ? 13 : stage === 1 ? 22 : stage === 2 ? 30 : 38;
+    var n = stage === 0 ? 3 : stage === 1 ? 8 : stage === 2 ? 13 : 18;
+    var maxL = stage === 0 ? 13 : stage === 1 ? 23 : stage === 2 ? 31 : 35;
     var out = '', i;
-    if (stage >= 2) out += SHADOW;
+    if (stage >= 2) out += artSoil(stage === 2 ? 19 : 24, 5);
     for (i = 0; i < n; i++) {
-      var a = -34 + (68 / (n - 1 || 1)) * i + (i % 3 - 1) * 2.4;
-      var L = maxL * (0.8 + ((i * 5) % 7) / 16);
-      var tipX = a * 1.12, tipY = -L;
-      out += '<path d="M0 0 Q ' + (a * 0.35).toFixed(1) + ' ' + (-L * 0.55).toFixed(1) + ' ' + tipX.toFixed(1) + ' ' + tipY.toFixed(1) +
-        '" stroke="' + (i % 2 ? '#5f8f55' : '#6fa062') + '" stroke-width="' + (stage >= 2 ? 3.2 : 2.6) +
-        '" fill="none" stroke-linecap="round" opacity=".96"/>';
-      out += '<path d="M0 -2 Q ' + (a * 0.3).toFixed(1) + ' ' + (-L * 0.5).toFixed(1) + ' ' + (tipX * 0.86).toFixed(1) + ' ' + (tipY + 3).toFixed(1) +
-        '" stroke="#8db97b" stroke-width="0.8" fill="none" opacity=".7"/>';
+      var a = n > 1 ? -30 + (60 / (n - 1)) * i : 0;
+      var L = maxL * (0.8 + ((i * 5) % 7) / 15);
+      var bend = a * 0.18 + (i % 2 ? 2.6 : -2.6);
+      out += blade(A((a / 30) * (stage >= 2 ? 6 : 2)), 0, L, bend, stage >= 2 ? 2.2 : 1.6, a * 0.55, i % 3 === 0 ? g('leaf') : (i % 3 === 1 ? '#5f9e58' : '#79b768'), stage >= 2 ? 1 : 0.85);
     }
-    out += '<path d="M-4 0 L-4 7 M0 0 L0 8 M4 0 L4 7" stroke="#f4f0e2" stroke-width="4.2" stroke-linecap="round"/>';
-    out += '<path d="M-3 0 L-3 7 M3 0 L3 7" stroke="#e8e2cf" stroke-width="2.2" stroke-linecap="round"/>';
+    if (stage === 3) {
+      out += '<path d="M-9.5 1 Q 0 -2.5 9.5 1 Q 0 5 -9.5 1 Z" fill="' + g('white') + '" opacity=".85"/>';
+      out += artStem('M8 -16 Q 12 -32 8 -44', 1.4, '#7fb068');
+      out += chiveFlower(8, -46, 0.95);
+      out += artStem('M-10 -12 Q -18 -26 -16 -36', 1.2, '#7fb068');
+      out += chiveFlower(-16, -38, 0.75);
+    }
     return out;
   }
   function chaSVG(stage) {
     var out = '', i;
+    function shoot(x, y, ang, s) {
+      var o = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + ang + ')">';
+      o += artLeaf(0, 0, 9 * s, 2.7 * s, -34, g('teaN'), { sw: 0.8, vein: false });
+      o += artLeaf(0, 0, 9 * s, 2.7 * s, 34, g('teaN'), { sw: 0.8, vein: false });
+      o += artLeaf(0, 0, 7 * s, 1.8 * s, 0, g('teaN'), { sw: 0.7, vein: false });
+      return o + '</g>';
+    }
     if (stage === 0) {
-      return leaf(0, 0, 10, 4.4, -24, '#8fae83', '#6f8a68', 0.8) + leaf(0, 0, 10, 4.4, 24, '#8fae83', '#6f8a68', 0.8) +
-        '<path d="M0 -2 L0 -11" stroke="#c9d8a6" stroke-width="2" stroke-linecap="round"/>';
+      return artSoil(13, 3.5) + artLeaf(0, -3, 12, 5.2, -34, g('leafL')) + artLeaf(0, -3, 12, 5.2, 34, g('leafL')) + artLeaf(0, -4, 9, 2.6, 0, g('teaN'), { sw: 0.8 });
     }
     if (stage === 1) {
-      for (i = 0; i < 5; i++) {
-        var a1 = -56 + i * 28;
-        out += leaf(0, 0, 20, 6.4, a1, '#5f8863', '#4b6f50', 0.9);
-        out += '<path d="M0 0 L' + (Math.sin(a1 * Math.PI / 180) * 17).toFixed(1) + ' ' + (-Math.cos(a1 * Math.PI / 180) * 17).toFixed(1) + '" stroke="#a9c49a" stroke-width="0.7" opacity=".7"/>';
-      }
+      out = artSoil(16, 4) + artStem('M0 1 L0 -12', 2, '#6f9a58');
+      out += artLeaf(0, -6, 16, 5.4, -62, g('tea')) + artLeaf(0, -8, 16, 5.4, 62, g('tea'));
+      out += artLeaf(0, -11, 17, 5.6, -28, g('leaf2')) + artLeaf(0, -11, 17, 5.6, 28, g('leaf2'));
+      out += shoot(0, -15, 0, 0.95);
       return out;
     }
     if (stage === 2) {
-      for (i = 0; i < 7; i++) {
-        var a2 = -66 + i * 22;
-        out += leaf(0, 0, 25, 7.6, a2, i % 2 ? '#5c8560' : '#668e67', '#496d4d', 0.9);
-        out += '<path d="M0 0 L' + (Math.sin(a2 * Math.PI / 180) * 21).toFixed(1) + ' ' + (-Math.cos(a2 * Math.PI / 180) * 21).toFixed(1) + '" stroke="#a9c49a" stroke-width="0.7" opacity=".7"/>';
-      }
-      out += '<path d="M-8 -20 Q -10 -32 -4 -38 M6 -24 Q 10 -34 8 -40" stroke="#8fb27a" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-      out += leaf(-4, -36, 9, 3, -30, '#b7d494', '#86ac74', 0.7) + leaf(8, -38, 9, 3, 30, '#b7d494', '#86ac74', 0.7);
+      out = artSoil(22, 5);
+      out += artStem('M0 1 Q -6 -8 -12 -18', 2, '#6f9a58') + artStem('M0 1 Q 2 -10 8 -22', 2, '#6f9a58') + artStem('M0 1 L0 -22', 2.2, '#6f9a58');
+      out += artLeaf(-12, -17, 18, 5.9, -78, g('tea')) + artLeaf(-12, -17, 18, 5.9, -44, g('leaf2'));
+      out += artLeaf(8, -20, 19, 6, 76, g('tea')) + artLeaf(8, -20, 19, 6, 42, g('leaf2'));
+      out += artLeaf(0, -20, 20, 6.2, -28, g('leaf2')) + artLeaf(0, -20, 20, 6.2, 28, g('leaf2'));
+      out += shoot(-12, -19, -14, 0.9) + shoot(8, -22, 14, 0.9) + shoot(0, -24, 0, 1);
       return out;
     }
-    out += SHADOW;
-    for (i = 0; i < 9; i++) {
-      var a3 = -74 + i * 18.5;
-      out += leaf(0, 0, 30, 8.6, a3, i % 2 ? '#557e59' : '#618a62', '#446646', 1);
-      out += '<path d="M0 0 L' + (Math.sin(a3 * Math.PI / 180) * 25).toFixed(1) + ' ' + (-Math.cos(a3 * Math.PI / 180) * 25).toFixed(1) + '" stroke="#a9c49a" stroke-width="0.7" opacity=".65"/>';
-    }
-    var shoots = [[-16, -22, -24, -36], [-6, -28, -10, -44], [6, -28, 8, -46], [16, -22, 26, -38], [0, -24, 1, -38]];
-    for (i = 0; i < shoots.length; i++) {
-      var s = shoots[i];
-      out += '<path d="M' + s[0] + ' ' + s[1] + ' Q ' + ((s[0] + s[2]) / 2) + ' ' + ((s[1] + s[3]) / 2 - 2) + ' ' + s[2] + ' ' + s[3] +
-        '" stroke="#9bbd7e" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
-      out += leaf(s[2], s[3], 9, 3.2, (i - 2) * 14 - 22, '#c4dca0', '#8fb47a', 0.7);
-      out += leaf(s[2], s[3], 9, 3.2, (i - 2) * 14 + 24, '#cfe3ae', '#8fb47a', 0.7);
-      out += '<path d="M' + s[2] + ' ' + s[3] + ' l ' + ((i - 2) * 1.6) + ' -8" stroke="#dcebb9" stroke-width="2.2" stroke-linecap="round"/>';
-    }
+    out = artSoil(27, 6);
+    out += artStem('M0 1 Q -10 -9 -19 -19', 2.2, '#5f8c52') + artStem('M0 1 Q 8 -10 18 -21', 2.2, '#5f8c52') + artStem('M0 1 L0 -24', 2.4, '#5f8c52');
+    out += artLeaf(-18, -18, 21, 6.8, -86, g('tea')) + artLeaf(18, -20, 21, 6.8, 86, g('tea'));
+    out += artLeaf(-18, -20, 20, 6.5, -56, g('leaf2')) + artLeaf(18, -22, 20, 6.5, 56, g('leaf2'));
+    out += artLeaf(0, -22, 22, 7, -33, g('tea')) + artLeaf(0, -22, 22, 7, 33, g('tea'));
+    out += artLeaf(-8, -26, 20, 6.4, -24, g('leaf2')) + artLeaf(8, -26, 20, 6.4, 24, g('leaf2'));
+    out += shoot(-18, -21, -24, 0.95) + shoot(18, -23, 24, 0.95) + shoot(0, -28, 0, 1.1) + shoot(-7, -28, -12, 0.85);
     return out;
   }
   function guaSVG(stage) {
-    if (stage === 0) return leaf(0, 0, 10, 5, -24, '#8fae83', '#6f8a68', 0.9) + leaf(0, 0, 10, 5, 24, '#8fae83', '#6f8a68', 0.9);
-    var out = '<path d="M-18 0 Q -10 -16 6 -10 Q 18 -6 24 2" stroke="#7a9a6e" stroke-width="2" fill="none"/>' +
-      '<path d="M6 -10 q 8 -8 2 -14" stroke="#7a9a6e" stroke-width="1.2" fill="none"/>';
-    var L = stage >= 2 ? 26 : 18, W = stage >= 2 ? 12 : 9;
-    out += leaf(-4, -2, L, W, -42, '#7a9a6e', '#5f7d5e', 0.9);
-    out += leaf(2, 0, L, W, 38, '#6f9064', '#5f7d5e', 0.9);
-    out += leaf(4, -4, L * 0.8, W * 0.8, 4, '#84a576', '#5f7d5e', 0.9);
+    var out = '', i;
+    if (stage === 0) {
+      return artSoil(15, 3.5) + artLeaf(0, 0, 12, 8, -58, g('leafL'), { vein: true }) + artLeaf(0, 0, 12, 8, 58, g('leafL'), { vein: true });
+    }
     if (stage === 1) {
-      out += '<circle cx="14" cy="-18" r="3.4" fill="#e9c25e" stroke="#c9a44a" stroke-width="0.7"/>';
+      out = artSoil(20, 4.5);
+      out += artStem('M-10 1 Q -2 -7 8 -2', 2, '#7aa564');
+      out += melonLeaf(-8, -1, 19, -58, g('leaf')) + melonLeaf(8, -1, 18, 46, g('leafL'));
+      out += '<path d="M8 -2 q 6 -2 8 -7 q 0 5 -4 7 q 5 0 7 4 q -5 -1 -8 0" stroke="#7aa564" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
       return out;
     }
-    var rx = stage === 3 ? 15 : 9.5, ry = stage === 3 ? 12 : 7;
-    var mx = -15, my = stage === 3 ? -11 : -4;
-    out += '<ellipse cx="' + mx + '" cy="' + my + '" rx="' + rx + '" ry="' + ry + '" fill="' + (stage === 3 ? '#7fa563' : '#a4bd84') + '" stroke="#4f7347" stroke-width="1"/>';
-    out += '<g stroke="#4f7347" stroke-width="' + (stage === 3 ? 1.6 : 1) + '" fill="none" opacity=".6">';
-    for (var i = -2; i <= 2; i++) out += '<path d="M' + mx + ' ' + (my - ry + 1) + ' Q ' + (mx + i * rx * 0.42) + ' ' + my + ' ' + mx + ' ' + (my + ry - 1) + '" transform="rotate(' + (i * 9) + ' ' + mx + ' ' + my + ')"/>';
-    out += '</g>';
-    if (stage === 3) {
-      out += '<circle cx="18" cy="-22" r="4" fill="#efd066" stroke="#c9a44a" stroke-width="0.8"/><circle cx="18" cy="-22" r="1.5" fill="#c9a44a"/>';
-      out += '<path d="M-18 -2 q 6 -6 2 -12" stroke="#7a9a6e" stroke-width="1.2" fill="none"/>';
+    if (stage === 2) {
+      out = artSoil(26, 5);
+      out += artStem('M-22 1 Q -8 -3 6 -1 Q 16 0 22 -3', 2.2, '#7aa564');
+      out += melonLeaf(-16, -1, 23, -62, g('leaf')) + melonLeaf(-4, -2, 20, -18, g('leafL')) + melonLeaf(16, -1, 23, 48, g('leaf'));
+      out += '<path d="M22 -3 q 6 -4 4 -10 q -1 5 -5 6 q 4 -6 0 -9 q -3 3 0 8" stroke="#7aa564" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+      out += '<ellipse cx="-7" cy="-10" rx="9.5" ry="8" fill="' + g('melon') + '" stroke="' + ART_INK + '" stroke-width="1.1"/>';
+      out += '<path d="M-7 -17.5 Q -11 -10 -7 -2.5 M-7 -17.5 Q -3 -10 -7 -2.5 M-15 -12 Q -10 -10 -6 -3 M1 -12 Q -4 -10 -8 -3" stroke="' + g('stripe') + '" stroke-width="1.5" fill="none" opacity=".8" stroke-linecap="round"/>';
+      out += '<ellipse cx="-10" cy="-13" rx="2.4" ry="1.5" fill="#ffffff" opacity=".35" transform="rotate(-30 -10 -13)"/>';
+      out += '<path d="M6 -12 Q 10 -19 6 -24" stroke="#7aa564" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      out += '<g transform="translate(8,-24)"><circle r="2.8" fill="' + g('yellow') + '" stroke="' + ART_INK + '" stroke-width="0.8"/><circle cx="2.4" cy="-1.8" r="2.2" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle cx="-2.4" cy="-1.8" r="2.2" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle cx="1.8" cy="2" r="2.2" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle cx="-1.8" cy="2" r="2.2" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle r="1.5" fill="#e08a1e"/></g>';
+      return out;
     }
+    out = artSoil(30, 6);
+    out += artStem('M-26 2 Q -16 -2 -4 0', 2.2, '#7aa564');
+    out += melonLeaf(-22, -1, 25, -66, g('leaf')) + melonLeaf(22, 1, 25, 56, g('leaf2'));
+    out += '<path d="M24 1 q 7 -4 5 -12 q -2 6 -6 8 q 5 -7 0 -11 q -4 4 0 10" stroke="#7aa564" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+    out += '<ellipse cx="-4" cy="-15" rx="17" ry="15" fill="' + g('melon') + '" stroke="' + ART_INK + '" stroke-width="1.4"/>';
+    var bows = [-11, -6, 0, 6, 11];
+    for (i = 0; i < bows.length; i++) {
+      var b = bows[i], yTop = -15 - Math.sqrt(Math.max(0, 1 - (b / 17) * (b / 17))) * 15, yBot = -15 + Math.sqrt(Math.max(0, 1 - (b / 17) * (b / 17))) * 15;
+      out += '<path d="M' + A(-4 + b) + ' ' + A(yTop + 1) + ' Q ' + A(-4 + b * 2.1) + ' -15 ' + A(-4 + b) + ' ' + A(yBot - 1) + '" stroke="' + g('stripe') + '" stroke-width="' + (i === 2 ? 2.6 : 2.1) + '" fill="none" opacity=".78" stroke-linecap="round"/>';
+    }
+    out += '<ellipse cx="-10" cy="-22" rx="5" ry="2.6" fill="#ffffff" opacity=".35" transform="rotate(-32 -10 -22)"/>';
+    out += '<path d="M3 -30 q 2 -4 6 -4" stroke="' + ART_INK + '" stroke-width="0.8" opacity=".5" fill="none" stroke-linecap="round"/>';
+    out += '<g transform="translate(-25,-18)"><circle r="3.4" fill="' + g('yellow') + '" stroke="' + ART_INK + '" stroke-width="0.8"/><circle cx="3" cy="-2.2" r="2.7" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle cx="-3" cy="-2.2" r="2.7" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle cx="2.2" cy="2.4" r="2.7" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle cx="-2.2" cy="2.4" r="2.7" fill="#ffe685" stroke="' + ART_INK + '" stroke-width="0.7"/><circle r="1.8" fill="#e08a1e"/></g>';
+    out += melonLeaf(-12, -2, 18, -26, g('leafL'));
     return out;
   }
   function daoSVG(stage) {
     var out = '', i;
     if (stage === 0) {
-      for (i = 0; i < 3; i++) out += '<path d="M' + (i - 1) * 3 + ' 0 Q ' + (i - 1) * 6 + ' -8 ' + (i - 1) * 9 + ' -14" stroke="#7da36b" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+      return artSoil(13, 3.5) + blade(0, 0, 13, 0, 1.6, -20, g('leafL'), 0.9) + blade(0, 0, 14, 1, 1.7, 0, g('leaf'), 0.9) + blade(0, 0, 13, 0, 1.6, 20, g('leafL'), 0.9);
+    }
+    if (stage === 1) {
+      out = artSoil(18, 4);
+      var a1 = [-30, -20, -10, 0, 10, 20, 30];
+      for (i = 0; i < a1.length; i++) out += blade(0, 0, 22 + (i % 2) * 4, a1[i] * 0.25, 1.9, a1[i] * 0.8, i % 2 ? g('leaf') : g('leafL'), 0.95);
       return out;
     }
-    var blades = stage === 1 ? 6 : stage === 2 ? 9 : 10;
-    var maxL = stage === 1 ? 22 : stage === 2 ? 32 : 38;
-    var col = stage === 3 ? '#b3a45a' : '#7fa469';
-    for (i = 0; i < blades; i++) {
-      var a = -26 + (52 / (blades - 1)) * i + (i % 2 ? 3 : -3);
-      var L = maxL * (0.82 + ((i * 3) % 5) / 14);
-      out += '<path d="M0 0 Q ' + (a * 0.2).toFixed(1) + ' ' + (-L * 0.5).toFixed(1) + ' ' + (a * 0.9).toFixed(1) + ' ' + (-L).toFixed(1) +
-        '" stroke="' + (stage === 3 ? (i % 2 ? '#b3a45a' : '#9aa55d') : (i % 2 ? '#7fa469' : '#8fb377')) + '" stroke-width="' + (stage >= 2 ? 3 : 2.4) +
-        '" fill="none" stroke-linecap="round"/>';
-    }
-    if (stage === 3) {
-      out += SHADOW;
-      var ears = [[-17, -30, -25, -40], [0, -38, 1, -48], [17, -30, 26, -40]];
-      for (i = 0; i < ears.length; i++) {
-        var e = ears[i];
-        out += '<path d="M' + e[0] + ' ' + e[1] + ' Q ' + ((e[0] + e[2]) / 2 + (e[0] < 0 ? -2 : 2)) + ' ' + ((e[1] + e[3]) / 2 - 3) + ' ' + e[2] + ' ' + e[3] +
-          '" stroke="#b7a24e" stroke-width="2" fill="none" stroke-linecap="round"/>';
-        for (var k = 0; k < 5; k++) {
-          var t = 0.3 + k * 0.16;
-          var gx = e[0] + (e[2] - e[0]) * t, gy = e[1] + (e[3] - e[1]) * t;
-          out += '<ellipse cx="' + gx.toFixed(1) + '" cy="' + gy.toFixed(1) + '" rx="2.6" ry="4" transform="rotate(' + (e[0] < 0 ? -32 : e[0] > 0 ? 32 : 6) + ' ' + gx.toFixed(1) + ' ' + gy.toFixed(1) + ')" fill="#dcc06a" stroke="#b89b48" stroke-width="0.6"/>';
-        }
-      }
+    var n3 = stage === 2 ? 10 : 9, max3 = stage === 2 ? 32 : 33;
+    out = artSoil(22, 5);
+    if (stage === 3) out += ricePanicle(-1, 32, g('gold'), false) + ricePanicle(1, 34, g('gold'), false) + ricePanicle(0.3, 38, g('gold'), false);
+    else out += ricePanicle(-0.6, 26, g('pod'), true) + ricePanicle(0.6, 27, g('pod'), true);
+    for (i = 0; i < n3; i++) {
+      var a3 = -28 + (56 / (n3 - 1)) * i;
+      out += blade(0, 0, max3 * (0.82 + ((i * 3) % 5) / 13), a3 * 0.3, 2.1, a3 * 0.75, stage === 3 ? (i % 2 ? g('straw') : '#b9b45f') : (i % 2 ? g('leaf') : g('leafL')), 1);
     }
     return out;
   }
   function juSVG(stage) {
     var out = '', i;
-    function lobed(cx, cy, L, ang, col) {
-      return '<g transform="translate(' + cx + ',' + cy + ') rotate(' + ang + ')">' +
-        '<path d="M0 0 Q ' + (L * 0.25) + ' ' + (-L * 0.3) + ' ' + (L * 0.1) + ' ' + (-L * 0.6) + ' Q ' + (L * 0.42) + ' ' + (-L * 0.6) + ' ' + (L * 0.3) + ' ' + (-L * 0.92) +
-        ' Q ' + (L * 0.02) + ' ' + (-L * 0.8) + ' ' + (-L * 0.22) + ' ' + (-L * 0.95) + ' Q ' + (-L * 0.3) + ' ' + (-L * 0.6) + ' ' + (-L * 0.42) + ' ' + (-L * 0.55) +
-        ' Q ' + (-L * 0.26) + ' ' + (-L * 0.26) + ' 0 0 Z" fill="' + col + '" stroke="#4f6d4c" stroke-width="0.8"/></g>';
+    function juFlower(cx, cy, r) {
+      var o = '<circle cx="' + A(cx) + '" cy="' + A(cy) + '" r="' + A(r * 0.5) + '" fill="#c98a22"/>';
+      for (i = 0; i < 14; i++) o += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - r * 0.62) + '" rx="' + A(r * 0.2) + '" ry="' + A(r * 0.5) + '" transform="rotate(' + A(i * 25.7 + 6) + ' ' + A(cx) + ' ' + A(cy) + ')" fill="' + g('yellow2') + '" stroke="' + ART_INK + '" stroke-width="' + A(Math.max(0.6, r * 0.055)) + '"/>';
+      for (i = 0; i < 12; i++) o += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - r * 0.52) + '" rx="' + A(r * 0.2) + '" ry="' + A(r * 0.46) + '" transform="rotate(' + A(i * 30) + ' ' + A(cx) + ' ' + A(cy) + ')" fill="' + g('yellow') + '" stroke="' + ART_INK + '" stroke-width="' + A(Math.max(0.6, r * 0.055)) + '"/>';
+      for (i = 0; i < 9; i++) o += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - r * 0.36) + '" rx="' + A(r * 0.17) + '" ry="' + A(r * 0.4) + '" transform="rotate(' + A(i * 40 + 14) + ' ' + A(cx) + ' ' + A(cy) + ')" fill="#ffe98f" stroke="' + ART_INK + '" stroke-width="' + A(Math.max(0.5, r * 0.05)) + '"/>';
+      o += '<circle cx="' + A(cx) + '" cy="' + A(cy) + '" r="' + A(r * 0.24) + '" fill="#b06a1e" stroke="' + ART_INK + '" stroke-width="0.7"/>';
+      o += '<circle cx="' + A(cx - r * 0.08) + '" cy="' + A(cy - r * 0.06) + '" r="' + A(r * 0.07) + '" fill="#f2c65a"/><circle cx="' + A(cx + r * 0.09) + '" cy="' + A(cy + r * 0.06) + '" r="' + A(r * 0.06) + '" fill="#f2c65a"/>';
+      return o;
     }
-    if (stage === 0) return lobed(0, 0, 13, -24, '#7fa16f') + lobed(0, 0, 13, 24, '#8aab78');
-    var n = stage === 1 ? 4 : (stage === 2 ? 5 : 6);
-    if (stage >= 2) out += SHADOW;
-    var angs = [-56, -32, -8, 16, 40, 62];
-    for (i = 0; i < n; i++) out += lobed(0, 0, stage === 1 ? 20 : 24, angs[i], i % 2 ? '#6f9463' : '#7da26d');
+    if (stage === 0) return artSoil(13, 3.5) + melonLeaf(0, 0, 13, -62, g('leafL'), { shine: false }) + melonLeaf(0, 0, 13, 62, g('leafL'), { shine: false });
+    if (stage === 1) {
+      out = artSoil(17, 4);
+      out += melonLeaf(0, -1, 20, -68, g('leaf')) + melonLeaf(0, -1, 20, 68, g('leaf')) + melonLeaf(0, -2, 21, -36, g('leafL')) + melonLeaf(0, -2, 21, 36, g('leafL')) + melonLeaf(0, -4, 18, 0, g('leaf'));
+      return out;
+    }
     if (stage === 2) {
-      out += '<path d="M0 -6 L0 -24" stroke="#7fa16f" stroke-width="2" fill="none"/>';
-      out += '<circle cx="0" cy="-27" r="6" fill="#c9cf8a" stroke="#8fa05a" stroke-width="1"/>';
-      out += '<path d="M-4 -27 Q 0 -21 4 -27 M-3 -30 Q 0 -32 3 -30" stroke="#8fa05a" stroke-width="0.9" fill="none"/>';
+      out = artSoil(22, 5) + artStem('M0 1 L0 -30', 2.2, '#6f9a58');
+      out += melonLeaf(0, -6, 22, -72, g('leaf')) + melonLeaf(0, -6, 22, 72, g('leaf'));
+      out += melonLeaf(0, -13, 21, -40, g('leafL')) + melonLeaf(0, -13, 21, 40, g('leafL'));
+      out += melonLeaf(0, -18, 18, 0, g('leaf'));
+      out += '<g transform="translate(-9,-36) rotate(-14)"><circle r="5" fill="#c9d17c" stroke="' + ART_INK + '" stroke-width="0.9"/><path d="M-4 -2 Q 0 3 4 -2 M-3 1 Q 0 5 3 1" stroke="#87994a" stroke-width="0.9" fill="none"/></g>';
+      out += '<g transform="translate(8,-42) rotate(10)"><circle r="4.2" fill="' + g('yellow') + '" stroke="' + ART_INK + '" stroke-width="0.9"/><circle r="1.6" fill="#c98a22"/></g>';
+      out += artStem('M9 -42 Q 12 -38 9 -34', 1.2, '#6f9a58');
+      return out;
     }
-    if (stage === 3) {
-      out += '<path d="M0 -6 L0 -22" stroke="#6f9463" stroke-width="2.2" fill="none"/>';
-      out += '<g transform="translate(0,-34)">';
-      for (i = 0; i < 14; i++) out += '<ellipse cx="0" cy="-9" rx="2.8" ry="8.5" transform="rotate(' + (i * 25.7) + ')" fill="#f2cf62" stroke="#d1a83f" stroke-width="0.6"/>';
-      for (i = 0; i < 10; i++) out += '<ellipse cx="0" cy="-5.5" rx="2.3" ry="6" transform="rotate(' + (i * 36 + 18) + ')" fill="#f6da7c" stroke="#d9b34a" stroke-width="0.5"/>';
-      out += '<circle r="3.4" fill="#c9992f"/></g>';
-    }
+    out = artSoil(27, 6);
+    out += artStem('M0 1 L0 -26', 2.6, '#5f8c52') + artStem('M0 -14 Q -10 -22 -16 -26', 2, '#5f8c52') + artStem('M0 -14 Q 11 -22 17 -28', 2, '#5f8c52');
+    out += melonLeaf(-14, -2, 24, -76, g('leaf')) + melonLeaf(15, -2, 24, 76, g('leaf'));
+    out += melonLeaf(-8, -8, 22, -46, g('leafL')) + melonLeaf(8, -8, 22, 46, g('leafL'));
+    out += melonLeaf(0, -12, 18, 0, g('leaf'));
+    out += juFlower(-17, -29, 11.5) + juFlower(18, -31, 11);
+    out += juFlower(0, -41, 14.5);
     return out;
   }
-  function ouSVG(stage) {
-    if (stage === 0) return '<ellipse cx="0" cy="-2" rx="5" ry="3" fill="#8fae83" stroke="#6f8a68" stroke-width="0.8"/><ellipse cx="0" cy="4" rx="12" ry="3" fill="none" stroke="#a9bdb4" stroke-width="0.7"/>';
-    if (stage === 1) return '<ellipse cx="0" cy="4" rx="18" ry="4" fill="none" stroke="#a9bdb4" stroke-width="0.8"/>' + pad(0, -4, 12, '#7c9d7a');
-    if (stage === 2) {
-      return '<ellipse cx="0" cy="4" rx="24" ry="5" fill="none" stroke="#a9bdb4" stroke-width="0.8"/>' +
-        stem(0, 0, 0, -24, '#6f8a68', 2.6) + pad(0, -28, 16, '#6f9370') + stem(16, 0, 16, -12, '#6f8a68', 1.8) + pad(16, -14, 9, '#86a67c');
+  function lotusRootRun(x, y, ang, s, segs) {
+    var o = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + ang + ') scale(' + s + ')">';
+    var lens = [], i, total = 0;
+    for (i = 0; i < segs; i++) { var l = 15 + (i % 2) * 3; lens.push(l); total += l; }
+    var cx = -total / 2;
+    for (i = 0; i < segs; i++) {
+      var l = lens[i], h = 5.4 - (i % 2) * 0.5, mid = cx + l / 2;
+      o += '<path d="M' + A(cx) + ' 0 C ' + A(cx) + ' ' + A(-h * 0.95) + ' ' + A(mid - l * 0.22) + ' ' + A(-h * 1.1) + ' ' + A(mid) + ' ' + A(-h * 1.05) + ' C ' + A(mid + l * 0.22) + ' ' + A(-h * 1.1) + ' ' + A(cx + l) + ' ' + A(-h * 0.95) + ' ' + A(cx + l) + ' 0 C ' + A(cx + l) + ' ' + A(h * 0.95) + ' ' + A(mid + l * 0.22) + ' ' + A(h * 1.1) + ' ' + A(mid) + ' ' + A(h * 1.05) + ' C ' + A(mid - l * 0.22) + ' ' + A(h * 1.1) + ' ' + A(cx) + ' ' + A(h * 0.95) + ' ' + A(cx) + ' 0 Z" fill="' + g('root') + '" stroke="' + ART_INK + '" stroke-width="1.15" stroke-linejoin="round"/>';
+      o += '<path d="M' + A(cx + 2) + ' ' + A(-h * 0.6) + ' Q ' + A(mid) + ' ' + A(-h * 0.85) + ' ' + A(cx + l - 2) + ' ' + A(-h * 0.6) + '" stroke="#e6c9b8" stroke-width="1.2" opacity=".7" fill="none"/>';
+      o += '<path d="M' + A(mid - 3) + ' ' + A(-h * 0.45) + ' L' + A(mid + 4) + ' ' + A(-h * 0.35) + ' M' + A(mid - 2) + ' ' + A(-h * 0.1) + ' L' + A(mid + 4) + ' ' + A(-h * 0.05) + '" stroke="#b79a7a" stroke-width="0.7" opacity=".6" fill="none" stroke-linecap="round"/>';
+      // 节
+      o += '<ellipse cx="' + A(cx + l) + '" cy="0" rx="1.8" ry="' + A(h * 0.95) + '" fill="#9c7c58" stroke="' + ART_INK + '" stroke-width="0.7"/>';
+      // 细须
+      o += '<path d="M' + A(mid + 2) + ' ' + A(h * 0.9) + ' q -2 4 -5 5 M' + A(mid - 4) + ' ' + A(h * 0.95) + ' q 1 3 3 5" stroke="#9c7c58" stroke-width="0.8" fill="none" stroke-linecap="round"/>';
+      o += '<path d="M' + A(mid - l * 0.25) + ' ' + A(-h * 0.5) + ' Q ' + A(mid - l * 0.05) + ' ' + A(-h * 0.72) + ' ' + A(mid + l * 0.18) + ' ' + A(-h * 0.56) + '" stroke="#ffffff" stroke-width="1.5" opacity=".55" fill="none" stroke-linecap="round"/>';
+      cx += l;
     }
-    return '<ellipse cx="0" cy="4" rx="30" ry="6" fill="none" stroke="#a9bdb4" stroke-width="0.9"/>' +
-      stem(-12, 0, -12, -20, '#5f7d60', 2.4) + pad(-12, -24, 15, '#5e8564') +
-      stem(8, 0, 8, -32, '#5f7d60', 2.8) + pad(8, -38, 18, '#668c69') +
-      lotus(22, -22) +
-      '<ellipse cx="-10" cy="8" rx="7" ry="2.6" fill="#efe3c9" stroke="#c9b594" stroke-width="0.7"/>';
+    // 断面孔
+    o += '<ellipse cx="' + A(-total / 2) + '" cy="0" rx="2.6" ry="4.6" fill="#fff3dc" stroke="' + ART_INK + '" stroke-width="0.9"/>';
+    o += '<circle cx="' + A(-total / 2 - 0.3) + '" cy="-1.8" r="0.9" fill="#b79a7a"/><circle cx="' + A(-total / 2 + 0.6) + '" cy="0.6" r="0.9" fill="#b79a7a"/><circle cx="' + A(-total / 2 - 0.6) + '" cy="2.2" r="0.7" fill="#b79a7a"/>';
+    o += '</g>';
+    return o;
+  }
+  function ouSVG(stage) {
+    var out = '';
+    if (stage === 0) {
+      return artSoil(16, 4) +
+        '<ellipse cx="-7" cy="1" rx="8" ry="3.8" fill="' + g('root') + '" stroke="' + ART_INK + '" stroke-width="1"/>' +
+        artStem('M4 1 Q 2 -4 4 -8', 1.6, '#7fa868') +
+        '<path d="M4 -8 C -3 -11 -4 -17 3 -19 C 8 -20 10 -15 6 -12 C 3 -10 3 -14 5 -14" fill="' + g('leafL') + '" stroke="' + ART_INK + '" stroke-width="1"/>';
+    }
+    if (stage === 1) {
+      out = artSoil(20, 4.5);
+      out += '<ellipse cx="-4" cy="1" rx="10" ry="4.5" fill="' + g('root') + '" stroke="' + ART_INK + '" stroke-width="1"/>';
+      out += artStem('M2 0 Q 0 -8 2 -15', 2.2, '#7fa868');
+      out += lotusPad(2, -17, 11, 0.66, g('leaf'), 0.6);
+      return out;
+    }
+    if (stage === 2) {
+      out = artSoil(26, 5);
+      out += artStem('M8 1 Q 12 -9 8 -20', 2.2, '#7fa868');
+      out += lotusPad(8, -24, 15, 0.68, g('leaf2'), 1);
+      out += artStem('M-10 1 Q -16 -10 -12 -24', 2.4, '#7fa868');
+      out += lotusPad(-12, -28, 16, 0.7, g('leaf'), 0.3);
+      out += lotusRootRun(0, 2, -6, 0.92, 2);
+      return out;
+    }
+    out = artSoil(32, 6);
+    out += artStem('M14 1 Q 18 -7 17 -14', 2, '#7fa868');
+    out += lotusPad(18, -18, 12, 0.66, g('leaf2'), 2);
+    out += artStem('M-4 1 Q -10 -14 -4 -28', 2.8, '#7fa868');
+    out += lotusPad(-4, -34, 18, 0.72, g('leaf'), 0.4);
+    out += lotusRootRun(2, -1, -5, 1.02, 3);
+    return out;
   }
   function dongsunSVG(stage) {
-    var h = stage === 0 ? 7 : stage === 1 ? 18 : stage === 2 ? 28 : 38;
-    var w = stage === 0 ? 4 : stage === 1 ? 8 : stage === 2 ? 12 : 16;
-    var out = '';
-    if (stage >= 1) out += '<ellipse cx="0" cy="2" rx="' + (w + 5) + '" ry="4.5" fill="rgba(120,104,78,.18)"/>';
-    out += '<ellipse cx="0" cy="1" rx="' + (w + 4) + '" ry="3.8" fill="#c2b091"/>';
-    out += '<path d="M-' + w + ' 0 Q -' + (w * 0.8) + ' ' + (-h * 0.55) + ' -1 ' + (-h) + ' Q ' + (w * 0.8) + ' ' + (-h * 0.55) + ' ' + w + ' 0 Z" fill="#c2a06a" stroke="#8f7346" stroke-width="1"/>';
-    out += '<path d="M' + (-w * 0.5) + ' ' + (-h * 0.08) + ' Q 0 ' + (-h * 0.2) + ' ' + (w * 0.55) + ' ' + (-h * 0.1) + ' M' + (-w * 0.42) + ' ' + (-h * 0.36) + ' Q 0 ' + (-h * 0.46) + ' ' + (w * 0.45) + ' ' + (-h * 0.34) + ' M' + (-w * 0.22) + ' ' + (-h * 0.62) + ' Q 0 ' + (-h * 0.7) + ' ' + (w * 0.24) + ' ' + (-h * 0.6) + '" stroke="#8f7346" stroke-width="1" fill="none" opacity=".8"/>';
-    out += '<path d="M-' + (w * 0.25) + ' ' + (-h * 0.86) + ' Q -1 ' + (-h - 4) + ' 1 ' + (-h - 6) + '" stroke="#7f9a6c" stroke-width="2" fill="none" stroke-linecap="round"/>';
-    if (stage >= 2) out += '<path d="M' + (w * 0.1) + ' ' + (-h * 0.9) + ' Q ' + (w * 0.5) + ' ' + (-h - 5) + ' ' + (w * 0.7) + ' ' + (-h - 2) + '" stroke="#7f9a6c" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    var out = '', i;
+    if (stage === 0) {
+      return artSoil(15, 4) + '<path d="M-8 1 L-3 -2 M4 1 L1 -3 M9 0 L7 -2" stroke="#8a7352" stroke-width="0.9" opacity=".55" fill="none" stroke-linecap="round"/>' +
+        '<path d="M-3 1 C -4 -3 -2 -6 0 -8 C 2 -6 4 -3 3 1 Z" fill="' + g('brown') + '" stroke="' + ART_INK + '" stroke-width="1"/>' +
+        blade(0, -7, 6, 1, 1.2, 10, g('leafL'), 0.8);
+    }
+    var h = stage === 1 ? 19 : stage === 2 ? 31 : 41;
+    var w = stage === 1 ? 7 : stage === 2 ? 11.5 : 16;
+    out = artSoil(w + 8, stage === 3 ? 6 : 5);
+    if (stage === 3) {
+      // 左右竹叶衬托
+      out += artLeaf(-13, -8, 22, 4.4, -64, g('leafD'), { sw: 1, vein: false }) + artLeaf(13, -10, 22, 4.4, 64, g('leaf'), { sw: 1, vein: false });
+    }
+    // 笋体
+    out += '<path d="M-' + A(w) + ' 0 C -' + A(w * 0.96) + ' ' + A(-h * 0.42) + ' -' + A(w * 0.5) + ' ' + A(-h * 0.86) + ' ' + A(-w * 0.06) + ' ' + A(-h) +
+      ' C ' + A(w * 0.5) + ' ' + A(-h * 0.86) + ' ' + A(w * 0.96) + ' ' + A(-h * 0.42) + ' ' + A(w) + ' 0 Q 0 ' + A(h * 0.07) + ' -' + A(w) + ' 0 Z" fill="' + g('brown') + '" stroke="' + ART_INK + '" stroke-width="1.35" stroke-linejoin="round"/>';
+    var layers = stage === 1 ? 2 : stage === 2 ? 4 : 6;
+    for (i = layers - 1; i >= 0; i--) {
+      var t = (i + 0.72) / (layers + 0.9);
+      var yy = -h * t, ww = w * (1 - t * 0.9);
+      var peak = yy - h * (0.16 - t * 0.1);
+      out += '<path d="M' + A(-ww) + ' ' + A(yy) + ' Q 0 ' + A(peak) + ' ' + A(ww) + ' ' + A(yy) + ' L' + A(ww) + ' ' + A(yy + h * 0.2) + ' Q 0 ' + A(peak + h * 0.12) + ' ' + A(-ww) + ' ' + A(yy + h * 0.2) + ' Z" fill="' + (i % 2 ? '#e4c489' : '#fff4d8') + '" opacity="' + (0.14 + 0.05 * (i % 2)) + '"/>';
+      out += '<path d="M' + A(-ww) + ' ' + A(yy) + ' Q 0 ' + A(peak) + ' ' + A(ww) + ' ' + A(yy) + '" stroke="' + ART_INK + '" stroke-width="1.05" opacity=".7" fill="none" stroke-linecap="round"/>';
+      out += '<path d="M' + A(-ww * 0.8) + ' ' + A(yy - h * 0.02) + ' Q 0 ' + A(peak + h * 0.022) + ' ' + A(ww * 0.8) + ' ' + A(yy - h * 0.02) + '" stroke="#f3d9a2" stroke-width="1.4" opacity=".5" fill="none" stroke-linecap="round"/>';
+      if (i <= 1) {
+        var fx = ww * 1.0, fy = yy - h * 0.03, fl = h * 0.085;
+        out += '<path d="M' + A(-fx) + ' ' + A(fy) + ' q -3 ' + A(-fl * 0.5) + ' -5.5 ' + A(-fl) + ' q 4.4 ' + A(fl * 0.15) + ' 6.4 ' + A(fl * 0.5) + ' Z" fill="' + g('brownD') + '" stroke="' + ART_INK + '" stroke-width="0.8" stroke-linejoin="round"/>';
+        out += '<path d="M' + A(fx) + ' ' + A(fy) + ' q 3 ' + A(-fl * 0.5) + ' 5.5 ' + A(-fl) + ' q -4.4 ' + A(fl * 0.15) + ' -6.4 ' + A(fl * 0.5) + ' Z" fill="' + g('brownD') + '" stroke="' + ART_INK + '" stroke-width="0.8" stroke-linejoin="round"/>';
+      }
+    }
+    // 高光与绒毛
+    out += '<path d="M' + A(-w * 0.62) + ' ' + A(-h * 0.14) + ' Q ' + A(-w * 0.74) + ' ' + A(-h * 0.4) + ' ' + A(-w * 0.36) + ' ' + A(-h * 0.66) + '" stroke="#ffffff" stroke-width="' + A(Math.max(1.4, w * 0.16)) + '" opacity=".32" fill="none" stroke-linecap="round"/>';
+    out += '<path d="M' + A(-w * 0.2) + ' ' + A(-h * 0.2) + ' q 1.5 2 0 3.5 M' + A(w * 0.3) + ' ' + A(-h * 0.36) + ' q 1.5 2 0 3.5" stroke="#6b4c2a" stroke-width="0.8" opacity=".5" fill="none" stroke-linecap="round"/>';
+    // 笋尖青叶
+    out += blade(0, -h + 1, stage === 1 ? 7 : 11, -2, stage === 1 ? 1.6 : 2.3, -16, g('leafL'), 0.9) + blade(0, -h + 1, stage === 1 ? 6 : 9, 2, stage === 1 ? 1.4 : 2, 14, g('leaf'), 0.9);
+    if (stage >= 2) out += blade(0, -h + 2, 6, 0, 1.4, 0, g('leafL'), 0.8);
     return out;
   }
   function cropSVG(id, stage) {
-    if (id === 'baicai') return baicaiSVG(stage);
-    if (id === 'luobo') return luoboSVG(stage);
-    if (id === 'jiuhuang') return jiuhuangSVG(stage);
-    if (id === 'suan') return suanSVG(stage);
-    if (id === 'he') return heSVG(stage);
-    if (id === 'jiucai') return jiucaiSVG(stage);
-    if (id === 'cha') return chaSVG(stage);
-    if (id === 'gua') return guaSVG(stage);
-    if (id === 'dao') return daoSVG(stage);
-    if (id === 'ju') return juSVG(stage);
-    if (id === 'ou') return ouSVG(stage);
-    if (id === 'dongsun') return dongsunSVG(stage);
-    return heSVG(stage);
+    var s;
+    if (id === 'baicai') s = baicaiSVG(stage);
+    else if (id === 'luobo') s = luoboSVG(stage);
+    else if (id === 'jiuhuang') s = jiuhuangSVG(stage);
+    else if (id === 'suan') s = suanSVG(stage);
+    else if (id === 'he') s = heSVG(stage);
+    else if (id === 'jiucai') s = jiucaiSVG(stage);
+    else if (id === 'cha') s = chaSVG(stage);
+    else if (id === 'gua') s = guaSVG(stage);
+    else if (id === 'dao') s = daoSVG(stage);
+    else if (id === 'ju') s = juSVG(stage);
+    else if (id === 'ou') s = ouSVG(stage);
+    else if (id === 'dongsun') s = dongsunSVG(stage);
+    else s = heSVG(stage);
+    /* 幼苗本身体积小，在田里略放大一点才看得清 */
+    if (stage === 0 && id !== 'ou') return '<g transform="scale(1.3)">' + s + '</g>';
+    if (stage === 1) return '<g transform="scale(1.12)">' + s + '</g>';
+    return s;
   }
   function weedSVG() {
-    return '<g stroke="#8a9c6a" stroke-width="1.9" fill="none" stroke-linecap="round">' +
+    return '<g stroke="#7f9560" stroke-width="1.8" fill="none" stroke-linecap="round">' +
       '<path d="M-7 0 C -9 -7 -11 -11 -9 -15"/><path d="M0 0 C 0 -9 2 -12 0 -17"/><path d="M7 0 C 9 -7 11 -11 9 -14"/></g>' +
-      '<circle cx="-9" cy="-16" r="2" fill="#e2c26a"/><circle cx="9" cy="-15" r="1.8" fill="#e2c26a"/>';
+      artLeaf(-9, -11, 7, 3.4, -56, g('leafL'), { sw: 0.7, vein: false, shine: false }) +
+      artLeaf(0, -12, 8, 3.6, 2, g('leafL'), { sw: 0.7, vein: false, shine: false }) +
+      artLeaf(9, -10, 7, 3.4, 58, g('leafL'), { sw: 0.7, vein: false, shine: false }) +
+      '<circle cx="-10" cy="-16" r="2" fill="#f4efe0" stroke="' + ART_INK + '" stroke-width="0.6"/><circle cx="10" cy="-15" r="1.8" fill="#f4efe0" stroke="' + ART_INK + '" stroke-width="0.6"/>';
   }
-  function seedIcon(id) { return '<svg viewBox="-34 -56 68 64" aria-hidden="true">' + cropSVG(CROPS[id].art || id, 3) + '</svg>'; }
+  function seedIcon(id) { return '<svg viewBox="-36 -58 72 66" aria-hidden="true">' + ART_DEFS + cropSVG(CROPS[id].art || id, 3) + '</svg>'; }
 
   /* ───────── 场景与四畦 ───────── */
   var PLOT_POS = [
@@ -673,12 +936,12 @@
           '<path d="M ' + (p.x + 12) + ' ' + (p.y + 72) + ' q 8 -5 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0"/>' +
         '</g>' +
         '<g class="weed" transform="translate(' + (cx - 34) + ',' + (by - 4) + ') scale(1.1)"></g>' +
-        '<g class="crop" transform="translate(' + cx + ',' + by + ') scale(1.4)"><g class="crop-in" data-crop="' + i + '"></g></g>' +
+        '<g class="crop" transform="translate(' + cx + ',' + by + ') scale(1.6)"><g class="crop-in" data-crop="' + i + '"></g></g>' +
         '<path class="prog" d="" stroke="rgba(91,122,114,.55)" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-        '<circle class="ready-dot" data-dot="' + i + '" cx="' + (cx + 34) + '" cy="' + (by - 62) + '" r="4.5" fill="var(--cinnabar)" style="display:none"/>' +
+        '<circle class="ready-dot" data-dot="' + i + '" cx="' + (cx + 48) + '" cy="' + (by - 88) + '" r="4.5" fill="var(--cinnabar)" style="display:none"/>' +
         '</g>';
     }
-    host.innerHTML = html;
+    host.innerHTML = ART_DEFS + html;
   }
 
   function stageOf(p) {

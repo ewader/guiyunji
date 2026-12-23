@@ -165,7 +165,7 @@
 .gyj .seed:hover{border-color:var(--celadon);transform:translateY(-1px)}
 .gyj .seed.on{border-color:var(--cinnabar);color:var(--cinnabar);background:#fdf6f3;box-shadow:0 0 0 1px rgba(184,59,42,.25)}
 .gyj .seed.off{opacity:.62}
-.gyj .seed svg{width:26px;height:26px;overflow:visible}
+.gyj .seed svg{width:30px;height:30px;overflow:visible}
 .gyj .seed .m{font-size:11px;color:var(--muted);margin-left:2px}
 
 /* 仓廪与灶台 */
@@ -180,7 +180,7 @@
 .gyj .wh-empty{font-size:12.5px;color:var(--muted);padding:8px 0}
 .gyj .wh-item{display:flex;align-items:center;gap:8px;padding:6px 11px 6px 8px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);text-decoration:none;color:var(--ink-soft);font-size:12.5px;transition:.16s}
 .gyj .wh-item:hover{border-color:var(--celadon);color:var(--celadon)}
-.gyj .wh-item svg{width:30px;height:30px;overflow:visible;flex:0 0 30px}
+.gyj .wh-item svg{width:34px;height:34px;overflow:visible;flex:0 0 34px}
 .gyj .wh-item b{font-weight:600;color:var(--cinnabar);margin-left:3px}
 .gyj .recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .gyj .recipe{border:1px solid var(--rule);border-radius:10px;background:var(--paper);padding:10px 12px;display:flex;flex-direction:column;gap:5px}
