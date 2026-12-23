@@ -1103,15 +1103,26 @@
     for (var i = 0; i < els.length; i++) els[i].classList.toggle('on', els[i].getAttribute('data-tool') === tool);
   }
 
+  var WH_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<ellipse cx="32" cy="55" rx="21" ry="4" fill="#e6dfcf"/>' +
+    '<path d="M15 27 L49 27 L45 52 Q32 56 19 52 Z" fill="#f8f2e2" stroke="#a3b49a" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M11 27 Q32 13 53 27" fill="#ece2ca" stroke="#a3b49a" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M23 36 L23 47 M32 36 L32 48 M41 36 L41 47" stroke="#c9bda3" stroke-width="1.7" stroke-linecap="round"/>' +
+    '<path d="M22 17 Q25 10 31 12 M35 11 Q38 6 43 8" stroke="#a3b49a" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+
   function renderWarehouse() {
     var host = $('warehouse'), html = '', total = 0, kinds = 0;
     for (var i = 0; i < CROP_LIST.length; i++) {
       var c = CROP_LIST[i], n = state.warehouse[c.id] || 0;
       if (!n) continue;
       total += n; kinds++;
-      html += '<a class="wh-item" href="' + c.link + '" title="' + c.quote + '">' + seedIcon(c.id) + '<span>' + c.name + '<b>×' + n + '</b></span></a>';
+      html += '<a class="wh-item" href="' + c.link + '" title="' + c.quote + '">' +
+        '<span class="wh-n">×' + n + '</span>' +
+        '<span class="wh-art">' + seedIcon(c.id) + '</span>' +
+        '<span class="wh-name">' + c.name + '</span></a>';
     }
-    host.innerHTML = html || '<p class="wh-empty">仓里还空着。去田里种一畦，熟了收进来。</p>';
+    host.innerHTML = html || '<div class="wh-empty">' + WH_ICON + '<p>仓里还空着。去田里种一畦，熟了收进来。</p></div>';
     $('whCount').textContent = total ? kinds + ' 样 · 共 ' + total + ' 份' : '空仓';
   }
 
@@ -1128,7 +1139,7 @@
       for (var id in r.uses) {
         if (!Object.prototype.hasOwnProperty.call(r.uses, id)) continue;
         var have = state.warehouse[id] || 0, need = r.uses[id];
-        usesHtml += '<span class="' + (have < need ? 'lack' : '') + '">' + CROPS[id].name + ' ' + have + '/' + need + '</span>';
+        usesHtml += '<span class="ing' + (have < need ? ' lack' : '') + '">' + CROPS[id].name + ' <b>' + have + '/' + need + '</b></span>';
       }
       var times = state.dishes[r.id] || 0;
       if (times) { cooked += times; kinds++; }
