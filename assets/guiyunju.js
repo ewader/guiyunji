@@ -1027,9 +1027,9 @@
 
   /* ───────── 节气场景：24 式重绘（只随节气换，天气由 wx-* 类叠加） ───────── */
   var TERM_ART = {
-    '立春': { trees: [['willow', 86, 356, 1.02, 'bud'], ['blossom', 650, 330, 0.82, 'plumWhite']], field: 'paddy', pond: 'open', deco: ['sprouts', 'lantern'] },
-    '雨水': { trees: [['willow', 86, 356, 1.04, 'fresh'], ['round', 650, 330, 0.80, 'spring']], field: 'paddy', pond: 'open', deco: ['sprouts', 'duck'] },
-    '惊蛰': { trees: [['blossom', 96, 356, 1.06, 'peach'], ['willow', 654, 334, 0.82, 'bud']], field: 'paddy', pond: 'sprout', deco: ['butterfly', 'sprouts'] },
+    '立春': { trees: [['willow', 86, 356, 1.02, 'bare'], ['blossom', 650, 330, 0.82, 'plumEarly']], field: 'paddy', pond: 'open', deco: ['sprouts'] },
+    '雨水': { trees: [['willow', 86, 356, 1.04, 'sprout'], ['round', 650, 330, 0.80, 'budding']], field: 'paddy', pond: 'open', deco: ['sprouts', 'duck'] },
+    '惊蛰': { trees: [['blossom', 96, 356, 1.06, 'peach'], ['willow', 654, 334, 0.82, 'fresh']], field: 'paddy', pond: 'sprout', deco: ['butterfly', 'sprouts'] },
     '春分': { trees: [['blossom', 96, 356, 1.08, 'peach'], ['willow', 654, 334, 0.86, 'fresh']], field: 'rape', pond: 'sprout', deco: ['swallows', 'butterfly', 'kite'] },
     '清明': { trees: [['willow', 86, 356, 1.06, 'full'], ['blossom', 654, 332, 0.82, 'paulownia']], field: 'rape', pond: 'open', deco: ['swallows', 'butterfly', 'kite'] },
     '谷雨': { trees: [['willow', 86, 356, 1.06, 'full'], ['round', 654, 332, 0.82, 'summer']], field: 'green', pond: 'open', deco: ['butterfly', 'peony', 'duck'] },
@@ -1039,15 +1039,15 @@
     '夏至': { trees: [['round', 96, 356, 1.10, 'lush'], ['willow', 654, 334, 0.95, 'summer']], field: 'green', pond: 'bloom', deco: ['dragonfly', 'butterfly'] },
     '小暑': { trees: [['round', 96, 356, 1.10, 'lush'], ['willow', 654, 334, 0.95, 'summer']], field: 'green', pond: 'bloom', deco: ['dragonfly', 'frog', 'butterfly'] },
     '大暑': { trees: [['round', 96, 356, 1.12, 'lush'], ['willow', 654, 334, 0.95, 'summer']], field: 'green', pond: 'bloom', deco: ['fireflies', 'dragonfly', 'frog'] },
-    '立秋': { trees: [['round', 96, 356, 1.10, 'wutong'], ['willow', 654, 334, 0.90, 'autumn']], field: 'goldGreen', pond: 'seed', deco: ['butterfly'] },
-    '处暑': { trees: [['round', 96, 356, 1.10, 'wutongGold'], ['round', 654, 332, 0.85, 'osmanthusBud']], field: 'gold', pond: 'seed', deco: ['butterfly', 'reeds'] },
+    '立秋': { trees: [['round', 96, 356, 1.10, 'lush'], ['willow', 654, 334, 0.95, 'summer']], field: 'green', pond: 'seed', deco: ['dragonfly', 'butterfly'] },
+    '处暑': { trees: [['round', 96, 356, 1.10, 'turning'], ['round', 654, 332, 0.85, 'summer']], field: 'goldGreen', pond: 'seed', deco: ['reeds', 'butterfly'] },
     '白露': { trees: [['round', 96, 356, 1.10, 'osmanthusBud'], ['round', 654, 332, 0.85, 'osmanthus']], field: 'gold', pond: 'fade', deco: ['reeds', 'dew', 'geese'] },
     '秋分': { trees: [['round', 96, 356, 1.12, 'osmanthus'], ['round', 654, 332, 0.82, 'persimmonLeaf']], field: 'gold', pond: 'fade', deco: ['reeds', 'dew', 'geese', 'moon'] },
     '寒露': { trees: [['round', 96, 356, 1.10, 'mapleEarly'], ['round', 654, 332, 0.82, 'osmanthusLate']], field: 'stubble', pond: 'withered', deco: ['reeds', 'chrys', 'geese', 'dew'] },
     '霜降': { trees: [['round', 96, 356, 1.10, 'persimmon'], ['round', 654, 332, 0.82, 'maple']], field: 'stubble', pond: 'withered', deco: ['chrys', 'frost', 'reeds', 'geese'] },
     '立冬': { trees: [['round', 96, 356, 1.08, 'persimmon'], ['pine', 654, 330, 0.80, 'green']], field: 'stubble', pond: 'ice', deco: ['frost', 'chrys'] },
-    '小雪': { trees: [['pine', 96, 356, 1.10, 'green'], ['blossom', 654, 330, 0.80, 'plumYellow']], field: 'snow', pond: 'ice', deco: ['frost'] },
-    '大雪': { trees: [['pine', 96, 356, 1.12, 'snow'], ['blossom', 654, 330, 0.92, 'plumWhite']], field: 'snow', pond: 'ice', deco: [] },
+    '小雪': { trees: [['pine', 96, 356, 1.10, 'green'], ['round', 654, 330, 0.80, 'late']], field: 'snow', pond: 'ice', deco: ['frost'] },
+    '大雪': { trees: [['pine', 96, 356, 1.12, 'snow'], ['blossom', 654, 330, 0.84, 'plumYellow']], field: 'snow', pond: 'ice', deco: [] },
     '冬至': { trees: [['blossom', 96, 356, 1.16, 'plumWhite'], ['pine', 654, 330, 0.84, 'snow']], field: 'snow', pond: 'ice', deco: ['lantern'] },
     '小寒': { trees: [['blossom', 96, 356, 1.16, 'plumRed'], ['pine', 654, 330, 0.86, 'snow']], field: 'snow', pond: 'ice', deco: ['lantern', 'magpie'] },
     '大寒': { trees: [['blossom', 96, 356, 1.16, 'plumYellow'], ['blossom', 654, 330, 0.82, 'plumRed']], field: 'snow', pond: 'ice', deco: ['lantern', 'frost'] }
@@ -1136,6 +1136,8 @@
   /* ── 树 ── */
   function treeWillow(variant, seed) {
     var V = {
+      bare:   { strand: '#b8ad91', leaf: '', bud: '#d8d2a6', minLen: 54, maxLen: 94, n: 16, wash: '' },
+      sprout: { strand: '#a8c27d', leaf: '#a9c77d', minLen: 48, maxLen: 78, n: 18, wash: '#cbd9ae' },
       bud:    { strand: '#b3c286', leaf: '', bud: '#d2c964', minLen: 46, maxLen: 78, n: 15, wash: '#cbd5a8' },
       fresh:  { strand: '#a6c57c', leaf: '#9dbf72', minLen: 70, maxLen: 104, n: 20, wash: '#bcd29a' },
       full:   { strand: '#8fb468', leaf: '#86ad60', minLen: 82, maxLen: 116, n: 24, wash: '#b3cb90' },
@@ -1146,7 +1148,7 @@
     var r = srng(seed), s = '', i, k;
     s += '<path d="M0 0 Q -9 -34 3 -66 Q 10 -86 0 -104" stroke="#89775c" stroke-width="7" fill="none" stroke-linecap="round"/>';
     s += '<path d="M2 -62 Q -22 -84 -46 -92 M2 -72 Q 26 -88 50 -86 M0 -88 Q -10 -104 -28 -114 M2 -94 Q 20 -106 34 -112" stroke="#89775c" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
-    s += '<ellipse cx="0" cy="-98" rx="64" ry="26" fill="' + V.wash + '" opacity=".34"/>';
+    if (V.wash) s += '<ellipse cx="0" cy="-98" rx="64" ry="26" fill="' + V.wash + '" opacity=".26"/>';
     for (i = 0; i < V.n; i++) {
       var x = -66 + 132 * (i + 0.5) / V.n + (r() - 0.5) * 8;
       var arch = 1 - Math.pow(Math.abs(x) / 72, 1.6);
@@ -1181,6 +1183,7 @@
       paulownia:  { blossom: '#d9c2e2', petal2: '#efe4f2', core: '#8d6a9c', wash: '#e7d8ea', n: 26, rx: 56, ry: 32, leaves: 10, leaf: '#94b274' },
       plumWhite:  { blossom: '#fffaf2', petal2: '#fdf2e4', core: '#d9b05c', wash: '#f1ece2', n: 26, rx: 50, ry: 32, snow: true, bark: '#5f5044' },
       plumRed:    { blossom: '#d96272', petal2: '#e98b96', core: '#f7e2a4', wash: '#f0dcda', n: 28, rx: 50, ry: 32, snow: true, bark: '#5f5044' },
+      plumEarly:  { blossom: '#f1cf5e', petal2: '#f8e39c', core: '#b8853a', wash: '#f0ead6', n: 13, rx: 44, ry: 28, snow: true, bark: '#5f5044' },
       plumYellow: { blossom: '#f1cf5e', petal2: '#f7e08f', core: '#b8853a', wash: '#f2ead4', n: 26, rx: 46, ry: 30, snow: true, bark: '#5f5044' }
     }[variant] || null;
     if (!V) V = { blossom: '#f5bcc5', petal2: '#f9d2d8', core: '#c0506a', wash: '#f7d9db', n: 30, rx: 54, ry: 32 };
@@ -1214,6 +1217,9 @@
     var G1 = '#6f9165', G2 = '#7ea26f', G3 = '#618359', G4 = '#8aac78';
     var V = {
       spring:        { blobs: [[0, -100, 42, 34, G4], [-34, -88, 32, 28, G2], [34, -88, 32, 28, G2], [0, -74, 34, 26, G1]] },
+      budding:       { blobs: [[0, -98, 36, 26, '#dde6d0'], [-28, -86, 26, 20, '#e1e9d5'], [28, -86, 26, 20, '#e1e9d5']], dots: { n: 54, fill: '#9fbf80', r: 2.6 } },
+      turning:       { blobs: [[0, -102, 50, 38, G1], [-38, -88, 36, 30, G3], [38, -88, 36, 30, G3], [0, -72, 38, 28, G3], [0, -116, 30, 24, G2]], dots: { n: 14, fill: '#d7b65a', r: 3.4 } },
+      late:          { blobs: [[0, -100, 44, 32, '#9a9c68'], [-34, -88, 30, 24, '#8e9362'], [34, -88, 30, 24, '#a3a56e'], [0, -74, 32, 24, '#8a8f5e']], dots: { n: 10, fill: '#d4b35c', r: 3.2 } },
       summer:        { blobs: [[0, -102, 48, 38, G2], [-38, -88, 34, 30, G1], [38, -88, 34, 30, G1], [0, -72, 38, 28, G3], [0, -116, 30, 24, G4]] },
       lush:          { blobs: [[0, -104, 54, 42, G1], [-42, -90, 38, 32, G3], [42, -90, 38, 32, G3], [0, -72, 42, 30, G3], [-18, -118, 30, 26, G2], [20, -116, 30, 26, G2]] },
       osmanthusBud:  { blobs: [[0, -102, 50, 38, G3], [-38, -90, 36, 30, G1], [38, -90, 36, 30, G1], [0, -74, 38, 28, G3], [0, -116, 30, 24, G2]], dots: { n: 10, fill: '#e3c067', r: 2.2 } },
