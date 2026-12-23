@@ -605,10 +605,11 @@
         var frac = Math.max(0, Math.min(1, (+p.prog || 0) / oldNeed));
         b.need = c.need;
         b.prog = Math.round(frac * b.need * 10) / 10;
+        /* 旧字段按“北京时间当日零点”折算：当天浇过水，迁移后仍算湿着 */
         var pd = p.plantedDay ? parseDay(p.plantedDay) : null;
-        b.plantedAt = pd !== null ? pd * DAY + 4 * 3600000 : Date.now() - b.prog * HOUR;
+        b.plantedAt = pd !== null ? pd * DAY - TZ8 : Date.now() - b.prog * HOUR;
         var wd = p.wateredDay ? parseDay(p.wateredDay) : null;
-        b.wateredAt = wd !== null ? wd * DAY + 4 * 3600000 : null;
+        b.wateredAt = wd !== null ? wd * DAY - TZ8 : null;
       }
       b.weed = !!p.weed;
       b.weedSeen = p.weed ? true : !!p.weedSeen;
@@ -621,7 +622,12 @@
   function normalizeState(raw) {
     var s = freshState();
     if (!raw || typeof raw !== 'object') return s;
-    s.lastTick = typeof raw.lastTick === 'number' && raw.lastTick > 0 ? Math.min(raw.lastTick, Date.now()) : Date.now();
+    var nowMs = Date.now();
+    if (typeof raw.lastTick === 'number' && raw.lastTick > 0) s.lastTick = Math.min(raw.lastTick, nowMs);
+    else if (typeof raw.lastDay === 'string' && parseDay(raw.lastDay) !== null) {
+      /* 旧 v2 存档：从 lastDay 的下一天零点接着按小时补算，不丢离线生长 */
+      s.lastTick = Math.min(nowMs, (parseDay(raw.lastDay) + 1) * DAY - TZ8);
+    } else s.lastTick = nowMs;
     if (raw.plots && raw.plots.length >= 4) {
       for (var i = 0; i < 5; i++) s.plots[i] = fixPlot(raw.plots[i]);
     }
