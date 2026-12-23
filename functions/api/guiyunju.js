@@ -53,7 +53,31 @@ function cleanEmail(raw) {
   return e;
 }
 
-export async function onRequestPost({ request, env }) {
+function corsHeaders(request) {
+  const h = { "Vary": "Origin" };
+  const origin = request.headers.get("origin");
+  if (origin && originAllowed(request)) {
+    h["Access-Control-Allow-Origin"] = origin;
+    h["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+    h["Access-Control-Allow-Headers"] = "Content-Type";
+    h["Access-Control-Max-Age"] = "86400";
+  }
+  return h;
+}
+
+export async function onRequestOptions({ request }) {
+  return new Response(null, { status: 204, headers: corsHeaders(request) });
+}
+
+export async function onRequestPost(ctx) {
+  const res = await handlePost(ctx);
+  const headers = new Headers(res.headers);
+  const extra = corsHeaders(ctx.request);
+  for (const k of Object.keys(extra)) headers.set(k, extra[k]);
+  return new Response(res.body, { status: res.status, headers });
+}
+
+async function handlePost({ request, env }) {
   if (!originAllowed(request)) return json({ ok: false, error: "forbidden" }, 403);
 
   const ctype = (request.headers.get("content-type") || "").toLowerCase();

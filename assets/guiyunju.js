@@ -19,6 +19,13 @@
     return;
   }
 
+  /* 正式域名（EdgeOne）没有 D1 绑定，存档接口走 Cloudflare Pages 的同一份函数（已放行跨域） */
+  var API_URL = '/api/guiyunju';
+  (function () {
+    var h = location.hostname;
+    if (h === 'guiyun.org' || h === 'www.guiyun.org') API_URL = 'https://guiyunji.pages.dev/api/guiyunju';
+  })();
+
   var CROPS = {};
   var CROP_LIST = DATA.crops || [];
   for (var ci = 0; ci < CROP_LIST.length; ci++) CROPS[CROP_LIST[ci].id] = CROP_LIST[ci];
@@ -1400,7 +1407,7 @@
     if (saving) { again = true; return; }
     saving = true;
     var body = JSON.stringify({ action: 'save', email: email, data: state });
-    fetch('/api/guiyunju', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
+    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         saving = false;
@@ -1420,7 +1427,7 @@
       });
   }
   function apiPost(payload) {
-    return fetch('/api/guiyunju', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json(); });
   }
 
