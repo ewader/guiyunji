@@ -34,6 +34,18 @@
   var NOTES = DATA.notes || {};
   var ORDER = DATA.order || [];
 
+  /* 窖藏：封坛满期后启封，得到 PANTRY 里的物；再拿去灶台做节令吃食 */
+  var PANTRY = {
+    labaGarlic: { name: '腊八蒜', hint: '腊八到除夕前封坛，除夕启封' },
+    springWine: { name: '春酒', hint: '秋分至立冬封缸，来年立春启封' },
+    snowWater: { name: '雪水', hint: '冬至至大寒的雪天收雪封坛，立春启封' }
+  };
+  var JAR_KIND = {
+    labaGarlic: { name: '腊八蒜坛', note: '腊八封坛，把蒜腌到翠绿，只等除夕开坛。', readyName: '除夕', uses: { suan: 3 } },
+    springWine: { name: '春酒缸', note: '秋分收稻后封缸，酒在坛里慢慢等春天。', readyName: '立春', uses: { dao: 3 } },
+    snowWater: { name: '雪水坛', note: '冬至后收一坛干净的雪，封到立春化水烹茶。', readyName: '立春', uses: {} }
+  };
+
   /* ───────── 日期与节气（一律按北京时间 UTC+8，不依赖设备时区） ───────── */
   var DAY = 86400000;
   var TZ8 = 8 * 3600000;
@@ -78,6 +90,17 @@
       }
     }
     TERM_TIMELINE.sort(function (a, b) { return a.ts - b.ts; });
+  })();
+
+  var FEST_TIMELINE = [];
+  (function () {
+    var fs = DATA.fests || {};
+    for (var k in fs) {
+      if (!Object.prototype.hasOwnProperty.call(fs, k)) continue;
+      var d = parseDay(k);
+      if (d !== null) FEST_TIMELINE.push({ day: d, name: fs[k].name, lunar: fs[k].lunar });
+    }
+    FEST_TIMELINE.sort(function (a, b) { return a.day - b.day; });
   })();
 
   function termAt(ms) {
@@ -161,35 +184,43 @@
         if (dn >= 0 && dn < 81) ctx.isNine = { day: dn + 1, jiu: Math.floor(dn / 9) + 1 };
       }
     }
-    /* ?term=立春 只用于预览各节气场景，不改存档 */
-    var pm = /[?&]term=([^&]+)/.exec(location.search);
-    if (pm) {
-      var pt = '';
-      try { pt = decodeURIComponent(pm[1]); } catch (e) {}
-      if (pt && PALETTE[pt]) {
-        var pn = NOTES[pt] || { hou: [], hounote: [], text: '', cite: '' };
-        ctx.term = pt;
-        ctx.termIdx = termIndex(pt);
-        ctx.palette = PALETTE[pt];
-        ctx.season = ctx.palette.season || 'winter';
-        ctx.note = pn;
-        ctx.houName = (pn.hou && pn.hou[ctx.hou]) || '';
-        ctx.houNote = (pn.hounote && pn.hounote[ctx.hou]) || '';
-        ctx.weather = weatherForDay(tn, pt);
-        ctx.previewTerm = true;
-      }
-    }
-    /* 农历节日：当天在场景里加节日点缀；?fest=中秋 可单独预览 */
+    /* 农历节日：当天在场景里加节日点缀（真实日期，不受预览影响） */
     ctx.fest = null;
     var festDay = DATA.fests && DATA.fests[ctx.todayStr];
     if (festDay) ctx.fest = festDay;
-    var fm = /[?&]fest=([^&]+)/.exec(location.search);
-    if (fm) {
-      var fn = '';
-      try { fn = decodeURIComponent(fm[1]); } catch (e) {}
-      if (fn && FEST_ART[fn]) ctx.fest = { name: fn, lunar: FEST_LUNAR[fn] || '' };
-    }
+    noteVisit();
     return ctx;
+  }
+
+  /* 逛逛四时：只改画面与候笺，不改规则（规则一律读 ctx 的真实节气/日期） */
+  var VIEW = { term: null, fest: null };
+  function initViewFromUrl() {
+    var pm = /[?&]term=([^&]+)/.exec(location.search);
+    if (pm) { try { var pt = decodeURIComponent(pm[1]); if (pt && PALETTE[pt]) VIEW.term = pt; } catch (e) {} }
+    var fm = /[?&]fest=([^&]+)/.exec(location.search);
+    if (fm) { try { var fn = decodeURIComponent(fm[1]); if (fn && FEST_ART[fn]) VIEW.fest = fn; } catch (e) {} }
+  }
+  function viewTerm() { return VIEW.term || ctx.term; }
+  function viewPal() { var t = viewTerm(); return (t === ctx.term ? ctx.palette : PALETTE[t]) || ctx.palette || {}; }
+  function viewSeason() { return viewPal().season || ctx.season; }
+  function viewNote() { return viewTerm() === ctx.term ? ctx.note : (NOTES[viewTerm()] || { hou: [], hounote: [], text: '', cite: '' }); }
+  function viewHouName() { var n = viewNote(); return (n.hou && n.hou[ctx.hou]) || ''; }
+  function viewHouNote() { var n = viewNote(); return (n.hounote && n.hounote[ctx.hou]) || ''; }
+  function viewFest() {
+    if (VIEW.fest) return { name: VIEW.fest, lunar: FEST_LUNAR[VIEW.fest] || '' };
+    return ctx.fest;
+  }
+  function clearView() {
+    VIEW.term = null; VIEW.fest = null;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  }
+  function setView(term, fest) {
+    VIEW.term = term && PALETTE[term] ? term : null;
+    VIEW.fest = fest && FEST_ART[fest] ? fest : null;
+    var q = [];
+    if (VIEW.term) q.push('term=' + encodeURIComponent(VIEW.term));
+    if (VIEW.fest) q.push('fest=' + encodeURIComponent(VIEW.fest));
+    try { history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : '') + location.hash); } catch (e) {}
   }
   function isWet() { return ctx.weather === 'rain' || ctx.weather === 'snow'; }
   function inSeason(cropId, termName) {
@@ -198,20 +229,44 @@
   }
   function growRate(cropId, termName) { return inSeason(cropId, termName) ? 1 : 0.5; }
 
+  /* 下种时锁定当令与否（good=true/false；旧存档为 null 时按当前节气算） */
+  function plotGood(p) {
+    if (!p || !p.seed) return false;
+    if (p.good === true) return true;
+    if (p.good === false) return false;
+    return inSeason(p.seed);
+  }
+  function plotRate(p) { return plotGood(p) ? 1 : 0.5; }
+  function moistureFor(p, dayN) {
+    var ds = dayStr(dayN), wx = weatherForDay(dayN);
+    if (wx === 'rain' || wx === 'snow') return true;
+    if (p.wateredDay === ds) return true;
+    if (p.tilled && p.wateredDay === dayStr(dayN - 1)) return true; /* 松过土：一次水顶两天 */
+    return false;
+  }
+  function plotMoistToday(p) { return moistureFor(p, ctx.today); }
+  function stockOf(id) {
+    if (PANTRY[id]) return state.warehouse[id] || 0;
+    return state.warehouse[id] || 0;
+  }
+  function ingName(id) { return CROPS[id] ? CROPS[id].name : (PANTRY[id] ? PANTRY[id].name : id); }
+
   /* ───────── 存档 ───────── */
   var EMAIL_KEY = 'gyj_email';
   var ANON_KEY = 'gyj_anon_v1';
   function cacheKey(email) { return email ? 'gyj_cache_' + email : ANON_KEY; }
 
   function blankPlot() {
-    return { seed: null, tilled: false, weed: false, prog: 0, need: 0, plantedDay: null, wateredDay: null };
+    return { seed: null, tilled: false, weed: false, weedSeen: false, weedDay: null, good: null, prog: 0, need: 0, plantedDay: null, wateredDay: null };
   }
+  function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 1, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, sound: true };
+    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), guideOff: false, sound: true };
   }
   function fixPlot(p) {
     var b = blankPlot();
     if (!p || typeof p !== 'object') return b;
+    b.tilled = !!p.tilled;
     if (p.seed && CROPS[p.seed]) {
       b.seed = p.seed;
       b.need = +p.need || CROPS[p.seed].need;
@@ -219,9 +274,10 @@
       b.plantedDay = p.plantedDay || null;
       b.wateredDay = p.wateredDay || null;
       b.weed = !!p.weed;
-      b.tilled = !!p.tilled;
-    } else {
-      b.tilled = !!p.tilled;
+      b.weedSeen = p.weed ? true : !!p.weedSeen;
+      b.weedDay = typeof p.weedDay === 'string' ? p.weedDay : null;
+      /* 旧存档没有 good：保持 null，按当前节气动态判断；新下种会锁定 true/false */
+      b.good = (typeof p.good === 'boolean') ? p.good : null;
     }
     return b;
   }
@@ -246,6 +302,26 @@
         if (m > 0) s.dishes[r] = Math.min(9999, m);
       }
     }
+    if (raw.cellar && raw.cellar.length) {
+      for (var ci = 0; ci < raw.cellar.length && s.cellar.length < 8; ci++) {
+        var c = raw.cellar[ci];
+        if (!c || !JAR_KIND[c.kind]) continue;
+        s.cellar.push({ kind: c.kind, sealDay: String(c.sealDay || ''), readyDay: String(c.readyDay || ''), readyName: String(c.readyName || '') });
+      }
+    }
+    if (raw.met && typeof raw.met === 'object') {
+      var mk = ['crops', 'dishes', 'terms', 'hous'];
+      for (var mi = 0; mi < mk.length; mi++) {
+        var src = raw.met[mk[mi]];
+        if (!src || typeof src !== 'object') continue;
+        for (var key in src) {
+          if (!Object.prototype.hasOwnProperty.call(src, key)) continue;
+          var v = Math.floor(+src[key] || 0);
+          if (v > 0) s.met[mk[mi]][key] = Math.min(9999, v);
+        }
+      }
+    }
+    s.guideOff = !!raw.guideOff;
     s.sound = raw.sound !== false;
     return s;
   }
@@ -254,6 +330,8 @@
     for (var i = 0; i < 4; i++) if (s.plots[i] && s.plots[i].seed) return true;
     for (var k in s.warehouse) if (s.warehouse[k] > 0) return true;
     for (var r in s.dishes) if (s.dishes[r] > 0) return true;
+    if (s.cellar && s.cellar.length) return true;
+    for (var m in s.met && s.met.terms || {}) if (s.met.terms[m] > 0) return true;
     return false;
   }
 
@@ -957,7 +1035,8 @@
     for (var i = 0; i < 4; i++) {
       var p = PLOT_POS[i];
       var cx = p.x + p.w / 2, by = p.y + p.h - 10;
-      html += '<g class="plot" data-i="' + i + '">' +
+      html += '<g class="plot" data-i="' + i + '" role="button" tabindex="0" aria-label="第 ' + (i + 1) + ' 畦">' +
+        '<polygon class="hit" points="' + (p.x - 24) + ',' + (p.y - 30) + ' ' + (p.x + p.w + 24) + ',' + (p.y - 30) + ' ' + (p.x + p.w + 24) + ',' + (p.y + p.h + 16) + ' ' + (p.x - 24) + ',' + (p.y + p.h + 16) + '" fill="transparent"/>' +
         '<polygon class="hl" points="' + (p.x - 6) + ',' + (p.y - 4) + ' ' + (p.x + p.w + 6) + ',' + (p.y - 4) + ' ' + (p.x + p.w + 10) + ',' + (p.y + p.h + 8) + ' ' + (p.x - 10) + ',' + (p.y + p.h + 8) + '" fill="rgba(91,122,114,.10)" stroke="rgba(91,122,114,.45)" stroke-width="1"/>' +
         '<polygon class="soil" points="' + (p.x + 8) + ',' + (p.y + 6) + ' ' + (p.x + p.w - 8) + ',' + (p.y + 6) + ' ' + (p.x + p.w) + ',' + (p.y + p.h) + ' ' + p.x + ',' + (p.y + p.h) + '" fill="var(--soil)" stroke="#c2b295" stroke-width="1.2"/>' +
         '<g stroke="#c9bb9e" stroke-width="1" opacity=".55">' +
@@ -997,8 +1076,8 @@
       var pos = PLOT_POS[i], cx = pos.x + pos.w / 2;
 
       var wetNow = isWet() && !!p.seed;
-      var wateredToday = p.wateredDay === ctx.todayStr;
-      soil.setAttribute('fill', (wetNow || wateredToday) ? 'var(--soil-wet)' : (p.tilled ? 'var(--soil-loose)' : 'var(--soil)'));
+      var moist = !!p.seed && plotMoistToday(p);
+      soil.setAttribute('fill', (wetNow || moist) ? 'var(--soil-wet)' : (p.tilled ? 'var(--soil-loose)' : 'var(--soil)'));
       plotEl.querySelector('.till').setAttribute('opacity', p.tilled ? '.85' : '0');
 
       if (!p.seed) {
@@ -1007,13 +1086,15 @@
         weedEl.innerHTML = p.weed ? '<g class="weed-in">' + weedSVG() + '</g>' : '';
         dot.style.display = 'none';
         prog.setAttribute('d', '');
+        plotEl.setAttribute('aria-label', '第 ' + (i + 1) + ' 畦：空畦' + (p.tilled ? '，已松土' : '') + (p.weed ? '，有草' : ''));
         continue;
       }
       var st = stageOf(p);
       cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, st);
-      var hungry = !p.wateredDay && !isWet() && p.plantedDay !== ctx.todayStr && st < 3;
+      var hungry = !moist && p.plantedDay !== ctx.todayStr && st < 3;
       cropEl.setAttribute('class', 'crop-in' + (st === 3 ? ' sway' : '') + (hungry ? ' wilt' : ''));
       weedEl.innerHTML = p.weed ? '<g class="weed-in">' + weedSVG() + '</g>' : '';
+      plotEl.setAttribute('aria-label', '第 ' + (i + 1) + ' 畦：' + CROPS[p.seed].name + '，进度 ' + Math.floor(p.prog) + '/' + p.need + '，' + (p.prog >= p.need ? '熟了可收' : (moist ? '土湿' : '待浇水')) + (p.weed ? '，有草' : '') + (p.good === false ? '，非时' : ''));
       dot.style.display = (p.prog >= p.need) ? '' : 'none';
       var ratio = Math.min(1, p.prog / p.need);
       var w = 76 * ratio;
@@ -1503,8 +1584,8 @@
   }
 
   /* ── 节日点缀（叠加在节气场景上，仅节日当天出现） ── */
-  var FEST_ART = { '春节': 1, '元宵': 1, '二月二': 1, '端午': 1, '中秋': 1, '元旦': 1 };
-  var FEST_LUNAR = { '春节': '正月初一', '元宵': '正月十五', '二月二': '二月初二', '端午': '五月初五', '中秋': '八月十五', '元旦': '公历一月一日' };
+  var FEST_ART = { '春节': 1, '元宵': 1, '二月二': 1, '清明': 1, '寒食': 1, '端午': 1, '七夕': 1, '中秋': 1, '重阳': 1, '腊八': 1, '除夕': 1, '元旦': 1 };
+  var FEST_LUNAR = { '春节': '正月初一', '元宵': '正月十五', '二月二': '二月初二', '清明': '节气', '寒食': '清明前一日', '端午': '五月初五', '七夕': '七月初七', '中秋': '八月十五', '重阳': '九月初九', '腊八': '腊月初八', '除夕': '腊月最后一日', '元旦': '公历一月一日' };
 
   function fuSvg() {
     return '<g class="fu-tag" transform="translate(798,304)"><path d="M0 -15 L15 0 L0 15 L-15 0 Z" fill="#c8422f" stroke="#a83424" stroke-width="1.2"/>' +
@@ -1610,6 +1691,59 @@
       '<path d="M-17 8 l-12 -7 M17 8 l12 -7" stroke="#8a7a5f" stroke-width="2" stroke-linecap="round"/>' +
       '<circle cx="0" cy="8" r="1.5" fill="#2f3431"/><circle cx="0" cy="16" r="1.5" fill="#2f3431"/></g>';
   }
+  function qingtuanSvg(x, y) {
+    var s = '<g transform="translate(' + x + ',' + y + ')"><ellipse cx="0" cy="16" rx="36" ry="9" fill="#3a3a30" opacity=".12"/>' +
+      '<ellipse cx="0" cy="8" rx="34" ry="10" fill="#fbf8f0" stroke="#cfc3aa" stroke-width="1.2"/>' +
+      '<ellipse cx="0" cy="5" rx="25" ry="6" fill="#f1ece0"/>';
+    var pts = [[-15, -2], [0, -5], [15, -2], [-6, 6], [9, 5]];
+    for (var i = 0; i < pts.length; i++) {
+      s += '<g transform="translate(' + pts[i][0] + ',' + pts[i][1] + ')"><circle r="10" fill="#8dae6f" stroke="#5f7f4a" stroke-width="1.1"/><circle cx="-3" cy="-3" r="2" fill="#b7d19b" opacity=".7"/><ellipse cx="0" cy="9" rx="9" ry="3" fill="#6f9158" opacity=".55"/></g>';
+    }
+    return s + '</g>';
+  }
+  function dumplingSvg(x, y) {
+    var s = '<g transform="translate(' + x + ',' + y + ')"><ellipse cx="0" cy="16" rx="38" ry="9" fill="#3a3a30" opacity=".12"/>' +
+      '<ellipse cx="0" cy="8" rx="36" ry="10" fill="#fbf8f0" stroke="#cfc3aa" stroke-width="1.2"/>' +
+      '<ellipse cx="0" cy="5" rx="26" ry="6" fill="#f1ece0"/>';
+    var pts = [[-14, 0], [0, -6], [14, 0], [-6, 6], [8, 5]];
+    for (var i = 0; i < pts.length; i++) {
+      s += '<g transform="translate(' + pts[i][0] + ',' + pts[i][1] + ')"><path d="M-12 2 Q 0 -10 12 2 Q 0 8 -12 2 Z" fill="#fffaf0" stroke="#d6c9ae" stroke-width="1.1"/><path d="M-7 -1 l2 3 M-2 -3 l2 3 M3 -3 l2 3 M8 -1 l2 3" stroke="#d6c9ae" stroke-width=".9" fill="none"/></g>';
+    }
+    return s + '</g>';
+  }
+  function labaPorridgeSvg(x, y) {
+    var s = '<g transform="translate(' + x + ',' + y + ')"><ellipse cx="0" cy="26" rx="34" ry="8" fill="#3a3a30" opacity=".12"/>' +
+      '<ellipse cx="0" cy="22" rx="33" ry="8" fill="#d9c08a" stroke="#b3965c" stroke-width="1.2"/>' +
+      '<path d="M-26 -2 Q -24 20 0 20 Q 24 20 26 -2 Z" fill="#e9e2d0" stroke="#b9ab8b" stroke-width="1.2"/>' +
+      '<ellipse cx="0" cy="-2" rx="26" ry="6.5" fill="#a86a4a" stroke="#b9ab8b" stroke-width="1.2"/>' +
+      '<circle cx="-12" cy="-2" r="3" fill="#e7c04a"/><circle cx="-3" cy="-4" r="2.6" fill="#b83b2a"/><circle cx="6" cy="-1" r="3" fill="#f3e2c0"/><circle cx="14" cy="-3" r="2.4" fill="#8aa05e"/><circle cx="2" cy="1" r="2" fill="#6b4a3a"/>' +
+      '<path d="M-8 -12 q 5 -6 0 -13 M4 -14 q 5 -6 0 -13" stroke="#fffdf7" stroke-width="1.8" fill="none" opacity=".85" stroke-linecap="round" class="steam-line"/></g>';
+    return s + jarIconInner('labaGarlic').replace(/width="[^"]*"/, '').replace('<svg ', '<svg x="38" y="0" width="30" height="36" ');
+  }
+  function qixiSvg(x, y) {
+    return '<g transform="translate(' + x + ',' + y + ')"><g class="magpie"><path d="M-18 0 Q -6 -9 4 -3 L 20 -12 Q 10 0 8 4 Q -2 8 -18 0 Z" fill="#3a4448"/><circle cx="-15" cy="-2" r="3.4" fill="#3a4448"/><path d="M-18 -2 l-7 1.4 l7 1.8 z" fill="#d9a441"/></g>' +
+      '<g class="magpie" style="animation-delay:-1.6s"><path d="M18 16 Q 6 7 -4 13 L -20 4 Q -10 16 -8 20 Q 2 24 18 16 Z" fill="#333c40"/><circle cx="15" cy="14" r="3.4" fill="#333c40"/><path d="M18 14 l7 1.4 l-7 1.8 z" fill="#d9a441"/></g>' +
+      '<g transform="translate(56,24)"><ellipse cx="0" cy="10" rx="24" ry="6" fill="#3a3a30" opacity=".12"/><ellipse cx="0" cy="5" rx="23" ry="7" fill="#fbf8f0" stroke="#cfc3aa" stroke-width="1.1"/><path d="M-12 2 q 6 -10 12 -10 q 6 0 12 10 q -6 -4 -12 -4 q -6 0 -12 4z" fill="#d9a45a" stroke="#b3803c" stroke-width="1"/><path d="M-6 0 q 6 -4 12 0" stroke="#b3803c" stroke-width=".9" fill="none"/></g></g>';
+  }
+  function chongyangSvg(x, y) {
+    var s = '<g transform="translate(' + x + ',' + y + ')">';
+    s += '<g stroke="#7f9660" stroke-width="2" fill="none"><path d="M0 0 Q -4 -22 -12 -36"/><path d="M8 0 Q 10 -26 10 -44"/><path d="M16 2 Q 22 -18 30 -30"/></g>';
+    s += '<g fill="#8da46c"><ellipse cx="-14" cy="-14" rx="8" ry="3.6" transform="rotate(-28 -14 -14)"/><ellipse cx="13" cy="-20" rx="8" ry="3.6" transform="rotate(24 13 -20)"/></g>';
+    var mums = [[-12, -38, '#e8be44'], [10, -46, '#f3e2b8'], [30, -32, '#dd9a3e']];
+    for (var i = 0; i < mums.length; i++) {
+      var mm = mums[i], petals = '';
+      for (var p = 0; p < 10; p++) petals += '<ellipse cx="0" cy="-8" rx="2.5" ry="5.5" fill="' + mm[2] + '" transform="rotate(' + (p * 36) + ')"/>';
+      s += '<g transform="translate(' + mm[0] + ',' + mm[1] + ')">' + petals + '<circle r="3.2" fill="#c9922e"/></g>';
+    }
+    s += '<g transform="translate(38,10)"><circle cx="-6" cy="0" r="3.4" fill="#c8422f"/><circle cx="0" cy="-2" r="3.4" fill="#d24a34"/><circle cx="6" cy="0" r="3.4" fill="#c8422f"/><path d="M-8 -4 q 8 -8 16 0" stroke="#7f9660" stroke-width="1.6" fill="none"/></g>';
+    return s + '</g>';
+  }
+  function jarIconInner(kind) {
+    var fill = kind === 'labaGarlic' ? '#7c9a5c' : kind === 'springWine' ? '#b06a3a' : '#9fc0cf';
+    return '<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M11 6 h10 M12 6 q-7 5 -7 15 q0 11 11 11 q11 0 11 -11 q0 -10 -7 -15" fill="' + fill + '" opacity=".82" stroke="#7a6a4f" stroke-width="1.4"/><path d="M8 14 q8 4 16 0" stroke="#f7f0dd" stroke-width="1.6" fill="none" opacity=".8"/><rect x="10" y="2" width="12" height="4" rx="1.5" fill="#c9a45c"/></svg>';
+  }
+  function pantryIcon(id) { return jarIconInner(id); }
+
   function festSvg(fest, art) {
     var has = function (n) { return art.deco && art.deco.indexOf(n) >= 0; };
     var s = '';
@@ -1628,6 +1762,17 @@
     } else if (fest === '元旦') {
       if (!has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
       s += snowmanSvg(918, 372);
+    } else if (fest === '除夕') {
+      if (!has('lantern')) s += lanternSvg(716, 268, 0) + lanternSvg(888, 258, 1.3);
+      s += fuSvg() + firecrackersSvg(874, 266) + dumplingSvg(926, 354);
+    } else if (fest === '腊八') {
+      s += labaPorridgeSvg(916, 356);
+    } else if (fest === '重阳') {
+      s += chongyangSvg(918, 384);
+    } else if (fest === '七夕') {
+      s += qixiSvg(900, 100);
+    } else if (fest === '寒食' || fest === '清明') {
+      s += qingtuanSvg(926, 354);
     }
     return s;
   }
@@ -1671,25 +1816,27 @@
 
   function renderScene() {
     var stage = $('stage');
-    var pal = ctx.palette || {};
+    var vterm = viewTerm(), vfest = viewFest(), vSeason = viewSeason(), pal = viewPal();
     function setVar(k, v) { if (v) stage.style.setProperty(k, v); }
     if (pal.sky) { setVar('--sky-a', pal.sky[0]); setVar('--sky-b', pal.sky[1]); }
     if (pal.ground) { setVar('--ground', pal.ground[0]); setVar('--ground-2', pal.ground[1]); }
     if (pal.mtn) { setVar('--mtn-1', pal.mtn[0]); setVar('--mtn-2', pal.mtn[1]); }
     if (pal.pond) { setVar('--pond-a', pal.pond[0]); setVar('--pond-b', pal.pond[1]); }
-    var art = TERM_ART[ctx.term] || {};
-    var festName = ctx.fest ? ctx.fest.name : '';
+    var art = TERM_ART[vterm] || {};
+    var festName = vfest ? vfest.name : '';
     var hasMoon = art.deco && (art.deco.indexOf('moon') >= 0 || festName === '中秋' || festName === '元宵');
-    stage.className = 'gyj-stage s-' + ctx.season + ' wx-' + ctx.weather + (hasMoon ? ' has-moon' : '') + (festName ? ' has-fest' : '');
-    var sceneKey = ctx.term + '|' + festName;
+    var previewing = !!(VIEW.term || VIEW.fest);
+    stage.className = 'gyj-stage s-' + vSeason + ' wx-' + ctx.weather + (hasMoon ? ' has-moon' : '') + (festName ? ' has-fest' : '') + (previewing ? ' previewing' : '');
+    var sceneKey = vterm + '|' + festName;
     if (lastSceneKey !== sceneKey) {
       var host = $('scenery');
-      if (host) host.innerHTML = buildScene(ctx.term, ctx.season, pal, festName);
+      if (host) host.innerHTML = buildScene(vterm, vSeason, pal, festName);
       lastSceneKey = sceneKey;
     }
     /* 日头随节气高低：夏至最高，冬至最低 */
-    var alt = Math.cos((ctx.termIdx - 9) / 24 * Math.PI * 2);
-    var sx = (560 + 34 * Math.sin((ctx.termIdx - 9) / 24 * Math.PI * 2)).toFixed(0);
+    var vIdx = termIndex(vterm);
+    var alt = Math.cos((vIdx - 9) / 24 * Math.PI * 2);
+    var sx = (560 + 34 * Math.sin((vIdx - 9) / 24 * Math.PI * 2)).toFixed(0);
     var sy = (142 - 40 * alt).toFixed(0);
     var sun = $('sunWrap');
     if (sun) sun.setAttribute('transform', 'translate(' + sx + ',' + sy + ')');
@@ -1699,7 +1846,7 @@
     var fx = $('fx');
     if (!fx) return;
     fx.innerHTML = '';
-    var wx = ctx.weather;
+    var wx = ctx.weather, vterm = viewTerm(), vSeason = viewSeason();
     var s = '';
     if (wx === 'rain') {
       for (var i = 0; i < 70; i++) {
@@ -1714,24 +1861,24 @@
       }
     } else {
       var sunny = wx === 'sunny';
-      if (ctx.term === '秋分' && (sunny || wx === 'cloudy')) {
+      if (vterm === '秋分' && (sunny || wx === 'cloudy')) {
         for (var gk = 0; gk < 16; gk++) {
           var gx = Math.random() * 1000, gd = 10 + Math.random() * 9, gl = -Math.random() * 18;
           s += '<circle class="leafdrop" cx="' + gx.toFixed(0) + '" cy="0" r="' + (1.4 + Math.random() * 1.2).toFixed(1) + '" fill="#e9b84a" opacity=".85" style="animation-duration:' + gd.toFixed(1) + 's;animation-delay:' + gl.toFixed(1) + 's"/>';
         }
-      } else if (ctx.season === 'autumn' && (sunny || wx === 'cloudy')) {
+      } else if (vSeason === 'autumn' && (sunny || wx === 'cloudy')) {
         var n = sunny ? 14 : 6;
         for (var k = 0; k < n; k++) {
           var lx = Math.random() * 1000, lr = 1 + Math.random() * 1.8, ld = 11 + Math.random() * 10, ll = -Math.random() * 18;
-          var lc = (ctx.term === '霜降' || ctx.term === '寒露') ? '#c25a3a' : '#b98b4e';
+          var lc = (vterm === '霜降' || vterm === '寒露') ? '#c25a3a' : '#b98b4e';
           s += '<ellipse class="leafdrop" cx="' + lx.toFixed(0) + '" cy="0" rx="' + (lr * 1.8).toFixed(1) + '" ry="' + (lr * 0.9).toFixed(1) + '" fill="' + lc + '" opacity=".75" style="animation-duration:' + ld.toFixed(1) + 's;animation-delay:' + ll.toFixed(1) + 's"/>';
         }
-      } else if ((ctx.term === '春分' || ctx.term === '清明' || ctx.term === '惊蛰') && (sunny || wx === 'cloudy')) {
+      } else if ((vterm === '春分' || vterm === '清明' || vterm === '惊蛰') && (sunny || wx === 'cloudy')) {
         for (var pk = 0; pk < 12; pk++) {
           var px0 = Math.random() * 1000, pd = 11 + Math.random() * 9, pl = -Math.random() * 18;
           s += '<ellipse class="leafdrop" cx="' + px0.toFixed(0) + '" cy="0" rx="3.2" ry="1.8" fill="#f4bcc6" opacity=".8" style="animation-duration:' + pd.toFixed(1) + 's;animation-delay:' + pl.toFixed(1) + 's"/>';
         }
-      } else if (ctx.season === 'spring' && sunny) {
+      } else if (vSeason === 'spring' && sunny) {
         for (var m = 0; m < 18; m++) {
           var cx = Math.random() * 900, cm = 1.2 + Math.random() * 1.4, cd = 13 + Math.random() * 9, cl = -Math.random() * 18;
           s += '<circle class="catkin" cx="' + cx.toFixed(0) + '" cy="0" r="' + cm.toFixed(1) + '" fill="#fffdf6" opacity=".7" style="animation-duration:' + cd.toFixed(1) + 's;animation-delay:' + cl.toFixed(1) + 's"/>';
@@ -1741,19 +1888,38 @@
     fx.innerHTML = s;
   }
 
+  var CRANE_LINES = {
+    '立春': '东风解冻，鹤先知暖。', '雨水': '好雨知时节，当春乃发生。', '惊蛰': '一雷惊蛰始，万物各起身。',
+    '春分': '玄鸟至，雷发声，一鹤排云。', '清明': '晴空一鹤排云上，便引诗情到碧霄。', '谷雨': '雨生百谷，鹤立青田。',
+    '立夏': '绿阴铺野换新光，鹤影过横塘。', '小满': '小荷才露尖尖角，鹤未晚。', '芒种': '时雨及芒种，四野皆插秧。',
+    '夏至': '昼晷已云极，宵漏自此长。', '小暑': '倏忽温风至，因循小暑来。', '大暑': '大暑三秋近，林钟九夏移。',
+    '立秋': '乳鸦啼散玉屏空，一枕新凉一扇风。', '处暑': '离离暑云散，袅袅凉风起。', '白露': '露从今夜白，月是故乡明。',
+    '秋分': '金气秋分，风清露冷秋期半。', '寒露': '袅袅凉风动，凄凄寒露零。', '霜降': '霜降碧天静，秋事促西风。',
+    '立冬': '细雨生寒未有霜，庭前木叶半青黄。', '小雪': '莫怪虹无影，如今小雪时。', '大雪': '六出飞花入户时，坐看青竹变琼枝。',
+    '冬至': '天时人事日相催，冬至阳生春又来。', '小寒': '小寒连大吕，欢鹊垒新巢。', '大寒': '旧雪未及消，新雪又拥户。'
+  };
+
   function renderHud() {
-    var p = ctx;
-    $('termName').textContent = p.term;
-    $('houName').textContent = ['初候', '二候', '三候'][p.hou] + (p.houName ? ' · ' + p.houName : '');
-    $('wxTag').textContent = WX_NAME[p.weather];
-    var line = p.term + ' · ' + ['初候', '二候', '三候'][p.hou] + (p.houName ? ' ' + p.houName : '');
-    if (p.isNine) line += ' · 数九第 <b>' + p.isNine.day + '</b> 日';
-    if (p.fest) line += ' · 今日<b>' + p.fest.name + '</b>';
-    if (p.daysToNext > 0 && p.next) line += ' · 距' + p.next.name + ' ' + p.daysToNext + ' 日';
+    var vterm = viewTerm(), vfest = viewFest(), note = viewNote();
+    var previewing = !!(VIEW.term || VIEW.fest);
+    $('termName').textContent = vterm;
+    $('houName').textContent = ['初候', '二候', '三候'][ctx.hou] + (viewHouName() ? ' · ' + viewHouName() : '');
+    $('wxTag').textContent = WX_NAME[ctx.weather];
+    $('wxTag').title = '按节气推演的天气，非当地实况';
+    var line;
+    if (previewing) {
+      line = '预览 · ' + vterm + ' · ' + ['初候', '二候', '三候'][ctx.hou] + (viewHouName() ? ' ' + viewHouName() : '');
+      if (vfest) line += ' · ' + vfest.name;
+    } else {
+      line = vterm + ' · ' + ['初候', '二候', '三候'][ctx.hou] + (viewHouName() ? ' ' + viewHouName() : '');
+      if (ctx.isNine) line += ' · 数九第 <b>' + ctx.isNine.day + '</b> 日';
+      if (vfest) line += ' · 今日<b>' + vfest.name + '</b>';
+      if (ctx.daysToNext > 0 && ctx.next) line += ' · 距' + ctx.next.name + ' ' + ctx.daysToNext + ' 日';
+    }
     $('nowLine').innerHTML = line;
     var ft = $('festTag');
     if (ft) {
-      if (p.fest) { ft.hidden = false; ft.textContent = p.fest.name + ' · ' + p.fest.lunar; }
+      if (vfest) { ft.hidden = false; ft.textContent = vfest.name + ' · ' + vfest.lunar; }
       else { ft.hidden = true; ft.textContent = ''; }
     }
 
@@ -1762,7 +1928,7 @@
       var pl = state.plots[i];
       if (!pl.seed) { if (pl.weed) weed++; continue; }
       if (pl.prog >= pl.need) ready++;
-      else if (!pl.weed && !isWet() && pl.wateredDay !== ctx.todayStr) water++;
+      else if (!plotMoistToday(pl)) water++;
       if (pl.weed) weed++;
     }
     $('cWater').className = 'chore' + (water ? ' on' : '');
@@ -1775,14 +1941,15 @@
     $('cWx').className = 'chore wxday' + (wet ? ' on' : '');
     $('cWx').textContent = wet ? (ctx.weather === 'snow' ? '落雪，不必浇' : '有雨，不必浇') : '';
 
-    var note = ctx.note || {};
-    $('houPanelName').textContent = ctx.houName || ctx.term;
-    $('houPanelSub').textContent = ctx.term + ' · ' + ['初候', '二候', '三候'][ctx.hou];
+    $('houPanelName').textContent = viewHouName() || vterm;
+    $('houPanelSub').textContent = vterm + ' · ' + ['初候', '二候', '三候'][ctx.hou] + (previewing ? ' · 预览' : '');
     var text = '';
     if (note.text) text = String(note.text).replace(/<[^>]+>/g, '');
-    if (ctx.houNote) text += (text ? ' ' : '') + '候应：' + ctx.houNote + '。';
+    var hn = viewHouNote();
+    if (hn) text += (text ? ' ' : '') + '候应：' + hn + '。';
     $('houPanelText').textContent = text || '天地不言，四时行焉。';
     $('houPanelCite').textContent = note.cite || '《月令七十二候集解》';
+    renderPreviewBar();
   }
 
   function renderSeeds() {
@@ -1796,11 +1963,17 @@
       var c = all[k];
       var on = state._seed === c.id;
       var isIn = inSeason(c.id);
-      html += '<div class="seed' + (on ? ' on' : '') + (isIn ? '' : ' off') + '" data-seed="' + c.id + '" title="' + (isIn ? '当令：' + c.need + ' 日可收，收 2 份' : '非时：长得慢一半，收 1 份') + '">' +
-        seedIcon(c.id) + '<span>' + c.name + '</span><span class="m">' + (isIn ? '当令 ' + c.need + '日' : '非时') + '</span></div>';
+      var warn = '';
+      if (isIn && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next) {
+        warn = '；' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到，现在下种仍锁定当令';
+      }
+      var tip = (isIn ? '当令：' + c.need + ' 日可收，收 2 份' : '非时：慢一半，约 ' + (c.need * 2) + ' 日，收 1 份') + '。下种时定下当令与否，过季不改' + warn + '。';
+      html += '<button type="button" class="seed' + (on ? ' on' : '') + (isIn ? '' : ' off') + '" data-seed="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + tip + '">' +
+        seedIcon(c.id) + '<span>' + c.name + '</span><span class="m">' + (isIn ? '当令 ' + c.need + '日' : '非时') + '</span></button>';
     }
     $('seeds').innerHTML = html;
-    $('seedLbl').textContent = ctx.term + ' 当 令 · 共 ' + all.length + ' 样';
+    $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样';
+    $('seedLbl').title = '按下种当日的节气分当令与非时；这里按今日 ' + ctx.term + ' 列出' + (VIEW.term ? '（正在预览 ' + VIEW.term + '，田地仍按今日算）' : '');
   }
 
   function renderTools() {
@@ -1827,6 +2000,13 @@
         '<span class="wh-art">' + seedIcon(c.id) + '</span>' +
         '<span class="wh-name">' + c.name + '</span></a>';
     }
+    for (var pid in PANTRY) {
+      if (!Object.prototype.hasOwnProperty.call(PANTRY, pid)) continue;
+      var pn = state.warehouse[pid] || 0;
+      if (!pn) continue;
+      total += pn; kinds++;
+      html += '<div class="wh-item wh-pantry" title="' + PANTRY[pid].hint + '"><span class="wh-n">×' + pn + '</span><span class="wh-art">' + pantryIcon(pid) + '</span><span class="wh-name">' + PANTRY[pid].name + '</span></div>';
+    }
     host.innerHTML = html || '<div class="wh-empty">' + WH_ICON + '<p>仓里还空着。去田里种一畦，熟了收进来。</p></div>';
     $('whCount').textContent = total ? kinds + ' 样 · 共 ' + total + ' 份' : '空仓';
   }
@@ -1843,30 +2023,26 @@
       var usesHtml = '';
       for (var id in r.uses) {
         if (!Object.prototype.hasOwnProperty.call(r.uses, id)) continue;
-        var have = state.warehouse[id] || 0, need = r.uses[id];
-        usesHtml += '<span class="ing' + (have < need ? ' lack' : '') + '">' + CROPS[id].name + ' <b>' + have + '/' + need + '</b></span>';
+        var have = stockOf(id), need = r.uses[id];
+        usesHtml += '<span class="ing' + (have < need ? ' lack' : '') + '">' + ingName(id) + ' <b>' + have + '/' + need + '</b></span>';
       }
       var times = state.dishes[r.id] || 0;
       if (times) { cooked += times; kinds++; }
-      var ok = canCook(r);
-      html += '<div class="recipe' + (ok ? ' can' : '') + '" data-r="' + r.id + '">' +
-        '<div class="r-top"><span class="r-name">' + r.name + '</span><span class="r-times">' + (times ? '做过 ' + times + ' 次' : '') + '</span></div>' +
+      var open = recipeOpen(r);
+      var ok = open && canStock(r);
+      var whenHtml = r.when && r.when.term ? '<span class="r-when">' + r.when.term + '限定 · ' + (open ? '正当时' : '未到') + '</span>' : '';
+      var hint = open ? recipeHint(r) : '';
+      html += '<div class="recipe' + (ok ? ' can' : '') + (open ? '' : ' closed') + '" data-r="' + r.id + '">' +
+        '<div class="r-top"><span class="r-name">' + r.name + whenHtml + '</span><span class="r-times">' + (times ? '做过 ' + times + ' 次' : '') + '</span></div>' +
         '<div class="r-uses">' + usesHtml + '</div>' +
         '<div class="r-note">' + r.note + '</div>' +
+        (hint ? '<div class="r-hint">' + hint + '</div>' : '') +
         '<div class="r-foot"><a class="r-link" href="' + r.link + '" title="' + r.linkTitle + '">' + r.linkTitle + ' →</a>' +
-        '<button class="btn cook" type="button" data-cook="' + r.id + '"' + (ok ? '' : ' disabled') + '>下锅</button></div>' +
+        '<button class="btn cook" type="button" data-cook="' + r.id + '"' + (ok ? '' : ' disabled') + '>' + (ok ? '下锅' : (open ? '材料未齐' : '未到时令')) + '</button></div>' +
         '</div>';
     }
     host.innerHTML = html;
     $('dishCount').textContent = cooked ? kinds + ' 样 · 共做了 ' + cooked + ' 次' : '还没开火';
-  }
-
-  function canCook(r) {
-    for (var id in r.uses) {
-      if (!Object.prototype.hasOwnProperty.call(r.uses, id)) continue;
-      if ((state.warehouse[id] || 0) < r.uses[id]) return false;
-    }
-    return true;
   }
 
   function renderAccount() {
@@ -1960,16 +2136,19 @@
       var ds = dayStr(d);
       var wx = weatherForDay(d);
       var wet = wx === 'rain' || wx === 'snow';
-      var tname = termAtDay(d).name;
       for (var i = 0; i < 4; i++) {
         var p = s.plots[i];
-        if (!p || !p.seed) continue;
-        if (!p.weed && p.prog > 0 && p.prog < p.need) {
+        if (!p || !p.seed || p.prog >= p.need) continue;
+        /* 每茬只生一次草：生草当日不长，隔日照长；锄掉才清田并保墒 */
+        var freshWeed = false;
+        if (!p.weedSeen && p.prog > 0) {
           var wc = (wet ? 0.04 : 0.12);
-          if (hash01(ds + '|w|' + i + '|' + p.plantedDay) < wc) p.weed = true;
+          if (hash01(ds + '|w|' + i + '|' + p.plantedDay) < wc) {
+            p.weed = true; p.weedSeen = true; p.weedDay = ds; freshWeed = true;
+          }
         }
-        if (p.weed || p.prog >= p.need) continue;
-        if (wet) p.prog = Math.min(p.need, p.prog + growRate(p.seed, tname));
+        if (freshWeed) continue;
+        if (moistureFor(p, d)) p.prog = Math.min(p.need, p.prog + plotRate(p));
       }
     }
     s.lastDay = ctx.todayStr;
@@ -1979,6 +2158,7 @@
   function checkNewDay() {
     if (todayNum() === ctx.today) return;
     refreshCtx();
+    noteVisit();
     var changed = settle();
     renderAll();
     if (changed) toast('过了一日：' + ctx.term + '，' + WX_NAME[ctx.weather] + '。田里按日子算过了。');
@@ -1990,10 +2170,13 @@
     renderScene();
     renderFx();
     renderHud();
+    renderGuide();
     renderSeeds();
     updatePlots(justGrown);
     renderWarehouse();
+    renderCellar();
     renderRecipes();
+    renderAlmanac();
     renderTools();
     renderAccount();
   }
@@ -2011,7 +2194,12 @@
     if (state._seed) tool = 'seed';
     renderTools();
     renderSeeds();
-    if (state._seed) toast('选了 ' + CROPS[id].name + '：点一块松过土的空畦下种。' + (inSeason(id) ? '当令，' + CROPS[id].need + ' 日可收。' : '非时，慢一半，收 1 份。'));
+    if (state._seed) {
+      var good = inSeason(id), c = CROPS[id];
+      var days = good && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next
+        ? '（' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改）' : '';
+      toast('选了 ' + c.name + '：点一块松过土的空畦下种。' + (good ? '当令，' + c.need + ' 日可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 日，收 1 份。') + days);
+    }
   }
 
   function plant(i, seedId) {
@@ -2019,25 +2207,28 @@
     if (!c) return;
     if (p.seed) { toast('这一畦已经种上了'); sfx('deny'); return; }
     if (!p.tilled) { toast('土还板结着，先锄一下松土'); sfx('deny'); return; }
-    p.seed = seedId; p.prog = 0; p.need = c.need; p.plantedDay = ctx.todayStr; p.wateredDay = null; p.weed = false;
-    if (isWet()) p.prog = Math.min(p.need, growRate(seedId));
+    p.seed = seedId; p.prog = 0; p.need = c.need; p.plantedDay = ctx.todayStr; p.wateredDay = null;
+    p.weed = false; p.weedSeen = false; p.weedDay = null;
+    p.good = inSeason(seedId); /* 下种这一刻定当令，过季不改 */
+    if (isWet()) p.prog = Math.min(p.need, plotRate(p));
     sfx('plant'); burst(i, 'soil');
     save(); rerender(i);
-    toast('播下 ' + c.name + '，' + (inSeason(seedId) ? c.need + ' 日可收' : '非时，约 ' + (c.need * 2) + ' 日可收') + '。' + (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水。'));
+    var when = p.good ? '当令，' + c.need + ' 日可收，收 2 份' : '非时，约 ' + (c.need * 2) + ' 日可收，收 1 份';
+    var warn = '';
+    if (p.good && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next) warn = ' ' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改。';
+    toast('播下 ' + c.name + '：' + when + '。' + (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水。') + warn);
   }
   function water(i) {
     var p = state.plots[i];
     if (!p.seed) { toast('这一畦还空着'); sfx('deny'); return; }
     if (p.prog >= p.need) { toast('已经熟了，快收吧'); sfx('deny'); return; }
     if (isWet()) { toast(ctx.weather === 'snow' ? '雪化了就是水，不必再浇' : '今日有雨，不必再浇'); sfx('deny'); return; }
-    if (p.wateredDay === ctx.todayStr) { toast('土还湿着，明日再浇'); sfx('deny'); return; }
-    if (p.weed) { toast('草抢着水呢，先锄草'); sfx('deny'); return; }
+    if (plotMoistToday(p)) { toast(p.tilled ? '松过土，昨日浇的水还保着墒，今日不必浇' : '土还湿着，明日再浇'); sfx('deny'); return; }
     p.wateredDay = ctx.todayStr;
-    p.prog = Math.min(p.need, p.prog + growRate(p.seed));
-    p.tilled = false;
+    p.prog = Math.min(p.need, p.prog + plotRate(p));
     sfx('water'); burst(i, 'water');
     save(); rerender(i);
-    toast(p.prog >= p.need ? '浇透了，' + CROPS[p.seed].name + '熟了，可以收了' : '浇透了。' + (inSeason(p.seed) ? '明日再浇一次。' : '非时，长得慢一半。'));
+    toast(p.prog >= p.need ? '浇透了，' + CROPS[p.seed].name + '熟了，可以收了' : '浇透了。' + (p.tilled ? '松过土保着墒，明日不浇也算湿。' : '明日再浇一次。'));
   }
   function hoe(i) {
     var p = state.plots[i];
@@ -2045,28 +2236,33 @@
       p.weed = false; p.tilled = true;
       sfx('weed'); burst(i, 'grass');
       save(); rerender();
-      toast('草锄了，土也松了。');
+      toast('草锄了。土松着，这下浇水能保两天。');
       return;
     }
-    if (p.tilled) { toast(p.seed ? '土还松着，不用再锄' : '土松好了，可以下种了'); sfx('deny'); return; }
+    if (p.tilled) { toast(p.seed ? '土还松着，保着墒呢，不用再锄' : '土松好了，可以下种了'); sfx('deny'); return; }
     p.tilled = true;
     sfx('plant'); burst(i, 'soil');
     save(); rerender();
-    toast(p.seed ? '松了土。' : '松了土，可以下种了。');
+    toast(p.seed ? '松了土：往后浇一次水能保两天。' : '松了土，可以下种了。');
   }
   function harvest(i) {
     var p = state.plots[i];
     if (!p.seed) { toast('这一畦还空着'); sfx('deny'); return; }
-    if (p.prog < p.need) { toast('还差一点，急不得（' + Math.ceil((p.need - p.prog) * (inSeason(p.seed) ? 1 : 2)) + ' 日左右）'); sfx('deny'); return; }
+    if (p.prog < p.need) {
+      var left = Math.ceil((p.need - p.prog) / plotRate(p));
+      toast('还差一点，急不得（约 ' + left + ' 日）'); sfx('deny'); return;
+    }
     var c = CROPS[p.seed];
-    var amount = inSeason(p.seed) ? 2 : 1;
+    var good = plotGood(p);
+    var amount = good ? 2 : 1;
     state.warehouse[p.seed] = Math.min(9999, (state.warehouse[p.seed] || 0) + amount);
+    state.met.crops[p.seed] = (state.met.crops[p.seed] || 0) + 1;
     flyFrom(i, c.name);
     state.plots[i] = blankPlot();
     sfx('harvest');
     save(); rerender();
-    showPop('收', c.name + ' ×' + amount, c.quote + ' <a href="' + c.link + '">《' + c.linkTitle + '》 →</a>');
-    toast('收了 ' + c.name + ' ×' + amount + '，已入仓。' + (inSeason(p.seed) ? '' : '（非时，只得 1 份）'));
+    showPop('收', c.name + ' ×' + amount, c.quote + ' <a href="' + c.link + '">《' + c.linkTitle + '》 →</a>' + (good ? '' : '（下种时非时，只收 1 份）'));
+    toast('收了 ' + c.name + ' ×' + amount + '，已入仓。' + (good ? '' : '（下种时非时，只得 1 份）'));
   }
   function interact(i) {
     if (tool === 'seed') { if (state._seed) plant(i, state._seed); else toast('先在种子囊里选一样种子'); return; }
@@ -2074,21 +2270,239 @@
     if (tool === 'basket') return harvest(i);
     return hoe(i);
   }
+
+  function recipeOpen(r) { return !r || !r.when || !r.when.term || r.when.term === ctx.term; }
+  function canStock(r) {
+    for (var id in r.uses) {
+      if (!Object.prototype.hasOwnProperty.call(r.uses, id)) continue;
+      if (stockOf(id) < r.uses[id]) return false;
+    }
+    return true;
+  }
+  function canCook(r) { return recipeOpen(r) && canStock(r); }
+
   function cook(id) {
     var r = null;
     for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) r = RECIPES[i];
     if (!r) return;
-    if (!canCook(r)) { toast('仓里的材料还不够'); sfx('deny'); return; }
+    if (!recipeOpen(r)) { toast(r.name + ' 是' + r.when.term + '节令的吃食，这会儿不做'); sfx('deny'); return; }
+    if (!canStock(r)) { toast('仓里的材料还不够' + (recipeHint(r) ? '：' + recipeHint(r) : '')); sfx('deny'); return; }
+    var usedPantry = false;
     for (var k in r.uses) {
       if (!Object.prototype.hasOwnProperty.call(r.uses, k)) continue;
-      state.warehouse[k] = (state.warehouse[k] || 0) - r.uses[k];
-      if (state.warehouse[k] <= 0) delete state.warehouse[k];
+      var left = (state.warehouse[k] || 0) - r.uses[k];
+      if (PANTRY[k]) usedPantry = true;
+      if (left > 0) state.warehouse[k] = left; else delete state.warehouse[k];
     }
     state.dishes[r.id] = (state.dishes[r.id] || 0) + 1;
+    state.met.dishes[r.id] = 1;
     sfx('cook');
     save(); rerender();
     showPop('膳', r.name, r.note + ' <a href="' + r.link + '">《' + r.linkTitle + '》 →</a>');
-    toast('做好了 ' + r.name + '，吃掉了。');
+    toast('做好了 ' + r.name + '。' + (usedPantry ? '坛里启出来的，正好用上。' : '吃掉了。'));
+  }
+  function recipeHint(r) {
+    for (var id in r.uses) {
+      if (!Object.prototype.hasOwnProperty.call(r.uses, id)) continue;
+      if (PANTRY[id] && (state.warehouse[id] || 0) < r.uses[id]) return '缺' + PANTRY[id].name + '——' + PANTRY[id].hint;
+    }
+    return '';
+  }
+
+  /* ───────── 窖藏、图鉴、引导、四时预览 ───────── */
+  function fmtMD(dayN) {
+    if (dayN === null || dayN === undefined) return '';
+    var s = dayStr(dayN);
+    return (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日';
+  }
+  function jarPlan(kind) {
+    var tn = ctx.today, i, f, lb, cx, nextT;
+    if (kind === 'labaGarlic') {
+      cx = null;
+      for (i = 0; i < FEST_TIMELINE.length; i++) { f = FEST_TIMELINE[i]; if (f.name === '除夕' && f.day >= tn) { cx = f; break; } }
+      if (!cx) return { ok: false, why: '节日表里没有接下来的除夕' };
+      if (cx.day === tn) return { ok: false, why: '今日除夕，先开坛吃饺子；下个腊八再封' };
+      lb = null;
+      for (i = FEST_TIMELINE.length - 1; i >= 0; i--) { f = FEST_TIMELINE[i]; if (f.name === '腊八' && f.day < cx.day) { lb = f; break; } }
+      if (!lb) return { ok: false, why: '节日表里没有这轮腊八' };
+      if (tn < lb.day) return { ok: false, why: '腊八（' + fmtMD(lb.day) + '）起可封坛，等一个腊八' };
+      return { ok: true, readyDay: cx.day, readyName: '除夕' };
+    }
+    if (kind === 'springWine') {
+      if (['秋分', '寒露', '霜降', '立冬'].indexOf(ctx.term) < 0) return { ok: false, why: '秋分至立冬可封缸，现在不是时候' };
+      nextT = null;
+      for (i = 0; i < TERM_TIMELINE.length; i++) { if (TERM_TIMELINE[i].name === '立春' && TERM_TIMELINE[i].day > tn) { nextT = TERM_TIMELINE[i]; break; } }
+      if (!nextT) return { ok: false, why: '节气表里没有接下来的立春' };
+      return { ok: true, readyDay: nextT.day, readyName: '立春' };
+    }
+    if (kind === 'snowWater') {
+      if (['冬至', '小寒', '大寒'].indexOf(ctx.term) < 0) return { ok: false, why: '冬至到大寒的雪天才收雪' };
+      if (ctx.weather !== 'snow') return { ok: false, why: '今日无雪；冬至到大寒逢雪天可收一坛雪' };
+      nextT = null;
+      for (i = 0; i < TERM_TIMELINE.length; i++) { if (TERM_TIMELINE[i].name === '立春' && TERM_TIMELINE[i].day > tn) { nextT = TERM_TIMELINE[i]; break; } }
+      if (!nextT) return { ok: false, why: '节气表里没有接下来的立春' };
+      return { ok: true, readyDay: nextT.day, readyName: '立春' };
+    }
+    return { ok: false, why: '' };
+  }
+  function sealJar(kind) {
+    var jk = JAR_KIND[kind];
+    if (!jk) return;
+    var plan = jarPlan(kind);
+    if (!plan.ok) { toast(plan.why); sfx('deny'); return; }
+    var same = 0;
+    for (var i = 0; i < state.cellar.length; i++) if (state.cellar[i].kind === kind) same++;
+    if (same >= 2) { toast('这种坛子已封了两坛，先启一坛再封'); sfx('deny'); return; }
+    if (state.cellar.length >= 8) { toast('窖里放满了，先启几坛'); sfx('deny'); return; }
+    for (var id in jk.uses) {
+      if (!Object.prototype.hasOwnProperty.call(jk.uses, id)) continue;
+      if ((state.warehouse[id] || 0) < jk.uses[id]) { toast('仓里' + CROPS[id].name + '不够，要 ' + jk.uses[id] + ' 份'); sfx('deny'); return; }
+    }
+    for (var id2 in jk.uses) {
+      if (!Object.prototype.hasOwnProperty.call(jk.uses, id2)) continue;
+      var left = (state.warehouse[id2] || 0) - jk.uses[id2];
+      if (left > 0) state.warehouse[id2] = left; else delete state.warehouse[id2];
+    }
+    state.cellar.push({ kind: kind, sealDay: ctx.todayStr, readyDay: dayStr(plan.readyDay), readyName: plan.readyName });
+    sfx('plant');
+    save(); rerender();
+    toast('封好了' + jk.name + '，' + plan.readyName + '（' + fmtMD(plan.readyDay) + '）启封。');
+  }
+  function openJar(idx) {
+    var j = state.cellar[idx];
+    if (!j) return;
+    var ready = parseDay(j.readyDay);
+    if (ready === null || ctx.today < ready) {
+      toast('还没到' + (j.readyName || '启封日') + '，' + fmtMD(ready) + '才能启封'); sfx('deny'); return;
+    }
+    state.cellar.splice(idx, 1);
+    state.warehouse[j.kind] = Math.min(9999, (state.warehouse[j.kind] || 0) + 1);
+    sfx('harvest'); save(); rerender();
+    var links = { labaGarlic: ['/posts/minor-cold-xiaohan/', '小寒：井沿的冰一天厚一层'], springWine: ['/posts/spring-wine-brewing/', '收了稻，先酿一缸春酒'], snowWater: ['/posts/buried-snow-tea/', '挖一坛去年埋的雪'] };
+    var lk = links[j.kind];
+    showPop('启', PANTRY[j.kind].name + ' ×1', JAR_KIND[j.kind].note + ' <a href="' + lk[0] + '">《' + lk[1] + '》 →</a>');
+    toast('启封了' + JAR_KIND[j.kind].name + '，' + PANTRY[j.kind].name + '已入仓，可去灶台用。');
+  }
+  function renderCellar() {
+    var act = $('cellarActions'), jars = $('cellarJars'), pan = $('pantry');
+    if (!act || !jars || !pan) return;
+    var kinds = ['labaGarlic', 'springWine', 'snowWater'], html = '', i, k;
+    for (i = 0; i < kinds.length; i++) {
+      k = kinds[i];
+      var jk = JAR_KIND[k], plan = jarPlan(k), mats = [], haveAll = true;
+      for (var id in jk.uses) {
+        if (!Object.prototype.hasOwnProperty.call(jk.uses, id)) continue;
+        var have = state.warehouse[id] || 0, need = jk.uses[id];
+        if (have < need) haveAll = false;
+        mats.push(CROPS[id].name + ' ' + have + '/' + need);
+      }
+      if (k === 'snowWater') mats.push('今日' + (ctx.weather === 'snow' ? '有雪' : '无雪'));
+      var canDo = plan.ok && haveAll;
+      html += '<div class="seal-opt' + (canDo ? ' can' : '') + '">' +
+        '<div class="so-name"><span>' + jk.name + '</span><span class="so-mats">' + mats.join(' · ') + '</span></div>' +
+        '<div class="so-when' + (plan.ok ? ' ok' : '') + '">' + (plan.ok ? '今可封坛，' + plan.readyName + '（' + fmtMD(plan.readyDay) + '）启封' : plan.why) + '</div>' +
+        '<button class="btn' + (canDo ? ' primary' : '') + '" type="button" data-seal="' + k + '"' + (canDo ? '' : ' disabled') + '>' + (plan.ok ? (haveAll ? '封一坛' : '材料不够') : '未到时机') + '</button></div>';
+    }
+    act.innerHTML = html;
+    var jh = '';
+    for (i = 0; i < state.cellar.length; i++) {
+      var j = state.cellar[i], jk2 = JAR_KIND[j.kind];
+      if (!jk2) continue;
+      var ready = parseDay(j.readyDay), isReady = ready !== null && ctx.today >= ready;
+      jh += '<div class="jar' + (isReady ? ' ready' : '') + '">' + jarIconInner(j.kind) +
+        '<div class="j-info"><span class="j-name">' + jk2.name + '</span><span class="j-when">' + (isReady ? '已到期，可启封' : '封于 ' + fmtMD(parseDay(j.sealDay)) + ' · ' + j.readyName + '（' + fmtMD(ready) + '）启封') + '</span></div>' +
+        '<button class="btn' + (isReady ? ' primary' : '') + '" type="button" data-open="' + i + '"' + (isReady ? '' : ' disabled') + '>' + (isReady ? '启封' : '等' + (j.readyName || '到期')) + '</button></div>';
+    }
+    jars.innerHTML = jh;
+    var ph = '';
+    for (var pid in PANTRY) {
+      if (!Object.prototype.hasOwnProperty.call(PANTRY, pid)) continue;
+      var n = state.warehouse[pid] || 0;
+      if (n > 0) ph += '<span class="pantry-item">坛启：' + PANTRY[pid].name + ' ×' + n + '</span>';
+    }
+    pan.innerHTML = ph;
+    $('cellarCnt').textContent = state.cellar.length ? state.cellar.length + ' 坛在窖' : '空坛';
+  }
+  function renderAlmanac() {
+    var host = $('almanac');
+    if (!host) return;
+    var mc = state.met.crops || {}, md = state.met.dishes || {}, mt = state.met.terms || {}, mh = state.met.hous || {};
+    var cDone = 0, dDone = 0, tDone = 0, hDone = 0, i, chips;
+    for (i = 0; i < CROP_LIST.length; i++) if ((mc[CROP_LIST[i].id] || 0) > 0) cDone++;
+    for (i = 0; i < RECIPES.length; i++) if ((md[RECIPES[i].id] || 0) > 0) dDone++;
+    for (var tk in mt) if (mt[tk] > 0) tDone++;
+    for (var hk in mh) if (mh[hk] > 0) hDone++;
+    var html = '';
+    chips = '';
+    for (i = 0; i < CROP_LIST.length; i++) {
+      var c = CROP_LIST[i], cd = (mc[c.id] || 0) > 0;
+      chips += '<span class="alm-chip' + (cd ? ' done' : '') + '" title="' + (cd ? '收过 ' + mc[c.id] + ' 茬' : '还没收过') + '">' + seedIcon(c.id) + c.name + '</span>';
+    }
+    html += '<div class="alm-sec"><h3>作物<span>已收 ' + cDone + ' / ' + CROP_LIST.length + '</span></h3><div class="alm-grid">' + chips + '</div></div>';
+    chips = '';
+    for (i = 0; i < RECIPES.length; i++) {
+      var r = RECIPES[i], rd = (md[r.id] || 0) > 0;
+      chips += '<span class="alm-chip' + (rd ? ' done' : '') + '" title="' + (rd ? '做过 ' + (state.dishes[r.id] || 0) + ' 次' : '还没做过') + '">' + r.name + '</span>';
+    }
+    html += '<div class="alm-sec"><h3>吃食<span>已做 ' + dDone + ' / ' + RECIPES.length + '</span></h3><div class="alm-grid">' + chips + '</div></div>';
+    chips = '';
+    for (i = 0; i < ORDER.length; i++) {
+      var t = ORDER[i], td = (mt[t] || 0) > 0;
+      chips += '<span class="alm-chip' + (td ? ' done' : '') + '" title="' + (td ? '来过 ' + mt[t] + ' 次' : '还没到过') + '">' + t + '</span>';
+    }
+    html += '<div class="alm-sec"><h3>节气<span>访过 ' + tDone + ' / ' + ORDER.length + ' · 见过 ' + hDone + ' / 72 候</span></h3><div class="alm-grid terms">' + chips + '</div></div>';
+    host.innerHTML = html;
+    $('bookCnt').textContent = (cDone + dDone + tDone) ? '作物 ' + cDone + '/' + CROP_LIST.length + ' · 吃食 ' + dDone + '/' + RECIPES.length + ' · 节气 ' + tDone + '/' + ORDER.length : '还没开卷';
+  }
+  function noteVisit() {
+    if (!ctx.term || !state.met) return false;
+    var changed = false, t = ctx.term, h = ctx.term + '|' + ctx.hou;
+    if (!state.met.terms[t]) { state.met.terms[t] = 1; changed = true; }
+    if (!state.met.hous[h]) { state.met.hous[h] = 1; changed = true; }
+    return changed;
+  }
+  function renderGuide() {
+    var el = $('guide'), tx = $('guideTxt');
+    if (!el || !tx) return;
+    if (state.guideOff) { el.hidden = true; return; }
+    var seeded = 0, ready = 0, needWater = 0, tilledEmpty = 0, weed = 0, i;
+    for (i = 0; i < 4; i++) {
+      var p = state.plots[i];
+      if (p.seed) {
+        seeded++;
+        if (p.prog >= p.need) ready++;
+        else if (!plotMoistToday(p)) needWater++;
+        if (p.weed) weed++;
+      } else if (p.tilled) tilledEmpty++;
+      if (p.weed) weed++;
+    }
+    var txt;
+    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土。';
+    else if (tilledEmpty && !seeded) txt = '② 在下面种子囊选一样种子，再点松好的畦下种。';
+    else if (ready) txt = '熟了的畦角上有红点：选「收」，点它收成入仓。';
+    else if (weed) txt = '草的那畦当日不长：选「锄」点掉；松过土再浇水能保两天。';
+    else if (needWater) txt = '③ 选「水」点田里浇水；松过土的畦浇一次能保两天，雨雪天不用浇。';
+    else if (seeded) txt = '照料好了：土干了浇水，熟了角上会亮红点，点「收」入仓。';
+    else txt = '松过土、下过种，就等发芽了。';
+    tx.textContent = txt;
+    el.hidden = false;
+  }
+  function renderPreviewBar() {
+    var ts = $('pvTerm'), fs = $('pvFest'), rs = $('pvReset'), tip = $('pvTip');
+    if (!ts || !fs) return;
+    if (ts.value !== (VIEW.term || '')) ts.value = VIEW.term || '';
+    if (fs.value !== (VIEW.fest || '')) fs.value = VIEW.fest || '';
+    var on = !!(VIEW.term || VIEW.fest);
+    if (rs) rs.hidden = !on;
+    if (tip) tip.textContent = on ? '正在预览，只看不改田；田地仍按今日 ' + ctx.term + ' 算' : '只看场景，不改田里的进度';
+  }
+  function afterViewChange() {
+    renderScene();
+    renderFx();
+    renderHud();
+    renderSeeds();
+    updatePlots();
+    renderGuide();
   }
 
   /* ───────── 保存与云同步 ───────── */
@@ -2209,10 +2623,13 @@
     renderScene();
     renderFx();
     renderHud();
+    renderGuide();
     renderSeeds();
     updatePlots();
     renderWarehouse();
+    renderCellar();
     renderRecipes();
+    renderAlmanac();
     renderTools();
     renderAccount();
   }
@@ -2250,9 +2667,36 @@
       if (!crane) return;
       crane.classList.add('call');
       sfx('crane');
-      var lines = ['晴空一鹤排云上，便引诗情到碧霄。', '鹤鸣于九皋，声闻于野。', '闲云野鹤，各得其所。'];
-      toast(lines[Math.floor(Math.random() * lines.length)]);
+      toast(CRANE_LINES[viewTerm()] || '晴空一鹤排云上，便引诗情到碧霄。');
       setTimeout(function () { crane.classList.remove('call'); }, 1200);
+    });
+    var pvT = $('pvTerm'), pvF = $('pvFest'), pvR = $('pvReset');
+    if (pvT) pvT.addEventListener('change', function () { setView(this.value, pvF ? pvF.value : ''); afterViewChange(); });
+    if (pvF) pvF.addEventListener('change', function () { setView(pvT ? pvT.value : '', this.value); afterViewChange(); });
+    if (pvR) pvR.addEventListener('click', function () { clearView(); if (pvT) pvT.value = ''; if (pvF) pvF.value = ''; afterViewChange(); });
+    $('guideClose').addEventListener('click', function () {
+      state.guideOff = true;
+      $('guide').hidden = true;
+      save(true);
+    });
+    var cellarA = $('cellarActions');
+    if (cellarA) cellarA.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-seal]') : null;
+      if (!b || b.disabled) return;
+      sealJar(b.getAttribute('data-seal'));
+    });
+    var cellarJ = $('cellarJars');
+    if (cellarJ) cellarJ.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-open]') : null;
+      if (!b || b.disabled) return;
+      openJar(+b.getAttribute('data-open'));
+    });
+    $('plotsSvg').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var g = e.target.closest ? e.target.closest('.plot') : null;
+      if (!g || e.target !== g) return;
+      e.preventDefault();
+      interact(+g.getAttribute('data-i'));
     });
     $('accLogin').addEventListener('click', login);
     $('accEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
@@ -2274,6 +2718,7 @@
   }
 
   /* 启动 */
+  initViewFromUrl();
   bootState();
   refreshCtx();
   var settled = settle();

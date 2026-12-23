@@ -53,9 +53,13 @@ path = "page"
     url = "/categories/"
     weight = 6
   [[menu.main]]
+    name = "归云居"
+    url = "/guiyunju/"
+    weight = 7
+  [[menu.main]]
     name = "关于"
     url = "/about/"
-    weight = 7
+    weight = 8
 
 # 参数配置
 [params]

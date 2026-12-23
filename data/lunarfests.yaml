@@ -1,31 +1,18 @@
-# 农历节日（农历日期用 lunardate 换算为公历，北京时间）；元旦按公历 1 月 1 日。
-# 重新生成：见 .workbuddy/memory 中的说明。
+# 农历与节令节日（农历日期用 lunardate 换算为公历，北京时间）；元旦按公历 1 月 1 日，
+# 清明取 solartimes.yaml 的交节日期，寒食为清明前一日。覆盖年份与节气表一致（2024–2035）。
+# 重新生成：lunardate + data/solartimes.yaml，勿手改日期。
 years:
-  - year: 2023
-    fests:
-      - name: 元旦
-        lunar: 公历一月一日
-        at: "01-01"
-      - name: 春节
-        lunar: 正月初一
-        at: "01-22"
-      - name: 元宵
-        lunar: 正月十五
-        at: "02-05"
-      - name: 二月二
-        lunar: 二月初二
-        at: "02-21"
-      - name: 端午
-        lunar: 五月初五
-        at: "06-22"
-      - name: 中秋
-        lunar: 八月十五
-        at: "09-29"
   - year: 2024
     fests:
       - name: 元旦
         lunar: 公历一月一日
         at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-18"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-09"
       - name: 春节
         lunar: 正月初一
         at: "02-10"
@@ -35,17 +22,35 @@ years:
       - name: 二月二
         lunar: 二月初二
         at: "03-11"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-03"
+      - name: 清明
+        lunar: 节气
+        at: "04-04"
       - name: 端午
         lunar: 五月初五
         at: "06-10"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-10"
       - name: 中秋
         lunar: 八月十五
         at: "09-17"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-11"
   - year: 2025
     fests:
       - name: 元旦
         lunar: 公历一月一日
         at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-07"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "01-28"
       - name: 春节
         lunar: 正月初一
         at: "01-29"
@@ -55,17 +60,35 @@ years:
       - name: 二月二
         lunar: 二月初二
         at: "03-01"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-03"
+      - name: 清明
+        lunar: 节气
+        at: "04-04"
       - name: 端午
         lunar: 五月初五
         at: "05-31"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-29"
       - name: 中秋
         lunar: 八月十五
         at: "10-06"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-29"
   - year: 2026
     fests:
       - name: 元旦
         lunar: 公历一月一日
         at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-26"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-16"
       - name: 春节
         lunar: 正月初一
         at: "02-17"
@@ -75,17 +98,35 @@ years:
       - name: 二月二
         lunar: 二月初二
         at: "03-20"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-04"
+      - name: 清明
+        lunar: 节气
+        at: "04-05"
       - name: 端午
         lunar: 五月初五
         at: "06-19"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-19"
       - name: 中秋
         lunar: 八月十五
         at: "09-25"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-18"
   - year: 2027
     fests:
       - name: 元旦
         lunar: 公历一月一日
         at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-15"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-05"
       - name: 春节
         lunar: 正月初一
         at: "02-06"
@@ -95,17 +136,35 @@ years:
       - name: 二月二
         lunar: 二月初二
         at: "03-09"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-04"
+      - name: 清明
+        lunar: 节气
+        at: "04-05"
       - name: 端午
         lunar: 五月初五
         at: "06-09"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-08"
       - name: 中秋
         lunar: 八月十五
         at: "09-15"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-08"
   - year: 2028
     fests:
       - name: 元旦
         lunar: 公历一月一日
         at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-04"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "01-25"
       - name: 春节
         lunar: 正月初一
         at: "01-26"
@@ -115,9 +174,287 @@ years:
       - name: 二月二
         lunar: 二月初二
         at: "02-26"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-03"
+      - name: 清明
+        lunar: 节气
+        at: "04-04"
       - name: 端午
         lunar: 五月初五
         at: "05-28"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-26"
       - name: 中秋
         lunar: 八月十五
         at: "10-03"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-26"
+  - year: 2029
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-22"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-12"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-13"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-27"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-16"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-03"
+      - name: 清明
+        lunar: 节气
+        at: "04-04"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-16"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-16"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-22"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-16"
+  - year: 2030
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-11"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-02"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-03"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-17"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-05"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-04"
+      - name: 清明
+        lunar: 节气
+        at: "04-05"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-05"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-05"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-12"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-05"
+  - year: 2031
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-01"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "01-22"
+      - name: 春节
+        lunar: 正月初一
+        at: "01-23"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-06"
+      - name: 二月二
+        lunar: 二月初二
+        at: "02-22"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-04"
+      - name: 清明
+        lunar: 节气
+        at: "04-05"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-24"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-24"
+      - name: 中秋
+        lunar: 八月十五
+        at: "10-01"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-24"
+  - year: 2032
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-20"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-10"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-11"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-25"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-13"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-03"
+      - name: 清明
+        lunar: 节气
+        at: "04-04"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-12"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-12"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-19"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-12"
+  - year: 2033
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-08"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "01-30"
+      - name: 春节
+        lunar: 正月初一
+        at: "01-31"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-14"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-02"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-03"
+      - name: 清明
+        lunar: 节气
+        at: "04-04"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-01"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-01"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-08"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-01"
+  - year: 2034
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-27"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-18"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-19"
+      - name: 元宵
+        lunar: 正月十五
+        at: "03-05"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-21"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-04"
+      - name: 清明
+        lunar: 节气
+        at: "04-05"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-20"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-20"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-27"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-20"
+  - year: 2035
+    fests:
+      - name: 元旦
+        lunar: 公历一月一日
+        at: "01-01"
+      - name: 腊八
+        lunar: 腊月初八
+        at: "01-16"
+      - name: 除夕
+        lunar: 腊月最后一日
+        at: "02-07"
+      - name: 春节
+        lunar: 正月初一
+        at: "02-08"
+      - name: 元宵
+        lunar: 正月十五
+        at: "02-22"
+      - name: 二月二
+        lunar: 二月初二
+        at: "03-11"
+      - name: 寒食
+        lunar: 清明前一日
+        at: "04-04"
+      - name: 清明
+        lunar: 节气
+        at: "04-05"
+      - name: 端午
+        lunar: 五月初五
+        at: "06-10"
+      - name: 七夕
+        lunar: 七月初七
+        at: "08-10"
+      - name: 中秋
+        lunar: 八月十五
+        at: "09-16"
+      - name: 重阳
+        lunar: 九月初九
+        at: "10-09"

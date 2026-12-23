@@ -31,7 +31,7 @@ crops:
     name: 蒜
     art: suan
     need: 7
-    at: [秋分, 寒露, 霜降, 立冬, 小雪, 大雪, 冬至, 小寒]
+    at: [小满, 秋分, 寒露, 霜降, 立冬, 小雪, 大雪, 冬至, 小寒]
     quote: 腊八腌上，年三十开坛。
     link: /posts/minor-cold-xiaohan/
     linkTitle: 小寒：井沿的冰一天厚一层
@@ -39,7 +39,7 @@ crops:
     name: 韭菜
     art: jiucai
     need: 5
-    at: [立春, 雨水, 惊蛰, 春分, 清明]
+    at: [立春, 雨水, 惊蛰, 春分, 清明, 谷雨, 立夏]
     quote: 一茬割了，一茬又起。
     link: /posts/zhai-cai-winter-pickle/
     linkTitle: 菹：秋蔬入瓮，一冬清味
@@ -47,7 +47,7 @@ crops:
     name: 茶
     art: cha
     need: 6
-    at: [清明, 谷雨, 立夏]
+    at: [春分, 清明, 谷雨, 立夏]
     quote: 明前嫩芽，一芽一叶。
     link: /posts/buried-snow-tea/
     linkTitle: 挖一坛去年埋的雪
@@ -63,7 +63,7 @@ crops:
     name: 荷
     art: he
     need: 8
-    at: [夏至, 小暑, 大暑, 立秋, 处暑]
+    at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋, 处暑]
     quote: 出淤泥而不染，亭亭净植。
     link: /posts/lotus-summer-poetry-culture/
     linkTitle: 荷韵清风——夏日荷花的文化意象
@@ -71,7 +71,7 @@ crops:
     name: 稻
     art: dao
     need: 8
-    at: [芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 秋分]
+    at: [芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分]
     quote: 稻花香里说丰年。
     link: /posts/chinese-rice-culture/
     linkTitle: 禾乃登：处暑田头的七千年稻香
@@ -79,7 +79,7 @@ crops:
     name: 藕
     art: ou
     need: 7
-    at: [秋分, 寒露, 霜降, 立冬, 小雪]
+    at: [白露, 秋分, 寒露, 霜降, 立冬, 小雪]
     quote: 秋藕最养人，断处丝相连。
     link: /posts/chinese-lotus-culture-gentleman/
     linkTitle: 荷文化——出淤泥而不染的君子之风
@@ -116,6 +116,7 @@ recipes:
   - id: yaochun-bing
     name: 咬春饼
     uses: {luobo: 1, jiucai: 1}
+    when: {term: 立春}
     note: 薄饼卷萝卜丝与炒韭，立春咬一口。
     link: /posts/start-of-spring-lichun/
     linkTitle: 立春：万物复苏，一年之计始于春
@@ -127,8 +128,8 @@ recipes:
     linkTitle: 菹：秋蔬入瓮，一冬清味
   - id: laba-suan
     name: 腊八蒜
-    uses: {suan: 3}
-    note: 米醋浸蒜，封坛放到除夕，绿得像翡翠。
+    uses: {labaGarlic: 1}
+    note: 腊八封坛，除夕启封；米醋浸蒜，绿得像翡翠。
     link: /posts/minor-cold-xiaohan/
     linkTitle: 小寒：井沿的冰一天厚一层
   - id: zha-cai
@@ -151,8 +152,8 @@ recipes:
     linkTitle: 古人夏天怎么过？冰窖、酥山、竹夫人的消暑智慧
   - id: xue-shui-cha
     name: 雪水烹茶
-    uses: {cha: 2}
-    note: 埋了一年的雪水，煮开瀹新茶。
+    uses: {cha: 2, snowWater: 1}
+    note: 冬至后收雪封坛，来年启封，煮开瀹新茶。
     link: /posts/buried-snow-tea/
     linkTitle: 挖一坛去年埋的雪
   - id: juhua-yin
@@ -181,8 +182,8 @@ recipes:
     linkTitle: 禾乃登：处暑田头的七千年稻香
   - id: chun-jiu
     name: 酿春酒
-    uses: {dao: 3}
-    note: 收了稻，先酿一缸春酒，待到开春启封。
+    uses: {springWine: 1}
+    note: 秋分收稻后封缸，立春启封；启一坛，敬一岁之始。
     link: /posts/spring-wine-brewing/
     linkTitle: 收了稻，先酿一缸春酒
 

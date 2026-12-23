@@ -153,6 +153,7 @@
 
 /* 四畦地 */
 .gyj .plot{cursor:pointer}
+.gyj .plot .hit{pointer-events:all}
 .gyj .plot .soil{transition:fill .5s}
 .gyj .plot:hover .soil{filter:brightness(1.03)}
 .gyj .plot .hl{opacity:0;transition:opacity .16s;pointer-events:none}
@@ -192,8 +193,8 @@
 .gyj .seedbag{flex:1;min-width:280px;background:var(--paper-2);border:1px solid var(--rule);border-radius:12px;padding:9px 12px}
 .gyj .seedbag .lbl{font-family:var(--kai);font-size:11px;letter-spacing:.26em;color:var(--celadon);margin-bottom:4px}
 .gyj .seeds{display:flex;gap:8px;flex-wrap:wrap}
-.gyj .seed{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 7px;border:1px solid var(--rule);border-radius:10px;
-  background:var(--paper);cursor:grab;font-size:12.5px;color:var(--ink-soft);user-select:none;transition:.16s}
+.gyj .seed{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 7px;border:1px solid var(--rule);border-radius:10px;
+  background:var(--paper);cursor:pointer;font-family:var(--serif);font-size:12.5px;line-height:1.5;color:var(--ink-soft);user-select:none;transition:.16s;text-align:left;min-height:40px}
 .gyj .seed:hover{border-color:var(--celadon);transform:translateY(-1px)}
 .gyj .seed.on{border-color:var(--cinnabar);color:var(--cinnabar);background:#fdf6f3;box-shadow:0 0 0 1px rgba(184,59,42,.25)}
 .gyj .seed.off{opacity:.62}
@@ -244,6 +245,10 @@
 .gyj .recipe .ing b{font-weight:600}
 .gyj .recipe .ing.lack{border-color:rgba(184,59,42,.22);background:#faeee9;color:#a34a3a}
 .gyj .recipe .r-note{font-size:12px;color:var(--muted);line-height:1.65;flex:1}
+.gyj .recipe .r-when{display:inline-block;margin-left:6px;font-size:10.5px;font-family:var(--serif);letter-spacing:0;color:var(--celadon);
+  background:var(--celadon-wash);border:1px solid rgba(91,122,114,.3);border-radius:999px;padding:0 7px;line-height:1.7;vertical-align:2px}
+.gyj .recipe.closed .r-when{color:#a34a3a;background:#faeee9;border-color:rgba(184,59,42,.22)}
+.gyj .recipe .r-hint{font-size:11px;color:#9a7b3f;line-height:1.5;margin-top:-3px}
 .gyj .recipe .r-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px dashed var(--rule-2)}
 .gyj .recipe .r-link{font-size:11.5px;color:var(--celadon);text-decoration:none;line-height:1.5;flex:1;min-width:0;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -261,6 +266,78 @@
 .gyj .btn[disabled]{opacity:.45;cursor:not-allowed}
 
 .gyj .rule-note{margin:16px 0 0;font-size:12px;color:var(--muted);line-height:1.8}
+
+/* 上手提示 */
+.gyj .guide{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:8px 12px 8px 14px;
+  border:1px dashed rgba(91,122,114,.45);border-radius:10px;background:rgba(237,241,236,.7);font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.gyj .guide[hidden]{display:none}
+.gyj .guide-txt{flex:1}
+.gyj .guide-x{flex:0 0 auto;border:0;background:transparent;color:var(--celadon);font-family:var(--serif);font-size:12px;cursor:pointer;padding:3px 6px;border-radius:6px}
+.gyj .guide-x:hover{background:rgba(91,122,114,.1)}
+
+/* 逛逛四时（只预览，不改田） */
+.gyj .preview-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:8px 12px;background:var(--paper-2);
+  border:1px solid var(--rule);border-radius:12px;font-size:12px;color:var(--muted)}
+.gyj .pv-lbl{font-family:var(--kai);letter-spacing:.22em;color:var(--celadon);font-size:12.5px}
+.gyj .pv-sel{display:inline-flex;align-items:center;gap:5px}
+.gyj .pv-sel select{font-family:var(--serif);font-size:12px;padding:4px 7px;border-radius:7px;border:1px solid var(--rule);
+  background:var(--paper);color:var(--ink-soft);cursor:pointer;min-height:32px}
+.gyj .pv-sel select:focus-visible{outline:2px solid var(--celadon);outline-offset:1px}
+.gyj .pv-btn{font-family:var(--serif);font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--cinnabar-soft);
+  background:#fdf6f3;color:var(--cinnabar);cursor:pointer;min-height:32px}
+.gyj .pv-btn[hidden]{display:none}
+.gyj .pv-tip{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.gyj .gyj-stage.previewing{box-shadow:0 0 0 2px rgba(184,59,42,.35),0 18px 40px -26px rgba(31,36,33,.35)}
+.gyj .gyj-stage.previewing::after{content:"预览";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+  background:rgba(184,59,42,.88);color:#fbf8f0;font-family:var(--kai);font-size:11px;letter-spacing:.3em;padding:1px 12px 1px 14px;border-radius:999px;pointer-events:none;z-index:3}
+
+/* 可访问焦点 */
+.gyj .seed:focus-visible,.gyj .tool:focus-visible,.gyj .recipe .cook:focus-visible,.gyj .btn:focus-visible,.gyj .guide-x:focus-visible{outline:2px solid var(--celadon);outline-offset:2px}
+.gyj .plot:focus-visible{outline:none}
+.gyj .plot:focus-visible .soil{stroke:#3f625a;stroke-width:3}
+
+/* 窖藏 */
+.gyj .cellar{margin-top:20px;padding-top:14px;border-top:1px dashed var(--rule-2)}
+.gyj .sub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+.gyj .sub-title{font-family:var(--kai);font-weight:400;font-size:17px;color:var(--ink);margin:0;letter-spacing:.06em}
+.gyj .cellar-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.gyj .seal-opt{border:1px solid var(--rule);border-radius:10px;background:var(--paper);padding:9px 12px;display:flex;flex-direction:column;gap:5px}
+.gyj .seal-opt.can{border-color:rgba(91,122,114,.5);background:#f7faf5}
+.gyj .seal-opt .so-name{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--kai);font-size:14.5px;color:var(--ink);letter-spacing:.05em}
+.gyj .seal-opt .so-when{font-size:11px;color:var(--muted)}
+.gyj .seal-opt .so-mats{font-family:var(--serif);font-size:11px;color:var(--muted);letter-spacing:0}
+.gyj .seal-opt .so-when.ok{color:var(--celadon)}
+.gyj .seal-opt .btn{align-self:flex-start;padding:4px 13px;font-size:12px;border-radius:999px}
+.gyj .seal-opt .btn.primary{box-shadow:0 5px 12px -8px rgba(91,122,114,.9)}
+.gyj .cellar-jars{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.gyj .cellar-jars:empty{display:none}
+.gyj .jar{display:flex;align-items:center;gap:9px;padding:7px 11px 7px 9px;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}
+.gyj .jar svg{width:30px;height:34px;flex:0 0 30px}
+.gyj .jar .j-info{display:flex;flex-direction:column;gap:1px}
+.gyj .jar .j-name{font-family:var(--kai);font-size:13.5px;color:var(--ink);letter-spacing:.04em}
+.gyj .jar .j-when{font-size:11px;color:var(--muted)}
+.gyj .jar.ready{border-color:rgba(184,59,42,.45);background:#fdf7f4}
+.gyj .jar.ready .j-when{color:var(--cinnabar)}
+.gyj .jar .btn{padding:3px 11px;font-size:11.5px;border-radius:999px}
+.gyj .jar .btn.primary{border-color:var(--celadon);color:var(--celadon);background:#f2f7f3}
+.gyj .pantry{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.gyj .pantry:empty{display:none}
+.gyj .pantry-item{font-size:11.5px;color:#7a5a2e;background:#f7efd8;border:1px solid #ebdfbc;border-radius:999px;padding:1px 9px;line-height:1.7}
+
+/* 山居图鉴 */
+.gyj .almanac{display:flex;flex-direction:column;gap:16px}
+.gyj .alm-sec h3{font-family:var(--kai);font-weight:400;font-size:14.5px;color:var(--ink);letter-spacing:.1em;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}
+.gyj .alm-sec h3 span{font-family:var(--serif);font-size:11.5px;color:var(--muted);letter-spacing:0}
+.gyj .alm-grid{display:flex;gap:8px;flex-wrap:wrap}
+.gyj .alm-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border:1px dashed var(--rule);border-radius:10px;
+  font-size:12px;color:#9aa198;background:transparent;line-height:1.5;white-space:nowrap}
+.gyj .alm-chip svg{width:26px;height:26px;overflow:visible;opacity:.35;filter:grayscale(1)}
+.gyj .alm-chip.done{border-style:solid;border-color:rgba(184,59,42,.4);color:var(--ink);background:#fdf7f4}
+.gyj .alm-chip.done svg{opacity:1;filter:none}
+.gyj .alm-chip.done::after{content:"印";font-family:var(--kai);font-size:10px;color:var(--cinnabar);background:#f9ebe5;border:1px solid rgba(184,59,42,.3);border-radius:3px;padding:0 3px;line-height:1.5;margin-left:2px}
+.gyj .alm-grid.terms .alm-chip{padding:2px 9px}
+.gyj .alm-grid.terms .alm-chip.done{background:var(--celadon-wash);border-color:rgba(91,122,114,.45)}
+.gyj .alm-grid.terms .alm-chip.done::after{display:none}
 
 .gyj .pop{position:absolute;left:50%;bottom:22px;transform:translateX(-50%) translateY(10px);z-index:6;
   background:rgba(251,248,240,.97);border:1px solid var(--rule);border-radius:12px;padding:12px 18px;
@@ -289,6 +366,10 @@
   .gyj .chore{font-size:10.5px;padding:2px 8px}
   .gyj .tools{flex:0 0 auto}
   .gyj .seedbag{min-width:0;flex:1 1 100%}
+  .gyj .seed{min-height:44px;padding:6px 10px 6px 7px}
+  .gyj .preview-bar{gap:7px;padding:8px 10px}
+  .gyj .pv-tip{margin-left:0;flex:1 1 100%}
+  .gyj .cellar-actions{grid-template-columns:1fr}
   .gyj .pop{padding:10px 12px;gap:10px}
   .gyj .wrap{padding:0 14px}
   .gyj-topbar .in{padding:0 14px}

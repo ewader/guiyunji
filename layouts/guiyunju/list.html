@@ -26,8 +26,11 @@
   {{- $fy := .year -}}
   {{- range .fests -}}{{- $fests = merge $fests (dict (printf "%d-%s" $fy .at) (dict "name" .name "lunar" .lunar)) -}}{{- end -}}
 {{- end -}}
+{{- $y0 := (index $years 0).year -}}
+{{- $y1 := (index $years (sub (len $years) 1)).year -}}
 {{- $gyj := dict
   "order" $order
+  "span" (printf "%d–%d" $y0 $y1)
   "fests" $fests
   "years" $years
   "notes" $notes
@@ -52,7 +55,7 @@
         <p class="eyebrow">归 云 居</p>
         <h1>半山一亩，与云同闲</h1>
       </div>
-      <div class="tip">先锄地松土，再下种；每天浇水、见草就锄，到日子就收。<br>收成入仓，可在灶台做菜；当令长得快，非时慢一半。</div>
+      <div class="tip">先锄地松土，再下种；每天浇水、见草就锄，到日子就收。<br>当令长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定下当令与否，过季不改。</div>
     </div>
 
     <div class="account" id="account">
@@ -135,6 +138,32 @@
       </div>
     </div>
 
+    <div class="guide" id="guide" hidden>
+      <span class="guide-txt" id="guideTxt"></span>
+      <button class="guide-x" id="guideClose" type="button" title="收起提示">知道了</button>
+    </div>
+
+    <div class="preview-bar" id="previewBar">
+      <span class="pv-lbl">逛逛四时</span>
+      <label class="pv-sel"><span>节气</span>
+        <select id="pvTerm" aria-label="预览节气场景">
+          <option value="">今日</option>
+          {{- range $order }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+        </select>
+      </label>
+      <label class="pv-sel"><span>节日</span>
+        <select id="pvFest" aria-label="预览节日点缀">
+          <option value="">不叠</option>
+          <option value="春节">春节</option><option value="元宵">元宵</option><option value="二月二">二月二</option>
+          <option value="清明">清明</option><option value="寒食">寒食</option><option value="端午">端午</option>
+          <option value="七夕">七夕</option><option value="中秋">中秋</option><option value="重阳">重阳</option>
+          <option value="腊八">腊八</option><option value="除夕">除夕</option><option value="元旦">元旦</option>
+        </select>
+      </label>
+      <button class="pv-btn" id="pvReset" type="button" hidden>回到今日</button>
+      <span class="pv-tip" id="pvTip">只看场景，不改田里的进度</span>
+    </div>
+
     <div class="hud-bar">
       <div class="tools" role="group" aria-label="农具">
         <button class="tool on" data-tool="hoe" type="button" title="锄地：松土、除草">
@@ -164,6 +193,16 @@
         </div>
         <div class="wh-list" id="warehouse"></div>
         <p class="panel-note">点收成卡或仓里的物，可去归云集读相关篇目。</p>
+
+        <div class="cellar" id="cellarWrap">
+          <div class="sub-head">
+            <div><p class="sec-label">窖 藏</p><h3 class="sub-title">封坛与启封</h3></div>
+            <span class="panel-cnt" id="cellarCnt">空坛</span>
+          </div>
+          <div class="cellar-actions" id="cellarActions"></div>
+          <div class="cellar-jars" id="cellarJars"></div>
+          <div class="pantry" id="pantry"></div>
+        </div>
       </section>
 
       <section class="panel" id="kitchenPanel">
@@ -176,11 +215,24 @@
         </div>
         <div class="recipes" id="recipes"></div>
       </section>
+
+      <section class="panel" id="bookPanel">
+        <div class="panel-head">
+          <div>
+            <p class="sec-label">农 书</p>
+            <h2 class="sec-title">山居图鉴</h2>
+          </div>
+          <span class="panel-cnt" id="bookCnt">还没开卷</span>
+        </div>
+        <div class="almanac" id="almanac"></div>
+        <p class="panel-note">收过的作物、做过的吃食、来过的节气与候，都会在这里留一枚印记。</p>
+      </section>
     </div>
 
     <p class="rule-note">
-      一候五日，一日只浇得进一次水；雨雪天算浇过，不必再浇。有草的那畦当日不长，锄掉才接着长。熟了不会烂，放着等你来收。
-      进度在每次动作后自动保存；填了邮箱的存云端，换设备填同一个邮箱就能接着种。
+      一候五日；一日只浇得进一次水，雨雪天算浇过。松过土的畦，浇一次水能保两天。生草只亏当日，隔日照长；锄掉草还能保墒。
+      下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收。
+      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。进度在每次动作后自动保存；填了邮箱的存云端，换设备填同一个邮箱就能接着种。
     </p>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

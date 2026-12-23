@@ -141,6 +141,12 @@ button{font:inherit;color:inherit}
 .nav a[aria-current="page"]:hover{background:var(--ink);color:var(--paper)}
 .nav-search{display:none}
 
+/* 主导航加了「归云居」后 8 项，中等桌面宽度收紧一点，避免换行 */
+@media (min-width:1021px) and (max-width:1380px){
+  .nav a{padding:5px 9px;letter-spacing:.05em}
+  .site-head .search{width:190px;max-width:190px}
+}
+
 .head-actions{display:flex;align-items:center;gap:9px;flex:none}
 .theme-btn{
   width:32px;height:32px;display:grid;place-items:center;background:none;
