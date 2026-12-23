@@ -317,7 +317,8 @@
 .gyj .jar{display:flex;align-items:center;gap:9px;padding:7px 11px 7px 9px;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}
 .gyj .jar svg{width:30px;height:34px;flex:0 0 30px}
 .gyj .jar .j-info{display:flex;flex-direction:column;gap:1px}
-.gyj .jar .j-name{font-family:var(--kai);font-size:13.5px;color:var(--ink);letter-spacing:.04em}
+.gyj .jar .j-name{display:flex;align-items:center;gap:6px;font-family:var(--kai);font-size:13.5px;color:var(--ink);letter-spacing:.04em}
+.gyj .jar .j-n{font-family:var(--serif);font-size:10.5px;font-weight:600;color:var(--cinnabar);background:#fbf2ed;border:1px solid rgba(184,59,42,.2);border-radius:999px;padding:0 6px;line-height:1.65;letter-spacing:0}
 .gyj .jar .j-when{font-size:11px;color:var(--muted)}
 .gyj .jar.ready{border-color:rgba(184,59,42,.45);background:#fdf7f4}
 .gyj .jar.ready .j-when{color:var(--cinnabar)}

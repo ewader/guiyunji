@@ -2490,6 +2490,7 @@
   }
 
   /* ───────── 窖藏、图鉴、引导、四时预览 ───────── */
+  var CELLAR_CAP = 3;
   function fmtMD(dayN) {
     if (dayN === null || dayN === undefined) return '';
     var s = dayStr(dayN);
@@ -2530,10 +2531,7 @@
     if (!jk) return;
     var plan = jarPlan(kind);
     if (!plan.ok) { toast(plan.why); sfx('deny'); return; }
-    var same = 0;
-    for (var i = 0; i < state.cellar.length; i++) if (state.cellar[i].kind === kind) same++;
-    if (same >= 2) { toast('这种坛子已封了两坛，先启一坛再封'); sfx('deny'); return; }
-    if (state.cellar.length >= 8) { toast('窖里放满了，先启几坛'); sfx('deny'); return; }
+    if (state.cellar.length >= CELLAR_CAP) { toast('窖里最多放 ' + CELLAR_CAP + ' 坛，先启封一坛再封'); sfx('deny'); return; }
     for (var id in jk.uses) {
       if (!Object.prototype.hasOwnProperty.call(jk.uses, id)) continue;
       if ((state.warehouse[id] || 0) < jk.uses[id]) { toast('仓里' + CROPS[id].name + '不够，要 ' + jk.uses[id] + ' 份'); sfx('deny'); return; }
@@ -2548,11 +2546,18 @@
     save(); rerender();
     toast('封好了' + jk.name + '，' + plan.readyName + '（' + fmtMD(plan.readyDay) + '）启封。');
   }
-  function openJar(idx) {
-    var j = state.cellar[idx];
+  function openJar(kind) {
+    var idx = -1, j = null, i;
+    for (i = 0; i < state.cellar.length; i++) {
+      var c = state.cellar[i];
+      if (c.kind !== kind) continue;
+      var rd = parseDay(c.readyDay);
+      if (rd !== null && ctx.today >= rd) { idx = i; j = c; break; }
+      if (!j) j = c;
+    }
     if (!j) return;
     var ready = parseDay(j.readyDay);
-    if (ready === null || ctx.today < ready) {
+    if (idx < 0) {
       toast('还没到' + (j.readyName || '启封日') + '，' + fmtMD(ready) + '才能启封'); sfx('deny'); return;
     }
     state.cellar.splice(idx, 1);
@@ -2584,14 +2589,31 @@
         '<button class="btn' + (canDo ? ' primary' : '') + '" type="button" data-seal="' + k + '"' + (canDo ? '' : ' disabled') + '>' + (plan.ok ? (haveAll ? '封一坛' : '材料不够') : '未到时机') + '</button></div>';
     }
     act.innerHTML = html;
-    var jh = '';
+    /* 一物一格：同一种坛子只占一格，数量用 ×N 标出 */
+    var jh = '', grouped = {};
     for (i = 0; i < state.cellar.length; i++) {
-      var j = state.cellar[i], jk2 = JAR_KIND[j.kind];
-      if (!jk2) continue;
-      var ready = parseDay(j.readyDay), isReady = ready !== null && ctx.today >= ready;
-      jh += '<div class="jar' + (isReady ? ' ready' : '') + '">' + jarIconInner(j.kind) +
-        '<div class="j-info"><span class="j-name">' + jk2.name + '</span><span class="j-when">' + (isReady ? '已到期，可启封' : '封于 ' + fmtMD(parseDay(j.sealDay)) + ' · ' + j.readyName + '（' + fmtMD(ready) + '）启封') + '</span></div>' +
-        '<button class="btn' + (isReady ? ' primary' : '') + '" type="button" data-open="' + i + '"' + (isReady ? '' : ' disabled') + '>' + (isReady ? '启封' : '等' + (j.readyName || '到期')) + '</button></div>';
+      var jc = state.cellar[i];
+      if (!JAR_KIND[jc.kind]) continue;
+      if (!grouped[jc.kind]) grouped[jc.kind] = [];
+      grouped[jc.kind].push(jc);
+    }
+    for (var gk in grouped) {
+      if (!Object.prototype.hasOwnProperty.call(grouped, gk)) continue;
+      var jk3 = JAR_KIND[gk], list = grouped[gk], readyN = 0, waitN = 0, firstWait = null, sealMin = null;
+      for (i = 0; i < list.length; i++) {
+        var rd2 = parseDay(list[i].readyDay);
+        if (rd2 !== null && ctx.today >= rd2) readyN++;
+        else { waitN++; if (!firstWait) firstWait = list[i]; }
+        var sd2 = parseDay(list[i].sealDay);
+        if (sd2 !== null && (sealMin === null || sd2 < sealMin)) sealMin = sd2;
+      }
+      var whenTxt;
+      if (readyN && !waitN) whenTxt = readyN > 1 ? readyN + ' 坛都已到期，可逐坛启封' : '已到期，可启封';
+      else if (readyN && waitN) whenTxt = readyN + ' 坛已到期 · 另 ' + waitN + ' 坛等' + (firstWait.readyName || '') + '（' + fmtMD(parseDay(firstWait.readyDay)) + '）';
+      else whenTxt = '封于 ' + fmtMD(sealMin) + ' · ' + (firstWait.readyName || '') + '（' + fmtMD(parseDay(firstWait.readyDay)) + '）启封';
+      jh += '<div class="jar' + (readyN ? ' ready' : '') + '">' + jarIconInner(gk) +
+        '<div class="j-info"><span class="j-name">' + jk3.name + '<b class="j-n">×' + list.length + '</b></span><span class="j-when">' + whenTxt + '</span></div>' +
+        '<button class="btn' + (readyN ? ' primary' : '') + '" type="button" data-open="' + gk + '"' + (readyN ? '' : ' disabled') + '>' + (readyN ? '启封' : '等' + (firstWait.readyName || '到期')) + '</button></div>';
     }
     jars.innerHTML = jh;
     var ph = '';
@@ -2601,7 +2623,7 @@
       if (n > 0) ph += '<span class="pantry-item">坛启：' + PANTRY[pid].name + ' ×' + n + '</span>';
     }
     pan.innerHTML = ph;
-    $('cellarCnt').textContent = state.cellar.length ? state.cellar.length + ' 坛在窖' : '空坛';
+    $('cellarCnt').textContent = state.cellar.length ? state.cellar.length + ' / ' + CELLAR_CAP + ' 坛在窖' : '空坛 0/' + CELLAR_CAP;
   }
   function renderAlmanac() {
     var host = $('almanac');
@@ -2869,7 +2891,7 @@
     if (cellarJ) cellarJ.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-open]') : null;
       if (!b || b.disabled) return;
-      openJar(+b.getAttribute('data-open'));
+      openJar(b.getAttribute('data-open'));
     });
     $('plotsSvg').addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
