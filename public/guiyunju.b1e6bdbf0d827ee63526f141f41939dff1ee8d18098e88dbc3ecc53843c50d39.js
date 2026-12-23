@@ -2012,6 +2012,61 @@
       '</g></g>';
   }
 
+  /* ── 柿子树下的石桌、竹椅与茶具 ── */
+  function bambooChairSvg(mirror) {
+    var s = '<g' + (mirror ? ' transform="scale(-1,1)"' : '') + '>';
+    s += '<ellipse cx="0" cy="5" rx="17" ry="4" fill="#1c2a10" opacity=".2"/>';
+    s += '<path d="M-11 4 Q -12 -12 -13 -29 M11 4 Q 12 -12 13 -29" stroke="#8b7436" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-11 4 Q -12 -12 -13 -29 M11 4 Q 12 -12 13 -29" stroke="#d9c27a" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-12 -26 Q 0 -29 12 -26 M-11.5 -19 Q 0 -22 11.5 -19" stroke="#8b7436" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-12 -26 Q 0 -29 12 -26 M-11.5 -19 Q 0 -22 11.5 -19" stroke="#e6d393" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-15 -8 Q 0 -12 15 -8 L 13 -3 Q 0 -7 -13 -3 Z" fill="#d9c27a" stroke="#7c6a34" stroke-width="1.2" stroke-linejoin="round"/>';
+    s += '<path d="M-12 -7 Q 0 -10 12 -7" stroke="#f3e4ae" stroke-width="1" fill="none" opacity=".8"/>';
+    s += '<path d="M-10 -3 L -12 6 M10 -3 L 12 6 M-4 -4 L -4 6 M4 -4 L 4 6" stroke="#8b7436" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-10 -3 L -12 6 M10 -3 L 12 6" stroke="#d9c27a" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    s += '</g>';
+    return s;
+  }
+  function teapotSvg() {
+    return '<ellipse cx="0" cy="3" rx="9" ry="2.6" fill="#2a3a34" opacity=".22"/>' +
+      '<path d="M-7 -1 Q -14 -4 -13 -9" stroke="#4f6b63" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M7 -3 Q 14 -5 12 -9" stroke="#4f6b63" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="0" cy="-2" rx="7.8" ry="5.8" fill="#8fa79a" stroke="#4f6b63" stroke-width="1.3"/>' +
+      '<ellipse cx="-2.4" cy="-4" rx="2.4" ry="1.6" fill="#d8e4dc" opacity=".7"/>' +
+      '<path d="M-4.4 -7.2 Q 0 -9.6 4.4 -7.2" stroke="#4f6b63" stroke-width="1.2" fill="none"/>' +
+      '<circle cx="0" cy="-9.2" r="1.6" fill="#6f8a80" stroke="#4f6b63" stroke-width=".9"/>' +
+      '<path d="M-2 -12 q 2.5 -3 0 -6 M2.5 -12.5 q 2.5 -3 0 -6.5" stroke="#fffdf7" stroke-width="1.3" fill="none" opacity=".85" stroke-linecap="round" class="steam-line"/>';
+  }
+  function teacupSvg() {
+    return '<ellipse cx="0" cy="2" rx="5" ry="1.6" fill="#2a3a34" opacity=".2"/>' +
+      '<path d="M-4 -4 L-3 1 Q 0 3 3 1 L 4 -4 Z" fill="#e3ebe5" stroke="#5b7a72" stroke-width="1.1" stroke-linejoin="round"/>' +
+      '<ellipse cx="0" cy="-4" rx="4" ry="1.5" fill="#c9a55a" stroke="#5b7a72" stroke-width=".9"/>';
+  }
+  function teaTableSvg(season) {
+    var s = '<g class="tea-table" transform="translate(610,392)">';
+    s += '<ellipse cx="0" cy="9" rx="48" ry="9" fill="#1c2a10" opacity=".16"/>';
+    s += '<g transform="translate(-55,2)">' + bambooChairSvg(false) + '</g>';
+    s += '<g transform="translate(55,2)">' + bambooChairSvg(true) + '</g>';
+    /* 石桌：圆座、桌柱、石面与厚边 */
+    s += '<ellipse cx="0" cy="7" rx="23" ry="6" fill="#9a9484" stroke="#6f695c" stroke-width="1.2"/>';
+    s += '<path d="M-12 5 L-10 -11 L10 -11 L12 5 Q 0 9 -12 5 Z" fill="url(#stoneG)" stroke="#6f695c" stroke-width="1.4" stroke-linejoin="round"/>';
+    s += '<path d="M-33 -12 L-33 -7 Q 0 4 33 -7 L 33 -12 Q 0 -2 -33 -12 Z" fill="#aaa392" stroke="#6f695c" stroke-width="1.5" stroke-linejoin="round"/>';
+    s += '<ellipse cx="0" cy="-12" rx="33" ry="10" fill="url(#stoneG)" stroke="#6f695c" stroke-width="1.6"/>';
+    s += '<ellipse cx="0" cy="-13" rx="27" ry="7.2" fill="#d2cbb9" opacity=".5"/>';
+    s += '<path d="M-21 -13 q 8 -3 16 0 M7 -10.5 q 7 -3 13 0" stroke="#8c8576" stroke-width="1" fill="none" opacity=".45"/>';
+    if (season === 'winter') s += '<ellipse cx="0" cy="-14" rx="24" ry="6" fill="#ffffff" opacity=".55"/>';
+    /* 茶具：一壶两杯 */
+    s += '<g transform="translate(-7,-17)">' + teapotSvg() + '</g>';
+    s += '<g transform="translate(11,-15)">' + teacupSvg() + '</g>';
+    s += '<g transform="translate(20,-11)">' + teacupSvg() + '</g>';
+    if (season === 'winter') {
+      s += '<path d="M-67 -27 q 12 -3 24 0 M43 -27 q 12 -3 24 0" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>';
+      s += '<path d="M-12 1 q 12 -2 24 0" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>';
+    }
+    s += '</g>';
+    return s;
+  }
+
   /* ── 物候小景 ── */
   function birdGlyph(x, y, sc, fill, cls) {
     return '<g class="' + (cls || 'bird') + '" transform="translate(' + x + ',' + y + ') scale(' + sc + ')"><path d="M-11 1 Q -4 -7 0 -1 Q 4 -7 11 1 Q 4 -2 0 3 Q -4 -2 -11 1 Z" fill="' + fill + '"/></g>';
@@ -2092,7 +2147,7 @@
       s += '</g>';
     }
     if (has('sprouts')) {
-      var sp = [[26, 500, 0.9], [18, 404, 0.75], [696, 378, 0.8], [980, 420, 0.7], [60, 588, 0.85]];
+      var sp = [[26, 500, 0.9], [18, 404, 0.75], [704, 356, 0.8], [980, 420, 0.7], [60, 588, 0.85]];
       for (i = 0; i < sp.length; i++) {
         s += '<g transform="translate(' + sp[i][0] + ',' + sp[i][1] + ') scale(' + sp[i][2] + ')"><path d="M0 0 Q -2 -10 0 -18" stroke="#86a56b" stroke-width="2" fill="none"/><path d="M0 -18 q -10 -4 -12 4 q 8 3 12 -4z" fill="#93b378"/><path d="M0 -18 q 10 -5 12 3 q -8 4 -12 -3z" fill="#a2c187"/></g>';
       }
@@ -2378,6 +2433,7 @@
       '<path d="M 17 11 q 14 7 23 3 q -8 10 -23 6 z" fill="#2f3431" opacity=".82"/>' +
       '<path d="M -9 3 q 15 11 27 2" stroke="#cdc3ae" stroke-width="1" fill="none"/></g></g></g></g>';
     s += grassSvg(season);
+    s += teaTableSvg(season);
     s += decoSvg(art.deco, art, season, seed);
     if (art.deco.indexOf('moon') >= 0 || fest === '中秋' || fest === '元宵') s += moonSvg();
     if (fest) s += festSvg(fest, art);
