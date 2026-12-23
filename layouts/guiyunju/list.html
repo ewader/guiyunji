@@ -156,6 +156,11 @@
       </div>
     </div>
 
+    <div class="day-note" id="dayNote" hidden>
+      <span class="dn-lbl">山 居 手 记</span>
+      <span class="dn-txt" id="dayNoteTxt"></span>
+    </div>
+
     <div class="guide" id="guide" hidden>
       <span class="guide-txt" id="guideTxt"></span>
       <button class="guide-x" id="guideClose" type="button" title="收起提示">知道了</button>
@@ -254,8 +259,9 @@
           </div>
           <span class="panel-cnt" id="bookCnt">还没开卷</span>
         </div>
+        <div class="alm-detail" id="almDetail" hidden></div>
         <div class="almanac" id="almanac"></div>
-        <p class="panel-note">收过的作物、做过的吃食、来过的节气与候，都会在这里留一枚印记。</p>
+        <p class="panel-note">收过的作物、做过的吃食、来过的节气与候，都会在这里留一枚印记；点开已亮的条目，能看一句介绍和出处。每日的「山居手记」也记在下面。</p>
       </section>
           </section>
           <section class="sheet-pane" data-pane="season">
@@ -299,7 +305,18 @@
         <button class="btn" id="accSync" type="button">同步</button>
         <button class="btn" id="accLogout" type="button">换人</button>
       </div>
-      <p class="acc-note" id="accNote">只凭邮箱区分存档，不设口令；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。</p>
+      <div class="acc-row acc-file">
+        <span class="acc-lbl">存 档</span>
+        <button class="btn" id="accExport" type="button">导出到本机</button>
+        <button class="btn" id="accImport" type="button">从文件导入</button>
+        <input id="accFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="acc-confirm" id="accConfirm" hidden>
+        <span id="accConfirmTxt"></span>
+        <button class="btn primary" id="accConfirmYes" type="button">确认导入</button>
+        <button class="btn" id="accConfirmNo" type="button">取消</button>
+      </div>
+      <p class="acc-note" id="accNote">只凭邮箱区分存档，不设口令；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。点「导出到本机」存一份 JSON 备份，换设备时用「从文件导入」恢复。</p>
     </div>
 
 

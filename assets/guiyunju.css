@@ -354,6 +354,40 @@
 .gyj .pop .d{font-size:12px;color:var(--muted)}
 .gyj .pop .d a{color:var(--celadon);text-decoration:none;border-bottom:1px solid rgba(91,122,114,.3)}
 
+.gyj .pop .d i{font-style:normal;color:var(--celadon);margin-left:6px}
+
+/* 山居手记：每日一则 */
+.gyj .day-note{display:flex;align-items:baseline;gap:10px;margin:12px 2px 0;font-size:13px;color:var(--ink-soft);line-height:1.7}
+.gyj .day-note[hidden]{display:none}
+.gyj .day-note .dn-lbl{flex:0 0 auto;font-family:var(--kai);font-size:11px;letter-spacing:.2em;color:var(--celadon);border:1px solid rgba(91,122,114,.35);border-radius:999px;padding:0 9px;line-height:1.75;white-space:nowrap}
+.gyj .day-note .dn-txt{font-family:var(--kai);letter-spacing:.03em}
+
+/* 山居帖：导出与导入 */
+.gyj .acc-file{margin-top:9px;padding-top:9px;border-top:1px dashed var(--rule-2)}
+.gyj .acc-file .btn{flex:0 0 auto}
+.gyj .acc-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 10px;border:1px solid rgba(184,59,42,.3);border-radius:9px;background:#fdf7f4;font-size:12px;color:var(--ink-soft);line-height:1.6}
+.gyj .acc-confirm[hidden]{display:none}
+.gyj .acc-confirm span{flex:1 1 220px}
+
+/* 图鉴：可点开的条目与手记列表 */
+.gyj button.alm-chip{font-family:inherit;background:none}
+.gyj button.alm-chip:disabled{cursor:default}
+.gyj button.alm-chip.done{cursor:pointer}
+.gyj button.alm-chip.done:hover,.gyj button.alm-chip.sel{border-color:var(--cinnabar);background:#fbf1ec}
+.gyj .alm-detail{margin:0 0 14px;padding:10px 13px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);line-height:1.7}
+.gyj .alm-detail[hidden]{display:none}
+.gyj .alm-detail .ad-head{display:flex;align-items:baseline;gap:8px;font-family:var(--kai);font-size:15px;color:var(--ink);letter-spacing:.04em}
+.gyj .alm-detail .ad-tag{font-size:10.5px;letter-spacing:.14em;color:var(--celadon);border:1px solid rgba(91,122,114,.4);border-radius:999px;padding:0 7px;line-height:1.7}
+.gyj .alm-detail .ad-text{margin:4px 0 0;font-size:12.5px;color:var(--ink-soft)}
+.gyj .alm-detail .ad-text i{font-style:normal;color:var(--muted);margin-left:6px}
+.gyj .alm-detail .ad-link{display:inline-block;margin-top:3px;font-size:12px;color:var(--celadon);text-decoration:none;border-bottom:1px solid rgba(91,122,114,.35)}
+.gyj .alm-detail .ad-link:hover{border-color:var(--celadon)}
+.gyj .alm-journal .note-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.gyj .alm-journal .note-list li{display:flex;align-items:baseline;gap:10px;font-size:12.5px;color:var(--ink-soft);line-height:1.7}
+.gyj .alm-journal .note-list li b{flex:0 0 auto;font-weight:400;font-family:var(--serif);font-size:11.5px;color:var(--muted);min-width:52px}
+.gyj .alm-journal .note-list li span{font-family:var(--kai);letter-spacing:.02em}
+.gyj .alm-journal .note-empty{margin:0;font-size:12px;color:var(--muted)}
+
 .gyj .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
   background:var(--ink);color:#f7f4eb;font-size:13px;padding:9px 20px;border-radius:999px;
   opacity:0;pointer-events:none;transition:all .26s;letter-spacing:.04em;z-index:120;max-width:80vw;text-align:center}
@@ -410,6 +444,8 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .hud-left{left:10px;top:10px}
   .gyj .hud-right{right:10px;top:10px}
   .gyj .term-tag{font-size:12.5px;padding:4px 10px}
+  .gyj .day-note{font-size:12.5px;gap:8px;margin-top:10px}
+  .gyj .day-note .dn-lbl{font-size:10px;padding:0 7px;letter-spacing:.14em}
   .gyj .chore{font-size:10.5px;padding:2px 8px}
   .gyj .tools{flex:0 0 auto}
   .gyj .seedbag{min-width:0;flex:1 1 100%}

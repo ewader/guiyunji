@@ -145,6 +145,88 @@
     return 'sunny';
   }
 
+  /* ───────── 山居手记：每天按节令、天气定一则，同一天刷新不变 ───────── */
+  var EVENTS = [
+    /* 春 */
+    { s: 'spring', t: '檐下的旧燕窝，今早又有燕子进出了。' },
+    { s: 'spring', t: '院角的桃枝鼓出了第一粒花苞。' },
+    { s: 'spring', t: '夜里一场小雨，早上泥土的气味漫进窗来。' },
+    { s: 'spring', t: '柳条泛了青，风一过就软软地摆。' },
+    { s: 'spring', t: '篱根下钻出一丛荠菜，嫩得能掐出水。' },
+    { s: 'spring', t: '远处传来几声布谷，一声比一声近。' },
+    { s: 'spring', t: '菜畦边落了两片玉兰花瓣，拾起来夹进书里。' },
+    { s: 'spring', t: '墙外的杏花开了半树，蜜蜂先知道了。' },
+    { s: 'spring', t: '田埂上冒出细细的草芽，绿得发亮。' },
+    /* 夏 */
+    { s: 'summer', t: '午后的蝉声，从东墙一直响到日头偏西。' },
+    { s: 'summer', t: '荷塘里新撑开两片圆叶，上面滚着露珠。' },
+    { s: 'summer', t: '黄昏时飞来两只蜻蜓，停在竹篱上歇脚。' },
+    { s: 'summer', t: '夜里院中看见几点萤火，忽明忽暗。' },
+    { s: 'summer', t: '雷雨过后天边放晴，地里透着一股凉气。' },
+    { s: 'summer', t: '牵牛花爬上了篱笆，清早开成小喇叭。' },
+    { s: 'summer', t: '井边青苔又厚了一层，踩上去滑滑的。' },
+    { s: 'summer', t: '入夜蛙声连成一片，一直响到后半夜。' },
+    { s: 'summer', t: '枣树的花开得细碎，风一过落了一地。' },
+    /* 秋 */
+    { s: 'autumn', t: '桂花开了，香气顺着窗缝飘进屋里。' },
+    { s: 'autumn', t: '一行雁排着队往南飞，叫声清亮。' },
+    { s: 'autumn', t: '柿子树上的果子开始转红，先红的是向阳那面。' },
+    { s: 'autumn', t: '清早露水重了，走过草地鞋面就湿了。' },
+    { s: 'autumn', t: '风把几片梧桐叶吹到了门槛边。' },
+    { s: 'autumn', t: '墙根的蟋蟀入了夜就叫，一声接一声。' },
+    { s: 'autumn', t: '天高得像被水洗过，云淡得只剩几缕。' },
+    { s: 'autumn', t: '一颗熟透的枣掉在院里的石阶上。' },
+    { s: 'autumn', t: '晒在窗台上的干菜，被风吹得香。' },
+    /* 冬 */
+    { s: 'winter', t: '今早瓦上落了一层薄霜，踩上去咯吱响。' },
+    { s: 'winter', t: '檐下挂了冰凌，太阳出来一滴一滴地化。' },
+    { s: 'winter', t: '雪地上有一行麻雀脚印，从篱边一直到树下。' },
+    { s: 'winter', t: '灶膛里的柴火噼啪响，屋里暖烘烘的。' },
+    { s: 'winter', t: '腊梅在墙角开了一朵，香得很淡。' },
+    { s: 'winter', t: '远山被雪盖住，只认得出一个轮廓。' },
+    { s: 'winter', t: '井口冒着白气，打上来的水却温手。' },
+    { s: 'winter', t: '窗玻璃上结了冰花，像一丛丛芦苇。' },
+    { s: 'winter', t: '午后日头难得暖和，老猫挪到墙根晒太阳。' },
+    /* 随天气 */
+    { w: 'rain', t: '檐水一滴一滴敲着石阶，听着听着就出了会儿神。' },
+    { w: 'rain', t: '雨落在瓦上和落在荷叶上，声音不一样。' },
+    { w: 'snow', t: '雪下得无声无息，远山只剩一道白线。' },
+    { w: 'snow', t: '推门一看，雪压弯了竹枝。' },
+    { w: 'sunny', t: '日头很好，晒得篱笆的影子都暖了。' },
+    { w: 'cloudy', t: '天阴着，燕子贴着地面飞得很低。' }
+  ];
+  function pickEvent(dayN) {
+    var ds = dayStr(dayN);
+    var t = termAtDay(dayN);
+    var season = (PALETTE[t.name] || {}).season || 'winter';
+    var wx = weatherForDay(dayN);
+    var pool = [];
+    for (var i = 0; i < EVENTS.length; i++) {
+      var e = EVENTS[i];
+      if (e.s && e.s !== season) continue;
+      if (e.w && e.w !== wx) continue;
+      pool.push(e.t);
+    }
+    if (!pool.length) return '';
+    var idx = Math.floor(hash01('ev|' + ds) * pool.length);
+    return pool[Math.min(pool.length - 1, idx)];
+  }
+  var journalAdded = false;
+  function ensureJournal() {
+    if (!state.journal) state.journal = {};
+    if (state.journal[ctx.todayStr]) return false;
+    var txt = pickEvent(ctx.today);
+    if (!txt) return false;
+    state.journal[ctx.todayStr] = txt;
+    var keys = [];
+    for (var k in state.journal) if (Object.prototype.hasOwnProperty.call(state.journal, k)) keys.push(k);
+    if (keys.length > 120) {
+      keys.sort();
+      for (var i = 0; i < keys.length - 120; i++) delete state.journal[keys[i]];
+    }
+    return true;
+  }
+
   var ctx = {};
   function refreshCtx() {
     var ms = Date.now();
@@ -189,6 +271,7 @@
     var festDay = DATA.fests && DATA.fests[ctx.todayStr];
     if (festDay) ctx.fest = festDay;
     noteVisit();
+    journalAdded = ensureJournal();
     return ctx;
   }
 
@@ -232,7 +315,6 @@
     var c = CROPS[cropId];
     return !!(c && c.at && c.at.indexOf(termName || ctx.term) >= 0);
   }
-  function isWaterCrop(cropId) { return !!(CROPS[cropId] && CROPS[cropId].water); }
   function growRate(cropId, termName) { return inSeason(cropId, termName) ? 1 : 0.5; }
 
   /* 下种时锁定当令与否（good=true/false；旧存档为 null 时按当前节气算） */
@@ -267,7 +349,12 @@
   }
   function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), guideOff: false, sound: true };
+    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), journal: {}, guideOff: false, sound: true };
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
   function fixPlot(p) {
     var b = blankPlot();
@@ -330,6 +417,15 @@
       }
     }
     if (s.met.crops.he) { s.met.crops.ou = (s.met.crops.ou || 0) + s.met.crops.he; delete s.met.crops.he; }
+    if (raw.journal && typeof raw.journal === 'object') {
+      var jk = [];
+      for (var jd in raw.journal) {
+        if (!Object.prototype.hasOwnProperty.call(raw.journal, jd)) continue;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(jd) && typeof raw.journal[jd] === 'string' && raw.journal[jd].trim()) jk.push(jd);
+      }
+      jk.sort();
+      for (var ji = Math.max(0, jk.length - 120); ji < jk.length; ji++) s.journal[jk[ji]] = raw.journal[jk[ji]].trim().slice(0, 120);
+    }
     s.guideOff = !!raw.guideOff;
     s.sound = raw.sound !== false;
     return s;
@@ -954,29 +1050,29 @@
       '<path d="' + d + '" stroke="#bfdc96" stroke-width="' + A(w * 0.34) + '" fill="none" stroke-linecap="round" opacity=".65" transform="translate(-.7,0)"/>' +
       '<path d="M' + A(tx - w * 0.7) + ' ' + A(ty + 1) + ' l' + A(w * 0.7) + ' -' + A(w * 2.7) + ' l' + A(w * 0.8) + ' ' + A(w * 2.2) + ' z" fill="#8fb468" stroke="' + ART_INK + '" stroke-width=".7" stroke-linejoin="round"/>';
   }
-  function biqiSVG(stage, pond) {
+  function biqiSVG(stage) {
     var out = '', i;
     if (stage === 0) {
-      out = pond ? '' : artSoil(16, 4);
+      out = artSoil(16, 4);
       out += biqiCorm(0, -2, 8, 5.6, 0, false);
       out += biqiStalk(-3, 12, -3, 2) + biqiStalk(3, 16, 4, 2.2);
       return out;
     }
     if (stage === 1) {
-      out = pond ? '' : artSoil(20, 4.6);
+      out = artSoil(20, 4.6);
       out += biqiCorm(0, -2, 9, 6.2, 0, false);
       var s1 = [[-6, 16, 4], [0, 22, 2], [5, 19, -4], [9, 13, -6]];
       for (i = 0; i < s1.length; i++) out += biqiStalk(s1[i][0], s1[i][1], s1[i][2], 2.1);
       return out;
     }
     if (stage === 2) {
-      out = pond ? '' : artSoil(24, 5);
+      out = artSoil(24, 5);
       out += biqiCorm(0, -1, 10, 6.6, 0, false);
       var s2 = [[-10, 30, 7], [-5, 34, 4], [0, 37, 1], [6, 33, -4], [11, 28, -8], [-1, 28, 8]];
       for (i = 0; i < s2.length; i++) out += biqiStalk(s2[i][0], s2[i][1], s2[i][2], 2.5);
       return out;
     }
-    out = pond ? '' : artSoil(34, 6);
+    out = artSoil(34, 6);
     var s3 = [[-14, 34, 9], [-8, 39, 5], [-1, 42, 1], [6, 38, -5], [12, 32, -9], [-2, 30, 11]];
     for (i = 0; i < s3.length; i++) out += biqiStalk(s3[i][0], s3[i][1], s3[i][2], 2.7);
     out += biqiCorm(-15, 1, 10.5, 7, -14, false) + biqiCorm(14, 2, 10, 6.8, 12, false) + biqiCorm(0, 4, 11, 7.6, 0, false);
@@ -1067,7 +1163,7 @@
     else if (id === 'dao') s = daoSVG(stage);
     else if (id === 'ju') s = juSVG(stage);
     else if (id === 'ou') s = ouSVG(stage, pond);
-    else if (id === 'biqi') s = biqiSVG(stage, pond);
+    else if (id === 'biqi') s = biqiSVG(stage);
     else if (id === 'dongsun') s = dongsunSVG(stage);
     else s = heSVG(stage);
     /* 幼苗本身体积小，在田里略放大一点才看得清 */
@@ -1172,15 +1268,15 @@
           cropEl.innerHTML = '';
           cropEl.setAttribute('class', 'crop-in');
           pdot.style.display = 'none';
-          plotEl.setAttribute('aria-label', '荷塘：空着，选水生的莲或荸荠点水面下种');
+          plotEl.setAttribute('aria-label', '荷塘：空着，选「莲」点水面下种');
           continue;
         }
         var pst = stageOf(p);
-        cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, pst, true);
+        cropEl.innerHTML = cropSVG('ou', pst, true);
         cropEl.setAttribute('class', 'crop-in' + (pst === 3 ? ' sway' : ''));
         plotEl.setAttribute('class', 'plot pond-plot has-crop');
         pdot.style.display = (p.prog >= p.need) ? '' : 'none';
-        plotEl.setAttribute('aria-label', '荷塘：' + CROPS[p.seed].name + '，进度 ' + Math.floor(p.prog) + '/' + p.need + '，' + (p.prog >= p.need ? '熟了可收' : '水里长着') + (p.good === false ? '，非时' : ''));
+        plotEl.setAttribute('aria-label', '荷塘：莲，进度 ' + Math.floor(p.prog) + '/' + p.need + '，' + (p.prog >= p.need ? '熟了可收' : '水里长着') + (p.good === false ? '，非时' : ''));
         if (justGrown === i) {
           cropEl.classList.remove('grow'); void cropEl.getBoundingClientRect();
           cropEl.classList.add('grow');
@@ -2236,6 +2332,11 @@
     $('cWx').className = 'chore wxday' + (realWet ? ' on' : '');
     $('cWx').textContent = realWet ? (ctx.weather === 'snow' ? '落雪，不必浇' : '有雨，不必浇') : '';
 
+    var dn = $('dayNote'), dnt = $('dayNoteTxt');
+    var dtext = (state.journal && state.journal[ctx.todayStr]) || '';
+    if (dn) dn.hidden = !dtext;
+    if (dnt) dnt.textContent = dtext;
+
     $('houPanelName').textContent = viewHouName() || vterm;
     $('houPanelSub').textContent = vterm + ' · ' + ['初候', '二候', '三候'][ctx.hou] + (previewing ? ' · 预览' : '');
     var text = '';
@@ -2262,7 +2363,7 @@
       if (isIn && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next) {
         warn = '；' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到，现在下种仍锁定当令';
       }
-      var pondCrop = isWaterCrop(c.id);
+      var pondCrop = c.id === 'ou';
       var tip = (isIn ? '当令：' + c.need + ' 日可收，收 2 份' : '非时：慢一半，约 ' + (c.need * 2) + ' 日，收 1 份') + '。下种时定下当令与否，过季不改' + warn + (pondCrop ? '。只种在池塘里，不用锄土浇水' : '') + '。';
       var mTxt = pondCrop ? '池塘 ' + (isIn ? c.need + '日' : '非时') : (isIn ? '当令 ' + c.need + '日' : '非时');
       html += '<button type="button" class="seed' + (on ? ' on' : '') + (isIn ? '' : ' off') + '" data-seed="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + tip + '">' +
@@ -2405,8 +2506,8 @@
     $('accIn').hidden = !isIn;
     $('accWho').textContent = email;
     $('accNote').textContent = isIn
-      ? '进度跟着这个邮箱走；换设备填同一个邮箱就能接着种。这里只放田亩、仓库和食谱进度。'
-      : '只凭邮箱区分存档，不设口令；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。';
+      ? '进度跟着这个邮箱走；换设备填同一个邮箱就能接着种。这里只放田亩、仓库、食谱、图鉴与手记。也可点「导出到本机」留一份 JSON 备份。'
+      : '只凭邮箱区分存档，不设口令；这里只放田亩、仓库、食谱、图鉴与手记。不填也能玩，进度只存这台设备。也可点「导出到本机」留一份 JSON 备份。';
     var st = $('accStatus');
     if (isIn) {
       if (syncInfo.dirty) { st.textContent = '有改动，正在同步…'; st.className = 'acc-status'; }
@@ -2555,7 +2656,7 @@
       var good = inSeason(id), c = CROPS[id];
       var days = good && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next
         ? '（' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改）' : '';
-      if (isWaterCrop(id)) toast('选了 ' + c.name + '：它生在水中，点右边荷塘的水面下种，不用锄土、不用浇水。' + (good ? '当令，' + c.need + ' 日可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 日，收 1 份。'));
+      if (id === 'ou') toast('选了 莲：点右边荷塘的水面下种，不用锄土、不用浇水。' + (good ? '当令，' + c.need + ' 日可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 日，收 1 份。'));
       else toast('选了 ' + c.name + '：点一块松过土的空畦下种。' + (good ? '当令，' + c.need + ' 日可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 日，收 1 份。') + days);
     }
   }
@@ -2563,11 +2664,11 @@
   function plant(i, seedId) {
     var p = state.plots[i], c = CROPS[seedId];
     if (!c) return;
-    if (p.seed) { toast(i === 4 ? '荷塘里已经种上' + CROPS[p.seed].name + '了' : '这一畦已经种上了'); sfx('deny'); return; }
+    if (p.seed) { toast(i === 4 ? '荷塘里已经种上莲了' : '这一畦已经种上了'); sfx('deny'); return; }
     if (i === 4) {
-      if (!isWaterCrop(seedId)) { toast('池塘里只能种水生的（莲、荸荠）'); sfx('deny'); return; }
+      if (seedId !== 'ou') { toast('池塘里只能种莲'); sfx('deny'); return; }
     } else {
-      if (isWaterCrop(seedId)) { toast(c.name + '是水生作物，要种在池塘里，不能种在旱畦里'); sfx('deny'); return; }
+      if (seedId === 'ou') { toast('莲要种在池塘里，不能种在旱畦里'); sfx('deny'); return; }
       if (!p.tilled) { toast('土还板结着，先锄一下松土'); sfx('deny'); return; }
     }
     p.seed = seedId; p.prog = 0; p.need = c.need; p.plantedDay = ctx.todayStr; p.wateredDay = null;
@@ -2580,12 +2681,12 @@
     var when = p.good ? '当令，' + c.need + ' 日可收，收 2 份' : '非时，约 ' + (c.need * 2) + ' 日可收，收 1 份';
     var warn = '';
     if (p.good && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next) warn = ' ' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改。';
-    if (i === 4) toast('把' + c.name + '种进荷塘：' + when + '。塘里水足，天天自己长，不用浇水。' + warn);
+    if (i === 4) toast('把莲种进荷塘：' + when + '。塘里水足，天天自己长，不用浇水。' + warn);
     else toast('播下 ' + c.name + '：' + when + '。' + (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水。') + warn);
   }
   function water(i) {
     var p = state.plots[i];
-    if (i === 4) { toast(p.seed ? '荷塘里水足着呢，不用浇' : '荷塘里水足，在种子囊选莲或荸荠点水面下种就行'); sfx('deny'); return; }
+    if (i === 4) { toast(p.seed ? '荷塘里水足着呢，不用浇' : '荷塘里水足，在种子囊选「莲」点水面下种就行'); sfx('deny'); return; }
     if (!p.seed) { toast('这一畦还空着'); sfx('deny'); return; }
     if (p.prog >= p.need) { toast('已经熟了，快收吧'); sfx('deny'); return; }
     if (isWet()) { toast(ctx.weather === 'snow' ? '雪化了就是水，不必再浇' : '今日有雨，不必再浇'); sfx('deny'); return; }
@@ -2599,8 +2700,8 @@
   function hoe(i) {
     var p = state.plots[i];
     if (i === 4) {
-      if (p.seed) toast('荷塘不用锄，' + CROPS[p.seed].name + '在水里自己长');
-      else toast('荷塘不用锄：在种子囊选莲或荸荠，点水面下种');
+      if (p.seed) toast('荷塘不用锄，莲在水里自己长');
+      else toast('荷塘不用锄：在种子囊选「莲」，点水面下种');
       sfx('deny'); return;
     }
     if (p.weed) {
@@ -2829,23 +2930,68 @@
     chips = '';
     for (i = 0; i < CROP_LIST.length; i++) {
       var c = CROP_LIST[i], cd = (mc[c.id] || 0) > 0;
-      chips += '<span class="alm-chip' + (cd ? ' done' : '') + '" title="' + (cd ? '收过 ' + mc[c.id] + ' 茬' : '还没收过') + '">' + seedIcon(c.id) + c.name + '</span>';
+      chips += '<button type="button" class="alm-chip' + (cd ? ' done' : '') + '"'
+        + (cd ? ' data-alm="crop" data-id="' + escHtml(c.id) + '" title="收过 ' + mc[c.id] + ' 茬 · 点开看一句介绍"' : ' disabled title="还没收过"')
+        + '>' + seedIcon(c.id) + escHtml(c.name) + '</button>';
     }
     html += '<div class="alm-sec"><h3>作物<span>已收 ' + cDone + ' / ' + CROP_LIST.length + '</span></h3><div class="alm-grid">' + chips + '</div></div>';
     chips = '';
     for (i = 0; i < RECIPES.length; i++) {
       var r = RECIPES[i], rd = (md[r.id] || 0) > 0;
-      chips += '<span class="alm-chip' + (rd ? ' done' : '') + '" title="' + (rd ? '做过 ' + (state.dishes[r.id] || 0) + ' 次' : '还没做过') + '">' + r.name + '</span>';
+      chips += '<button type="button" class="alm-chip' + (rd ? ' done' : '') + '"'
+        + (rd ? ' data-alm="dish" data-id="' + escHtml(r.id) + '" title="做过 ' + (state.dishes[r.id] || 0) + ' 次 · 点开看做法"' : ' disabled title="还没做过"')
+        + '>' + escHtml(r.name) + '</button>';
     }
     html += '<div class="alm-sec"><h3>吃食<span>已做 ' + dDone + ' / ' + RECIPES.length + '</span></h3><div class="alm-grid">' + chips + '</div></div>';
     chips = '';
     for (i = 0; i < ORDER.length; i++) {
       var t = ORDER[i], td = (mt[t] || 0) > 0;
-      chips += '<span class="alm-chip' + (td ? ' done' : '') + '" title="' + (td ? '来过 ' + mt[t] + ' 次' : '还没到过') + '">' + t + '</span>';
+      chips += '<button type="button" class="alm-chip' + (td ? ' done' : '') + '"'
+        + (td ? ' data-alm="term" data-id="' + escHtml(t) + '" title="来过 ' + mt[t] + ' 次 · 点开看候笺"' : ' disabled title="还没到过"')
+        + '>' + escHtml(t) + '</button>';
     }
     html += '<div class="alm-sec"><h3>节气<span>访过 ' + tDone + ' / ' + ORDER.length + ' · 见过 ' + hDone + ' / 72 候</span></h3><div class="alm-grid terms">' + chips + '</div></div>';
+    var jk = [], j;
+    for (j in state.journal) if (Object.prototype.hasOwnProperty.call(state.journal, j) && state.journal[j]) jk.push(j);
+    jk.sort();
+    jk.reverse();
+    var jh = '';
+    for (j = 0; j < jk.length && j < 30; j++) {
+      var dm = /^\d{4}-(\d{2})-(\d{2})$/.exec(jk[j]);
+      var label = dm ? (+dm[1]) + '月' + (+dm[2]) + '日' : jk[j];
+      jh += '<li><b>' + escHtml(label) + '</b><span>' + escHtml(state.journal[jk[j]]) + '</span></li>';
+    }
+    html += '<div class="alm-sec alm-journal"><h3>山居手记<span>记了 ' + jk.length + ' 日</span></h3>'
+      + (jh ? '<ul class="note-list">' + jh + '</ul>' : '<p class="note-empty">还没有手记，明天再来看看院子。</p>') + '</div>';
     host.innerHTML = html;
     $('bookCnt').textContent = (cDone + dDone + tDone) ? '作物 ' + cDone + '/' + CROP_LIST.length + ' · 吃食 ' + dDone + '/' + RECIPES.length + ' · 节气 ' + tDone + '/' + ORDER.length : '还没开卷';
+  }
+  function showAlm(kind, id) {
+    var box = $('almDetail');
+    if (!box) return;
+    var tag = '', name = '', text = '', extra = '', link = '', linkTitle = '', i;
+    if (kind === 'crop') {
+      var c = CROPS[id];
+      if (!c) return;
+      tag = '作物'; name = c.name; text = c.quote || ''; link = c.link || ''; linkTitle = c.linkTitle || '';
+      if (c.at && c.at.length) extra = '当令：' + c.at.join('、');
+    } else if (kind === 'dish') {
+      var r = null;
+      for (i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) r = RECIPES[i];
+      if (!r) return;
+      tag = '吃食'; name = r.name; text = r.note || ''; link = r.link || ''; linkTitle = r.linkTitle || '';
+    } else if (kind === 'term') {
+      var n = NOTES[id] || {};
+      tag = '节气'; name = id; text = String(n.text || '').replace(/<[^>]+>/g, ''); extra = n.cite || '';
+    } else return;
+    box.innerHTML = '<div class="ad-head"><span class="ad-tag">' + escHtml(tag) + '</span><b>' + escHtml(name) + '</b></div>'
+      + '<p class="ad-text">' + escHtml(text) + (extra ? ' <i>' + escHtml(extra) + '</i>' : '') + '</p>'
+      + (link ? '<a class="ad-link" href="' + escHtml(link) + '">读《' + escHtml(linkTitle || '归云集') + '》 →</a>' : '');
+    box.hidden = false;
+    var chips = document.querySelectorAll('#almanac [data-alm]');
+    for (i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('sel', chips[i].getAttribute('data-alm') === kind && chips[i].getAttribute('data-id') === id);
+    }
   }
   function noteVisit() {
     if (!ctx.term || !state.met) return false;
@@ -2874,7 +3020,7 @@
       if (p.weed) weed++;
     }
     var txt;
-    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土；莲和荸荠可直接点「种子」选好、点池塘下种。';
+    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土；「莲」可直接点「种子」选它、点池塘下种。';
     else if (tilledEmpty && !seeded) txt = '② 点田边「种子」选一样，再点松好的畦下种。';
     else if (ready) txt = '熟了的畦角上有红点：选「收」，点它收成入仓。';
     else if (weed) txt = '草的那畦当日不长：选「锄」点掉；松过土再浇水能保两天。';
@@ -3015,6 +3161,62 @@
     cloudSave();
   }
 
+  /* ───────── 存档导出 / 导入（本机 JSON 备份） ───────── */
+  function exportSave() {
+    var copy = JSON.parse(JSON.stringify(state));
+    for (var k in copy) if (k.charAt(0) === '_') delete copy[k];
+    var payload = { app: 'guiyunju', version: 1, exportedAt: new Date().toISOString(), state: copy };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '归云居存档-' + (ctx.todayStr || 'backup') + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 800);
+    toast('已导出存档，文件在下载里');
+  }
+  var pendingImport = null;
+  function cancelImport() {
+    pendingImport = null;
+    $('accConfirm').hidden = true;
+    $('accConfirmTxt').textContent = '';
+  }
+  function importFile(file) {
+    if (!file) return;
+    cancelImport();
+    if (file.size > 512 * 1024) { toast('文件太大，不像是归云居的存档'); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var raw;
+      try { raw = JSON.parse(String(rd.result)); } catch (e) { toast('这个文件不是 JSON，读不了'); return; }
+      var src = raw && raw.app === 'guiyunju' ? raw.state : raw;
+      if (!src || typeof src !== 'object' || !src.plots) { toast('不是归云居的存档文件'); return; }
+      var nx = normalizeState(src);
+      pendingImport = nx;
+      var planted = 0, ready = 0, wh = 0, k;
+      for (var i = 0; i < nx.plots.length; i++) if (nx.plots[i].seed) { planted++; if (nx.plots[i].prog >= nx.plots[i].need) ready++; }
+      for (k in nx.warehouse) wh += nx.warehouse[k] || 0;
+      for (k in nx.dishes) wh += nx.dishes[k] || 0;
+      var jn = 0; for (k in nx.journal) jn++;
+      $('accConfirmTxt').textContent = '这份存档：田里 ' + planted + ' 畦（可收 ' + ready + '）· 仓廪与吃食 ' + wh + ' 份 · 窖藏 '
+        + nx.cellar.length + ' 坛 · 手记 ' + jn + ' 则。导入会覆盖现在的田亩、仓廪、图鉴与手记' + (email ? '，并同步覆盖云端存档' : '') + '。';
+      $('accConfirm').hidden = false;
+    };
+    rd.onerror = function () { toast('文件读不出来'); };
+    rd.readAsText(file);
+  }
+  function confirmImport() {
+    if (!pendingImport) return;
+    state = pendingImport;
+    cancelImport();
+    $('btnSound').classList.toggle('on', state.sound);
+    refreshCtx(); settle();
+    renderAll();
+    save();
+    toast('已导入存档');
+  }
+
   /* ───────── 装配事件 ───────── */
   function renderAll() {
     renderScene();
@@ -3111,6 +3313,21 @@
     $('accEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
     $('accLogout').addEventListener('click', logout);
     $('accSync').addEventListener('click', syncNow);
+    $('accExport').addEventListener('click', exportSave);
+    $('accImport').addEventListener('click', function () { $('accFile').click(); });
+    $('accConfirmYes').addEventListener('click', confirmImport);
+    $('accConfirmNo').addEventListener('click', cancelImport);
+    $('accFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      importFile(f);
+    });
+    var almEl = $('almanac');
+    if (almEl) almEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-alm]') : null;
+      if (!b) return;
+      showAlm(b.getAttribute('data-alm'), b.getAttribute('data-id'));
+    });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNewDay(); });
     setInterval(checkNewDay, 60000);
     window.addEventListener('online', function () {
@@ -3137,7 +3354,7 @@
   $('btnSound').classList.toggle('on', state.sound);
   bind();
   renderAll();
-  if (settled) {
+  if (settled || journalAdded) {
     persistLocal(true);
     save();
   }
@@ -3161,7 +3378,7 @@
       syncInfo.dirty = false;
       refreshCtx();
       settle();
-      persistLocal(false);
+      if (journalAdded) save(true); else persistLocal(false);
       renderAll();
       setStatus('云端已同步 ' + hhmm(syncInfo.ts));
     }).catch(function () {
