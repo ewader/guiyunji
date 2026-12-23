@@ -19,7 +19,8 @@ const SITE_HOSTS = new Set([
   "127.0.0.1",
 ]);
 
-const MAX_SAVE_BYTES = 32 * 1024;
+/* D1 一行一条 JSON 存档；单行上限 2MB，这里放到 512KB，手记记几年也够 */
+const MAX_SAVE_BYTES = 512 * 1024;
 const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 
 function json(data, status = 200) {

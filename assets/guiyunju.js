@@ -216,11 +216,12 @@
     var idx = Math.floor(hash01('ev|' + ds) * pool.length);
     return pool[Math.min(pool.length - 1, idx)];
   }
-  var LOG_CAP = 150;
+  var LOG_CAP = 1200;
   var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1 };
   function pushLog(e) {
     if (!state.log) state.log = [];
     e.at = Date.now();
+    if (e.k === 'event' && e.t) e.t = String(e.t).slice(0, 80);
     state.log.push(e);
     if (state.log.length > LOG_CAP) state.log.splice(0, state.log.length - LOG_CAP);
   }
@@ -442,7 +443,7 @@
         var ent = { at: lat, k: lk };
         if (lk === 'event') {
           if (typeof it.t !== 'string' || !it.t.trim()) continue;
-          ent.t = it.t.trim().slice(0, 120);
+          ent.t = it.t.trim().slice(0, 80);
         } else if (lk === 'harvest') {
           if (!CROPS[it.id]) continue;
           ent.id = String(it.id);
@@ -474,7 +475,7 @@
         if (haveEv[jk[ji]]) continue;
         var jdDay = parseDay(jk[ji]);
         if (jdDay === null) continue;
-        logArr.push({ at: jdDay * DAY, k: 'event', t: raw.journal[jk[ji]].trim().slice(0, 120) });
+        logArr.push({ at: jdDay * DAY, k: 'event', t: raw.journal[jk[ji]].trim().slice(0, 80) });
       }
     }
     if (logArr.length) {
