@@ -356,6 +356,15 @@
 
 .gyj .pop .d i{font-style:normal;color:var(--celadon);margin-left:6px}
 
+/* 作物悬停提示：成长进度 */
+.gyj .plot-tip{position:absolute;z-index:7;max-width:240px;padding:7px 11px 8px;background:rgba(251,248,240,.97);border:1px solid var(--rule);border-radius:10px;box-shadow:0 12px 26px -16px rgba(31,36,33,.5);font-size:12px;line-height:1.55;color:var(--ink-soft);pointer-events:none;text-align:left}
+.gyj .plot-tip[hidden]{display:none}
+.gyj .plot-tip b{font-family:var(--kai);font-weight:400;font-size:14px;color:var(--ink);letter-spacing:.04em}
+.gyj .plot-tip .pt-stage{margin-left:6px;font-size:11px;color:var(--celadon)}
+.gyj .plot-tip .pt-line{display:block;font-size:12px;color:var(--ink-soft)}
+.gyj .plot-tip .pt-sub{font-size:11px;color:var(--muted)}
+.gyj .plot-tip .pt-ready{color:var(--cinnabar)}
+
 /* 山居手记：最新一则贴在节气签后面 */
 .gyj .day-note{display:inline-flex;align-items:baseline;gap:8px;max-width:min(560px,72vw);padding:3px 11px 3px 6px;background:rgba(251,248,240,.82);border:1px solid var(--rule);border-radius:12px;font-size:12px;color:var(--ink-soft);line-height:1.6;backdrop-filter:blur(2px)}
 .gyj .day-note[hidden]{display:none}
@@ -399,6 +408,7 @@
 .gyj .jrow.k-harvest .jk{color:var(--cinnabar);border-color:rgba(184,59,42,.45);background:#fdf7f4}
 .gyj .jrow.k-cook .jk{color:#8a6a2a;border-color:rgba(176,135,52,.5);background:#fbf6e8}
 .gyj .jrow.k-seal .jk,.gyj .jrow.k-open .jk{color:var(--celadon);border-color:rgba(91,122,114,.5);background:var(--celadon-wash)}
+.gyj .jrow.k-uproot .jk{color:#7a6a55;border-color:var(--rule);background:#f4efe4}
 .gyj .jempty{margin:6px 0;font-size:12.5px;color:var(--muted);line-height:1.8}
 .gyj .jpager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
 .gyj .jpager[hidden]{display:none}
@@ -470,7 +480,7 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .dock::-webkit-scrollbar{display:none}
   .gyj .dock-group{gap:0;flex-wrap:nowrap}
   .gyj .dock-sep{display:none}
-  .gyj .dock .tool,.gyj .dock-btn{width:auto;min-width:31px;height:46px;padding:2px 1px;font-size:9px}
+  .gyj .dock .tool,.gyj .dock-btn{width:auto;min-width:29px;height:46px;padding:2px 1px;font-size:8.5px}
   .gyj .dock .tool svg,.gyj .dock-btn svg{width:20px;height:20px}
   .gyj .dock-group:last-child{border-left:1px solid var(--rule);padding-left:3px;margin-left:2px}
   .gyj .sheet-mask{padding:0;align-items:flex-end}

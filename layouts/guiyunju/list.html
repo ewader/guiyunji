@@ -159,6 +159,7 @@
           <div class="d" id="popDesc"></div>
         </div>
       </div>
+      <div class="plot-tip" id="plotTip" hidden></div>
     </div>
 
     <div class="guide" id="guide" hidden>
@@ -176,6 +177,9 @@
         </button>
         <button class="tool" data-tool="basket" type="button" title="收成">
           <svg viewBox="0 0 24 24"><path d="M4 10 h16 l-2 9 h-12 z"/><path d="M8 10 q4 -7 8 0"/><path d="M9 13 v4 M12 13 v4 M15 13 v4"/></svg><span>收</span>
+        </button>
+        <button class="tool" data-tool="shovel" type="button" title="铲掉：清掉这畦的作物，重种别的">
+          <svg viewBox="0 0 24 24"><path d="M4 20 L11 12"/><path d="M13 10 L18 5"/><path d="M12 4 q6 0 8 6 q-6 0 -8 -6z"/></svg><span>铲</span>
         </button>
       </div>
       <span class="dock-sep" aria-hidden="true"></span>
@@ -215,7 +219,7 @@
             <div class="seed-sheet">
               <div class="lbl" id="seedLbl">当 令</div>
               <div class="seeds" id="seeds"></div>
-              <p class="panel-note">点一样种子选中，再点地里松好的畦下种；「莲」点右边荷塘水面下种。当令长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。</p>
+              <p class="panel-note">点一样种子选中，再点地里松好的畦下种；莲、荸荠点右边荷塘水面下种。当令按小时长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。</p>
             </div>
           </section>
           <section class="sheet-pane" data-pane="store">
@@ -342,8 +346,8 @@
     </div>
 
     <p class="rule-note">
-      一候五日；一日只浇得进一次水，雨雪天算浇过。松过土的畦，浇一次水能保两天。生草只亏当日，隔日照长；锄掉草还能保墒。
-      下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收。
+      一候五日；作物按小时长：当令 48–96 小时可收，非时慢一半。浇一次水保一天墒，松过土保两天；雨雪天算浇过。土干或长草时停住不长，不倒退；锄掉草还能保墒。
+      下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收；想换别的，用「铲」铲掉即可。
       天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书、手记与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
     </p>
   </div>

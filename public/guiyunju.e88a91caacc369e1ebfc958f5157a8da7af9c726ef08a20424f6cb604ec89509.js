@@ -1,8 +1,9 @@
 /**
  * 归云集 · 归云居
  * 数据：#gyjData（由 Hugo 模板从 data/guiyunju.yaml、solartimes、solarnotes 拼出）
- * 规则：真实节气与天气；一日浇一次水，雨雪天自动算浇过；有草当日不长；
- *       当令作物长得快、收 2 份，非时慢一半、收 1 份；熟了不烂。
+ * 规则：真实节气与天气；作物按小时长（当令 48–96 小时，非时慢一半，收 1 份）；
+ *       浇一次水保 24 小时墒、松过土保 48 小时，雨雪天全天算湿；土干或长草时停住不长。
+ *       每种作物 5–6 个生长阶段；可铲掉重种；熟了不烂。
  * 存档：本机 localStorage；填邮箱后经 /api/guiyunju 存 D1。
  */
 (function () {
@@ -54,6 +55,7 @@
 
   /* ───────── 日期与节气（一律按北京时间 UTC+8，不依赖设备时区） ───────── */
   var DAY = 86400000;
+  var HOUR = 3600000;
   var TZ8 = 8 * 3600000;
 
   function todayNum() { return Math.floor((Date.now() + TZ8) / DAY); }
@@ -332,7 +334,7 @@
     return out;
   }
   var LOG_CAP = 1200;
-  var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1 };
+  var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1, uproot: 1 };
   function pushLog(e) {
     if (!state.log) state.log = [];
     e.at = Date.now();
@@ -506,7 +508,42 @@
     var c = CROPS[cropId];
     return !!(c && c.at && c.at.indexOf(termName || ctx.term) >= 0);
   }
+  function isWaterCrop(cropId) { return !!(CROPS[cropId] && CROPS[cropId].water); }
   function growRate(cropId, termName) { return inSeason(cropId, termName) ? 1 : 0.5; }
+
+  /* 作物阶段：名称与时长占比（合计 1）；5 段是叶菜根茎，6 段是有花有果的 */
+  var CROP_STAGES = {
+    baicai:   { names: ['种子', '发芽', '幼苗', '包心', '成熟'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    luobo:    { names: ['种子', '发芽', '叶丛', '露肩', '成熟'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    jiuhuang: { names: ['种子', '发芽', '幼苗', '假茎伸长', '成熟'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    suan:     { names: ['蒜瓣', '发芽', '苗期', '抽薹', '成熟'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    jiucai:   { names: ['种子', '发芽', '幼苗', '分蘖', '成熟'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    cha:      { names: ['种子', '发芽', '展叶', '嫩梢', '一芽一叶'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    dongsun:  { names: ['笋芽', '出土', '拔节', '饱满', '成熟'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    biqi:     { names: ['荸荠种', '发芽', '分蘖', '膨大', '成熟'], w: [0.08, 0.14, 0.28, 0.28, 0.22] },
+    gua:      { names: ['种子', '发芽', '抽蔓', '开花', '结果', '成熟'], w: [0.08, 0.14, 0.30, 0.12, 0.20, 0.16] },
+    dao:      { names: ['种子', '发芽', '分蘖', '抽穗', '灌浆', '黄熟'], w: [0.08, 0.14, 0.30, 0.12, 0.20, 0.16] },
+    ou:       { names: ['种藕', '浮叶', '立叶', '花苞', '开花', '藕熟'], w: [0.08, 0.14, 0.30, 0.12, 0.20, 0.16] },
+    ju:       { names: ['种子', '发芽', '长叶', '现蕾', '开花', '盛花'], w: [0.08, 0.14, 0.30, 0.12, 0.20, 0.16] }
+  };
+  function cropStageDef(id) { return CROP_STAGES[id] || CROP_STAGES.baicai; }
+  function stageIndex(seed, frac) {
+    var st = cropStageDef(seed);
+    if (frac >= 1) return st.names.length - 1;
+    if (frac < 0) frac = 0;
+    var acc = 0;
+    for (var i = 0; i < st.w.length; i++) {
+      acc += st.w[i];
+      if (frac < acc) return i;
+    }
+    return st.names.length - 2;
+  }
+  function fmtDur(h) {
+    h = Math.max(0, Math.ceil(h));
+    if (h < 24) return h + ' 小时';
+    var d = Math.floor(h / 24), r = h % 24;
+    return d + ' 天' + (r ? ' ' + r + ' 小时' : '');
+  }
 
   /* 下种时锁定当令与否（good=true/false；旧存档为 null 时按当前节气算） */
   function plotGood(p) {
@@ -516,14 +553,15 @@
     return inSeason(p.seed);
   }
   function plotRate(p) { return plotGood(p) ? 1 : 0.5; }
-  function moistureFor(p, dayN) {
-    var ds = dayStr(dayN), wx = weatherForDay(dayN);
+  /* 某一时刻土是否湿：雨雪天全天算湿；浇过水保 24 小时，松过土保 48 小时 */
+  function moistAt(p, ts) {
+    var wx = weatherForDay(Math.floor((ts + TZ8) / DAY));
     if (wx === 'rain' || wx === 'snow') return true;
-    if (p.wateredDay === ds) return true;
-    if (p.tilled && p.wateredDay === dayStr(dayN - 1)) return true; /* 松过土：一次水顶两天 */
-    return false;
+    if (!p.wateredAt) return false;
+    var keep = (p.tilled ? 48 : 24) * HOUR;
+    return ts >= p.wateredAt && ts < p.wateredAt + keep;
   }
-  function plotMoistToday(p) { return moistureFor(p, ctx.today); }
+  function plotMoistNow(p) { return moistAt(p, Date.now()); }
   function stockOf(id) {
     if (PANTRY[id]) return state.warehouse[id] || 0;
     return state.warehouse[id] || 0;
@@ -536,11 +574,11 @@
   function cacheKey(email) { return email ? 'gyj_cache_' + email : ANON_KEY; }
 
   function blankPlot() {
-    return { seed: null, tilled: false, weed: false, weedSeen: false, weedDay: null, good: null, prog: 0, need: 0, plantedDay: null, wateredDay: null };
+    return { seed: null, tilled: false, weed: false, weedSeen: false, weedDay: null, good: null, prog: 0, need: 0, plantedAt: null, wateredAt: null };
   }
   function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), log: [], guideOff: false, sound: true, ambient: true };
+    return { v: 3, lastTick: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), log: [], guideOff: false, sound: true, ambient: true };
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -554,10 +592,24 @@
     if (p.seed === 'he') p = { seed: 'ou', tilled: p.tilled, weed: p.weed, weedSeen: p.weedSeen, weedDay: p.weedDay, good: p.good, prog: p.prog, need: p.need, plantedDay: p.plantedDay, wateredDay: p.wateredDay };
     if (p.seed && CROPS[p.seed]) {
       b.seed = p.seed;
-      b.need = +p.need || CROPS[p.seed].need;
-      b.prog = Math.max(0, Math.min(b.need, +p.prog || 0));
-      b.plantedDay = p.plantedDay || null;
-      b.wateredDay = p.wateredDay || null;
+      var c = CROPS[p.seed];
+      if (typeof p.plantedAt === 'number' && p.plantedAt > 0 && p.need > 12) {
+        /* 新格式：prog/need 以小时计 */
+        b.need = +p.need || c.need;
+        b.prog = Math.max(0, Math.min(b.need, +p.prog || 0));
+        b.plantedAt = p.plantedAt;
+        b.wateredAt = typeof p.wateredAt === 'number' && p.wateredAt > 0 ? p.wateredAt : null;
+      } else {
+        /* 旧格式（v2）：prog/need 以天计，按比例换算成小时 */
+        var oldNeed = +p.need || 1;
+        var frac = Math.max(0, Math.min(1, (+p.prog || 0) / oldNeed));
+        b.need = c.need;
+        b.prog = Math.round(frac * b.need * 10) / 10;
+        var pd = p.plantedDay ? parseDay(p.plantedDay) : null;
+        b.plantedAt = pd !== null ? pd * DAY + 4 * 3600000 : Date.now() - b.prog * HOUR;
+        var wd = p.wateredDay ? parseDay(p.wateredDay) : null;
+        b.wateredAt = wd !== null ? wd * DAY + 4 * 3600000 : null;
+      }
       b.weed = !!p.weed;
       b.weedSeen = p.weed ? true : !!p.weedSeen;
       b.weedDay = typeof p.weedDay === 'string' ? p.weedDay : null;
@@ -569,7 +621,7 @@
   function normalizeState(raw) {
     var s = freshState();
     if (!raw || typeof raw !== 'object') return s;
-    s.lastDay = typeof raw.lastDay === 'string' && parseDay(raw.lastDay) !== null ? raw.lastDay : null;
+    s.lastTick = typeof raw.lastTick === 'number' && raw.lastTick > 0 ? Math.min(raw.lastTick, Date.now()) : Date.now();
     if (raw.plots && raw.plots.length >= 4) {
       for (var i = 0; i < 5; i++) s.plots[i] = fixPlot(raw.plots[i]);
     }
@@ -626,6 +678,9 @@
           ent.id = String(it.id);
           ent.n = Math.max(1, Math.min(99, Math.floor(+it.n || 1)));
           if (it.g === 0) ent.g = 0;
+        } else if (lk === 'uproot') {
+          if (!CROPS[it.id]) continue;
+          ent.id = String(it.id);
         } else if (lk === 'cook') {
           var okRecipe = false;
           for (var ri = 0; ri < RECIPES.length; ri++) if (RECIPES[ri].id === it.id) okRecipe = true;
@@ -1404,29 +1459,29 @@
       '<path d="' + d + '" stroke="#bfdc96" stroke-width="' + A(w * 0.34) + '" fill="none" stroke-linecap="round" opacity=".65" transform="translate(-.7,0)"/>' +
       '<path d="M' + A(tx - w * 0.7) + ' ' + A(ty + 1) + ' l' + A(w * 0.7) + ' -' + A(w * 2.7) + ' l' + A(w * 0.8) + ' ' + A(w * 2.2) + ' z" fill="#8fb468" stroke="' + ART_INK + '" stroke-width=".7" stroke-linejoin="round"/>';
   }
-  function biqiSVG(stage) {
+  function biqiSVG(stage, pond) {
     var out = '', i;
     if (stage === 0) {
-      out = artSoil(16, 4);
+      out = pond ? '' : artSoil(16, 4);
       out += biqiCorm(0, -2, 8, 5.6, 0, false);
       out += biqiStalk(-3, 12, -3, 2) + biqiStalk(3, 16, 4, 2.2);
       return out;
     }
     if (stage === 1) {
-      out = artSoil(20, 4.6);
+      out = pond ? '' : artSoil(20, 4.6);
       out += biqiCorm(0, -2, 9, 6.2, 0, false);
       var s1 = [[-6, 16, 4], [0, 22, 2], [5, 19, -4], [9, 13, -6]];
       for (i = 0; i < s1.length; i++) out += biqiStalk(s1[i][0], s1[i][1], s1[i][2], 2.1);
       return out;
     }
     if (stage === 2) {
-      out = artSoil(24, 5);
+      out = pond ? '' : artSoil(24, 5);
       out += biqiCorm(0, -1, 10, 6.6, 0, false);
       var s2 = [[-10, 30, 7], [-5, 34, 4], [0, 37, 1], [6, 33, -4], [11, 28, -8], [-1, 28, 8]];
       for (i = 0; i < s2.length; i++) out += biqiStalk(s2[i][0], s2[i][1], s2[i][2], 2.5);
       return out;
     }
-    out = artSoil(34, 6);
+    out = pond ? '' : artSoil(34, 6);
     var s3 = [[-14, 34, 9], [-8, 39, 5], [-1, 42, 1], [6, 38, -5], [12, 32, -9], [-2, 30, 11]];
     for (i = 0; i < s3.length; i++) out += biqiStalk(s3[i][0], s3[i][1], s3[i][2], 2.7);
     out += biqiCorm(-15, 1, 10.5, 7, -14, false) + biqiCorm(14, 2, 10, 6.8, 12, false) + biqiCorm(0, 4, 11, 7.6, 0, false);
@@ -1504,25 +1559,80 @@
     if (stage >= 2) out += blade(0, -h + 2, 6, 0, 1.4, 0, g('leafL'), 0.8);
     return out;
   }
+  function seedStageSvg(pond) {
+    var s = pond ? '' : artSoil(10, 3.2);
+    s += '<ellipse cx="0" cy="-2" rx="4.4" ry="2.9" fill="#d9b98a" stroke="#8a6a44" stroke-width="0.9" transform="rotate(-12)"/>';
+    s += '<path d="M-2 -3 q 2.4 -1.6 4 0" stroke="#fff4da" stroke-width="0.9" fill="none" opacity=".85"/>';
+    s += '<path d="M2.2 -4.2 q 2.6 -3.2 4.8 -4 M2.2 -4.2 q -0.4 -3.4 1 -5.2" stroke="#7fa868" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    return s;
+  }
+  function guaFlowerSVG() {
+    var out = artSoil(26, 5), fl = [[-7, -14, 5.2], [8, -21, 4.4]], i, k;
+    out += artStem('M-22 1 Q -8 -3 6 -1 Q 16 0 22 -3', 2.2, '#7aa564');
+    out += melonLeaf(-16, -1, 23, -62, g('leaf')) + melonLeaf(-4, -2, 20, -18, g('leafL')) + melonLeaf(16, -1, 23, 48, g('leaf'));
+    out += '<path d="M22 -3 q 6 -4 4 -10 q -1 5 -5 6 q 4 -6 0 -9 q -3 3 0 8" stroke="#7aa564" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+    for (i = 0; i < fl.length; i++) {
+      out += '<g transform="translate(' + fl[i][0] + ',' + fl[i][1] + ')">';
+      for (k = 0; k < 5; k++) out += '<ellipse cx="0" cy="' + A(-fl[i][2] * 0.85) + '" rx="' + A(fl[i][2] * 0.46) + '" ry="' + A(fl[i][2] * 0.78) + '" fill="' + g('yellow') + '" stroke="' + ART_INK + '" stroke-width="0.7" transform="rotate(' + (k * 72) + ')"/>';
+      out += '<circle r="' + A(fl[i][2] * 0.34) + '" fill="#e08a1e" stroke="' + ART_INK + '" stroke-width="0.6"/></g>';
+    }
+    return out;
+  }
+  function juBudSVG() {
+    var out = artSoil(22, 5) + artStem('M0 1 L0 -30', 2.2, '#6f9a58');
+    out += melonLeaf(0, -6, 22, -72, g('leaf')) + melonLeaf(0, -6, 22, 72, g('leaf'));
+    out += melonLeaf(0, -13, 21, -40, g('leafL')) + melonLeaf(0, -13, 21, 40, g('leafL'));
+    out += melonLeaf(0, -18, 18, 0, g('leaf'));
+    out += '<g transform="translate(-9,-36) rotate(-14)"><circle r="5.4" fill="#c9d17c" stroke="' + ART_INK + '" stroke-width="0.9"/><path d="M-4.4 -2 Q 0 3.4 4.4 -2 M-3.2 1 Q 0 5 3.2 1" stroke="#87994a" stroke-width="0.9" fill="none"/></g>';
+    out += '<g transform="translate(8,-43) rotate(10)"><circle r="4.6" fill="#d5d98a" stroke="' + ART_INK + '" stroke-width="0.9"/><path d="M-3.4 -1.6 Q 0 3 3.4 -1.6 M-2.4 1.2 Q 0 4.4 2.4 1.2" stroke="#87994a" stroke-width="0.8" fill="none"/></g>';
+    out += artStem('M9 -43 Q 12 -39 9 -35', 1.2, '#6f9a58');
+    return out;
+  }
+  function ouBloomSVG(pond, kind) {
+    var out = pond ? '' : artSoil(28, 5.5);
+    out += artStem('M14 1 Q 18 -7 17 -14', 2, '#7fa868');
+    out += lotusPad(18, -18, 12, 0.66, g('leaf2'), 2);
+    out += artStem('M-4 1 Q -10 -14 -4 -28', 2.8, '#7fa868');
+    out += lotusPad(-4, -34, 18, 0.72, g('leaf'), 0.4);
+    out += artStem('M8 1 Q 14 -10 11 -22', 2.2, '#7fa868');
+    out += kind === 'bud' ? lotusBud(11, -21, 1.05) : lotusBloom(11, -21, 0.98);
+    out += lotusRootRun(2, -1, -5, 0.92, 2);
+    return out;
+  }
+  function daoHeadSVG() {
+    var out = artSoil(21, 5), i;
+    out += ricePanicle(-0.5, 19, g('pod'), true) + ricePanicle(0.5, 20, g('pod'), true);
+    var n3 = 9, max3 = 29;
+    for (i = 0; i < n3; i++) {
+      var a3 = -28 + (56 / (n3 - 1)) * i;
+      out += blade(0, 0, max3 * (0.82 + ((i * 3) % 5) / 13), a3 * 0.3, 2.1, a3 * 0.75, i % 2 ? g('leaf') : g('leafL'), 1);
+    }
+    return out;
+  }
   function cropSVG(id, stage, pond) {
     var s;
-    if (id === 'baicai') s = baicaiSVG(stage);
-    else if (id === 'luobo') s = luoboSVG(stage);
-    else if (id === 'jiuhuang') s = jiuhuangSVG(stage);
-    else if (id === 'suan') s = suanSVG(stage);
-    else if (id === 'he') s = heSVG(stage);
-    else if (id === 'jiucai') s = jiucaiSVG(stage);
-    else if (id === 'cha') s = chaSVG(stage);
-    else if (id === 'gua') s = guaSVG(stage);
-    else if (id === 'dao') s = daoSVG(stage);
-    else if (id === 'ju') s = juSVG(stage);
-    else if (id === 'ou') s = ouSVG(stage, pond);
-    else if (id === 'biqi') s = biqiSVG(stage);
-    else if (id === 'dongsun') s = dongsunSVG(stage);
-    else s = heSVG(stage);
+    if (stage <= 0) return seedStageSvg(!!pond && isWaterCrop(id));
+    if (id === 'gua') {
+      s = stage === 3 ? guaFlowerSVG() : guaSVG(stage === 1 ? 0 : stage === 2 ? 1 : stage === 4 ? 2 : 3);
+    } else if (id === 'ju') {
+      s = stage === 3 ? juBudSVG() : juSVG(stage === 1 ? 0 : stage === 2 ? 1 : stage === 4 ? 2 : 3);
+    } else if (id === 'ou') {
+      s = stage === 3 ? ouBloomSVG(pond, 'bud') : stage === 4 ? ouBloomSVG(pond, 'bloom') : ouSVG(stage === 1 ? 0 : stage === 2 ? 1 : 3, pond);
+    } else if (id === 'dao') {
+      s = stage === 3 ? daoHeadSVG() : daoSVG(stage === 1 ? 0 : stage === 2 ? 1 : stage === 4 ? 2 : 3);
+    } else if (id === 'baicai') s = baicaiSVG(stage - 1);
+    else if (id === 'luobo') s = luoboSVG(stage - 1);
+    else if (id === 'jiuhuang') s = jiuhuangSVG(stage - 1);
+    else if (id === 'suan') s = suanSVG(stage - 1);
+    else if (id === 'he') s = heSVG(stage - 1);
+    else if (id === 'jiucai') s = jiucaiSVG(stage - 1);
+    else if (id === 'cha') s = chaSVG(stage - 1);
+    else if (id === 'biqi') s = biqiSVG(stage - 1, pond);
+    else if (id === 'dongsun') s = dongsunSVG(stage - 1);
+    else s = heSVG(stage - 1);
     /* 幼苗本身体积小，在田里略放大一点才看得清 */
-    if (stage === 0 && id !== 'ou') return '<g transform="scale(1.3)">' + s + '</g>';
-    if (stage === 1) return '<g transform="scale(1.12)">' + s + '</g>';
+    if (stage === 1 && id !== 'ou') return '<g transform="scale(1.3)">' + s + '</g>';
+    if (stage === 2) return '<g transform="scale(1.12)">' + s + '</g>';
     return s;
   }
   function weedSVG() {
@@ -1533,7 +1643,7 @@
       artLeaf(9, -10, 7, 3.4, 58, g('leafL'), { sw: 0.7, vein: false, shine: false }) +
       '<circle cx="-10" cy="-16" r="2" fill="#f4efe0" stroke="' + ART_INK + '" stroke-width="0.6"/><circle cx="10" cy="-15" r="1.8" fill="#f4efe0" stroke="' + ART_INK + '" stroke-width="0.6"/>';
   }
-  function seedIcon(id) { return '<svg viewBox="-36 -58 72 66" aria-hidden="true">' + ART_DEFS + cropSVG(CROPS[id].art || id, 3) + '</svg>'; }
+  function seedIcon(id) { return '<svg viewBox="-36 -58 72 66" aria-hidden="true">' + ART_DEFS + cropSVG(CROPS[id].art || id, cropStageDef(CROPS[id].art || id).names.length - 1) + '</svg>'; }
 
   /* ───────── 场景与四畦 ───────── */
   var PLOT_POS = [
@@ -1605,8 +1715,24 @@
   }
 
   function stageOf(p) {
-    if (p.prog >= p.need) return 3;
-    return Math.max(0, Math.min(2, Math.floor(p.prog / p.need * 3)));
+    if (!p || !p.seed || !p.need) return 0;
+    return stageIndex(p.seed, p.prog / p.need);
+  }
+  function plotStageName(p) {
+    return cropStageDef(p.seed).names[stageOf(p)] || '';
+  }
+  function plotTipHtml(i) {
+    var p = state.plots[i];
+    if (!p || !p.seed) return '';
+    var c = CROPS[p.seed], st = cropStageDef(p.seed), si = stageOf(p);
+    var pct = Math.min(100, Math.round(p.prog / p.need * 100));
+    var ready = p.prog >= p.need;
+    var leftH = Math.max(0, (p.need - p.prog) / plotRate(p));
+    var moist = i === 4 || plotMoistNow(p);
+    var html = '<b>' + escHtml(c.name) + '</b><span class="pt-stage">' + escHtml(st.names[si]) + ' · 第 ' + (si + 1) + '/' + st.names.length + ' 阶段</span>';
+    html += '<span class="pt-line' + (ready ? ' pt-ready' : '') + '">' + (ready ? '熟了，可以收' : '进度 ' + pct + '% · 还差约 ' + fmtDur(leftH)) + '</span>';
+    html += '<span class="pt-line pt-sub">' + (p.good === false ? '非时（慢一半）' : '当令') + (i === 4 ? ' · 塘里水足' : (moist ? ' · 土湿' : ' · 土干，待浇水')) + (p.weed ? ' · 有草' : '') + '</span>';
+    return html;
   }
 
   function updatePlots(justGrown) {
@@ -1616,21 +1742,22 @@
       if (!plotEl) continue;
       var cropEl = plotEl.querySelector('.crop-in');
       if (i === 4) {
-        /* 荷塘：只有莲，不松土不浇水，水面自带水 */
+        /* 荷塘：水生作物（莲、荸荠），不松土不浇水，水面自带水 */
         var pdot = plotEl.querySelector('.ready-dot');
         if (!p.seed) {
           cropEl.innerHTML = '';
           cropEl.setAttribute('class', 'crop-in');
           pdot.style.display = 'none';
-          plotEl.setAttribute('aria-label', '荷塘：空着，选「莲」点水面下种');
+          plotEl.setAttribute('aria-label', '荷塘：空着，选水生的莲或荸荠点水面下种');
           continue;
         }
         var pst = stageOf(p);
-        cropEl.innerHTML = cropSVG('ou', pst, true);
-        cropEl.setAttribute('class', 'crop-in' + (pst === 3 ? ' sway' : ''));
+        var pstN = cropStageDef(p.seed).names.length;
+        cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, pst, true);
+        cropEl.setAttribute('class', 'crop-in' + (pst === pstN - 1 ? ' sway' : ''));
         plotEl.setAttribute('class', 'plot pond-plot has-crop');
         pdot.style.display = (p.prog >= p.need) ? '' : 'none';
-        plotEl.setAttribute('aria-label', '荷塘：莲，进度 ' + Math.floor(p.prog) + '/' + p.need + '，' + (p.prog >= p.need ? '熟了可收' : '水里长着') + (p.good === false ? '，非时' : ''));
+        plotEl.setAttribute('aria-label', '荷塘：' + CROPS[p.seed].name + '，' + plotStageName(p) + '，进度 ' + Math.min(100, Math.round(p.prog / p.need * 100)) + '%，' + (p.prog >= p.need ? '熟了可收' : '水里长着，还差约 ' + fmtDur((p.need - p.prog) / plotRate(p))) + (p.good === false ? '，非时' : ''));
         if (justGrown === i) {
           cropEl.classList.remove('grow'); void cropEl.getBoundingClientRect();
           cropEl.classList.add('grow');
@@ -1644,7 +1771,7 @@
       var pos = PLOT_POS[i], cx = pos.x + pos.w / 2;
 
       var wetNow = isWet() && !!p.seed;
-      var moist = !!p.seed && plotMoistToday(p);
+      var moist = !!p.seed && plotMoistNow(p);
       soil.setAttribute('fill', (wetNow || moist) ? 'var(--soil-wet)' : (p.tilled ? 'var(--soil-loose)' : 'var(--soil)'));
       plotEl.querySelector('.till').setAttribute('opacity', p.tilled ? '.85' : '0');
 
@@ -1658,11 +1785,13 @@
         continue;
       }
       var st = stageOf(p);
+      var stN = cropStageDef(p.seed).names.length;
       cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, st);
-      var hungry = !moist && p.plantedDay !== ctx.todayStr && st < 3;
-      cropEl.setAttribute('class', 'crop-in' + (st === 3 ? ' sway' : '') + (hungry ? ' wilt' : ''));
+      var hungry = !moist && p.plantedAt && (Date.now() - p.plantedAt > HOUR) && st < stN - 1;
+      cropEl.setAttribute('class', 'crop-in' + (st === stN - 1 ? ' sway' : '') + (hungry ? ' wilt' : ''));
       weedEl.innerHTML = p.weed ? '<g class="weed-in">' + weedSVG() + '</g>' : '';
-      plotEl.setAttribute('aria-label', '第 ' + (i + 1) + ' 畦：' + CROPS[p.seed].name + '，进度 ' + Math.floor(p.prog) + '/' + p.need + '，' + (p.prog >= p.need ? '熟了可收' : (moist ? '土湿' : '待浇水')) + (p.weed ? '，有草' : '') + (p.good === false ? '，非时' : ''));
+      var pctNow = Math.min(100, Math.round(p.prog / p.need * 100));
+      plotEl.setAttribute('aria-label', '第 ' + (i + 1) + ' 畦：' + CROPS[p.seed].name + '，' + plotStageName(p) + '，进度 ' + pctNow + '%，' + (p.prog >= p.need ? '熟了可收' : '还差约 ' + fmtDur((p.need - p.prog) / plotRate(p))) + '，' + (moist ? '土湿' : '待浇水') + (p.weed ? '，有草' : '') + (p.good === false ? '，非时' : ''));
       dot.style.display = (p.prog >= p.need) ? '' : 'none';
       var ratio = Math.min(1, p.prog / p.need);
       var w = 76 * ratio;
@@ -2741,7 +2870,7 @@
       var pl = state.plots[i];
       if (!pl.seed) { if (pl.weed) weed++; continue; }
       if (pl.prog >= pl.need) ready++;
-      else if (i < 4 && !plotMoistToday(pl)) water++;
+      else if (i < 4 && !plotMoistNow(pl)) water++;
       if (i < 4 && pl.weed) weed++;
     }
     $('cWater').className = 'chore' + (water ? ' on' : '');
@@ -2783,12 +2912,12 @@
       var on = state._seed === c.id;
       var isIn = inSeason(c.id);
       var warn = '';
-      if (isIn && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next) {
+      if (isIn && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next) {
         warn = '；' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到，现在下种仍锁定当令';
       }
-      var pondCrop = c.id === 'ou';
-      var tip = (isIn ? '当令：' + c.need + ' 日可收，收 2 份' : '非时：慢一半，约 ' + (c.need * 2) + ' 日，收 1 份') + '。下种时定下当令与否，过季不改' + warn + (pondCrop ? '。只种在池塘里，不用锄土浇水' : '') + '。';
-      var mTxt = pondCrop ? '池塘 ' + (isIn ? c.need + '日' : '非时') : (isIn ? '当令 ' + c.need + '日' : '非时');
+      var pondCrop = isWaterCrop(c.id);
+      var tip = (isIn ? '当令：' + c.need + ' 小时可收，收 2 份' : '非时：慢一半，约 ' + (c.need * 2) + ' 小时，收 1 份') + '。下种时定下当令与否，过季不改' + warn + (pondCrop ? '。只种在池塘里，不用锄土浇水' : '') + '。';
+      var mTxt = pondCrop ? '池塘 ' + (isIn ? c.need + 'h' : '非时') : (isIn ? '当令 ' + c.need + 'h' : '非时');
       html += '<button type="button" class="seed' + (on ? ' on' : '') + (isIn ? '' : ' off') + '" data-seed="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + tip + '">' +
         seedIcon(c.id) + '<span>' + c.name + '</span><span class="m">' + mTxt + '</span></button>';
     }
@@ -3006,46 +3135,74 @@
   var busy = false;
 
   function settle() {
-    var s = state, tn = ctx.today;
-    if (!s.lastDay) { s.lastDay = ctx.todayStr; return false; }
-    var last = parseDay(s.lastDay);
-    if (last === null) { s.lastDay = ctx.todayStr; return false; }
-    if (tn <= last) return false;
-    var from = Math.max(last + 1, tn - 40);
-    for (var d = from; d <= tn; d++) {
-      var ds = dayStr(d);
-      var wx = weatherForDay(d);
-      var wet = wx === 'rain' || wx === 'snow';
+    var s = state, now = Date.now();
+    var res = { grew: false, visual: false };
+    if (!s.lastTick) { s.lastTick = now; return res; }
+    if (now <= s.lastTick) return res;
+    var start = s.lastTick, t = start, guard = 0;
+    var prevStage = [], prevReady = [];
+    for (var k = 0; k < PLOT_N; k++) {
+      var q = s.plots[k];
+      prevStage[k] = q && q.seed ? stageOf(q) : -1;
+      prevReady[k] = !!(q && q.seed && q.prog >= q.need);
+    }
+    function dayOf(ts) { return Math.floor((ts + TZ8) / DAY); }
+    /* 北京时间零点给每畦摇一次草（每茬只生一次）；草生出来后该畦停住不长，锄掉才接着长 */
+    function rollWeed(dayN) {
+      var ds = dayStr(dayN), wxd = weatherForDay(dayN), wetD = wxd === 'rain' || wxd === 'snow';
+      var dayStart = dayN * DAY - TZ8;
       for (var i = 0; i < PLOT_N; i++) {
         var p = s.plots[i];
-        if (!p || !p.seed || p.prog >= p.need) continue;
-        /* 荷塘不用浇水、不长草，天天按当令速度长 */
-        if (i === 4) { p.prog = Math.min(p.need, p.prog + plotRate(p)); continue; }
-        /* 每茬只生一次草：生草当日不长，隔日照长；锄掉才清田并保墒 */
-        var freshWeed = false;
-        if (!p.weedSeen && p.prog > 0) {
-          var wc = (wet ? 0.04 : 0.12);
-          if (hash01(ds + '|w|' + i + '|' + p.plantedDay) < wc) {
-            p.weed = true; p.weedSeen = true; p.weedDay = ds; freshWeed = true;
-          }
+        if (!p || !p.seed || i === 4 || p.weedSeen || p.weed) continue;
+        if (!p.plantedAt || p.plantedAt >= dayStart) continue;
+        if (p.prog <= 0 || p.prog >= p.need) continue;
+        var wc = wetD ? 0.04 : 0.12;
+        if (hash01(ds + '|w|' + i + '|' + p.plantedAt) < wc) {
+          p.weed = true; p.weedSeen = true; p.weedDay = ds;
+          res.visual = true;
         }
-        if (freshWeed) continue;
-        if (moistureFor(p, d)) p.prog = Math.min(p.need, p.prog + plotRate(p));
       }
     }
-    s.lastDay = ctx.todayStr;
-    return true;
+    if ((start + TZ8) % DAY === 0) rollWeed(dayOf(start));
+    /* 按小时逐段推进：荷塘一直长；旱畦土湿且无草才长。当令 1 小时长 1 小时，非时 0.5 */
+    while (t < now && guard++ < 24 * 90) {
+      var next = Math.min(now, Math.floor(t / HOUR) * HOUR + HOUR);
+      var dt = (next - t) / HOUR;
+      var mid = t + (next - t) / 2;
+      for (var j = 0; j < PLOT_N; j++) {
+        var pl = s.plots[j];
+        if (!pl || !pl.seed || pl.prog >= pl.need) continue;
+        if (pl.plantedAt && mid < pl.plantedAt) continue;
+        if (j === 4) { pl.prog = Math.min(pl.need, pl.prog + plotRate(pl) * dt); res.grew = true; continue; }
+        if (pl.weed) continue;
+        if (moistAt(pl, mid)) { pl.prog = Math.min(pl.need, pl.prog + plotRate(pl) * dt); res.grew = true; }
+      }
+      t = next;
+      if ((next + TZ8) % DAY === 0) rollWeed(dayOf(next));
+    }
+    for (var m = 0; m < PLOT_N; m++) {
+      var pm = s.plots[m];
+      if (pm && pm.seed) {
+        pm.prog = Math.round(Math.min(pm.need, pm.prog) * 100) / 100;
+        if (prevStage[m] !== stageOf(pm) || prevReady[m] !== (pm.prog >= pm.need)) res.visual = true;
+      }
+    }
+    s.lastTick = now;
+    return res;
   }
 
   function checkNewDay() {
-    if (todayNum() === ctx.today) return;
-    refreshCtx();
-    noteVisit();
-    var changed = settle();
-    renderAll();
-    if (changed) toast('过了一日：' + ctx.term + '，' + WX_NAME[ctx.weather] + '。田里按日子算过了。');
-    save(true);
-    maybeAiJournal();
+    var newDay = todayNum() !== ctx.today;
+    if (newDay) { refreshCtx(); noteVisit(); }
+    var r = settle();
+    if (newDay || (r && r.visual)) {
+      renderAll();
+      if (newDay) toast('过了一日：' + ctx.term + '，' + WX_NAME[ctx.weather] + '。');
+      save(true);
+      if (newDay) maybeAiJournal();
+    } else if (r && r.grew) {
+      persistLocal();
+    }
   }
 
   function rerender(justGrown) {
@@ -3080,54 +3237,52 @@
     renderSeeds();
     if (state._seed) {
       var good = inSeason(id), c = CROPS[id];
-      var days = good && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next
+      var days = good && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next
         ? '（' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改）' : '';
-      if (id === 'ou') toast('选了 莲：点右边荷塘的水面下种，不用锄土、不用浇水。' + (good ? '当令，' + c.need + ' 日可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 日，收 1 份。'));
-      else toast('选了 ' + c.name + '：点一块松过土的空畦下种。' + (good ? '当令，' + c.need + ' 日可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 日，收 1 份。') + days);
+      var whenTxt = good ? '当令，' + c.need + ' 小时可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 小时，收 1 份。';
+      if (isWaterCrop(id)) toast('选了 ' + c.name + '：它生在水中，点右边荷塘的水面下种，不用锄土、不用浇水。' + whenTxt);
+      else toast('选了 ' + c.name + '：点一块松过土的空畦下种。' + whenTxt + days);
     }
   }
 
   function plant(i, seedId) {
     var p = state.plots[i], c = CROPS[seedId];
     if (!c) return;
-    if (p.seed) { toast(i === 4 ? '荷塘里已经种上莲了' : '这一畦已经种上了'); sfx('deny'); return; }
+    if (p.seed) { toast(i === 4 ? '荷塘里已经种上' + CROPS[p.seed].name + '了' : '这一畦已经种上了，想换可先拿「铲」铲掉'); sfx('deny'); return; }
     if (i === 4) {
-      if (seedId !== 'ou') { toast('池塘里只能种莲'); sfx('deny'); return; }
+      if (!isWaterCrop(seedId)) { toast('池塘里只能种水生的（莲、荸荠）'); sfx('deny'); return; }
     } else {
-      if (seedId === 'ou') { toast('莲要种在池塘里，不能种在旱畦里'); sfx('deny'); return; }
+      if (isWaterCrop(seedId)) { toast(c.name + '是水生作物，要种在池塘里，不能种在旱畦里'); sfx('deny'); return; }
       if (!p.tilled) { toast('土还板结着，先锄一下松土'); sfx('deny'); return; }
     }
-    p.seed = seedId; p.prog = 0; p.need = c.need; p.plantedDay = ctx.todayStr; p.wateredDay = null;
+    p.seed = seedId; p.prog = 0; p.need = c.need; p.plantedAt = Date.now(); p.wateredAt = null;
     p.weed = false; p.weedSeen = false; p.weedDay = null;
     p.good = inSeason(seedId); /* 下种这一刻定当令，过季不改 */
-    if (i === 4) p.prog = Math.min(p.need, plotRate(p));
-    else if (isWet()) p.prog = Math.min(p.need, plotRate(p));
     sfx('plant'); burst(i, i === 4 ? 'water' : 'soil');
-    save(); rerender(i);
-    var when = p.good ? '当令，' + c.need + ' 日可收，收 2 份' : '非时，约 ' + (c.need * 2) + ' 日可收，收 1 份';
+    save(); rerender();
+    var when = p.good ? '当令，' + c.need + ' 小时可收，收 2 份' : '非时，约 ' + (c.need * 2) + ' 小时可收，收 1 份';
     var warn = '';
-    if (p.good && ctx.daysToNext > 0 && ctx.daysToNext < c.need && ctx.next) warn = ' ' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改。';
-    if (i === 4) toast('把莲种进荷塘：' + when + '。塘里水足，天天自己长，不用浇水。' + warn);
-    else toast('播下 ' + c.name + '：' + when + '。' + (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水。') + warn);
+    if (p.good && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next) warn = ' ' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改。';
+    if (i === 4) toast('把' + c.name + '种进荷塘：' + when + '。塘里水足，按小时自己长，不用浇水。' + warn);
+    else toast('播下 ' + c.name + '：' + when + '。' + (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水，土干了会停住不长。') + warn);
   }
   function water(i) {
     var p = state.plots[i];
-    if (i === 4) { toast(p.seed ? '荷塘里水足着呢，不用浇' : '荷塘里水足，在种子囊选「莲」点水面下种就行'); sfx('deny'); return; }
+    if (i === 4) { toast(p.seed ? '荷塘里水足着呢，不用浇' : '荷塘里水足，在种子囊选莲或荸荠点水面下种就行'); sfx('deny'); return; }
     if (!p.seed) { toast('这一畦还空着'); sfx('deny'); return; }
     if (p.prog >= p.need) { toast('已经熟了，快收吧'); sfx('deny'); return; }
     if (isWet()) { toast(ctx.weather === 'snow' ? '雪化了就是水，不必再浇' : '今日有雨，不必再浇'); sfx('deny'); return; }
-    if (plotMoistToday(p)) { toast(p.tilled ? '松过土，昨日浇的水还保着墒，今日不必浇' : '土还湿着，明日再浇'); sfx('deny'); return; }
-    p.wateredDay = ctx.todayStr;
-    p.prog = Math.min(p.need, p.prog + plotRate(p));
+    if (plotMoistNow(p)) { toast(p.tilled ? '松过土，浇一次水能保两天，眼下土还湿着' : '土还湿着，过些时候再浇'); sfx('deny'); return; }
+    p.wateredAt = Date.now();
     sfx('water'); burst(i, 'water');
     save(); rerender(i);
-    toast(p.prog >= p.need ? '浇透了，' + CROPS[p.seed].name + '熟了，可以收了' : '浇透了。' + (p.tilled ? '松过土保着墒，明日不浇也算湿。' : '明日再浇一次。'));
+    toast('浇透了。' + (p.tilled ? '松过土，这一水能保两天。' : '能保一天，土干了再浇。'));
   }
   function hoe(i) {
     var p = state.plots[i];
     if (i === 4) {
-      if (p.seed) toast('荷塘不用锄，莲在水里自己长');
-      else toast('荷塘不用锄：在种子囊选「莲」，点水面下种');
+      if (p.seed) toast('荷塘不用锄，' + CROPS[p.seed].name + '在水里自己长');
+      else toast('荷塘不用锄：在种子囊选莲或荸荠，点水面下种');
       sfx('deny'); return;
     }
     if (p.weed) {
@@ -3147,8 +3302,8 @@
     var p = state.plots[i];
     if (!p.seed) { toast('这一畦还空着'); sfx('deny'); return; }
     if (p.prog < p.need) {
-      var left = Math.ceil((p.need - p.prog) / plotRate(p));
-      toast('还差一点，急不得（约 ' + left + ' 日）'); sfx('deny'); return;
+      var leftH = Math.ceil((p.need - p.prog) / plotRate(p));
+      toast('还差一点，急不得（约 ' + fmtDur(leftH) + '）'); sfx('deny'); return;
     }
     var c = CROPS[p.seed];
     var good = plotGood(p);
@@ -3163,10 +3318,23 @@
     showPop('收', c.name + ' ×' + amount, c.quote + ' <a href="' + c.link + '">《' + c.linkTitle + '》 →</a>' + (good ? '' : '（下种时非时，只收 1 份）'));
     toast('收了 ' + c.name + ' ×' + amount + '，已入仓。' + (good ? '' : '（下种时非时，只得 1 份）'));
   }
+  function uproot(i) {
+    var p = state.plots[i];
+    if (!p.seed) { toast(i === 4 ? '荷塘空着，没什么可铲的' : '这一畦空着，没什么可铲的'); sfx('deny'); return; }
+    var c = CROPS[p.seed];
+    var pct = Math.min(100, Math.round(p.prog / p.need * 100));
+    pushLog({ k: 'uproot', id: p.seed });
+    p.seed = null; p.prog = 0; p.need = 0; p.plantedAt = null; p.wateredAt = null;
+    p.weed = false; p.weedSeen = false; p.weedDay = null; p.good = null;
+    sfx('weed'); burst(i, i === 4 ? 'water' : 'soil');
+    save(); rerender();
+    toast('铲掉了 ' + c.name + '（长到 ' + pct + '%），' + (i === 4 ? '荷塘空出来了。' : '土还松着，可以直接种别的。'));
+  }
   function interact(i) {
     if (tool === 'seed') { if (state._seed) plant(i, state._seed); else toast('先在种子囊里选一样种子'); return; }
     if (tool === 'water') return water(i);
     if (tool === 'basket') return harvest(i);
+    if (tool === 'shovel') return uproot(i);
     return hoe(i);
   }
 
@@ -3387,12 +3555,16 @@
 
   /* ───────── 手记：时间轴（每日小记、收成、做菜、封坛启封），按日子倒排分页 ───────── */
   var JOURNAL_PAGE = 20, journalPage = 0;
-  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启' };
+  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲' };
   function journalText(e) {
     if (e.k === 'event') return escHtml(e.t || '');
     if (e.k === 'harvest') {
       var c = CROPS[e.id];
       return '收了 <b>' + escHtml(c ? c.name : e.id) + '</b> ×' + (e.n || 1) + (e.g === 0 ? '<span class="jnote">非时，得 1 份</span>' : '');
+    }
+    if (e.k === 'uproot') {
+      var uc = CROPS[e.id];
+      return '铲掉了 <b>' + escHtml(uc ? uc.name : e.id) + '</b>';
     }
     if (e.k === 'cook') {
       var nm = e.id;
@@ -3486,16 +3658,16 @@
       if (p.seed) {
         seeded++;
         if (p.prog >= p.need) ready++;
-        else if (!plotMoistToday(p)) needWater++;
+        else if (!plotMoistNow(p)) needWater++;
         if (p.weed) weed++;
       } else if (p.tilled) tilledEmpty++;
       if (p.weed) weed++;
     }
     var txt;
-    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土；「莲」可直接点「种子」选它、点池塘下种。';
+    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土；莲和荸荠可直接点「种子」选好、点池塘下种。';
     else if (tilledEmpty && !seeded) txt = '② 点田边「种子」选一样，再点松好的畦下种。';
     else if (ready) txt = '熟了的畦角上有红点：选「收」，点它收成入仓。';
-    else if (weed) txt = '草的那畦当日不长：选「锄」点掉；松过土再浇水能保两天。';
+    else if (weed) txt = '长草的那畦停住不长：选「锄」点掉；松过土再浇水能保两天。';
     else if (needWater) txt = '③ 选「水」点田里浇水；松过土的畦浇一次能保两天，雨雪天不用浇。';
     else if (seeded) txt = '照料好了：土干了浇水，熟了角上会亮红点，点「收」入仓。';
     else txt = '松过土、下过种，就等发芽了。';
@@ -3715,6 +3887,30 @@
       if (!g) return;
       interact(+g.getAttribute('data-i'));
     });
+    /* 鼠标停在作物上：浮出成长进度、阶段与还差多久 */
+    var tipEl = $('plotTip'), plotSvg = $('plotsSvg'), stageEl = $('stage');
+    if (tipEl && plotSvg && stageEl) {
+      var hidePlotTip = function () { tipEl.hidden = true; };
+      plotSvg.addEventListener('mousemove', function (e) {
+        var g = e.target.closest ? e.target.closest('.plot') : null;
+        if (!g) { hidePlotTip(); return; }
+        var idx = +g.getAttribute('data-i');
+        var html = plotTipHtml(idx);
+        if (!html) { hidePlotTip(); return; }
+        if (tipEl.__html !== html) { tipEl.innerHTML = html; tipEl.__html = html; }
+        tipEl.hidden = false;
+        var sr = stageEl.getBoundingClientRect();
+        var x = e.clientX - sr.left + 14, y = e.clientY - sr.top - 12;
+        var tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+        if (x + tw > sr.width - 8) x = e.clientX - sr.left - tw - 14;
+        if (y + th > sr.height - 8) y = sr.height - th - 8;
+        if (y < 6) y = 6;
+        if (x < 6) x = 6;
+        tipEl.style.left = x + 'px';
+        tipEl.style.top = y + 'px';
+      });
+      plotSvg.addEventListener('mouseleave', hidePlotTip);
+    }
     var tools = document.querySelectorAll('.gyj .tool');
     for (var i = 0; i < tools.length; i++) {
       tools[i].addEventListener('click', function () { chooseTool(this.getAttribute('data-tool')); });
@@ -3855,7 +4051,7 @@
   $('btnSound').classList.toggle('on', state.sound);
   bind();
   renderAll();
-  if (settled || journalAdded) {
+  if ((settled && (settled.grew || settled.visual)) || journalAdded) {
     persistLocal(true);
     save();
   }
