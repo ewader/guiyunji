@@ -2686,8 +2686,8 @@
     $('cWx').textContent = realWet ? (ctx.weather === 'snow' ? '落雪，不必浇' : '有雨，不必浇') : '';
 
     var dn = $('dayNote'), dnt = $('dayNoteTxt');
-    var evs = todayEvents(), dtext = '';
-    for (var di = 0; di < evs.length; di++) dtext += (di ? ' ' : '') + evs[di].t;
+    var evs = todayEvents();
+    var dtext = evs.length ? evs[evs.length - 1].t : '';
     if (dn) dn.hidden = !dtext;
     if (dnt) dnt.textContent = dtext;
 

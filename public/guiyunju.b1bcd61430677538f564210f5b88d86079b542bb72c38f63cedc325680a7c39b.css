@@ -356,10 +356,10 @@
 
 .gyj .pop .d i{font-style:normal;color:var(--celadon);margin-left:6px}
 
-/* 山居手记：每日一则 */
-.gyj .day-note{display:flex;align-items:baseline;gap:10px;margin:12px 2px 0;font-size:13px;color:var(--ink-soft);line-height:1.7}
+/* 山居手记：最新一则贴在节气签后面 */
+.gyj .day-note{display:inline-flex;align-items:baseline;gap:8px;max-width:min(560px,72vw);padding:3px 11px 3px 6px;background:rgba(251,248,240,.82);border:1px solid var(--rule);border-radius:12px;font-size:12px;color:var(--ink-soft);line-height:1.6;backdrop-filter:blur(2px)}
 .gyj .day-note[hidden]{display:none}
-.gyj .day-note .dn-lbl{flex:0 0 auto;font-family:var(--kai);font-size:11px;letter-spacing:.2em;color:var(--celadon);border:1px solid rgba(91,122,114,.35);border-radius:999px;padding:0 9px;line-height:1.75;white-space:nowrap}
+.gyj .day-note .dn-lbl{flex:0 0 auto;font-family:var(--kai);font-size:10.5px;letter-spacing:.14em;color:var(--celadon);border:1px solid rgba(91,122,114,.35);border-radius:999px;padding:0 8px;line-height:1.75;white-space:nowrap}
 .gyj .day-note .dn-txt{font-family:var(--kai);letter-spacing:.03em}
 
 /* 山居帖：导出与导入 */
@@ -460,8 +460,8 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .hud-left{left:10px;top:10px}
   .gyj .hud-right{right:10px;top:10px}
   .gyj .term-tag{font-size:12.5px;padding:4px 10px}
-  .gyj .day-note{font-size:12.5px;gap:8px;margin-top:10px}
-  .gyj .day-note .dn-lbl{font-size:10px;padding:0 7px;letter-spacing:.14em}
+  .gyj .day-note{font-size:11.5px;gap:6px;max-width:calc(100vw - 104px);padding:2px 8px 2px 5px}
+  .gyj .day-note .dn-lbl{font-size:9.5px;padding:0 6px;letter-spacing:.1em}
   .gyj .chore{font-size:10.5px;padding:2px 8px}
   .gyj .tools{flex:0 0 auto}
   .gyj .seedbag{min-width:0;flex:1 1 100%}
