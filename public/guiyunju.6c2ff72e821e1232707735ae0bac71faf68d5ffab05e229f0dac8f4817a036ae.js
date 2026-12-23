@@ -349,7 +349,7 @@
   }
   function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), journal: {}, guideOff: false, sound: true };
+    return { v: 2, lastDay: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), journal: {}, guideOff: false, sound: true, ambient: true };
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -428,6 +428,7 @@
     }
     s.guideOff = !!raw.guideOff;
     s.sound = raw.sound !== false;
+    s.ambient = raw.ambient !== false;
     return s;
   }
   function hasProgress(s) {
@@ -509,6 +510,125 @@
     else if (kind === 'cook') { tone(330, 0.14, 'triangle', 0.04, 440); setTimeout(function () { tone(550, 0.18, 'sine', 0.03); }, 130); }
     else if (kind === 'crane') { tone(880, 0.35, 'sine', 0.03, 660); }
     else if (kind === 'deny') { tone(150, 0.12, 'sine', 0.035); }
+  }
+
+  /* ───────── 环境音：风、雨、虫、鸟，全用 WebAudio 合成，不加载音频文件 ───────── */
+  var ambNodes = null, ambProfile = { wind: 0.015, rain: 0, insect: 0, insectFreq: 4600, insectQ: 5, insectLfo: 0.22, birds: 0 }, ambLoopOn = false;
+  function ambCtx() {
+    if (!state.sound || !state.ambient) return null;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended' && ac.resume) ac.resume();
+      return ac;
+    } catch (e) { return null; }
+  }
+  function ambProfileFor() {
+    var s = viewSeason(), wx = viewWeather();
+    var p = { wind: 0.014, rain: 0, insect: 0, insectFreq: 4600, insectQ: 5, insectLfo: 0.22, birds: 0 };
+    if (s === 'spring') { p.wind = 0.013; p.birds = 0.55; }
+    else if (s === 'summer') { p.wind = 0.012; p.birds = 0.35; p.insect = 0.013; }
+    else if (s === 'autumn') { p.wind = 0.018; p.birds = 0.25; p.insect = 0.006; p.insectFreq = 4200; p.insectQ = 8; p.insectLfo = 5.2; }
+    else { p.wind = 0.022; p.birds = 0.06; }
+    if (wx === 'rain') { p.wind *= 0.55; p.rain = 0.028; p.insect = 0; p.birds = 0; }
+    else if (wx === 'snow') { p.wind = Math.max(0.008, p.wind * 0.65); p.insect = 0; p.birds = 0; }
+    else if (wx === 'cloudy') { p.wind *= 1.15; }
+    else { p.wind *= 0.85; }
+    return p;
+  }
+  function initAmbNodes() {
+    if (ambNodes) return ambNodes;
+    var c = ambCtx();
+    if (!c) return null;
+    var len = Math.floor(c.sampleRate * 3), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    function loop() { var s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0); return s; }
+    var master = c.createGain(); master.gain.value = 0.9; master.connect(c.destination);
+    /* 风：低频气团 + 树梢细响 */
+    var wF = c.createBiquadFilter(); wF.type = 'bandpass'; wF.frequency.value = 360; wF.Q.value = 0.7;
+    var wG = c.createGain(); wG.gain.value = 0;
+    loop().connect(wF); wF.connect(wG); wG.connect(master);
+    var lF = c.createBiquadFilter(); lF.type = 'highpass'; lF.frequency.value = 2600;
+    var lG = c.createGain(); lG.gain.value = 0;
+    loop().connect(lF); lF.connect(lG); lG.connect(master);
+    /* 雨：高频沙沙声 */
+    var rHP = c.createBiquadFilter(); rHP.type = 'highpass'; rHP.frequency.value = 700;
+    var rBP = c.createBiquadFilter(); rBP.type = 'bandpass'; rBP.frequency.value = 2300; rBP.Q.value = 0.45;
+    var rG = c.createGain(); rG.gain.value = 0;
+    loop().connect(rHP); rHP.connect(rBP); rBP.connect(rG); rG.connect(master);
+    /* 虫：窄带噪声，由慢 LFO 推成一波一波（夏蝉、秋虫） */
+    var iBP = c.createBiquadFilter(); iBP.type = 'bandpass'; iBP.frequency.value = 4600; iBP.Q.value = 5;
+    var iG = c.createGain(); iG.gain.value = 0;
+    var iMod = c.createGain(); iMod.gain.value = 0;
+    var iLfo = c.createOscillator(); iLfo.type = 'sine'; iLfo.frequency.value = 0.22;
+    iLfo.connect(iMod); iMod.connect(iG.gain); iLfo.start();
+    loop().connect(iBP); iBP.connect(iG); iG.connect(master);
+    ambNodes = { c: c, master: master, wG: wG, lG: lG, rG: rG, iG: iG, iBP: iBP, iMod: iMod, iLfo: iLfo };
+    return ambNodes;
+  }
+  function ambSilence() {
+    if (!ambNodes) return;
+    var t = ambNodes.c.currentTime;
+    ambNodes.wG.gain.setTargetAtTime(0, t, 0.35);
+    ambNodes.lG.gain.setTargetAtTime(0, t, 0.35);
+    ambNodes.rG.gain.setTargetAtTime(0, t, 0.35);
+    ambNodes.iG.gain.setTargetAtTime(0, t, 0.35);
+    ambNodes.iMod.gain.setTargetAtTime(0, t, 0.35);
+  }
+  function ambApply() {
+    if (!state.sound || !state.ambient) { ambSilence(); return; }
+    if (!ambNodes) return;
+    var p = ambProfileFor();
+    ambProfile = p;
+    var n = ambNodes, t = n.c.currentTime;
+    n.master.gain.setTargetAtTime(0.9, t, 0.3);
+    n.wG.gain.setTargetAtTime(p.wind, t, 0.9);
+    n.lG.gain.setTargetAtTime(p.wind * 0.45, t, 0.9);
+    n.rG.gain.setTargetAtTime(p.rain, t, 0.9);
+    n.iBP.frequency.setTargetAtTime(p.insectFreq, t, 0.6);
+    n.iBP.Q.setTargetAtTime(p.insectQ, t, 0.6);
+    n.iLfo.frequency.setTargetAtTime(p.insectLfo, t, 0.6);
+    n.iG.gain.setTargetAtTime(p.insect, t, 0.9);
+    n.iMod.gain.setTargetAtTime(p.insect * 0.85, t, 0.9);
+  }
+  function ambChirp(c) {
+    var t0 = c.currentTime + 0.02, n = 2 + Math.floor(Math.random() * 3);
+    for (var i = 0; i < n; i++) {
+      var o = c.createOscillator(), g = c.createGain();
+      var f0 = 2100 + Math.random() * 1000, ts = t0 + i * (0.1 + Math.random() * 0.05);
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f0, ts);
+      o.frequency.exponentialRampToValueAtTime(f0 * (1.1 + Math.random() * 0.2), ts + 0.05);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.92, ts + 0.11);
+      g.gain.setValueAtTime(0.0001, ts);
+      g.gain.exponentialRampToValueAtTime(0.011, ts + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.12);
+      o.connect(g); g.connect(ambNodes.master);
+      o.start(ts); o.stop(ts + 0.14);
+    }
+  }
+  function ambLoopStart() {
+    if (ambLoopOn) return;
+    ambLoopOn = true;
+    (function gust() {
+      if (ambNodes && state.sound && state.ambient && !document.hidden && ambProfile.wind > 0) {
+        var t = ambNodes.c.currentTime, base = ambProfile.wind;
+        ambNodes.wG.gain.setTargetAtTime(base * (0.55 + Math.random() * 0.95), t, 2.2);
+        ambNodes.lG.gain.setTargetAtTime(base * 0.45 * (0.5 + Math.random()), t, 2.2);
+      }
+      setTimeout(gust, 3500 + Math.random() * 4500);
+    })();
+    (function birds() {
+      if (ambNodes && state.sound && state.ambient && !document.hidden && ambProfile.birds > 0 && Math.random() < ambProfile.birds) {
+        try { ambChirp(ambNodes.c); } catch (e) {}
+      }
+      setTimeout(birds, 5000 + Math.random() * 8000);
+    })();
+  }
+  function ambKick() {
+    if (!state.sound || !state.ambient) return;
+    if (!initAmbNodes()) return;
+    ambApply();
+    ambLoopStart();
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -2230,6 +2350,7 @@
     var sy = (142 - 40 * alt).toFixed(0);
     var sun = $('sunWrap');
     if (sun) sun.setAttribute('transform', 'translate(' + sx + ',' + sy + ')');
+    ambApply();
   }
 
   function renderFx() {
@@ -3219,6 +3340,9 @@
 
   /* ───────── 装配事件 ───────── */
   function renderAll() {
+    var bS = $('btnSound'), bA = $('btnAmb');
+    if (bS) bS.classList.toggle('on', state.sound);
+    if (bA) bA.classList.toggle('on', state.ambient);
     renderScene();
     renderFx();
     renderHud();
@@ -3257,9 +3381,22 @@
     $('btnSound').addEventListener('click', function () {
       state.sound = !state.sound;
       this.classList.toggle('on', state.sound);
+      if (state.sound) ambKick(); else ambSilence();
       persistLocal();
-      toast(state.sound ? '声音开了' : '声音关了');
+      toast(state.sound ? '声音开了' : '声音关了（含环境音）');
     });
+    var btnAmb = $('btnAmb');
+    if (btnAmb) btnAmb.addEventListener('click', function () {
+      state.ambient = !state.ambient;
+      this.classList.toggle('on', state.ambient);
+      if (state.ambient) { ambKick(); toast(state.sound ? '环境音开了：风声、雨雪、虫鸟' : '环境音开了；「♪」还关着，点它才出声'); }
+      else { ambSilence(); toast('环境音关了'); }
+      persistLocal();
+    });
+    /* 浏览器要求先有一次点击才出声：第一次点页面任意处再起环境音 */
+    var kickOnce = function () { ambKick(); };
+    document.addEventListener('pointerdown', kickOnce, { passive: true });
+    document.addEventListener('keydown', kickOnce);
     var sceneEl = $('scene');
     if (sceneEl) sceneEl.addEventListener('click', function (e) {
       var crane = e.target.closest ? e.target.closest('.crane') : null;
@@ -3328,7 +3465,10 @@
       if (!b) return;
       showAlm(b.getAttribute('data-alm'), b.getAttribute('data-id'));
     });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNewDay(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { checkNewDay(); ambApply(); }
+      else if (ambNodes) ambNodes.master.gain.setTargetAtTime(0, ambNodes.c.currentTime, 0.25);
+    });
     setInterval(checkNewDay, 60000);
     window.addEventListener('online', function () {
       if (email && syncInfo.dirty) { setStatus('网络回来了，正在同步…'); cloudSave(); }

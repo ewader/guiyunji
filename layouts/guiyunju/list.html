@@ -70,7 +70,8 @@
         </div>
       </div>
       <div class="hud hud-right">
-        <button id="btnSound" class="on" type="button" title="声音">♪</button>
+        <button id="btnSound" class="on" type="button" title="声音：农事音效" aria-label="农事音效">♪</button>
+        <button id="btnAmb" class="on" type="button" title="环境音：风声、雨雪、虫鸟" aria-label="环境音">风</button>
       </div>
 
       <svg id="scene" class="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-label="归云居场景">
@@ -328,7 +329,7 @@
     <p class="rule-note">
       一候五日；一日只浇得进一次水，雨雪天算浇过。松过土的畦，浇一次水能保两天。生草只亏当日，隔日照长；锄掉草还能保墒。
       下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收。
-      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书与节气；进度在每次动作后自动保存，填了邮箱的存云端。
+      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
     </p>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
