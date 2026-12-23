@@ -30,7 +30,7 @@
 
 {{- $notes := dict -}}
 {{- range site.Data.solarnotes.notes -}}
-  {{- $notes = merge $notes (dict .term (dict "text" .text "cite" (.cite | default "") "hou" (.hou | default slice))) -}}
+  {{- $notes = merge $notes (dict .term (dict "text" .text "cite" (.cite | default "") "hou" (.hou | default slice) "hounote" (.hounotes | default slice))) -}}
 {{- end -}}
 
 {{- /* 年份切换只给前后几年，别把整张表都摆出来 */ -}}
@@ -92,6 +92,7 @@
       <span><i class="lg-todo"></i>待补（尚无文章）</span>
       <span><i class="lg-edge"></i>近午夜交节，日期易错</span>
       <span class="solar-tip">悬停看该节释义</span>
+      <span class="solar-swipe">左右滑动看全年</span>
       <span class="solar-note" id="solarBarNote"></span>
     </div>
   </div>

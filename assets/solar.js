@@ -4,8 +4,11 @@
  *   order  节气顺序（立春 … 大寒）
  *   years  [{year, fixed, terms:{节气名:"MM-DD HH:MM"}}]
  *   links  节气名 → 该节气专文路径（没有即「待补」）
- *   notes  节气名 → {text, cite}
+ *   notes  节气名 → {text, cite, hou, hounote}
  * 日期一律由交节时刻推导，不在模板里写死。
+ *
+ * 岁时轴一个周期从当年的立春起、到次年的 小寒／大寒 止：
+ * data 按公历年收，轴上的「小寒」「大寒」要顺延一年取，否则排在冬至后的两节错位一年。
  */
 (function () {
   'use strict';
@@ -55,7 +58,51 @@
     return null;
   }
 
-  /* 下一次交节：跨年份取最近的未来节气（时令专页右侧摘要用） */
+  /* 节气年 year 的 24 节：立春(year) … 冬至(year) + 小寒(year+1) + 大寒(year+1) */
+  function axisList(year) {
+    var cur = yearEntry(year);
+    var nxt = yearEntry(year + 1);
+    var out = [];
+    ORDER.forEach(function (name, i) {
+      var moved = i >= 22;
+      var y = moved ? year + 1 : year;
+      var entry = moved ? nxt : cur;
+      var at = entry && entry.terms ? entry.terms[name] : null;
+      if (!at && cur && cur.terms) {
+        /* 下一年还没收录时退回当年值，至少不空着 */
+        at = cur.terms[name];
+        y = year;
+      }
+      if (!at) {
+        out.push({ name: name, idx: i, year: y, md: '—', hm: '', date: null, edge: false });
+        return;
+      }
+      var t = parse(y, at);
+      out.push({ name: name, idx: i, year: y, md: t.md, hm: t.hm, date: t.date, edge: t.edge });
+    });
+    return out;
+  }
+
+  /* 现在所处的节气年：没过立春还算上一年 */
+  function solarYear() {
+    var y = now.getFullYear();
+    var e = yearEntry(y);
+    if (e && e.terms && e.terms['立春']) {
+      if (now < parse(y, e.terms['立春']).date) y -= 1;
+    }
+    if (!yearEntry(y)) {
+      var best = YEARS[0].year;
+      YEARS.forEach(function (en) {
+        if (Math.abs(en.year - y) < Math.abs(best - y)) best = en.year;
+      });
+      y = best;
+    } else if (y + 1 > YEARS[YEARS.length - 1].year) {
+      y = Math.min(y, YEARS[YEARS.length - 1].year - 1);
+    }
+    return y;
+  }
+
+  /* 下一次交节：跨年份取最近的未来节气（右侧摘要用） */
   function nextTerm() {
     var best = null;
     YEARS.forEach(function (entry) {
@@ -71,16 +118,12 @@
     return best;
   }
 
-  /* 当前节气：本年已交节且最晚者；若一个都没交节（1 月初），退回上一年的大寒 */
-  function currentTerm(entry) {
+  /* 当前节气：本节气年里已交节且最晚者 */
+  function currentTerm(list) {
     var best = null;
-    ORDER.forEach(function (name) {
-      var at = entry.terms[name];
-      if (!at) return;
-      var t = parse(entry.year, at);
-      if (t.date <= now && (!best || t.date > best.date)) {
-        best = { name: name, date: t.date, md: t.md, hm: t.hm, edge: t.edge };
-      }
+    list.forEach(function (t) {
+      if (!t.date || t.date > now) return;
+      if (!best || t.date > best.date) best = t;
     });
     return best;
   }
@@ -89,19 +132,10 @@
   var noteEl = document.getElementById('solarBarNote');
   var nowEl = document.getElementById('solarNow');
 
-  var activeYear = (function () {
-    var y = now.getFullYear();
-    if (yearEntry(y)) return y;
-    // 没当年数据，取最接近的
-    var best = YEARS[0].year;
-    YEARS.forEach(function (e) {
-      if (Math.abs(e.year - y) < Math.abs(best - y)) best = e.year;
-    });
-    return best;
-  })();
+  var activeYear = solarYear();
 
   /* 上方「时令笺」：既显示当前节气，也可被悬停／聚焦替换 */
-  var state = { entry: null, cur: null, hover: null };
+  var state = { year: activeYear, list: [], cur: null, hover: null };
 
   var SEASON = ['春', '夏', '秋', '冬'];
   var SEASON_IDX = ['孟', '仲', '季'];
@@ -120,24 +154,55 @@
     };
   }
 
-  function cardHTML(entry, name) {
-    var t = entry.terms[name] ? parse(entry.year, entry.terms[name]) : null;
+  /* 当前落在本节的第几候：交节起把本节三等分。非当下之节返回 -1 */
+  function houNow(name) {
+    if (!state.cur || state.cur.name !== name || !state.cur.date) return -1;
+    var nx = nextTerm();
+    if (!nx || !nx.date || nx.date <= state.cur.date) return 0;
+    var span = nx.date - state.cur.date;
+    var k = Math.floor((now - state.cur.date) / (span / 3));
+    return Math.max(0, Math.min(2, k));
+  }
+
+  function cardHTML(name, tm) {
     var note = NOTES[name] || {};
     var written = !!LINKS[name];
     var isCur = !!(state.cur && state.cur.name === name);
     var meta = termMeta(name) || { i: 0, season: '', month: '', deg: 0 };
     var when = '';
-    if (t) {
-      when = '<b>' + entry.year + '.' + t.md + ' ' + t.hm + ' 交节</b>' +
-        (isCur ? '当下之节' : (t.date <= now ? '已过' : '未到')) +
-        (t.edge ? '　·　近午夜交节' : '');
+    if (tm && tm.date) {
+      when = '<b>' + tm.year + '.' + tm.md + ' ' + tm.hm + ' 交节</b>' +
+        (isCur ? '当下之节' : (tm.date <= now ? '已过' : '未到')) +
+        (tm.edge ? '　·　近午夜交节' : '');
     }
 
+    var curHou = houNow(name);
+    var glosses = note.hounote || [];
     var hou = '';
     if (note.hou && note.hou.length === 3) {
       hou = '<div class="sc-hou">' + note.hou.map(function (h, k) {
-        return '<div><span>' + HOU_LABEL[k] + '</span><b>' + h + '</b></div>';
+        var gl = glosses[k] || '';
+        var cls = k === curHou ? ' class="is-now"' : '';
+        var tip = gl ? ' title="' + h + '：' + gl + '"' : '';
+        return '<div' + cls + tip + '>' +
+          '<span>' + HOU_LABEL[k] + '</span>' +
+          '<b>' + h + '</b>' +
+          (gl ? '<small>' + gl + '</small>' : '') +
+        '</div>';
       }).join('') + '</div>';
+    }
+
+    /* 古注与白话分开排：「…」一段作引文，后半句作白话 */
+    var quoteHTML = '';
+    var glossHTML = '';
+    var txt = note.text || '';
+    var m = txt.match(/^(\u300c[^\u300d]*\u300d)([\s\S]*)$/);
+    if (m) {
+      quoteHTML = '<blockquote class="sc-quote">' + m[1] +
+        (note.cite ? '<cite>—— ' + note.cite + '</cite>' : '') + '</blockquote>';
+      if (m[2]) glossHTML = '<p class="sc-gloss">' + m[2] + '</p>';
+    } else if (txt) {
+      glossHTML = '<p class="sc-gloss">' + txt + '</p>';
     }
 
     return '<span class="wm" aria-hidden="true">' + SEASON[Math.floor(meta.i / 6)] + '</span>' +
@@ -151,10 +216,7 @@
         (when ? '<div class="sc-at">' + when + '</div>' : '') +
       '</div>' +
       hou +
-      (note.text
-        ? '<p class="sc-note">' + note.text +
-          (note.cite ? '<cite>—— ' + note.cite + '</cite>' : '') + '</p>'
-        : '') +
+      quoteHTML + glossHTML +
       '<div class="sc-foot">' +
         (written
           ? '<a class="sc-link" href="' + LINKS[name] + '">读这一节 →</a>'
@@ -164,9 +226,15 @@
   }
 
   function showCard(name) {
-    if (!nowEl || !state.entry) return;
+    if (!nowEl || !state.list.length) return;
+    var tm = null;
     if (name) {
-      nowEl.innerHTML = cardHTML(state.entry, name);
+      for (var i = 0; i < state.list.length; i++) {
+        if (state.list[i].name === name) { tm = state.list[i]; break; }
+      }
+    }
+    if (tm) {
+      nowEl.innerHTML = cardHTML(name, tm);
       nowEl.classList.toggle('is-preview', !(state.cur && state.cur.name === name));
       return;
     }
@@ -176,53 +244,78 @@
     nowEl.classList.remove('is-preview');
   }
 
-  function render(entry) {
-    if (!entry) return;
-    state.entry = entry;
-    state.cur = currentTerm(entry);
+  function cellLabel(tm, written) {
+    var when = tm.date ? tm.year + '.' + tm.md + ' ' + tm.hm + ' 交节' : '交节时刻未收';
+    return tm.name + '　' + when + (tm.edge ? '（近午夜）' : '') +
+      '　' + (written ? '已写' : '尚无文章');
+  }
+
+  function render(year) {
+    var list = axisList(year);
+    if (!list.length) return;
+    state.year = year;
+    state.list = list;
+    state.cur = currentTerm(list);
     state.hover = null;
 
     /* 时间轴 */
-    track.innerHTML = ORDER.map(function (name) {
-      var at = entry.terms[name];
-      var t = at ? parse(entry.year, at) : null;
+    track.innerHTML = list.map(function (tm) {
+      var name = tm.name;
       var written = !!LINKS[name];
       var cls = ['solar-cell'];
       var isNow = state.cur && name === state.cur.name;
       if (isNow) cls.push('is-now');
       else if (!written) cls.push('is-todo');
       else cls.push('is-past');
-      if (t && t.edge) cls.push('is-edge');
+      if (tm.edge) cls.push('is-edge');
 
       var inner = '<span class="n">' + name + '</span>' +
-        '<span class="d">' + (t ? t.md : '—') + '</span>' +
-        '<span class="t">' + (t ? t.hm : '') + '</span>';
+        '<span class="d">' + (tm.md || '—') + '</span>' +
+        '<span class="t">' + (tm.hm || '') + '</span>';
 
-      var body = written ? '<a href="' + LINKS[name] + '">' + inner + '</a>' : inner;
-      var title = name + '　' + entry.year + '.' + (t ? t.md + ' ' + t.hm : '') + ' 交节' +
-        (t && t.edge ? '（近午夜，日期以当天为准）' : '') +
-        (written ? '' : '　尚无文章');
-      return '<div class="' + cls.join(' ') + '" data-term="' + name + '" title="' + title + '">' + body + '</div>';
+      var label = cellLabel(tm, written);
+      var body;
+      if (written) {
+        body = '<a href="' + LINKS[name] + '" aria-label="' + label + '">' + inner + '</a>';
+      } else {
+        body = inner;
+      }
+      var attrs = ' class="' + cls.join(' ') + '" data-term="' + name + '" title="' + label + '"';
+      if (!written) attrs += ' role="button" tabindex="0" aria-label="' + label + '"';
+      return '<div' + attrs + '>' + body + '</div>';
     }).join('');
 
     showCard(state.cur ? state.cur.name : null);
 
-    /* 时令专页右侧：下一次交节 */
+    /* 移动端横向滑动时，把当前节气滚到中间 */
+    if (track.scrollWidth > track.clientWidth + 4) {
+      var nowCell = track.querySelector('.solar-cell.is-now');
+      if (nowCell) {
+        var tr = track.getBoundingClientRect();
+        var nr = nowCell.getBoundingClientRect();
+        var want = track.scrollLeft + (nr.left - tr.left) - (track.clientWidth - nr.width) / 2;
+        track.scrollLeft = Math.max(0, want);
+      }
+    }
+
+    /* 时令专页右侧：下一次交节 + 距今天数 */
     var nextEl = document.getElementById('solarNext');
     if (nextEl) {
       var nx = nextTerm();
-      nextEl.textContent = nx
-        ? nx.name + '　' + nx.md + ' ' + nx.hm
-        : '——';
+      if (nx) {
+        var diff = nx.date - now;
+        var days = diff < 86400000 ? '不到一日' : '距 ' + Math.ceil(diff / 86400000) + ' 天';
+        nextEl.innerHTML = nx.name + '　' + nx.md + ' ' + nx.hm +
+          '<span class="sa-days">' + days + '</span>';
+      } else {
+        nextEl.textContent = '——';
+      }
     }
 
     /* 图例末尾的补注 */
     if (noteEl) {
-      var edges = ORDER.filter(function (n) {
-        var at = entry.terms[n];
-        return at && parse(entry.year, at).edge;
-      });
-      noteEl.textContent = edges.length ? '· ' + entry.year + ' 年近午夜交节：' + edges.join('、') : '';
+      var edges = list.filter(function (tm) { return tm.edge; }).map(function (tm) { return tm.name; });
+      noteEl.textContent = edges.length ? '· 近午夜交节：' + edges.join('、') : '';
     }
   }
 
@@ -242,28 +335,62 @@
     showCard(state.cur ? state.cur.name : null);
   }
 
+  function cellFocusable(cell) {
+    if (cell.getAttribute('tabindex') !== null) return cell;
+    return cell.querySelector('a, [tabindex]');
+  }
+
   track.addEventListener('mouseover', function (e) { preview(e.target); });
   track.addEventListener('mouseleave', restore);
   track.addEventListener('focusin', function (e) { preview(e.target); });
-  track.addEventListener('focusout', restore);
+  track.addEventListener('focusout', function (e) {
+    if (!e.relatedTarget || !track.contains(e.relatedTarget)) restore();
+  });
   track.addEventListener('click', function (e) {
     /* 待补的节气没有链接，点一下也在上方看它的释义 */
     if (e.target.closest('a')) return;
     preview(e.target);
   });
+  track.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'Enter' || k === ' ') {
+      var btn = e.target.closest ? e.target.closest('.solar-cell[role="button"]') : null;
+      if (btn) {
+        e.preventDefault();
+        preview(btn);
+      }
+      return;
+    }
+    if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+    var cells = Array.prototype.slice.call(track.children);
+    var cur = e.target.closest ? e.target.closest('.solar-cell') : null;
+    var i = cells.indexOf(cur);
+    if (i < 0) return;
+    var j = i;
+    if (k === 'ArrowRight') j = Math.min(cells.length - 1, i + 1);
+    else if (k === 'ArrowLeft') j = Math.max(0, i - 1);
+    else if (k === 'Home') j = 0;
+    else j = cells.length - 1;
+    if (j === i) return;
+    e.preventDefault();
+    var f = cellFocusable(cells[j]);
+    if (f) f.focus();
+  });
 
-  render(yearEntry(activeYear));
+  render(activeYear);
 
   /* 跨过交节时刻后自动刷新高亮（页面长开时） */
   var timer = setInterval(function () {
-    var entry = yearEntry(activeYear);
-    if (!entry) return;
-    var cur = currentTerm(entry);
+    var y = solarYear();
+    if (y !== state.year) {
+      render(y);
+      return;
+    }
+    var cur = currentTerm(state.list);
     var name = cur ? cur.name : null;
     var was = state.cur ? state.cur.name : null;
     if (name !== was && state.hover === null) {
-      render(entry);
-      clearInterval(timer);
+      render(state.year);
     }
   }, 60000);
 })();
