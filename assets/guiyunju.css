@@ -76,7 +76,7 @@
 
 /* 场景随节气与天气变 */
 .gyj .gyj-stage .snowcap{opacity:0;transition:opacity .6s}
-.gyj .gyj-stage.s-winter .snowcap{opacity:1}
+.gyj .gyj-stage.s-winter .snowcap,.gyj .gyj-stage.wx-snow .snowcap{opacity:1}
 .gyj .gyj-stage .roof-snow{opacity:0;transition:opacity .6s}
 .gyj .gyj-stage.s-winter .roof-snow,.gyj .gyj-stage.wx-snow .roof-snow{opacity:.85}
 .gyj .gyj-stage.s-winter .roof{fill:#e6e0d2}
@@ -100,6 +100,29 @@
 .gyj .gyj-stage.wx-snow #cloudCover{opacity:.68}
 .gyj .gyj-stage.wx-snow #sunWrap{opacity:.3}
 .gyj .gyj-stage #cloudCover,.gyj .gyj-stage #sunWrap{transition:opacity .6s}
+.gyj .gyj-stage.has-moon #sunWrap{opacity:0}
+.gyj .gyj-stage .lantern{transform-box:fill-box;transform-origin:top center;animation:gyjLantern 4.6s ease-in-out infinite alternate}
+@keyframes gyjLantern{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.gyj .gyj-stage .swallows{animation:gyjFly 9s ease-in-out infinite alternate}
+.gyj .gyj-stage .swallows.s2{animation-duration:11s;animation-delay:-3s}
+.gyj .gyj-stage .swallows.s3{animation-duration:12s;animation-delay:-6s}
+@keyframes gyjFly{from{transform:translate(-16px,4px)}to{transform:translate(26px,-6px)}}
+.gyj .gyj-stage .kite{animation:gyjKite 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes gyjKite{from{transform:translate(-6px,-3px) rotate(-3deg)}to{transform:translate(8px,5px) rotate(4deg)}}
+.gyj .gyj-stage .butterfly{animation:gyjButter 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes gyjButter{0%{transform:translate(0,0)}50%{transform:translate(22px,-14px)}100%{transform:translate(42px,4px)}}
+.gyj .gyj-stage .dragonfly{animation:gyjDragon 4.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.gyj .gyj-stage .dragonfly.d2{animation-duration:5.4s;animation-delay:-2s}
+@keyframes gyjDragon{from{transform:translate(-8px,-4px) rotate(-6deg)}to{transform:translate(10px,4px) rotate(5deg)}}
+.gyj .gyj-stage .firefly{animation:gyjFire 3.2s ease-in-out infinite}
+@keyframes gyjFire{0%,100%{opacity:.15}50%{opacity:1}}
+.gyj .gyj-stage .magpie{animation:gyjMagpie 3.6s ease-in-out infinite}
+@keyframes gyjMagpie{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.gyj .gyj-stage .duck{animation:gyjDuck 12s ease-in-out infinite alternate}
+.gyj .gyj-stage .duck.d2{animation-duration:15s;animation-delay:-4s}
+@keyframes gyjDuck{from{transform:translate(-10px,2px)}to{transform:translate(14px,-2px)}}
+.gyj .gyj-stage .dew{animation:gyjDew 3.4s ease-in-out infinite}
+@keyframes gyjDew{0%,100%{opacity:.35}50%{opacity:1}}
 
 .gyj .cloud{animation:gyjDrift 90s linear infinite}
 .gyj .cloud.c2{animation-duration:130s;animation-delay:-40s}
@@ -251,7 +274,6 @@
   .gyj .head .tip{text-align:left}
   .gyj h1{font-size:27px}
   .gyj .hou-panel{width:210px}
-  .gyj .gyj-stage .scene{height:300px}
   .gyj .hud-left{left:10px;top:10px}
   .gyj .hud-right{right:10px;top:10px}
   .gyj .term-tag{font-size:12.5px;padding:4px 10px}
@@ -263,5 +285,6 @@
   .gyj-topbar .in{padding:0 14px}
 }
 @media (prefers-reduced-motion:reduce){
-  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-bob,.gyj .crop-in.sway,.gyj .ready-dot{animation:none}
+  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-bob,.gyj .crop-in.sway,.gyj .ready-dot,
+  .gyj .lantern,.gyj .swallows,.gyj .kite,.gyj .butterfly,.gyj .dragonfly,.gyj .firefly,.gyj .magpie,.gyj .duck,.gyj .dew{animation:none}
 }
