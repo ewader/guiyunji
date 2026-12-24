@@ -314,10 +314,16 @@ def check_js(info):
         err("assets/guiyunju.js 里没找到 JAR_KIND")
         jars = []
 
+    renderer_match = re.search(r"function\s+cropSVG\(id,\s*stage,\s*pond\)\s*\{([\s\S]*?)\n  \}", src)
+    renderer = renderer_match.group(1) if renderer_match else ""
+    if not renderer:
+        err("assets/guiyunju.js 里没找到 cropSVG 作物绘制分发")
     for cid, c in info["crop_by_id"].items():
         art = str(c.get("art") or cid)
         if stages and art not in stages:
-            err("作物 %s 的 art=%r 在 CROP_STAGES 里没有阶段定义（JS 会退回白菜）" % (cid, art))
+            err("作物 %s 的 art=%r 在 CROP_STAGES 里没有阶段定义" % (cid, art))
+        if renderer and not re.search(r"id\s*===\s*['\"]%s['\"]" % re.escape(art), renderer):
+            err("作物 %s 的 art=%r 没有 cropSVG 绘制分支" % (cid, art))
     used_art = {str(c.get("art") or cid) for cid, c in info["crop_by_id"].items()}
     for k in stages:
         if k not in used_art and k != "he":

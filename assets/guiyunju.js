@@ -1142,14 +1142,14 @@
       petal(cx, cy + 1, 19 * s, 6.4 * s, 0, g('pink'), 0.9) +
       '<path d="M' + A(cx - 3 * s) + ' ' + A(cy + 1) + ' Q ' + A(cx - 6 * s) + ' ' + A(cy - 6 * s) + ' ' + A(cx - 2 * s) + ' ' + A(cy - 11 * s) + '" stroke="#6f9a68" stroke-width="' + A(2 * s) + '" fill="none" stroke-linecap="round"/>';
   }
-  function ricePanicle(dir, len, grad, green) {
+  function ricePanicle(dir, len, grad, green, full) {
     var out = '', i;
-    var p0 = [0, 0], p1 = [dir * 5, -len * 1.04], p2 = [dir * 16, -len * 0.64];
+    var p0 = [0, 0], p1 = [dir * 5, -len * (full ? 0.9 : 1.04)], p2 = [dir * 16, -len * (full ? 0.5 : 0.64)];
     var d = 'M0 0 Q ' + A(p1[0]) + ' ' + A(p1[1]) + ' ' + A(p2[0]) + ' ' + A(p2[1]);
     out += '<path d="' + d + '" stroke="' + ART_INK + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
     out += '<path d="' + d + '" stroke="' + (green ? '#a9c574' : '#d2b055') + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
-    for (i = 0; i < 9; i++) {
-      var t = 0.4 + i * 0.07;
+    for (i = 0; i < 11; i++) {
+      var t = 0.28 + i * 0.064;
       var x = (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0];
       var y = (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1];
       var tx = 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]);
@@ -1157,7 +1157,8 @@
       var ang = Math.atan2(ty, tx) * 180 / Math.PI + 90;
       var side = i % 2 ? 1 : -1;
       var ox = Math.cos(ang * Math.PI / 180) * side * 2.4, oy = Math.sin(ang * Math.PI / 180) * side * 2.4;
-      out += '<ellipse cx="' + A(x + ox) + '" cy="' + A(y + oy) + '" rx="1.9" ry="3.2" transform="rotate(' + A(ang + side * 22) + ' ' + A(x + ox) + ' ' + A(y + oy) + ')" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="0.65"/>';
+      out += '<ellipse cx="' + A(x + ox) + '" cy="' + A(y + oy) + '" rx="' + A(full ? 2.8 : 2.1) + '" ry="' + A(full ? 4.4 : 3.25) + '" transform="rotate(' + A(ang + side * 22) + ' ' + A(x + ox) + ' ' + A(y + oy) + ')" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="0.65"/>';
+      if (full && i % 2 === 0) out += '<path d="M' + A(x + ox) + ' ' + A(y + oy + 2.5) + ' l' + A(dir * .8) + ' 2.8" stroke="#9b7535" stroke-width=".45" opacity=".8"/>';
     }
     return out;
   }
@@ -1168,6 +1169,58 @@
       out += '<ellipse cx="0" cy="' + A(-4.4 * s) + '" rx="' + A(1.9 * s) + '" ry="' + A(3.6 * s) + '" transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(a) + ')" fill="' + (col || '#fffdf4') + '" stroke="' + ART_INK + '" stroke-width="0.6"/>';
     }
     out += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(1.6 * s) + '" fill="#d9c06a"/>';
+    return out;
+  }
+  /* 菊叶：深羽状裂片，和西瓜掌状叶明确区分 */
+  function chrysanthemumLeaf(x, y, len, ang, grad, scale) {
+    var s = scale || 1;
+    var d = 'M0 0 C -' + A(4*s) + ' -' + A(5*s) + ' -' + A(7*s) + ' -' + A(7*s) + ' -' + A(10*s) + ' -' + A(12*s) +
+      ' C -' + A(5*s) + ' -' + A(12*s) + ' -' + A(5*s) + ' -' + A(16*s) + ' -' + A(9*s) + ' -' + A(20*s) +
+      ' C -' + A(3*s) + ' -' + A(20*s) + ' 0 -' + A(17*s) + ' 0 -' + A(14*s) +
+      ' C ' + A(2*s) + ' -' + A(18*s) + ' ' + A(6*s) + ' -' + A(20*s) + ' ' + A(10*s) + ' -' + A(24*s) +
+      ' C ' + A(11*s) + ' -' + A(16*s) + ' ' + A(8*s) + ' -' + A(13*s) + ' ' + A(5*s) + ' -' + A(10*s) +
+      ' C ' + A(10*s) + ' -' + A(12*s) + ' ' + A(14*s) + ' -' + A(10*s) + ' ' + A(18*s) + ' -' + A(14*s) +
+      ' C ' + A(17*s) + ' -' + A(6*s) + ' ' + A(12*s) + ' -' + A(4*s) + ' ' + A(7*s) + ' -' + A(3*s) +
+      ' Q ' + A(3*s) + ' -' + A(1*s) + ' 0 0 Z';
+    return '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')"><path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="0.9" stroke-linejoin="round"/>' +
+      '<path d="M0 -1 Q 1 -' + A(len * .38) + ' 0 -' + A(len * .82) + '" stroke="#587a49" stroke-width="0.75" opacity=".7" fill="none"/><path d="M0 -' + A(len * .35) + ' l-' + A(4*s) + ' -' + A(3*s) + ' M0 -' + A(len * .48) + ' l' + A(4*s) + ' -' + A(3*s) + ' M0 -' + A(len * .62) + ' l-' + A(3*s) + ' -' + A(2*s) + '" stroke="#587a49" stroke-width="0.55" opacity=".55" fill="none"/></g>';
+  }
+  function propaguleSVG(id, pond) {
+    var out = pond ? '' : artSoil(13, 3.5);
+    if (id === 'suan') {
+      out += '<path d="M-7 0 C-9 -4 -6 -10 0 -12 C6 -10 9 -4 7 0 Q0 3 -7 0 Z" fill="' + g('garlic') + '" stroke="' + ART_INK + '" stroke-width="1.1"/><path d="M-3 -9 Q-2 -3 -3 0 M2 -10 Q1 -4 3 0" stroke="#b79bc8" stroke-width="0.8" opacity=".7" fill="none"/>';
+      return out;
+    }
+    if (id === 'ou') {
+      out += '<path d="M-16 -1 Q-12 -7 -4 -5 Q2 -10 8 -5 Q15 -7 18 -1 Q11 3 4 1 Q-5 5 -16 -1 Z" fill="' + g('root') + '" stroke="' + ART_INK + '" stroke-width="1.1"/><ellipse cx="-5" cy="-3" rx="1.6" ry="4" fill="#9c7c58"/><ellipse cx="8" cy="-3" rx="1.6" ry="4" fill="#9c7c58"/><path d="M-2 -4 Q0 -11 4 -12 M-2 -4 Q-8 -10 -10 -11" stroke="#7fa868" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      return out;
+    }
+    if (id === 'biqi') {
+      out += biqiCorm(0, -2, 8, 5.5, 0, false);
+      out += '<path d="M0 -6 Q-2 -13 -1 -17 M0 -6 Q4 -12 6 -14" stroke="#6f9f55" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      return out;
+    }
+    if (id === 'dongsun') {
+      out += '<path d="M-5 2 Q-6 -5 0 -12 Q6 -5 5 2 Z" fill="' + g('brown') + '" stroke="' + ART_INK + '" stroke-width="1"/><path d="M-4 -1 Q0 -4 4 -1 M-3 -5 Q0 -8 3 -5" stroke="#e7d4aa" stroke-width="1" fill="none"/>';
+      return out;
+    }
+    if (id === 'dao') {
+      out += '<ellipse cx="-3" cy="-2" rx="5.4" ry="2.2" transform="rotate(-22 -3 -2)" fill="#c9ae71" stroke="' + ART_INK + '" stroke-width=".8"/><path d="M-6 -2 q3 -2 5 -1" stroke="#f1e0b0" stroke-width=".7" fill="none"/>';
+      return out;
+    }
+    if (id === 'gua') {
+      out += '<ellipse cx="0" cy="-2" rx="6.8" ry="3.4" transform="rotate(-20)" fill="#e6d5aa" stroke="' + ART_INK + '" stroke-width=".9"/><path d="M-2 -3 q3 1 5 1" stroke="#fff5da" stroke-width=".8" fill="none"/>';
+      return out;
+    }
+    if (id === 'ju') {
+      out += '<ellipse cx="-2" cy="-2" rx="4.3" ry="1.6" transform="rotate(-28 -2 -2)" fill="#594832" stroke="' + ART_INK + '" stroke-width=".7"/><path d="M2 -1 q3 -3 5 -3" stroke="#8a7352" stroke-width=".7" fill="none"/>';
+      return out;
+    }
+    if (id === 'cha') {
+      out += '<circle cx="0" cy="-3" r="5.5" fill="#8b5d3c" stroke="' + ART_INK + '" stroke-width=".9"/><path d="M-3 -5 Q0 -7 3 -4" stroke="#d7b27a" stroke-width="1" fill="none"/><path d="M0 -3 Q-4 -10 -2 -13" stroke="#7fa868" stroke-width="1.3" fill="none"/>';
+      return out;
+    }
+    out += '<ellipse cx="0" cy="-2" rx="4.2" ry="2.3" transform="rotate(-18)" fill="#c9ae71" stroke="' + ART_INK + '" stroke-width=".8"/><path d="M-1 -2 Q-1 -6 2 -8 M-1 -2 Q-5 -5 -6 -7" stroke="#7fa868" stroke-width="1" fill="none" stroke-linecap="round"/>';
     return out;
   }
 
@@ -1327,14 +1380,13 @@
       var a = n > 1 ? -30 + (60 / (n - 1)) * i : 0;
       var L = maxL * (0.8 + ((i * 5) % 7) / 15);
       var bend = a * 0.18 + (i % 2 ? 2.6 : -2.6);
-      out += blade(A((a / 30) * (stage >= 2 ? 6 : 2)), 0, L, bend, stage >= 2 ? 2.2 : 1.6, a * 0.55, i % 3 === 0 ? g('leaf') : (i % 3 === 1 ? '#5f9e58' : '#79b768'), stage >= 2 ? 1 : 0.85);
+      /* 韭叶扁平有棱，成熟叶丛比韭黄的管状细叶更宽 */
+      out += blade(A((a / 30) * (stage >= 2 ? 6 : 2)), 0, L, bend, stage >= 2 ? 3.25 : 2.25, a * 0.55, i % 3 === 0 ? g('leaf') : (i % 3 === 1 ? '#5f9e58' : '#79b768'), stage >= 2 ? 1 : 0.85);
     }
     if (stage === 3) {
-      out += '<path d="M-9.5 1 Q 0 -2.5 9.5 1 Q 0 5 -9.5 1 Z" fill="' + g('white') + '" opacity=".85"/>';
-      out += artStem('M8 -16 Q 12 -32 8 -44', 1.4, '#7fb068');
-      out += chiveFlower(8, -46, 0.95);
-      out += artStem('M-10 -12 Q -18 -26 -16 -36', 1.2, '#7fb068');
-      out += chiveFlower(-16, -38, 0.75);
+      /* 成熟以叶丛肥厚、基部可割为主；抽薹开花是留种期，不作为可收成熟图 */
+      out += '<path d="M-11 1 Q 0 -3 11 1 Q 0 5 -11 1 Z" fill="' + g('white') + '" opacity=".92"/>';
+      out += '<path d="M-13 -6 Q0 -11 13 -6" stroke="#d7e3b2" stroke-width="1" opacity=".65" fill="none"/>';
     }
     return out;
   }
@@ -1367,12 +1419,16 @@
       return out;
     }
     out = artSoil(27, 6);
-    out += artStem('M0 1 Q -10 -9 -19 -19', 2.2, '#5f8c52') + artStem('M0 1 Q 8 -10 18 -21', 2.2, '#5f8c52') + artStem('M0 1 L0 -24', 2.4, '#5f8c52');
+    /* 成株是木质小灌木；枝梢密，但嫩采点只留一芽一叶 */
+    out += artStem('M0 1 Q -10 -9 -19 -19', 2.6, '#806549') + artStem('M0 1 Q 8 -10 18 -21', 2.5, '#806549') + artStem('M0 1 L0 -27', 2.8, '#806549');
     out += artLeaf(-18, -18, 21, 6.8, -86, g('tea')) + artLeaf(18, -20, 21, 6.8, 86, g('tea'));
     out += artLeaf(-18, -20, 20, 6.5, -56, g('leaf2')) + artLeaf(18, -22, 20, 6.5, 56, g('leaf2'));
     out += artLeaf(0, -22, 22, 7, -33, g('tea')) + artLeaf(0, -22, 22, 7, 33, g('tea'));
     out += artLeaf(-8, -26, 20, 6.4, -24, g('leaf2')) + artLeaf(8, -26, 20, 6.4, 24, g('leaf2'));
-    out += shoot(-18, -21, -24, 0.95) + shoot(18, -23, 24, 0.95) + shoot(0, -28, 0, 1.1) + shoot(-7, -28, -12, 0.85);
+    out += artStem('M0 -26 Q -1 -34 0 -41', 1.35, '#6f9a58');
+    out += artLeaf(0, -34, 11, 3.8, -35, g('teaN'), { sw: .75, vein: false });
+    out += artLeaf(1, -38, 7, 2.6, 25, g('teaN'), { sw: .7, vein: false });
+    out += '<path d="M0 -39 Q-2 -44 1 -47 Q4 -43 1 -39 Z" fill="#c7d68c" stroke="' + ART_INK + '" stroke-width=".65"/>';
     return out;
   }
   function guaSVG(stage) {
@@ -1428,7 +1484,8 @@
     }
     var n3 = stage === 2 ? 10 : 9, max3 = stage === 2 ? 32 : 33;
     out = artSoil(22, 5);
-    if (stage === 3) out += ricePanicle(-1, 32, g('gold'), false) + ricePanicle(1, 34, g('gold'), false) + ricePanicle(0.3, 38, g('gold'), false);
+    if (stage === 3) out += ricePanicle(-1, 32, g('straw'), false, true) + ricePanicle(1, 34, g('straw'), false, true) + ricePanicle(0.3, 38, g('straw'), false, true);
+    else if (stage === 2) out += ricePanicle(-0.8, 29, g('gold'), false, true) + ricePanicle(0.8, 31, g('gold'), false, true) + ricePanicle(0.2, 33, g('gold'), false, true);
     else out += ricePanicle(-0.6, 26, g('pod'), true) + ricePanicle(0.6, 27, g('pod'), true);
     for (i = 0; i < n3; i++) {
       var a3 = -28 + (56 / (n3 - 1)) * i;
@@ -1438,38 +1495,43 @@
   }
   function juSVG(stage) {
     var out = '', i;
-    function juFlower(cx, cy, r) {
-      var o = '<circle cx="' + A(cx) + '" cy="' + A(cy) + '" r="' + A(r * 0.5) + '" fill="#c98a22"/>';
-      for (i = 0; i < 14; i++) o += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - r * 0.62) + '" rx="' + A(r * 0.2) + '" ry="' + A(r * 0.5) + '" transform="rotate(' + A(i * 25.7 + 6) + ' ' + A(cx) + ' ' + A(cy) + ')" fill="' + g('yellow2') + '" stroke="' + ART_INK + '" stroke-width="' + A(Math.max(0.6, r * 0.055)) + '"/>';
-      for (i = 0; i < 12; i++) o += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - r * 0.52) + '" rx="' + A(r * 0.2) + '" ry="' + A(r * 0.46) + '" transform="rotate(' + A(i * 30) + ' ' + A(cx) + ' ' + A(cy) + ')" fill="' + g('yellow') + '" stroke="' + ART_INK + '" stroke-width="' + A(Math.max(0.6, r * 0.055)) + '"/>';
-      for (i = 0; i < 9; i++) o += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - r * 0.36) + '" rx="' + A(r * 0.17) + '" ry="' + A(r * 0.4) + '" transform="rotate(' + A(i * 40 + 14) + ' ' + A(cx) + ' ' + A(cy) + ')" fill="#ffe98f" stroke="' + ART_INK + '" stroke-width="' + A(Math.max(0.5, r * 0.05)) + '"/>';
-      o += '<circle cx="' + A(cx) + '" cy="' + A(cy) + '" r="' + A(r * 0.24) + '" fill="#b06a1e" stroke="' + ART_INK + '" stroke-width="0.7"/>';
-      o += '<circle cx="' + A(cx - r * 0.08) + '" cy="' + A(cy - r * 0.06) + '" r="' + A(r * 0.07) + '" fill="#f2c65a"/><circle cx="' + A(cx + r * 0.09) + '" cy="' + A(cy + r * 0.06) + '" r="' + A(r * 0.06) + '" fill="#f2c65a"/>';
+    function juFlower(cx, cy, r, open) {
+      var o = '', petals = open ? 18 : 10;
+      var reach = open ? 0.78 : 0.48;
+      for (var j = 0; j < petals; j++) {
+        var a = j * 360 / petals;
+        o += '<ellipse cx="' + A(cx) + '" cy="' + A(cy - r * reach) + '" rx="' + A(r * 0.14) + '" ry="' + A(r * (open ? 0.47 : 0.32)) + '" transform="rotate(' + A(a) + ' ' + A(cx) + ' ' + A(cy) + ')" fill="' + (j % 3 ? g('yellow') : g('yellow2')) + '" stroke="' + ART_INK + '" stroke-width=".55"/>';
+      }
+      o += '<circle cx="' + A(cx) + '" cy="' + A(cy) + '" r="' + A(r * (open ? .28 : .34)) + '" fill="#b06a1e" stroke="' + ART_INK + '" stroke-width=".65"/>';
+      for (var k = 0; k < 5; k++) o += '<circle cx="' + A(cx + Math.cos(k * 1.25) * r * .13) + '" cy="' + A(cy + Math.sin(k * 1.25) * r * .13) + '" r="' + A(r * .045) + '" fill="#f2c65a"/>';
       return o;
     }
-    if (stage === 0) return artSoil(13, 3.5) + melonLeaf(0, 0, 13, -62, g('leafL'), { shine: false }) + melonLeaf(0, 0, 13, 62, g('leafL'), { shine: false });
-    if (stage === 1) {
-      out = artSoil(17, 4);
-      out += melonLeaf(0, -1, 20, -68, g('leaf')) + melonLeaf(0, -1, 20, 68, g('leaf')) + melonLeaf(0, -2, 21, -36, g('leafL')) + melonLeaf(0, -2, 21, 36, g('leafL')) + melonLeaf(0, -4, 18, 0, g('leaf'));
-      return out;
+    function stems(leaves) {
+      var o = artSoil(leaves > 5 ? 26 : 20, 5);
+      var branches = leaves > 5 ? [[-12, -23], [0, -31], [13, -26], [-22, -16], [22, -18]] : [[-9, -18], [0, -25], [11, -20]];
+      for (var b = 0; b < branches.length; b++) {
+        var x = branches[b][0], top = branches[b][1];
+        o += artStem('M0 1 Q ' + A(x * .5) + ' -' + A(-top * .45) + ' ' + A(x) + ' ' + A(top), 1.6, '#638b50');
+        o += chrysanthemumLeaf(x * .55, top * .56, 20, x < 0 ? -58 : 58, b % 2 ? g('leaf') : g('leafL'), .78);
+        if (b % 2 === 0) o += chrysanthemumLeaf(x * .74, top * .76, 17, x < 0 ? 48 : -48, g('leaf'), .7);
+      }
+      if (leaves > 5) {
+        o += artStem('M0 1 L0 -34', 2, '#638b50');
+        o += chrysanthemumLeaf(-5, -12, 23, -42, g('leafL'), .8) + chrysanthemumLeaf(6, -17, 22, 42, g('leaf'), .8);
+      }
+      return o;
     }
+    if (stage === 0) return artSoil(13, 3.5) + chrysanthemumLeaf(-2, 0, 13, -48, g('leafL'), .55) + chrysanthemumLeaf(2, 0, 12, 48, g('leafL'), .52);
+    if (stage === 1) return stems(6);
     if (stage === 2) {
-      out = artSoil(22, 5) + artStem('M0 1 L0 -30', 2.2, '#6f9a58');
-      out += melonLeaf(0, -6, 22, -72, g('leaf')) + melonLeaf(0, -6, 22, 72, g('leaf'));
-      out += melonLeaf(0, -13, 21, -40, g('leafL')) + melonLeaf(0, -13, 21, 40, g('leafL'));
-      out += melonLeaf(0, -18, 18, 0, g('leaf'));
-      out += '<g transform="translate(-9,-36) rotate(-14)"><circle r="5" fill="#c9d17c" stroke="' + ART_INK + '" stroke-width="0.9"/><path d="M-4 -2 Q 0 3 4 -2 M-3 1 Q 0 5 3 1" stroke="#87994a" stroke-width="0.9" fill="none"/></g>';
-      out += '<g transform="translate(8,-42) rotate(10)"><circle r="4.2" fill="' + g('yellow') + '" stroke="' + ART_INK + '" stroke-width="0.9"/><circle r="1.6" fill="#c98a22"/></g>';
-      out += artStem('M9 -42 Q 12 -38 9 -34', 1.2, '#6f9a58');
+      out = stems(8);
+      out += artStem('M-12 -20 Q -14 -31 -13 -36', 1.25, '#638b50') + artStem('M0 -30 L0 -40', 1.35, '#638b50') + artStem('M13 -24 Q 15 -33 15 -38', 1.2, '#638b50');
+      out += juFlower(-13, -38, 6.3, true) + juFlower(0, -42, 7.2, true) + juFlower(15, -40, 6, true);
       return out;
     }
-    out = artSoil(27, 6);
-    out += artStem('M0 1 L0 -26', 2.6, '#5f8c52') + artStem('M0 -14 Q -10 -22 -16 -26', 2, '#5f8c52') + artStem('M0 -14 Q 11 -22 17 -28', 2, '#5f8c52');
-    out += melonLeaf(-14, -2, 24, -76, g('leaf')) + melonLeaf(15, -2, 24, 76, g('leaf'));
-    out += melonLeaf(-8, -8, 22, -46, g('leafL')) + melonLeaf(8, -8, 22, 46, g('leafL'));
-    out += melonLeaf(0, -12, 18, 0, g('leaf'));
-    out += juFlower(-17, -29, 11.5) + juFlower(18, -31, 11);
-    out += juFlower(0, -41, 14.5);
+    out = stems(10);
+    out += artStem('M-12 -20 Q -14 -31 -13 -36', 1.25, '#638b50') + artStem('M0 -30 L0 -40', 1.35, '#638b50') + artStem('M13 -24 Q 15 -33 15 -38', 1.2, '#638b50');
+    out += juFlower(-13, -38, 6.3, true) + juFlower(0, -42, 8.5, true) + juFlower(15, -40, 6, true);
     return out;
   }
   function lotusRootRun(x, y, ang, s, segs) {
@@ -1572,11 +1634,13 @@
       return out;
     }
     out = pond ? '' : artSoil(32, 6);
+    /* 藕熟：水面上叶片渐稀，泥下出现粗壮、多节的根茎 */
+    out += '<path d="M-30 6 Q-12 2 0 6 Q14 3 30 7 L30 13 Q10 10 0 14 Q-15 10 -30 14 Z" fill="#8b7058" opacity=".28"/>';
+    out += lotusRootRun(1, 10, -5, 0.9, 4);
     out += artStem('M14 1 Q 18 -7 17 -14', 2, '#7fa868');
     out += lotusPad(18, -18, 12, 0.66, g('leaf2'), 2);
     out += artStem('M-4 1 Q -10 -14 -4 -28', 2.8, '#7fa868');
     out += lotusPad(-4, -34, 18, 0.72, g('leaf'), 0.4);
-    out += lotusRootRun(2, -1, -5, 1.02, 3);
     return out;
   }
   function dongsunSVG(stage) {
@@ -1590,8 +1654,9 @@
     var w = stage === 1 ? 7 : stage === 2 ? 11.5 : 16;
     out = artSoil(w + 8, stage === 3 ? 6 : 5);
     if (stage === 3) {
-      // 左右竹叶衬托
-      out += artLeaf(-13, -8, 22, 4.4, -64, g('leafD'), { sw: 1, vein: false }) + artLeaf(13, -10, 22, 4.4, 64, g('leaf'), { sw: 1, vein: false });
+      /* 冬笋成熟仍裹在土里：土丘隆起、笋箨饱满，不画成已经长叶的竹株 */
+      out += '<path d="M-' + A(w + 8) + ' 1 Q 0 -8 ' + A(w + 8) + ' 1" fill="#8a6040" opacity=".55" stroke="' + ART_INK + '" stroke-width=".8"/>';
+      out += '<path d="M-5 -3 Q-2 -8 0 -10 Q3 -7 5 -3" stroke="#d7c49b" stroke-width="1" opacity=".75" fill="none"/>';
     }
     // 笋体
     out += '<path d="M-' + A(w) + ' 0 C -' + A(w * 0.96) + ' ' + A(-h * 0.42) + ' -' + A(w * 0.5) + ' ' + A(-h * 0.86) + ' ' + A(-w * 0.06) + ' ' + A(-h) +
@@ -1638,13 +1703,12 @@
     return out;
   }
   function juBudSVG() {
-    var out = artSoil(22, 5) + artStem('M0 1 L0 -30', 2.2, '#6f9a58');
-    out += melonLeaf(0, -6, 22, -72, g('leaf')) + melonLeaf(0, -6, 22, 72, g('leaf'));
-    out += melonLeaf(0, -13, 21, -40, g('leafL')) + melonLeaf(0, -13, 21, 40, g('leafL'));
-    out += melonLeaf(0, -18, 18, 0, g('leaf'));
-    out += '<g transform="translate(-9,-36) rotate(-14)"><circle r="5.4" fill="#c9d17c" stroke="' + ART_INK + '" stroke-width="0.9"/><path d="M-4.4 -2 Q 0 3.4 4.4 -2 M-3.2 1 Q 0 5 3.2 1" stroke="#87994a" stroke-width="0.9" fill="none"/></g>';
-    out += '<g transform="translate(8,-43) rotate(10)"><circle r="4.6" fill="#d5d98a" stroke="' + ART_INK + '" stroke-width="0.9"/><path d="M-3.4 -1.6 Q 0 3 3.4 -1.6 M-2.4 1.2 Q 0 4.4 2.4 1.2" stroke="#87994a" stroke-width="0.8" fill="none"/></g>';
-    out += artStem('M9 -43 Q 12 -39 9 -35', 1.2, '#6f9a58');
+    var out = artSoil(22, 5) + artStem('M0 1 L0 -30', 2.2, '#638b50');
+    out += chrysanthemumLeaf(-2, -8, 24, -58, g('leaf'), .85) + chrysanthemumLeaf(2, -12, 23, 58, g('leafL'), .82);
+    out += chrysanthemumLeaf(-1, -20, 19, -36, g('leaf'), .75) + chrysanthemumLeaf(2, -22, 18, 36, g('leafL'), .72);
+    /* 菊蕾外有数层尖形总苞片，不是光滑圆球 */
+    out += '<g transform="translate(-9,-37) rotate(-12)"><path d="M0 7 Q-8 2 -7 -4 L-3 -2 L-5 -9 L-1 -5 L0 -12 L2 -5 L7 -9 L5 -2 L9 -4 Q8 3 0 7 Z" fill="#7d9d58" stroke="' + ART_INK + '" stroke-width=".8"/><ellipse cy="-4" rx="4.8" ry="5.6" fill="#d8c96e" stroke="' + ART_INK + '" stroke-width=".8"/></g>';
+    out += '<g transform="translate(8,-43) rotate(10)"><path d="M0 6 Q-7 2 -6 -3 L-2 -2 L-3 -8 L0 -5 L2 -9 L3 -4 L7 -7 L5 -1 Q7 3 0 6 Z" fill="#729252" stroke="' + ART_INK + '" stroke-width=".75"/><ellipse cy="-3" rx="4" ry="4.8" fill="#d8c96e" stroke="' + ART_INK + '" stroke-width=".75"/></g>';
     return out;
   }
   function ouBloomSVG(pond, kind) {
@@ -1670,7 +1734,7 @@
   }
   function cropSVG(id, stage, pond) {
     var s;
-    if (stage <= 0) return seedStageSvg(!!pond && isWaterCrop(id));
+    if (stage <= 0) return propaguleSVG(id, !!pond && isWaterCrop(id));
     if (id === 'gua') {
       s = stage === 3 ? guaFlowerSVG() : guaSVG(stage === 1 ? 0 : stage === 2 ? 1 : stage === 4 ? 2 : 3);
     } else if (id === 'ju') {
@@ -1688,7 +1752,7 @@
     else if (id === 'cha') s = chaSVG(stage - 1);
     else if (id === 'biqi') s = biqiSVG(stage - 1, pond);
     else if (id === 'dongsun') s = dongsunSVG(stage - 1);
-    else s = heSVG(stage - 1);
+    else s = ''; /* 未登记的作物不再误画成荷；由内容校验脚本阻止漏配 */
     /* 幼苗本身体积小，在田里略放大一点才看得清 */
     if (stage === 1 && id !== 'ou') return '<g transform="scale(1.3)">' + s + '</g>';
     if (stage === 2) return '<g transform="scale(1.12)">' + s + '</g>';
