@@ -1805,14 +1805,14 @@
         var fy = soilY + 12 + k * (soilH - 24) / 3;
         furrow += '<path d="M' + (soilX + 4) + ' ' + fx(fy) + ' Q ' + (soilX + soilW * 0.28) + ' ' + fx(fy - 4) + ' ' + (soilX + soilW * 0.5) + ' ' + fx(fy) + ' T ' + (soilX + soilW - 4) + ' ' + fx(fy - 1) + '" stroke="' + (k % 2 ? '#3a2413' : '#a5764c') + '" stroke-width="1.6" fill="none" opacity="' + (k % 2 ? '.55' : '.4') + '"/>';
       }
-      var bolts = '<g fill="#f0c67a" stroke="#8a5624" stroke-width="1.1"><circle cx="' + (sx + 14) + '" cy="' + (sy + 15) + '" r="3.2"/><circle cx="' + (sx + sw - 14) + '" cy="' + (sy + 15) + '" r="3.2"/><circle cx="' + (sx + 14) + '" cy="' + (sy + sh - 13) + '" r="3.2"/><circle cx="' + (sx + sw - 14) + '" cy="' + (sy + sh - 13) + '" r="3.2"/></g>';
+      var bolts = '<g fill="#d5c19d" stroke="#786144" stroke-width="1"><circle cx="' + (sx + 14) + '" cy="' + (sy + 15) + '" r="2.8"/><circle cx="' + (sx + sw - 14) + '" cy="' + (sy + 15) + '" r="2.8"/><circle cx="' + (sx + 14) + '" cy="' + (sy + sh - 13) + '" r="2.8"/><circle cx="' + (sx + sw - 14) + '" cy="' + (sy + sh - 13) + '" r="2.8"/></g>';
       html += '<g class="plot" data-i="' + i + '" role="button" tabindex="0" aria-label="第 ' + (i + 1) + ' 畦">' +
         '<ellipse cx="' + cx + '" cy="' + (p.y + p.h + 8) + '" rx="' + (p.w / 2 + 14) + '" ry="9" fill="#17240d" opacity=".26"/>' +
         '<polygon class="hit" points="' + (p.x - 24) + ',' + (p.y - 30) + ' ' + (p.x + p.w + 24) + ',' + (p.y - 30) + ' ' + (p.x + p.w + 24) + ',' + (p.y + p.h + 16) + ' ' + (p.x - 24) + ',' + (p.y + p.h + 16) + '" fill="transparent"/>' +
-        '<rect x="' + sx + '" y="' + sy + '" width="' + sw + '" height="' + sh + '" rx="15" fill="url(#woodG)" stroke="#6b411d" stroke-width="2.2"/>' +
-        '<rect x="' + (sx + 3) + '" y="' + (sy + 3.5) + '" width="' + (sw - 6) + '" height="' + (sh - 8) + '" rx="12" fill="none" stroke="#f5cf98" stroke-width="1.4" opacity=".5"/>' +
+        '<rect x="' + sx + '" y="' + sy + '" width="' + sw + '" height="' + sh + '" rx="15" fill="url(#bedG)" stroke="#765c3d" stroke-width="1.8"/>' +
+        '<rect x="' + (sx + 3) + '" y="' + (sy + 3.5) + '" width="' + (sw - 6) + '" height="' + (sh - 8) + '" rx="12" fill="none" stroke="#e7d6b8" stroke-width="1.2" opacity=".48"/>' +
         '<path d="M' + (sx + 12) + ' ' + (sy + 6) + ' Q ' + (sx + sw * 0.3) + ' ' + (sy + 9) + ' ' + (sx + sw - 12) + ' ' + (sy + 6) + ' M' + (sx + 18) + ' ' + (sy + 12) + ' Q ' + (sx + sw * 0.55) + ' ' + (sy + 15) + ' ' + (sx + sw - 22) + ' ' + (sy + 11) + '" stroke="#f4cc94" stroke-width="1" fill="none" opacity=".38"/>' +
-        '<rect x="' + (p.x + 5) + '" y="' + (p.y + 5) + '" width="' + (p.w - 10) + '" height="' + (p.h - 8) + '" rx="11" fill="#563718"/>' +
+        '<rect x="' + (p.x + 5) + '" y="' + (p.y + 5) + '" width="' + (p.w - 10) + '" height="' + (p.h - 8) + '" rx="11" fill="#756047"/>' +
         '<clipPath id="pclip' + i + '"><rect x="' + soilX + '" y="' + soilY + '" width="' + soilW + '" height="' + soilH + '" rx="8"/></clipPath>' +
         '<rect class="soil" x="' + soilX + '" y="' + soilY + '" width="' + soilW + '" height="' + soilH + '" rx="8" fill="url(#soilG)" stroke="#3a2412" stroke-width="1.2"/>' +
         '<g clip-path="url(#pclip)"><g class="soil-tex">' + tex + furrow + '</g></g>' +
@@ -1826,7 +1826,7 @@
         '<g class="weed" transform="translate(' + (cx - 34) + ',' + (by - 4) + ') scale(1.1)"></g>' +
         '<g class="crop" transform="translate(' + cx + ',' + by + ') scale(1.6)"><g class="crop-in" data-crop="' + i + '"></g></g>' +
         '<g class="box-front">' +
-          '<path d="M' + (sx + 3) + ' ' + (p.y + p.h - 7) + ' Q' + (sx + 3) + ' ' + (sy + sh - 10) + ' ' + (sx + 14) + ' ' + (sy + sh - 10) + ' L' + (sx + sw - 14) + ' ' + (sy + sh - 10) + ' Q' + (sx + sw - 3) + ' ' + (sy + sh - 10) + ' ' + (sx + sw - 3) + ' ' + (p.y + p.h - 7) + ' L' + (sx + sw - 3) + ' ' + (sy + sh - 4) + ' Q' + (sx + sw - 3) + ' ' + (sy + sh) + ' ' + (sx + sw - 14) + ' ' + (sy + sh) + ' L' + (sx + 14) + ' ' + (sy + sh) + ' Q' + (sx + 3) + ' ' + (sy + sh) + ' ' + (sx + 3) + ' ' + (sy + sh - 4) + ' Z" fill="url(#woodG2)" stroke="#6b411d" stroke-width="1.7" stroke-linejoin="round"/>' +
+          '<path d="M' + (sx + 3) + ' ' + (p.y + p.h - 7) + ' Q' + (sx + 3) + ' ' + (sy + sh - 10) + ' ' + (sx + 14) + ' ' + (sy + sh - 10) + ' L' + (sx + sw - 14) + ' ' + (sy + sh - 10) + ' Q' + (sx + sw - 3) + ' ' + (sy + sh - 10) + ' ' + (sx + sw - 3) + ' ' + (p.y + p.h - 7) + ' L' + (sx + sw - 3) + ' ' + (sy + sh - 4) + ' Q' + (sx + sw - 3) + ' ' + (sy + sh) + ' ' + (sx + sw - 14) + ' ' + (sy + sh) + ' L' + (sx + 14) + ' ' + (sy + sh) + ' Q' + (sx + 3) + ' ' + (sy + sh) + ' ' + (sx + 3) + ' ' + (sy + sh - 4) + ' Z" fill="url(#bedG)" stroke="#765c3d" stroke-width="1.5" stroke-linejoin="round"/>' +
           '<path d="M' + (sx + 13) + ' ' + (sy + sh - 15) + ' Q' + (sx + sw * 0.3) + ' ' + (sy + sh - 18) + ' ' + (sx + sw * 0.52) + ' ' + (sy + sh - 14) + ' T' + (sx + sw - 16) + ' ' + (sy + sh - 15) + '" stroke="#f6d5a3" stroke-width="1.1" fill="none" opacity=".55"/>' +
           '<path d="M' + (sx + 26) + ' ' + (sy + sh - 5) + ' Q' + (sx + 60) + ' ' + (sy + sh - 8) + ' ' + (sx + 96) + ' ' + (sy + sh - 5) + '" stroke="#7a4a22" stroke-width="1" fill="none" opacity=".45"/>' +
         '</g>' +
@@ -1999,18 +1999,33 @@
       return a;
     }
     function fillD(a) { var o = 'M0 362 '; for (var k = 0; k < a.length; k++) o += 'L' + a[k][0] + ' ' + fx(a[k][1]) + ' '; return o + 'L1000 362 Z'; }
-    function lineD(a, dy) { var o = ''; for (var k = 0; k < a.length; k++) o += (k ? 'L' : 'M') + a[k][0] + ' ' + fx(a[k][1] + dy) + ' '; return o; }
-    var far = pts(300, season === 'winter' ? 102 : 116, ph1), near = pts(314, season === 'summer' ? 70 : 82, ph2 + 1.3);
-    s += '<path d="' + fillD(far) + '" fill="' + m1 + '" opacity=".36"/>';
-    s += '<path d="' + fillD(near) + '" fill="' + m2 + '" opacity=".46"/>';
-    if (season === 'winter') {
-      s += '<path d="' + lineD(far, 4) + '" stroke="#ffffff" stroke-width="5" fill="none" opacity=".42" stroke-linejoin="round"/>';
-      s += '<path d="' + lineD(near, 4) + '" stroke="#ffffff" stroke-width="6" fill="none" opacity=".58" stroke-linejoin="round"/>';
-    } else if (season === 'autumn') {
-      s += '<path d="' + lineD(far, 2) + '" stroke="#ffffff" stroke-width="2" fill="none" opacity=".35"/>';
+    function capD(a, threshold, offset) {
+      var o = '', active = false, n = 0;
+      for (var k = 0; k < a.length; k++) {
+        var high = a[k][1] < threshold;
+        if (high) {
+          o += (active ? 'L' : 'M') + a[k][0] + ' ' + fx(a[k][1] + offset) + ' ';
+          active = true; n++;
+        } else if (active) {
+          if (n < 2) o = o.slice(0, o.lastIndexOf('M'));
+          o += ' '; active = false; n = 0;
+        }
+      }
+      if (active && n < 2) o = o.slice(0, o.lastIndexOf('M'));
+      return o;
     }
-    s += '<ellipse cx="300" cy="318" rx="340" ry="15" fill="#fffdf7" opacity="' + (season === 'summer' ? '.26' : '.42') + '"/>';
-    s += '<ellipse cx="760" cy="322" rx="280" ry="13" fill="#fffdf7" opacity=".34"/>';
+    var far = pts(300, season === 'winter' ? 102 : 116, ph1), near = pts(314, season === 'summer' ? 70 : 82, ph2 + 1.3);
+    s += '<path d="' + fillD(far) + '" fill="' + m1 + '" opacity=".28"/>';
+    s += '<path d="' + fillD(near) + '" fill="' + m2 + '" opacity=".40"/>';
+    if (season === 'winter') {
+      /* 山脊积雪只落在高处，不再横贯整座山成为白色条带 */
+      s += '<path d="' + capD(far, 196, 4) + '" stroke="#fffdf7" stroke-width="3.6" fill="none" opacity=".52" stroke-linejoin="round" stroke-linecap="round"/>';
+      s += '<path d="' + capD(near, 228, 4) + '" stroke="#fffdf7" stroke-width="4.2" fill="none" opacity=".62" stroke-linejoin="round" stroke-linecap="round"/>';
+    } else if (season === 'autumn') {
+      s += '<path d="M0 300 Q 180 286 360 299 T 710 294 T 1000 301" stroke="#fffdf7" stroke-width="2" fill="none" opacity=".22"/>';
+    }
+    s += '<ellipse cx="300" cy="318" rx="340" ry="15" fill="#fffdf7" opacity="' + (season === 'summer' ? '.22' : '.34') + '"/>';
+    s += '<ellipse cx="760" cy="322" rx="280" ry="13" fill="#fffdf7" opacity=".28"/>';
     return s;
   }
 
@@ -2086,13 +2101,27 @@
   function lawnTexture(seed, season) {
     var r = srng(seed + 41), s = '<g class="lawn-tex">', i;
     var dk = season === 'winter' ? '#7d7868' : '#1f4314', lt = season === 'winter' ? '#ffffff' : '#eaffc9';
-    for (i = 0; i < 46; i++) {
-      var bx = r() * 1000, by = 312 + r() * 285, rx = 18 + r() * 46, ry = 5 + r() * 9;
-      s += '<ellipse cx="' + fx(bx) + '" cy="' + fx(by) + '" rx="' + fx(rx) + '" ry="' + fx(ry) + '" fill="' + (i % 3 ? dk : lt) + '" opacity="' + fx((i % 3 ? .05 : .08) + r() * .05) + '"/>';
+    function insideBed(x, y, pad) {
+      for (var bi = 0; bi < PLOT_POS.length; bi++) {
+        var p = PLOT_POS[bi];
+        if (x >= p.x - pad && x <= p.x + p.w + pad && y >= p.y - pad && y <= p.y + p.h + pad) return true;
+      }
+      return false;
     }
-    for (i = 0; i < 120; i++) {
-      var x = r() * 1000, y = 318 + r() * 272, h = 4 + r() * 5, lean = (r() - 0.5) * 6;
-      s += '<path d="M' + fx(x) + ' ' + fx(y) + ' q ' + fx(lean * .3) + ' ' + fx(-h * .6) + ' ' + fx(lean) + ' ' + fx(-h) + ' M' + fx(x + 1.5) + ' ' + fx(y) + ' q ' + fx(lean * .15 + 2) + ' ' + fx(-h * .5) + ' ' + fx(lean - 2) + ' ' + fx(-h * .9) + '" stroke="' + (i % 3 ? dk : lt) + '" stroke-width="1.2" fill="none" opacity="' + fx(i % 3 ? .2 + r() * .15 : .2 + r() * .12) + '" stroke-linecap="round"/>';
+    /* 少量柔和的地色斑驳；不把草纹铺进木畦、荷塘和远田 */
+    for (i = 0; i < 28; i++) {
+      var bx = r() * 1000, by = 354 + r() * 235;
+      if (insideBed(bx, by, 10)) continue;
+      var rx = 22 + r() * 40, ry = 4 + r() * 7;
+      s += '<ellipse cx="' + fx(bx) + '" cy="' + fx(by) + '" rx="' + fx(rx) + '" ry="' + fx(ry) + '" fill="' + (i % 3 ? dk : lt) + '" opacity="' + fx((i % 3 ? .035 : .055) + r() * .035) + '"/>';
+    }
+    /* 草簇集中在院边与路旁，畦面留白，避免随机碎线盖住作物 */
+    for (i = 0; i < 86; i++) {
+      var x = r() * 1000, y = 350 + r() * 235;
+      if (insideBed(x, y, 12)) continue;
+      if (y < 386 && x > 230 && x < 640) continue;
+      var h = 3 + r() * 4, lean = (r() - 0.5) * 5;
+      s += '<path d="M' + fx(x) + ' ' + fx(y) + ' q ' + fx(lean * .3) + ' ' + fx(-h * .6) + ' ' + fx(lean) + ' ' + fx(-h) + ' M' + fx(x + 1.5) + ' ' + fx(y) + ' q ' + fx(lean * .15 + 2) + ' ' + fx(-h * .5) + ' ' + fx(lean - 2) + ' ' + fx(-h * .9) + '" stroke="' + (i % 3 ? dk : lt) + '" stroke-width="1.1" fill="none" opacity="' + fx(i % 3 ? .14 + r() * .1 : .15 + r() * .08) + '" stroke-linecap="round"/>';
     }
     return s + '</g>';
   }
