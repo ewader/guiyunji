@@ -2,9 +2,10 @@
  * 归云集 · 归云居「山居手记」AI 小记接口（Cloudflare Pages Functions + D1）
  *
  * POST /api/guiyun-event  { day, term, hou, wx, season, recent: [...] }
- *   → { ok, day, events: ["…","…"], source: "db" | "ai" }
+ *   → { ok, day, events: ["…"], items: [{ t, at }], total, nextAt, source: "db" | "ai" }
  *
- * 每天只生成一次，按 day 存 D1 表 gyj_events，全站共用；
+ * 每天按北京时间随机排 4–6 个时刻（06:30–23:00），第一次请求时把全天小记一次写好存 D1 表 gyj_events；
+ * 接口只返回已到时刻的小记，未到的保留在库里，所有访客共用同一份时间表。
  * 模型用智谱 glm-5.3-flash（reasoning_effort=low）。
  * 没配 ZHIPU_API_KEY 或模型调用失败时返回 5xx，前端回落到内置句库。
  */
@@ -30,6 +31,9 @@ const HOU = ["初候", "二候", "三候"];
 const MODEL = "glm-5.3-flash";
 const ZHIPU_API = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
 const MAX_BODY = 8 * 1024;
+const DAY = 86400000;
+const TZ8 = 8 * 3600000;
+const HOUR = 3600000;
 
 function corsHeaders(request) {
   const h = { Vary: "Origin" };
@@ -70,30 +74,51 @@ function originAllowed(request) {
 function dayNum(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
   if (!m) return null;
-  return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+  return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
 }
 
 function bjToday() {
-  return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  return new Date(Date.now() + TZ8).toISOString().slice(0, 10);
 }
 
-function buildPrompt({ day, term, hou, wx, season, recent }) {
+function dayStartMs(dn) {
+  return dn * DAY - TZ8;
+}
+
+/* 把当天 06:30–23:00 按条数分段，每段里随机取一个时刻；段首尾各留 20% 余量，避免几则挤在一起 */
+function planTimes(dn, count) {
+  const base = dayStartMs(dn);
+  const startOff = 6.5 * HOUR;
+  const endOff = 23 * HOUR;
+  const seg = (endOff - startOff) / count;
+  const margin = seg * 0.2;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const lo = startOff + i * seg + margin;
+    const hi = startOff + (i + 1) * seg - margin;
+    out.push(base + Math.floor(lo + Math.random() * (hi - lo)));
+  }
+  return out;
+}
+
+function buildPrompt({ day, count, term, hou, wx, season, recent }) {
   const recentText = recent.length
-    ? "，也不要和这些最近的句子重复：" + recent.join("；")
+    ? "，也不要和这些最近写过的句子重复：" + recent.join("；")
     : "";
   return (
-    "你在为网站「归云居」写今天的小记。归云居是一个按真实二十四节气过日子的山居小院：" +
+    "你在为网站「归云居」写今天一天的山居手记。归云居是一个按真实二十四节气过日子的山居小院：" +
     "有四畦菜地、一口荷塘、一间瓦顶小屋、一棵柿子树、一张石桌两把竹椅、木篱笆和一只鹤。\n" +
     `今天是 ${day}，${term}，${HOU[hou]}，天气：${WX[wx]}，季节：${SEASON[season]}。\n` +
-    "请写 2 则「山居手记」，每则一句话，16到34个字，白描此刻院子里或山居生活里的一个小场景、小动静或小发现，" +
+    `请按从清晨到入夜的顺序写 ${count} 则「山居手记」，每则一句话，16到34个字，` +
+    "分别写一天里不同时段（清晨、上午、午后、黄昏、入夜等）院子里或山居生活里的一个小场景、小动静或小发现，" +
     "语言要淡而有味，可以带一点物候、农事、草木或吃食。\n" +
-    "要求：不要出现现代物品和现代词汇（手机、电灯、汽车、电视等）；不要解释、不要标题、不要编号、不要引号；" +
-    "不要用「我」；两则不要重复" + recentText + "。\n" +
-    '只输出 JSON 数组，例如 ["……","……"]。'
+    "要求：不要都写同一刻；不要出现现代物品和现代词汇（手机、电灯、汽车、电视等）；" +
+    "不要解释、不要标题、不要编号、不要引号；不要用「我」；各则不要重复" + recentText + "。\n" +
+    `只输出 JSON 数组，包含 ${count} 个字符串，例如 ["……","……"]。`
   );
 }
 
-function parseEvents(content) {
+function parseEvents(content, limit) {
   const out = [];
   const txt = String(content || "").trim();
   if (!txt) return out;
@@ -120,7 +145,7 @@ function parseEvents(content) {
     if (s.length < 8 || s.length > 48) continue;
     if (out.indexOf(s) >= 0) continue;
     out.push(s);
-    if (out.length >= 2) break;
+    if (out.length >= limit) break;
   }
   return out;
 }
@@ -136,7 +161,7 @@ async function callZhipu(apiKey, prompt) {
         model: MODEL,
         messages: [{ role: "user", content: prompt }],
         temperature: 0.9,
-        max_tokens: 600,
+        max_tokens: 900,
         reasoning_effort: "low",
       }),
       signal: ctrl.signal,
@@ -149,6 +174,87 @@ async function callZhipu(apiKey, prompt) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function writeNotes(apiKey, params) {
+  const out = [];
+  for (let attempt = 0; attempt < 2 && out.length < params.count; attempt++) {
+    const need = params.count - out.length;
+    const prompt = buildPrompt({
+      ...params,
+      count: need,
+      recent: params.recent.concat(out),
+    });
+    const content = await callZhipu(apiKey, prompt);
+    const got = parseEvents(content, need);
+    for (const t of got) {
+      if (out.indexOf(t) < 0) out.push(t);
+      if (out.length >= params.count) break;
+    }
+  }
+  return out.slice(0, params.count);
+}
+
+/* 读取 D1 里某天的 payload：新格式 { v:2, events:[{t,at}] }；兼容旧的字符串数组 */
+function isLegacyPayload(raw) {
+  try {
+    return Array.isArray(JSON.parse(raw));
+  } catch {
+    return false;
+  }
+}
+
+function parseStored(raw, dn, createdAt) {
+  let val;
+  try {
+    val = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  const base = dayStartMs(dn);
+  const items = [];
+  if (Array.isArray(val)) {
+    /* 旧的一天两则：只做兼容展示，新的一天会重排 4–6 个时刻 */
+    const created = Number(createdAt) || 0;
+    const seedAt = created >= base && created < base + DAY ? created : base + 7 * HOUR;
+    for (let i = 0; i < val.length; i++) {
+      const t = String(val[i] == null ? "" : val[i]).trim().slice(0, 80);
+      if (!t) continue;
+      items.push({ t, at: Math.min(base + DAY - 60000, seedAt + i * 60000) });
+    }
+  } else if (val && Array.isArray(val.events)) {
+    for (const e of val.events) {
+      if (!e) continue;
+      const t = String(e.t == null ? "" : e.t).replace(/<[^>]*>/g, "").trim().slice(0, 80);
+      const at = Math.floor(+e.at || 0);
+      if (!t || !at) continue;
+      items.push({ t, at });
+    }
+  }
+  items.sort((a, b) => a.at - b.at);
+  return items;
+}
+
+function eventResponse(day, items, now, source, request) {
+  const due = [];
+  const future = [];
+  for (const e of items) {
+    if (e.at <= now) due.push(e);
+    else future.push(e);
+  }
+  return json(
+    {
+      ok: true,
+      day,
+      events: due.map((e) => e.t),
+      items: due,
+      total: items.length,
+      nextAt: future.length ? future[0].at : null,
+      source,
+    },
+    200,
+    request
+  );
 }
 
 export async function onRequestOptions({ request }) {
@@ -200,18 +306,20 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  /* 当天已有就直接给（全站共用同一份） */
+  const now = Date.now();
+
+  /* 当天已有安排就按时间返回：只发已到时刻的小记，未到点的留在库里，全站共用 */
+  let legacyToday = false;
   try {
-    const row = await env.DB.prepare("SELECT payload FROM gyj_events WHERE day = ?1")
+    const row = await env.DB.prepare("SELECT payload, created_at FROM gyj_events WHERE day = ?1")
       .bind(day)
       .first();
     if (row?.payload) {
-      try {
-        const ev = JSON.parse(row.payload);
-        if (Array.isArray(ev) && ev.length) {
-          return json({ ok: true, day, events: ev, source: "db" }, 200, request);
-        }
-      } catch {}
+      const items = parseStored(row.payload, dn, row.created_at);
+      if (items.length) {
+        if (isLegacyPayload(row.payload) && dn === today) legacyToday = true;
+        else return eventResponse(day, items, now, "db", request);
+      }
     }
   } catch {}
 
@@ -220,33 +328,37 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "未配置模型密钥", code: "no_key" }, 503, request);
   }
 
-  const prompt = buildPrompt({ day, term, hou, wx, season, recent });
-  const content = await callZhipu(apiKey, prompt);
-  const events = parseEvents(content);
-  if (!events.length) {
+  const count = 4 + Math.floor(Math.random() * 3);
+  const texts = await writeNotes(apiKey, { day, count, term, hou, wx, season, recent });
+  if (texts.length < 2) {
     return json({ ok: false, error: "模型没给出可用的小记", code: "bad_output" }, 502, request);
   }
 
+  const slots = planTimes(dn, texts.length);
+  const items = texts
+    .map((t, i) => ({ t, at: slots[i] }))
+    .sort((a, b) => a.at - b.at);
+
   try {
+    /* 今天若还是旧的“一天两则”记录，第一次请求时换成新的 4–6 个随机时刻 */
+    if (legacyToday) {
+      await env.DB.prepare("DELETE FROM gyj_events WHERE day = ?1").bind(day).run();
+    }
     await env.DB.prepare(
       "INSERT INTO gyj_events(day, payload, model, created_at) VALUES(?1, ?2, ?3, ?4) ON CONFLICT(day) DO NOTHING"
     )
-      .bind(day, JSON.stringify(events), MODEL, Date.now())
+      .bind(day, JSON.stringify({ v: 2, events: items }), MODEL, now)
       .run();
-    const saved = await env.DB.prepare("SELECT payload FROM gyj_events WHERE day = ?1")
+    const saved = await env.DB.prepare("SELECT payload, created_at FROM gyj_events WHERE day = ?1")
       .bind(day)
       .first();
     if (saved?.payload) {
-      try {
-        const ev = JSON.parse(saved.payload);
-        if (Array.isArray(ev) && ev.length) {
-          return json({ ok: true, day, events: ev, source: "db" }, 200, request);
-        }
-      } catch {}
+      const stored = parseStored(saved.payload, dn, saved.created_at);
+      if (stored.length) return eventResponse(day, stored, now, "db", request);
     }
   } catch {}
 
-  return json({ ok: true, day, events, source: "ai" }, 200, request);
+  return eventResponse(day, items, now, "ai", request);
 }
 
 export async function onRequest() {

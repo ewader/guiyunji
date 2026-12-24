@@ -158,7 +158,7 @@
     return 'sunny';
   }
 
-  /* ───────── 山居手记：每天按节令、天气定一则，同一天刷新不变 ───────── */
+  /* ───────── 山居手记：内置句库（AI 拿不到时的回落；当令句按日期定） ───────── */
   var EVENTS = [
     /* 春 */
     { s: 'spring', t: '檐下的旧燕窝，今早又有燕子进出了。' },
@@ -360,8 +360,8 @@
     return true;
   }
 
-  /* 每日小记优先用 AI 现写（服务端按天存库、全站同一份）；拿不到就留着内置句库那几条 */
-  var aiDayTried = '';
+  /* 每日小记：服务端按天排 4–6 个随机时刻，到点才吐出来；全站同一份，没到点的不显示 */
+  var aiDay = '', aiDoneDay = '', aiNextAt = 0, aiRetryAt = 0, aiFetching = false;
   function recentEventTexts() {
     var out = [];
     if (!state.log) return out;
@@ -371,38 +371,77 @@
     }
     return out;
   }
-  function replaceTodayEvents(texts) {
-    if (!texts || !texts.length) return;
-    var ds = ctx.todayStr, keep = [];
+  function applyTodayEvents(items) {
+    if (!items || !items.length) return false;
+    var ds = ctx.todayStr, now = Date.now(), newEvs = [];
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j] || {};
+      var t = String(it.t == null ? '' : it.t).replace(/<[^>]*>/g, '').trim().slice(0, 80);
+      if (!t) continue;
+      var at = Math.floor(+it.at || 0);
+      if (!at || logDay(at) !== ds) at = now + j;
+      newEvs.push({ at: at, k: 'event', t: t, ai: 1 });
+    }
+    if (!newEvs.length) return false;
+    newEvs.sort(function (a, b) { return a.at - b.at; });
+    var oldEvs = todayEvents();
+    if (oldEvs.length === newEvs.length) {
+      var same = true;
+      for (var k = 0; k < oldEvs.length; k++) {
+        if (!oldEvs[k].ai || oldEvs[k].at !== newEvs[k].at || oldEvs[k].t !== newEvs[k].t) { same = false; break; }
+      }
+      if (same) return false;
+    }
+    var keep = [];
     for (var i = 0; i < (state.log || []).length; i++) {
       var e = state.log[i];
       if (e.k === 'event' && logDay(e.at) === ds) continue;
       keep.push(e);
     }
-    var now = Date.now();
-    for (var j = 0; j < texts.length && j < 2; j++) {
-      var t = String(texts[j] || '').trim().slice(0, 80);
-      if (t) keep.push({ at: now + j, k: 'event', t: t, ai: 1 });
-    }
+    for (var m = 0; m < newEvs.length; m++) keep.push(newEvs[m]);
     keep.sort(function (a, b) { return a.at - b.at; });
     if (keep.length > LOG_CAP) keep = keep.slice(keep.length - LOG_CAP);
     state.log = keep;
     renderHud();
     renderJournal();
     save(true);
+    return true;
   }
   function maybeAiJournal() {
-    if (aiDayTried === ctx.todayStr || typeof fetch !== 'function') return;
-    var evs = todayEvents();
-    if (evs.length && evs.some(function (e) { return e.ai; })) return;
-    aiDayTried = ctx.todayStr;
+    if (typeof fetch !== 'function') return;
+    var day = ctx.todayStr, now = Date.now();
+    if (aiDay !== day) { aiDay = day; aiDoneDay = ''; aiNextAt = 0; aiRetryAt = 0; }
+    if (aiFetching || aiDoneDay === day) return;
+    if (now < aiNextAt || now < aiRetryAt) return;
+    aiFetching = true;
     fetch(EVENT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ day: ctx.todayStr, term: ctx.term, hou: ctx.hou, wx: ctx.weather, season: ctx.season, recent: recentEventTexts() })
+      body: JSON.stringify({ day: day, term: ctx.term, hou: ctx.hou, wx: ctx.weather, season: ctx.season, recent: recentEventTexts() })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.ok && j.events && j.events.length) replaceTodayEvents(j.events);
-    }).catch(function () {});
+      aiFetching = false;
+      if (!j || !j.ok) { aiRetryAt = Date.now() + 5 * 60000; return; }
+      var items = [];
+      if (j.items && j.items.length) items = j.items;
+      else if (j.events && j.events.length) {
+        var t0 = Date.now();
+        for (var i = 0; i < j.events.length; i++) {
+          if (typeof j.events[i] === 'string') items.push({ t: j.events[i], at: t0 + i });
+        }
+      }
+      if (items.length) applyTodayEvents(items);
+      var total = +j.total || items.length;
+      if (total > 0 && items.length >= total) { aiDoneDay = day; aiNextAt = 0; }
+      else {
+        aiDoneDay = '';
+        aiNextAt = j.nextAt ? +j.nextAt : 0;
+        if (!aiNextAt) aiRetryAt = Date.now() + 5 * 60000;
+        else if (aiNextAt <= Date.now()) aiNextAt = 0;
+      }
+    }).catch(function () {
+      aiFetching = false;
+      aiRetryAt = Date.now() + 5 * 60000;
+    });
   }
 
   var ctx = {};
@@ -3219,10 +3258,10 @@
       renderAll();
       if (newDay) toast('过了一日：' + ctx.term + '，' + WX_NAME[ctx.weather] + '。');
       save(true);
-      if (newDay) maybeAiJournal();
     } else if (r && r.grew) {
       persistLocal();
     }
+    maybeAiJournal();
   }
 
   function rerender(justGrown) {
@@ -3609,7 +3648,7 @@
     if (journalPage < 0) journalPage = 0;
     if (cnt) cnt.textContent = total ? '共 ' + total + ' 则' : '还没动笔';
     if (!total) {
-      host.innerHTML = '<li class="jempty">时间轴还空着。每天打开页面会记下一则小记；时笺、收成、做菜、封坛与启封也会一条条记进来。</li>';
+      host.innerHTML = '<li class="jempty">时间轴还空着。每天会分几次记下几则小记；时笺、收成、做菜、封坛与启封也会一条条记进来。</li>';
       if (pager) { pager.hidden = true; pager.innerHTML = ''; }
       return;
     }
@@ -4379,19 +4418,20 @@
     persistLocal(true);
     save();
   }
-  maybeAiJournal();
   /* 有邮箱：打开时和云端对一次（本机有未同步改动则上传，否则取云端） */
   if (email) {
     setStatus('正在核对云端存档…');
     apiPost({ action: 'load', email: email }).then(function (j) {
       if (!j || !j.ok || !j.found) {
         if (j && j.ok && hasProgress(state)) { syncInfo.dirty = true; cloudSave(); }
+        maybeAiJournal();
         return;
       }
       var localWrap = readCache(cacheKey(email));
       if (localWrap && localWrap.dirty && localWrap.ts > (j.updatedAt || 0)) {
         setStatus('本机有改动，正在上传…');
         cloudSave();
+        maybeAiJournal();
         return;
       }
       var cloud = normalizeState(j.data);
@@ -4406,7 +4446,10 @@
       setStatus('云端已同步 ' + hhmm(syncInfo.ts));
     }).catch(function () {
       setStatus('离线中：先用本机进度，联网后自动同步', true);
+      maybeAiJournal();
     });
+  } else {
+    maybeAiJournal();
   }
   window.addEventListener('resize', adjustViewBox);
 })();
