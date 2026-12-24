@@ -311,6 +311,7 @@
 .gyj .seed:focus-visible,.gyj .tool:focus-visible,.gyj .recipe .cook:focus-visible,.gyj .btn:focus-visible,.gyj .guide-x:focus-visible{outline:2px solid var(--celadon);outline-offset:2px}
 .gyj .plot:focus-visible{outline:none}
 .gyj .plot:focus-visible .soil{stroke:#3f625a;stroke-width:3}
+.gyj .plot.pond-plot:focus-visible .hl{opacity:1}
 
 /* 窖藏 */
 .gyj .cellar{margin-top:20px;padding-top:14px;border-top:1px dashed var(--rule-2)}
