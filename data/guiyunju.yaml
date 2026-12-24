@@ -1,12 +1,13 @@
 # 归云居 · 作物、食谱与二十四节气场景
 # 作物 at：当令节气；need：当令时多少小时可收（当令每小时长 1 小时、收 2 份；非时慢一半、收 1 份）
+# 时长已整体调快一档：常见菜粮 24–60 小时，果木与长季作物 72–120 小时（当令时）
 # link：归云集里写到此物的文章；quote 是收成卡上的一句话
 
 crops:
   - id: baicai
     name: 白菜
     art: baicai
-    need: 72
+    need: 36
     at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒, 立春]
     quote: 北方的冬天，从一窖白菜开始。
     link: /posts/song-winter-cabbage/
@@ -14,7 +15,7 @@ crops:
   - id: luobo
     name: 萝卜
     art: luobo
-    need: 72
+    need: 36
     at: [立春, 雨水, 惊蛰, 冬至, 小寒, 大寒]
     quote: 霜打过的萝卜，脆得像梨。
     link: /posts/winter-radish-frost-sweet/
@@ -22,7 +23,7 @@ crops:
   - id: jiuhuang
     name: 韭黄
     art: jiuhuang
-    need: 48
+    need: 24
     at: [大雪, 冬至, 小寒, 大寒, 立春]
     quote: 窖里捂出的黄，见光就绿。
     link: /posts/start-of-spring-lichun/
@@ -30,7 +31,7 @@ crops:
   - id: suan
     name: 蒜
     art: suan
-    need: 96
+    need: 48
     at: [小满, 秋分, 寒露, 霜降, 立冬, 小雪, 大雪, 冬至, 小寒]
     quote: 腊八腌上，年三十开坛。
     link: /posts/minor-cold-xiaohan/
@@ -38,7 +39,7 @@ crops:
   - id: jiucai
     name: 韭菜
     art: jiucai
-    need: 48
+    need: 24
     at: [立春, 雨水, 惊蛰, 春分, 清明, 谷雨, 立夏]
     quote: 一茬割了，一茬又起。
     link: /posts/zhai-cai-winter-pickle/
@@ -46,7 +47,7 @@ crops:
   - id: cha
     name: 茶
     art: cha
-    need: 72
+    need: 36
     at: [春分, 清明, 谷雨, 立夏]
     quote: 明前嫩芽，一芽一叶。
     link: /posts/buried-snow-tea/
@@ -54,7 +55,7 @@ crops:
   - id: gua
     name: 西瓜
     art: gua
-    need: 96
+    need: 48
     at: [夏至, 小暑, 大暑, 立秋]
     quote: 夏日炎炎，切一牙冰西瓜。
     link: /posts/chinese-watermelon-culture/
@@ -62,7 +63,7 @@ crops:
   - id: dao
     name: 稻
     art: dao
-    need: 96
+    need: 48
     at: [芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分]
     quote: 稻花香里说丰年。
     link: /posts/chinese-rice-culture/
@@ -71,7 +72,7 @@ crops:
     name: 莲
     art: ou
     water: true
-    need: 96
+    need: 48
     note: 只种在池塘里（荷、莲、藕同出一株：夏有花与莲子，秋有藕）
     at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分, 寒露, 霜降, 立冬, 小雪]
     quote: 一株莲，夏采莲子，秋挖藕，一身都是宝。
@@ -80,7 +81,7 @@ crops:
   - id: ju
     name: 菊
     art: ju
-    need: 72
+    need: 36
     at: [秋分, 寒露, 霜降, 立冬]
     quote: 采菊东篱下，悠然见南山。
     link: /posts/chrysanthemum-late-autumn/
@@ -88,7 +89,7 @@ crops:
   - id: dongsun
     name: 冬笋
     art: dongsun
-    need: 72
+    need: 36
     at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒]
     quote: 冬笋还没出土，先知道它鲜。
     link: /posts/winter-bamboo-shoot/
@@ -98,7 +99,7 @@ crops:
     art: biqi
     water: true
     note: 水生，和莲一样只种在池塘里
-    need: 96
+    need: 48
     at: [小雪, 大雪, 冬至, 小寒, 大寒, 立春]
     quote: 霜一打，地底下的球茎反倒攒起糖来。
     link: /posts/bi-qi-water-chestnut/
@@ -108,7 +109,7 @@ crops:
   - id: mai
     name: 麦
     art: mai
-    need: 144
+    need: 72
     at: [清明, 谷雨, 立夏, 小满, 芒种]
     quote: '小满灌浆，芒种一晌黄一片。'
     link: /posts/grain-full-solar-term/
@@ -117,7 +118,7 @@ crops:
   - id: dou
     name: 豆
     art: dou
-    need: 96
+    need: 48
     at: [清明, 谷雨, 立夏, 立秋, 处暑, 秋分]
     quote: '种豆得豆，荚鼓了就该摘。'
     link: /posts/tofu-board-before-xiaoxue/
@@ -126,7 +127,7 @@ crops:
   - id: jiecai
     name: 芥菜
     art: jiecai
-    need: 72
+    need: 36
     at: [寒露, 霜降, 立冬, 小雪, 大雪]
     quote: '霜压过的芥菜，腌进缸里最出味。'
     link: /posts/zhai-cai-winter-pickle/
@@ -135,7 +136,7 @@ crops:
   - id: yumi
     name: 玉米
     art: yumi
-    need: 96
+    need: 48
     at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋]
     quote: '红缨一干，苞叶里就藏着金牙。'
     link: /posts/shaiqiu-autumn-harvest-custom/
@@ -144,7 +145,7 @@ crops:
   - id: yu
     name: 芋
     art: yu
-    need: 96
+    need: 48
     at: [立秋, 处暑, 白露, 秋分, 寒露]
     quote: '叶大如荷，底下正结一窝芋。'
     link: /posts/frost-descent-shuangjiang/
@@ -153,7 +154,7 @@ crops:
   - id: lajiao
     name: 辣椒
     art: lajiao
-    need: 72
+    need: 36
     at: [立夏, 小满, 芒种, 夏至, 小暑, 大暑]
     quote: '墙头晒红，辣味也晒出来了。'
     link: /posts/shaiqiu-autumn-harvest-custom/
@@ -162,7 +163,7 @@ crops:
   - id: nangua
     name: 南瓜
     art: nangua
-    need: 96
+    need: 48
     at: [小暑, 大暑, 立秋, 处暑, 秋分]
     quote: '藤上沉甸甸，老南瓜越放越甜。'
     link: /posts/shaiqiu-autumn-harvest-custom/
@@ -171,7 +172,7 @@ crops:
   - id: donggua
     name: 冬瓜
     art: donggua
-    need: 96
+    need: 48
     at: [小暑, 大暑, 立秋, 处暑]
     quote: '一身白霜，暑气里最清。'
     link: /posts/minor-heat-xiaoshu/
@@ -180,7 +181,7 @@ crops:
   - id: huanggua
     name: 黄瓜
     art: huanggua
-    need: 72
+    need: 36
     at: [立夏, 小满, 芒种, 夏至, 小暑]
     quote: '顶花带刺，摘下来脆生生。'
     link: /posts/minor-heat-xiaoshu/
@@ -189,7 +190,7 @@ crops:
   - id: kugua
     name: 苦瓜
     art: kugua
-    need: 72
+    need: 36
     at: [小满, 芒种, 夏至, 小暑, 大暑]
     quote: '苦里回甘，暑天一口最醒神。'
     link: /posts/minor-heat-xiaoshu/
@@ -198,7 +199,7 @@ crops:
   - id: xianggua
     name: 香瓜
     art: xianggua
-    need: 72
+    need: 36
     at: [小暑, 大暑, 立秋]
     quote: '瓜皮泛黄，凑近就闻见甜。'
     link: /posts/start-of-autumn-liqiu/
@@ -207,7 +208,7 @@ crops:
   - id: qiezi
     name: 茄子
     art: qiezi
-    need: 72
+    need: 36
     at: [夏至, 小暑, 大暑, 立秋, 处暑]
     quote: '紫皮发亮，正是摘的时候。'
     link: /posts/door-god-woodblock/
@@ -216,7 +217,7 @@ crops:
   - id: huasheng
     name: 花生
     art: huasheng
-    need: 96
+    need: 48
     at: [立秋, 处暑, 白露, 秋分]
     quote: '花落进土里，荚就在根上结。'
     link: /posts/bi-qi-water-chestnut/
@@ -225,7 +226,7 @@ crops:
   - id: youcai
     name: 油菜
     art: youcai
-    need: 96
+    need: 48
     at: [霜降, 立冬, 小雪, 立春, 雨水, 惊蛰]
     quote: '冬前青苗，开春一片金。'
     link: /posts/winter-night-oil-lamp/
@@ -234,7 +235,7 @@ crops:
   - id: sigua
     name: 丝瓜
     art: sigua
-    need: 72
+    need: 36
     at: [小暑, 大暑, 立秋, 处暑]
     quote: '藤爬满架，嫩瓜一条条垂着。'
     link: /posts/chrysanthemum-late-autumn/
@@ -243,7 +244,7 @@ crops:
   - id: hulu
     name: 葫芦
     art: hulu
-    need: 72
+    need: 36
     at: [立夏, 小满, 芒种, 夏至, 小暑]
     quote: '一藤两肚，嫩时能吃老来盛水。'
     link: /posts/suo-lock/
@@ -252,7 +253,7 @@ crops:
   - id: shanyao
     name: 山药
     art: shanyao
-    need: 144
+    need: 72
     at: [霜降, 立冬, 小雪, 大雪]
     quote: '藤缠竹架，好东西深埋在土里。'
     link: /posts/rain-water-yushui/
@@ -261,7 +262,7 @@ crops:
   - id: baihe
     name: 百合
     art: baihe
-    need: 120
+    need: 60
     at: [立秋, 处暑, 白露, 秋分]
     quote: '地下鳞茎抱成团，清甜入秋。'
     link: /posts/chushu-end-of-heat/
@@ -269,7 +270,7 @@ crops:
   - id: yimi
     name: 薏米
     art: yimi
-    need: 120
+    need: 60
     at: [小满, 芒种, 夏至, 小暑]
     quote: '夏秋结珠，去壳白如玉。'
     link: /posts/grain-in-ear-mangzhong/
@@ -278,7 +279,7 @@ crops:
   - id: ganzhe
     name: 甘蔗
     art: ganzhe
-    need: 144
+    need: 72
     at: [秋分, 寒露, 霜降, 立冬]
     quote: '节节拔高，秋后甜汁最足。'
     link: /posts/rain-water-yushui/
@@ -286,7 +287,7 @@ crops:
   - id: cong
     name: 葱
     art: cong
-    need: 48
+    need: 24
     at: [秋分, 寒露, 霜降, 立冬, 小雪]
     quote: '葱白长长，掐一把就香。'
     link: /posts/tofu-board-before-xiaoxue/
@@ -295,7 +296,7 @@ crops:
   - id: jiang
     name: 姜
     art: jiang
-    need: 96
+    need: 48
     at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋]
     quote: '夏长姜叶，秋收辛辣。'
     link: /posts/major-heat-dashu/
@@ -304,7 +305,7 @@ crops:
   - id: huajiao
     name: 花椒
     art: huajiao
-    need: 120
+    need: 60
     at: [大暑, 立秋, 处暑, 白露]
     quote: '一树小花椒，晒干了麻香。'
     link: /posts/pepper-walled-palace/
@@ -312,7 +313,7 @@ crops:
   - id: manjing
     name: 蔓菁
     art: manjing
-    need: 72
+    need: 36
     at: [霜降, 立冬, 小雪, 大雪]
     quote: '古蔬蔓菁，根叶都能入瓮。'
     link: /posts/zhai-cai-winter-pickle/
@@ -321,7 +322,7 @@ crops:
   - id: dongkui
     name: 冬葵
     art: dongkui
-    need: 72
+    need: 36
     at: [霜降, 立冬, 小雪, 大雪]
     quote: '葵叶滑嫩，古人饭桌上的常蔬。'
     link: /posts/zhai-cai-winter-pickle/
@@ -330,7 +331,7 @@ crops:
   - id: gailan
     name: 芥蓝
     art: gailan
-    need: 72
+    need: 36
     at: [秋分, 寒露, 霜降, 立冬]
     quote: '梗脆花小，霜后更清甜。'
     link: /posts/song-winter-cabbage/
@@ -338,7 +339,7 @@ crops:
   - id: xiancai
     name: 苋菜
     art: xiancai
-    need: 48
+    need: 24
     at: [小满, 芒种, 夏至, 小暑, 大暑]
     quote: '红根绿叶，暑天长得快。'
     link: /posts/autumn-equinox-qiufen/
@@ -347,7 +348,7 @@ crops:
   - id: kucai
     name: 苦菜
     art: kucai
-    need: 48
+    need: 24
     at: [立夏, 小满, 芒种, 夏至]
     quote: '苦菜秀时，田埂已见小白花。'
     link: /posts/grain-full-solar-term/
@@ -356,7 +357,7 @@ crops:
   - id: shu
     name: 黍
     art: shu
-    need: 120
+    need: 60
     at: [小暑, 大暑, 立秋, 处暑, 秋分]
     quote: '黍穗低垂，古时酿酒做饭都靠它。'
     link: /posts/porridge-slow-fire-winter/
@@ -365,7 +366,7 @@ crops:
   - id: ji
     name: 稷
     art: ji
-    need: 120
+    need: 60
     at: [夏至, 小暑, 大暑, 立秋]
     quote: '稷为百谷之长，穗密而沉。'
     link: /posts/chinese-rice-culture/
@@ -374,7 +375,7 @@ crops:
   - id: liang
     name: 粱
     art: liang
-    need: 120
+    need: 60
     at: [小暑, 大暑, 立秋, 处暑]
     quote: '粱穗红沉，秋场上一片好颜色。'
     link: /posts/chinese-rice-culture/
@@ -383,7 +384,7 @@ crops:
   - id: lingjiao
     name: 菱
     art: lingjiao
-    need: 96
+    need: 48
     water: true
     at: [大暑, 立秋, 处暑, 白露, 秋分]
     quote: '菱叶贴水，翻过来一串红菱。'
@@ -393,7 +394,7 @@ crops:
   - id: jiaobai
     name: 茭白
     art: jiaobai
-    need: 96
+    need: 48
     water: true
     at: [小满, 芒种, 夏至, 小暑, 大暑]
     quote: '菰叶丛里，白嫩茭白正鼓。'
@@ -403,7 +404,7 @@ crops:
   - id: cigu
     name: 慈姑
     art: cigu
-    need: 120
+    need: 60
     water: true
     at: [寒露, 霜降, 立冬, 小雪]
     quote: '泥里一团白，微苦回甜。'
@@ -413,7 +414,7 @@ crops:
   - id: shuiqin
     name: 水芹
     art: shuiqin
-    need: 72
+    need: 36
     water: true
     at: [霜降, 立冬, 小雪, 大雪, 冬至]
     quote: '水边一丛青，掐来清芬。'
@@ -422,7 +423,7 @@ crops:
   - id: qianshi
     name: 芡实
     art: qianshi
-    need: 120
+    need: 60
     water: true
     at: [小暑, 大暑, 立秋, 处暑, 白露]
     quote: '叶大如盘，藏的鸡头米赛珍珠。'
@@ -432,7 +433,7 @@ crops:
   - id: chuncai
     name: 莼菜
     art: chuncai
-    need: 72
+    need: 36
     water: true
     at: [清明, 谷雨, 立夏, 小满]
     quote: '春水嫩莼，滑如凝脂。'
@@ -441,7 +442,7 @@ crops:
   - id: luwei
     name: 芦苇
     art: luwei
-    need: 96
+    need: 48
     water: true
     at: [立秋, 处暑, 白露, 秋分, 寒露]
     quote: '芦花一开，秋水就有了头绪。'
@@ -451,7 +452,7 @@ crops:
   - id: changpu
     name: 菖蒲
     art: changpu
-    need: 96
+    need: 48
     water: true
     at: [立夏, 小满, 芒种, 夏至]
     quote: '叶如剑，端午挂在门边。'
@@ -460,7 +461,7 @@ crops:
   - id: shi
     name: 柿
     art: shi
-    need: 192
+    need: 96
     at: [秋分, 寒露, 霜降, 立冬]
     quote: '霜一打，柿子树就挂满小红灯。'
     link: /posts/persimmon-culture/
@@ -469,7 +470,7 @@ crops:
   - id: lizi
     name: 栗
     art: lizi
-    need: 192
+    need: 96
     at: [处暑, 白露, 秋分, 寒露]
     quote: '栗蓬裂开，里面躺着油亮栗子。'
     link: /posts/chestnut-ritual-and-sweet/
@@ -478,7 +479,7 @@ crops:
   - id: putao
     name: 葡萄
     art: putao
-    need: 144
+    need: 72
     at: [大暑, 立秋, 处暑, 白露, 秋分]
     quote: '一串串挂在架下，由青转紫。'
     link: /posts/chinese-grape-culture/
@@ -486,7 +487,7 @@ crops:
   - id: juzi
     name: 橘
     art: juzi
-    need: 192
+    need: 96
     at: [立冬, 小雪, 大雪, 冬至]
     quote: '霜后丹黄，剥开一室清香。'
     link: /posts/tangerine-south-country/
@@ -495,7 +496,7 @@ crops:
   - id: tao
     name: 桃
     art: tao
-    need: 168
+    need: 84
     at: [立夏, 小满, 芒种, 夏至]
     quote: '春看桃花夏吃桃，枝头一茬红。'
     link: /posts/qingming-festival-customs/
@@ -504,7 +505,7 @@ crops:
   - id: xing
     name: 杏
     art: xing
-    need: 168
+    need: 84
     at: [小满, 芒种, 夏至]
     quote: '杏子黄时，麦子也熟了。'
     link: /posts/qingming-festival-customs/
@@ -513,7 +514,7 @@ crops:
   - id: li
     name: 梨
     art: li
-    need: 168
+    need: 84
     at: [立秋, 处暑, 白露, 秋分]
     quote: '秋梨压枝，汁水最足。'
     link: /posts/insects-awaken-jingzhe/
@@ -522,7 +523,7 @@ crops:
   - id: zao
     name: 枣
     art: zao
-    need: 168
+    need: 84
     at: [处暑, 白露, 秋分, 寒露]
     quote: '枣子红一圈，就打一圈。'
     link: /posts/chestnut-ritual-and-sweet/
@@ -531,7 +532,7 @@ crops:
   - id: shiliu
     name: 石榴
     art: shiliu
-    need: 168
+    need: 84
     at: [处暑, 白露, 秋分, 寒露]
     quote: '石榴咧嘴，露出一肚子红玛瑙。'
     link: /posts/chinese-sachet-fragrant-elegance/
@@ -540,7 +541,7 @@ crops:
   - id: pipa
     name: 枇杷
     art: pipa
-    need: 192
+    need: 96
     at: [立夏, 小满, 芒种]
     quote: '枇杷黄在初夏，叶下藏金。'
     link: /posts/persimmon-culture/
@@ -549,7 +550,7 @@ crops:
   - id: yangmei
     name: 杨梅
     art: yangmei
-    need: 168
+    need: 84
     at: [小满, 芒种, 夏至]
     quote: '梅雨一到，杨梅就红了。'
     link: /posts/meiyu-plum-rain-season/
@@ -557,7 +558,7 @@ crops:
   - id: lizhi
     name: 荔枝
     art: lizhi
-    need: 192
+    need: 96
     at: [夏至, 小暑, 大暑]
     quote: '一树丹红，剥开晶亮。'
     link: /posts/yizhan-bell/
@@ -565,7 +566,7 @@ crops:
   - id: pingguo
     name: 苹果
     art: pingguo
-    need: 192
+    need: 96
     at: [处暑, 白露, 秋分, 寒露]
     quote: '秋霜过后，苹果红了脸。'
     link: /posts/persimmon-culture/
@@ -573,7 +574,7 @@ crops:
   - id: cheng
     name: 橙
     art: cheng
-    need: 192
+    need: 96
     at: [立冬, 大雪, 冬至, 小寒]
     quote: '橙黄橘绿，冬日枝头最亮。'
     link: /posts/tangerine-south-country/
@@ -581,7 +582,7 @@ crops:
   - id: hetao
     name: 核桃
     art: hetao
-    need: 192
+    need: 96
     at: [白露, 秋分, 寒露]
     quote: '青皮核桃裂开，仁儿油香。'
     link: /posts/minor-cold-xiaohan/
@@ -590,7 +591,7 @@ crops:
   - id: mei
     name: 梅
     art: mei
-    need: 192
+    need: 96
     at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒]
     quote: '十月先开，一树清孤。'
     link: /posts/plum-blossom-first-spring/
@@ -599,7 +600,7 @@ crops:
   - id: gui
     name: 桂花
     art: gui
-    need: 192
+    need: 96
     at: [白露, 秋分, 寒露]
     quote: '一树金黄，风过满院香。'
     link: /posts/chinese-osmanthus-culture/
@@ -608,7 +609,7 @@ crops:
   - id: shuixian
     name: 水仙
     art: shuixian
-    need: 144
+    need: 72
     at: [小雪, 大雪, 冬至, 小寒, 大寒]
     quote: '清水一盂，案头开出水仙。'
     link: /posts/narcissus-after-xiaoxue/
@@ -617,7 +618,7 @@ crops:
   - id: lamei
     name: 蜡梅
     art: lamei
-    need: 192
+    need: 96
     at: [大雪, 冬至, 小寒, 大寒]
     quote: '黄花一枝，先于梅开。'
     link: /posts/wintersweet/
@@ -626,7 +627,7 @@ crops:
   - id: yinxing
     name: 银杏
     art: yinxing
-    need: 192
+    need: 96
     at: [寒露, 霜降, 立冬, 小雪]
     quote: '满树黄扇，银杏落了一地。'
     link: /posts/ginkgo-gold/
@@ -635,7 +636,7 @@ crops:
   - id: song
     name: 松
     art: song
-    need: 240
+    need: 120
     at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒]
     quote: '岁寒不凋，松风过耳。'
     link: /posts/pine-evergreen-winter/
@@ -644,7 +645,7 @@ crops:
   - id: liu
     name: 柳
     art: liu
-    need: 120
+    need: 60
     at: [立春, 雨水, 惊蛰, 春分]
     quote: '柳眼才舒，风一过就软。'
     link: /posts/start-of-spring-lichun/
@@ -653,7 +654,7 @@ crops:
   - id: huai
     name: 槐
     art: huai
-    need: 192
+    need: 96
     at: [立夏, 小满, 芒种, 夏至]
     quote: '槐花一开，白碎碎落一地。'
     link: /posts/start-of-summer-lixia/
@@ -662,7 +663,7 @@ crops:
   - id: yuqian
     name: 榆
     art: yuqian
-    need: 144
+    need: 72
     at: [春分, 清明, 谷雨]
     quote: '榆钱一串串，春风里先甜。'
     link: /posts/zhuangzi-xiaoyaoyou-freedom/
@@ -671,7 +672,7 @@ crops:
   - id: sang
     name: 桑
     art: sang
-    need: 168
+    need: 84
     at: [立夏, 小满, 芒种]
     quote: '桑叶正肥，桑葚紫得发黑。'
     link: /posts/grain-rain-guyu/
@@ -680,7 +681,7 @@ crops:
   - id: feng
     name: 枫
     art: feng
-    need: 168
+    need: 84
     at: [寒露, 霜降, 立冬]
     quote: '霜一重，枫叶红一重。'
     link: /posts/maple-frost-red/
@@ -689,7 +690,7 @@ crops:
   - id: mian
     name: 棉
     art: mian
-    need: 168
+    need: 84
     at: [夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分]
     quote: '棉桃吐絮，一畦白如初雪。'
     link: /posts/cotton-winter-warmth/
@@ -698,7 +699,7 @@ crops:
   - id: ma
     name: 麻
     art: ma
-    need: 120
+    need: 60
     at: [谷雨, 立夏, 小满, 芒种, 夏至]
     quote: '麻秆挺直，剥皮搓成一股线。'
     link: /posts/ma-hemp/
@@ -707,7 +708,7 @@ crops:
   - id: lancao
     name: 蓝草
     art: lancao
-    need: 120
+    need: 60
     at: [立夏, 小满, 芒种, 夏至, 小暑]
     quote: '蓝草一泡，白布就染了青。'
     link: /posts/indigo-dyed-cloth/
@@ -716,7 +717,7 @@ crops:
   - id: ai
     name: 艾
     art: ai
-    need: 96
+    need: 48
     at: [清明, 谷雨, 立夏, 小满, 芒种]
     quote: '端午前割一捆，晒干满是药香。'
     link: /posts/dragon-boat-poetry-culture/
@@ -725,7 +726,7 @@ crops:
   - id: laliao
     name: 辣蓼
     art: laliao
-    need: 72
+    need: 36
     at: [小暑, 大暑, 立秋]
     quote: '辣蓼一掺，酒曲就有了劲。'
     link: /posts/jiu-niang/
@@ -733,7 +734,7 @@ crops:
   - id: honghua
     name: 红花
     art: honghua
-    need: 96
+    need: 48
     at: [小满, 芒种, 夏至]
     quote: '花一开，摘下来能染出红。'
     link: /posts/door-god-woodblock/
@@ -742,7 +743,7 @@ crops:
   - id: zicao
     name: 紫草
     art: zicao
-    need: 120
+    need: 60
     at: [谷雨, 立夏, 小满, 芒种, 夏至]
     quote: '紫根折断，染出淡淡紫。'
     link: /posts/door-god-woodblock/
@@ -750,7 +751,7 @@ crops:
   - id: zhu
     name: 竹
     art: zhu
-    need: 144
+    need: 72
     at: [春分, 清明, 谷雨, 立夏]
     quote: '一节一节往上长，风过满院清响。'
     link: /posts/chinese-bamboo-culture-gentleman-spirit/

@@ -1,9 +1,9 @@
 /**
  * 归云集 · 归云居
  * 数据：#gyjData（由 Hugo 模板从 data/guiyunju.yaml、solartimes、solarnotes 拼出）
- * 规则：真实节气与天气；作物按小时长（当令 48–96 小时，非时慢一半，收 1 份）；
+ * 规则：真实节气与天气；作物按小时长（当令 24–120 小时，时鲜一两天，粮果三五天，非时慢一半，收 1 份）；
  *       浇一次水保 24 小时墒、松过土保 48 小时，雨雪天全天算湿；土干或长草时停住不长。
- *       作物按小时长：蔬菜粮食约 48–144 小时，果树花木 168–240 小时（当令时长）。
+ *       作物按小时长：蔬菜粮食约 24–60 小时，果树花木等约 72–120 小时（当令时长）。
  *       每种作物 5–6 个生长阶段；可铲掉重种；熟了不烂。
  * 存档：本机 localStorage；填邮箱后经 /api/guiyunju 存 D1。
  */
@@ -739,9 +739,10 @@
       b.seed = p.seed;
       var c = CROPS[p.seed];
       if (typeof p.plantedAt === 'number' && p.plantedAt > 0 && p.need > 12) {
-        /* 新格式：prog/need 以小时计 */
-        b.need = +p.need || c.need;
-        b.prog = Math.max(0, Math.min(b.need, +p.prog || 0));
+        /* 新格式：prog/need 以小时计；改过时长的话按进度比例换到现时长，不丢也不卡进度 */
+        b.need = c.need;
+        var fracH = Math.max(0, Math.min(1, (+p.prog || 0) / (+p.need || c.need)));
+        b.prog = Math.round(fracH * b.need * 10) / 10;
         b.plantedAt = p.plantedAt;
         b.wateredAt = typeof p.wateredAt === 'number' && p.wateredAt > 0 ? p.wateredAt : null;
       } else {
