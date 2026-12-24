@@ -849,6 +849,252 @@ recipes:
     link: /posts/bi-qi-water-chestnut/
     linkTitle: 谁把一冬的甜，埋进了泥里
 
+  - id: nian-zhuan
+    name: 碾馔
+    uses: {mai: 2, suan: 1}
+    when: {term: 小满}
+    note: 青麦蒸熟搓壳，石磨碾成细条，拌蒜泥吃。
+    link: /posts/grain-full-solar-term/
+    linkTitle: 小满：小麦初盈，万物见长
+
+  - id: mo-doufu
+    name: 小磨豆腐
+    uses: {dou: 3}
+    note: 豆子泡透磨浆，点卤压成一板嫩豆腐。
+    link: /posts/tofu-board-before-xiaoxue/
+    linkTitle: 小雪前四日，做一板豆腐
+
+  - id: xuecai-dongsun
+    name: 雪菜炒冬笋
+    uses: {jiecai: 1, dongsun: 1}
+    note: 雪里蕻切末，与冬笋薄片同炒，咸鲜下饭。
+    link: /posts/winter-bamboo-shoot/
+    linkTitle: 冬笋还没出土，怎么知道它鲜
+
+  - id: wei-yumi
+    name: 灶灰煨玉米
+    uses: {yumi: 2}
+    note: 嫩玉米带壳埋进灶灰，煨到粒粒爆香。
+    link: /posts/shaiqiu-autumn-harvest-custom/
+    linkTitle: 晒秋：屋顶上的丰收画卷
+
+  - id: guihua-tangyu-miao
+    name: 桂花糖芋苗
+    uses: {yu: 2, gui: 1}
+    note: 芋艿蒸软加糖一煨，起锅撒一撮新收的桂花。
+    link: /posts/chinese-osmanthus-culture/
+    linkTitle: 桂花：秋来第一香的东方意蕴
+
+  - id: mahuoguo
+    name: 麻辣锅底
+    uses: {lajiao: 2, huajiao: 1, jiang: 1}
+    note: 辣椒、花椒与姜片下油锅煸香，兑汤涮菜。
+    link: /posts/bo-xia-gong-hotpot/
+    linkTitle: 涮一锅晚霞等雪来
+
+  - id: zheng-nangua
+    name: 蒸老南瓜
+    uses: {nangua: 2}
+    note: 老南瓜切大块上笼，蒸到筷子一戳就透。
+    link: /posts/frost-descent-shuangjiang/
+    linkTitle: 霜降：气肃而凝，露结为霜
+
+  - id: donggua-tang
+    name: 清炖冬瓜汤
+    uses: {donggua: 2}
+    note: 冬瓜连皮切厚片，清水煮到透明，起锅撒盐。
+    link: /posts/minor-heat-xiaoshu/
+    linkTitle: 小暑：温风至，盛夏始
+
+  - id: pai-huanggua
+    name: 蒜泥拍黄瓜
+    uses: {huanggua: 2, suan: 1}
+    note: 黄瓜拍裂切段，拌蒜泥与米醋，最解暑气。
+    link: /posts/start-of-summer-lixia/
+    linkTitle: 立夏：绿荫初浓，万物繁茂
+
+  - id: liangban-kugua
+    name: 凉拌苦瓜
+    uses: {kugua: 2}
+    note: 苦瓜切薄片焯水，过井水一激，拌作凉菜。
+    link: /posts/major-heat-dashu/
+    linkTitle: 大暑：炎蒸极盛，万物荣华
+
+  - id: zhen-xianggua
+    name: 井水镇香瓜
+    uses: {xianggua: 2}
+    note: 香瓜缒进井里镇半日，捞起剖开，满院甜香。
+    link: /posts/ancient-summer-cooling-wisdom/
+    linkTitle: 古人夏天怎么过？冰窖、酥山、竹夫人的消暑智慧
+
+  - id: suanni-qiezi
+    name: 蒜泥蒸茄子
+    uses: {qiezi: 2, suan: 1}
+    note: 嫩茄子整条蒸软，撕成条拌蒜泥与香醋。
+    link: /posts/summer-solstice-xiazhi/
+    linkTitle: 夏至：日长之至，光影流转中的千年智慧
+
+  - id: yanshui-huasheng
+    name: 盐水煮花生
+    uses: {huasheng: 2}
+    note: 带壳花生加盐煮透，摊在竹匾里晾到半干。
+    link: /posts/autumn-equinox-qiufen/
+    linkTitle: 秋分：昼夜平分，桂子飘香
+
+  - id: qingchao-caitai
+    name: 清炒菜薹
+    uses: {youcai: 2}
+    note: 菜薹掐段，猛火爆炒，只放一点盐。
+    link: /posts/spring-equinox-chunfen/
+    linkTitle: 春分：昼夜均分，草长莺飞
+
+  - id: qingchao-sigua
+    name: 清炒丝瓜
+    uses: {sigua: 2}
+    note: 丝瓜刮皮切滚刀，大火快炒，甜汁自出。
+    link: /posts/minor-heat-xiaoshu/
+    linkTitle: 小暑：温风至，盛夏始
+
+  - id: shanyao-zhou
+    name: 山药粥
+    uses: {shanyao: 1, dao: 1}
+    note: 山药去皮切块，与米同熬到软糯。
+    link: /posts/porridge-slow-fire-winter/
+    linkTitle: 粥：一瓯慢火，暖过三冬
+
+  - id: baihe-zhengli
+    name: 百合蒸梨
+    uses: {baihe: 1, li: 1}
+    note: 秋梨挖心，填入百合与冰糖，隔水蒸透。
+    link: /posts/white-dew-bailu/
+    linkTitle: 白露：露凝而白，秋意渐浓
+
+  - id: yimi-zhou
+    name: 薏米祛湿粥
+    uses: {yimi: 2, dou: 1}
+    note: 薏米与豆子先泡一夜，慢火熬到开花。
+    link: /posts/grain-in-ear-mangzhong/
+    linkTitle: 芒种：北方麦黄，江南梅熟——一个"忙种"的节气
+
+  - id: ganzhe-biqi-shui
+    name: 甘蔗马蹄水
+    uses: {ganzhe: 1, biqi: 1}
+    note: 甘蔗劈段，荸荠去皮，同煮一锅清甜的热水。
+    link: /posts/winter-solstice-dongzhi/
+    linkTitle: 冬至：日头斜到西墙就落了
+
+  - id: hongtang-jiangcha
+    name: 红糖姜茶
+    uses: {jiang: 2}
+    note: 老姜切丝，加红糖滚水煮一盅，趁热捧在手里。
+    link: /posts/major-cold-dahan/
+    linkTitle: 大寒：凿下的冰，留到夏天用
+
+  - id: congyou-banmian
+    name: 葱油拌面
+    uses: {cong: 2, mai: 2}
+    note: 新麦磨面擀细条，葱白慢熬成油，拌开满屋香。
+    link: /posts/grain-in-ear-mangzhong/
+    linkTitle: 芒种：北方麦黄，江南梅熟——一个"忙种"的节气
+
+  - id: yanshui-lingjiao
+    name: 盐水菱角
+    uses: {lingjiao: 2}
+    note: 新采菱角加盐煮透，剥壳当零嘴。
+    link: /posts/chushu-end-of-heat/
+    linkTitle: 处暑：暑气至此而止，秋意悄然登场
+
+  - id: youmen-jiaobai
+    name: 油焖茭白
+    uses: {jiaobai: 2}
+    note: 茭白切滚刀，酱油小火焖到入味。
+    link: /posts/start-of-autumn-liqiu/
+    linkTitle: 立秋：一叶知秋，凉风渐至
+
+  - id: shuiqin-xianggan
+    name: 水芹拌香干
+    uses: {shuiqin: 2}
+    note: 水芹掐嫩茎焯水，拌香干丝，清脆带香。
+    link: /posts/rain-water-yushui/
+    linkTitle: 雨水：东风解冻，散而为雨
+
+  - id: chuncai-geng
+    name: 莼菜羹
+    uses: {chuncai: 2}
+    note: 莼菜嫩芽入滚汤，勾薄芡，滑如春水。
+    link: /posts/autumn-equinox-qiufen/
+    linkTitle: 秋分：昼夜平分，桂子飘香
+
+  - id: shi-bing
+    name: 柿饼
+    uses: {shi: 2}
+    note: 霜后柿子削皮晾晒，捏成扁圆，捂出一层白霜。
+    link: /posts/persimmon-culture/
+    linkTitle: 柿：霜后枝头的一树如意红
+
+  - id: tang-chao-lizi
+    name: 糖炒栗子
+    uses: {lizi: 2}
+    note: 栗子划口，与粗砂同炒，糖水一泼，油亮香甜。
+    link: /posts/chestnut-ritual-and-sweet/
+    linkTitle: 栗：战栗之礼，甘香之实
+
+  - id: jing-zhen-putao
+    name: 井镇葡萄
+    uses: {putao: 2}
+    note: 葡萄连枝洗净，缒进井里镇凉，午后摘来吃。
+    link: /posts/chinese-grape-culture/
+    linkTitle: 葡萄：丝绸之路上的千年琼浆
+
+  - id: tan-wei-juzi
+    name: 炭煨橘子
+    uses: {juzi: 2}
+    note: 橘子埋进炭火灰里煨到皮焦，剥开热气一涌。
+    link: /posts/tangerine-south-country/
+    linkTitle: 橘：霜后丹黄，自有岁寒心
+
+  - id: yangmei-yin
+    name: 杨梅饮
+    uses: {yangmei: 2}
+    note: 杨梅盐水一漂，加糖捣出汁，兑凉白开。
+    link: /posts/meiyu-plum-rain-season/
+    linkTitle: 梅雨：江南烟雨里的黄梅时节
+
+  - id: meihua-cha
+    name: 梅花茶
+    uses: {mei: 2}
+    note: 梅瓣初绽时采下阴干，滚水一冲，清香满盏。
+    link: /posts/plum-blossom-first-spring/
+    linkTitle: 梅：十月先开，一枝春信
+
+  - id: zhutong-fan
+    name: 竹筒饭
+    uses: {zhu: 1, dao: 2}
+    note: 新竹锯节，灌米与水，炭火上烤到竹香入饭。
+    link: /posts/chinese-bamboo-culture-gentleman-spirit/
+    linkTitle: 中国竹文化—君子之风与东方气节
+
+  - id: ai-qingtuan
+    name: 艾草青团
+    uses: {ai: 2, dao: 2}
+    note: 艾叶焯水捣汁，和进糯米粉，包馅蒸成青团。
+    link: /posts/qingming-festival-customs/
+    linkTitle: 清明节：追思故人，踏青赏春
+
+  - id: tian-jiuniang
+    name: 甜酒酿
+    uses: {dao: 2, laliao: 1}
+    note: 糯米蒸熟拌酒曲，中间挖个小窝，焐到出酒。
+    link: /posts/jiu-niang/
+    linkTitle: 糯米拌上酒曲，焐出一钵甜
+
+  - id: huangliang-fan
+    name: 黄粱饭
+    uses: {liang: 2, shu: 1}
+    note: 粱米与黍米同淘同蒸，粒粒金黄，就一碟咸菜。
+    link: /posts/snow-grain/
+    linkTitle: 一场雪能换多少粮
+
 # 节气农事手记：每个节气一句农事提示（nongshi），用在山居「时笺」里
 term_notes:
   - name: 立春
