@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['端午节', '粽子', '传统美食', '民俗文化', '屈原']
 url = '/posts/zongzi-thousand-year-flavor/'
 slug = 'zongzi-thousand-year-flavor'
+guiyunju = ['茭白']
 +++
 
 ## 五月端阳，粽叶飘香

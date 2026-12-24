@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['秋分', '二十四节气', '传统民俗', '秋天']
 url = '/posts/autumn-equinox-qiufen/'
 slug = 'autumn-equinox-qiufen'
+guiyunju = ['苋菜']
 +++
 秋分，是二十四节气中的第十六个节气。每年公历九月二十二日至二十四日交节，太阳到达黄经一百八十度（秋分点）。秋分日太阳直射赤道，全球昼夜等长。秋分之后，北半球昼短夜长，气温逐日下降。
 

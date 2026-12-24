@@ -8,6 +8,7 @@ image = '/images/posts/ginkgo-gold/cover.jpg'
 images = ['/images/posts/ginkgo-gold/cover.jpg']
 url = '/posts/ginkgo-gold/'
 slug = 'ginkgo-gold'
+guiyunju = ['银杏']
 +++
 街边那些银杏仿佛在一夜之间黄透，叶子薄得能透光，风过处簌簌落一层，踩上去有细碎的响。树下的早点摊照旧支着，蒸笼的白气往上冒，和满树金黄隔着一层凉。等车的人缩着脖子往手里呵气，忽然一片叶子打着旋落进袖口，才发觉这树已经黄了这么久。冬天就是这么个脾气，一边收拾，一边照旧过日子。
 

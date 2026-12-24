@@ -8,7 +8,7 @@ image = '/images/posts/chrysanthemum-late-autumn/cover.jpg'
 images = ['/images/posts/chrysanthemum-late-autumn/cover.jpg']
 url = '/posts/chrysanthemum-late-autumn/'
 slug = 'chrysanthemum-late-autumn'
-guiyunju = ['菊']
+guiyunju = ['菊', '丝瓜']
 +++
 十月的末尾，霜已经落过几场。清晨推门，瓦楞上一线薄白，菜畦里的叶缘结了细齿似的冰晶，日头一照便化，留下一层湿痕。这时候园子多半是败相：丝瓜架塌了半边，豆叶焦卷，月季只剩几朵僵着的小花，颜色也木了。唯有篱根那一丛菊，正开到好处。瓣子从外向内一层层舒开，颜色是沉住的黄，不晃眼；凑近了才闻见那股带苦的冷香，风一过，散得极慢。
 

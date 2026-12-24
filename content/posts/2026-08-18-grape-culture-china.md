@@ -6,6 +6,7 @@ categories = ['草木虫鱼']
 tags = ['葡萄', '丝绸之路', '张骞', '唐诗', '饮食文化']
 url = '/posts/chinese-grape-culture/'
 slug = 'chinese-grape-culture'
+guiyunju = ['葡萄']
 +++
 
 农历七月，葡萄次第成熟。一串串紫玉垂挂藤间，既是夏末的甘甜馈赠，也是中国与西域千年往来的见证。这粒小小的果实，穿越茫茫大漠，在唐诗中凝成琥珀色的光泽，在画家的墨色里化作淋漓的生命。

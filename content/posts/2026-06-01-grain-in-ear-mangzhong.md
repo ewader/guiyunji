@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['二十四节气', '芒种', '农耕文化', '古诗词', '时令']
 url = '/posts/grain-in-ear-mangzhong/'
 slug = 'grain-in-ear-mangzhong'
+guiyunju = ['薏米']
 +++
 
 距离 6 月 5 日的芒种，还有四天。

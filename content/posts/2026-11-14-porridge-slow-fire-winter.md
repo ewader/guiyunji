@@ -8,7 +8,7 @@ image = '/images/posts/porridge-slow-fire-winter/cover.jpg'
 images = ['/images/posts/porridge-slow-fire-winter/cover.jpg']
 url = '/posts/porridge-slow-fire-winter/'
 slug = 'porridge-slow-fire-winter'
-guiyunju = ['莲', '稻']
+guiyunju = ['莲', '稻', '黍']
 +++
 五更天，鸡叫过第二遍，灶屋的窗纸才透出一点灰白。柴是隔年备下的，垛在檐下被霜浸得发潮，塞进灶膛先冒一阵呛人的烟，才肯起火苗。米早在陶盆里泡着，指腹一捻就碎。水滚了，米下去，勺子贴着锅底推几圈，白气便顺着锅沿漫上来，把整间屋子糊成一片温吞吞的软。到这时候，人才算真正醒了。
 

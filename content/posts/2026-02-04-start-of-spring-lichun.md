@@ -6,7 +6,7 @@ categories = ['岁时节令']
 tags = ['立春', '二十四节气', '传统民俗', '春天']
 url = '/posts/start-of-spring-lichun/'
 slug = 'start-of-spring-lichun'
-guiyunju = ['韭黄', '萝卜', '韭菜']
+guiyunju = ['韭黄', '萝卜', '韭菜', '柳']
 +++
 立春，为二十四节气之首，又名正月节、岁节、改岁、岁旦等。立，始建也。春气始而建立也，故名立春。每年公历二月三日至五日交节，太阳到达黄经三百一十五度。
 

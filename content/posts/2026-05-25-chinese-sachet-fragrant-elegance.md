@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['香囊', '端午节', '中医草药', '传统手工艺', '芳香疗法']
 url = '/posts/chinese-sachet-fragrant-elegance/'
 slug = 'chinese-sachet-fragrant-elegance'
+guiyunju = ['石榴']
 +++
 
 ## 五月端午，香囊飘香

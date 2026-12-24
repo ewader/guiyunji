@@ -8,6 +8,7 @@ image = '/images/posts/reed-flower-autumn/cover.jpg'
 images = ['/images/posts/reed-flower-autumn/cover.jpg']
 url = '/posts/reed-flower-autumn/'
 slug = 'reed-flower-autumn'
+guiyunju = ['芦苇']
 +++
 霜降过后，水边的白是另一种白。河退下去半尺，露出湿泥、碎石和一层被水磨圆的蚌壳。芦苇从岸脚一直长到河心的浅滩上，穗子全开了，蓬蓬的，风一来整片倒向一边，白絮顺风走，落在水面漂着，聚在回水湾里，像谁家晒的棉花被吹散了半边。远处有人在割苇，镰刀声一下一下，闷闷地传过来。
 

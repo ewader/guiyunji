@@ -104,6 +104,658 @@ crops:
     link: /posts/bi-qi-water-chestnut/
     linkTitle: 谁把一冬的甜，埋进了泥里
 
+# —— 自动补齐的可种植物（站内写到的庄稼/蔬果/果木/水生/花木/纤维与药草；art 见 guiyunju.js 的 NEW_CROP_ART）
+  - id: mai
+    name: 麦
+    art: mai
+    need: 144
+    at: [清明, 谷雨, 立夏, 小满, 芒种]
+    quote: '小满灌浆，芒种一晌黄一片。'
+    link: /posts/grain-full-solar-term/
+    linkTitle: '小满：小麦初盈，万物见长'
+    aka: ['小麦', '冬小麦', '麦子']
+  - id: dou
+    name: 豆
+    art: dou
+    need: 96
+    at: [清明, 谷雨, 立夏, 立秋, 处暑, 秋分]
+    quote: '种豆得豆，荚鼓了就该摘。'
+    link: /posts/tofu-board-before-xiaoxue/
+    linkTitle: '小雪前四日，做一板豆腐'
+    aka: ['黄豆', '毛豆', '大豆', '豆子']
+  - id: jiecai
+    name: 芥菜
+    art: jiecai
+    need: 72
+    at: [寒露, 霜降, 立冬, 小雪, 大雪]
+    quote: '霜压过的芥菜，腌进缸里最出味。'
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: '菹：秋蔬入瓮，一冬清味'
+    aka: ['雪里蕻', '大芥菜', '雪菜']
+  - id: yumi
+    name: 玉米
+    art: yumi
+    need: 96
+    at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋]
+    quote: '红缨一干，苞叶里就藏着金牙。'
+    link: /posts/shaiqiu-autumn-harvest-custom/
+    linkTitle: '晒秋：屋顶上的丰收画卷'
+    aka: ['苞米', '玉蜀黍']
+  - id: yu
+    name: 芋
+    art: yu
+    need: 96
+    at: [立秋, 处暑, 白露, 秋分, 寒露]
+    quote: '叶大如荷，底下正结一窝芋。'
+    link: /posts/frost-descent-shuangjiang/
+    linkTitle: '霜降：气肃而凝，露结为霜'
+    aka: ['芋头', '芋艿']
+  - id: lajiao
+    name: 辣椒
+    art: lajiao
+    need: 72
+    at: [立夏, 小满, 芒种, 夏至, 小暑, 大暑]
+    quote: '墙头晒红，辣味也晒出来了。'
+    link: /posts/shaiqiu-autumn-harvest-custom/
+    linkTitle: '晒秋：屋顶上的丰收画卷'
+    aka: ['椒', '红辣椒']
+  - id: nangua
+    name: 南瓜
+    art: nangua
+    need: 96
+    at: [小暑, 大暑, 立秋, 处暑, 秋分]
+    quote: '藤上沉甸甸，老南瓜越放越甜。'
+    link: /posts/shaiqiu-autumn-harvest-custom/
+    linkTitle: '晒秋：屋顶上的丰收画卷'
+    aka: ['倭瓜', '番瓜']
+  - id: donggua
+    name: 冬瓜
+    art: donggua
+    need: 96
+    at: [小暑, 大暑, 立秋, 处暑]
+    quote: '一身白霜，暑气里最清。'
+    link: /posts/minor-heat-xiaoshu/
+    linkTitle: '小暑：温风至，盛夏始'
+    aka: ['白瓜']
+  - id: huanggua
+    name: 黄瓜
+    art: huanggua
+    need: 72
+    at: [立夏, 小满, 芒种, 夏至, 小暑]
+    quote: '顶花带刺，摘下来脆生生。'
+    link: /posts/minor-heat-xiaoshu/
+    linkTitle: '小暑：温风至，盛夏始'
+    aka: ['胡瓜', '青瓜']
+  - id: kugua
+    name: 苦瓜
+    art: kugua
+    need: 72
+    at: [小满, 芒种, 夏至, 小暑, 大暑]
+    quote: '苦里回甘，暑天一口最醒神。'
+    link: /posts/minor-heat-xiaoshu/
+    linkTitle: '小暑：温风至，盛夏始'
+    aka: ['凉瓜']
+  - id: xianggua
+    name: 香瓜
+    art: xianggua
+    need: 72
+    at: [小暑, 大暑, 立秋]
+    quote: '瓜皮泛黄，凑近就闻见甜。'
+    link: /posts/start-of-autumn-liqiu/
+    linkTitle: '立秋：一叶知秋，凉风渐至'
+    aka: ['甜瓜']
+  - id: qiezi
+    name: 茄子
+    art: qiezi
+    need: 72
+    at: [夏至, 小暑, 大暑, 立秋, 处暑]
+    quote: '紫皮发亮，正是摘的时候。'
+    link: /posts/door-god-woodblock/
+    linkTitle: '门神脸上的那一笔红'
+    aka: ['落苏']
+  - id: huasheng
+    name: 花生
+    art: huasheng
+    need: 96
+    at: [立秋, 处暑, 白露, 秋分]
+    quote: '花落进土里，荚就在根上结。'
+    link: /posts/bi-qi-water-chestnut/
+    linkTitle: '谁把一冬的甜，埋进了泥里'
+    aka: ['落花生', '长生果']
+  - id: youcai
+    name: 油菜
+    art: youcai
+    need: 96
+    at: [霜降, 立冬, 小雪, 立春, 雨水, 惊蛰]
+    quote: '冬前青苗，开春一片金。'
+    link: /posts/winter-night-oil-lamp/
+    linkTitle: '冬夜里的灯，看它慢慢矮下去'
+    aka: ['芸薹', '菜籽']
+  - id: sigua
+    name: 丝瓜
+    art: sigua
+    need: 72
+    at: [小暑, 大暑, 立秋, 处暑]
+    quote: '藤爬满架，嫩瓜一条条垂着。'
+    link: /posts/chrysanthemum-late-autumn/
+    linkTitle: '菊：霜天晚香里的东方晚节'
+    aka: ['天罗']
+  - id: hulu
+    name: 葫芦
+    art: hulu
+    need: 72
+    at: [立夏, 小满, 芒种, 夏至, 小暑]
+    quote: '一藤两肚，嫩时能吃老来盛水。'
+    link: /posts/suo-lock/
+    linkTitle: '锁'
+    aka: ['瓠']
+  - id: shanyao
+    name: 山药
+    art: shanyao
+    need: 144
+    at: [霜降, 立冬, 小雪, 大雪]
+    quote: '藤缠竹架，好东西深埋在土里。'
+    link: /posts/rain-water-yushui/
+    linkTitle: '雨水：东风解冻，散而为雨'
+    aka: ['薯蓣']
+  - id: baihe
+    name: 百合
+    art: baihe
+    need: 120
+    at: [立秋, 处暑, 白露, 秋分]
+    quote: '地下鳞茎抱成团，清甜入秋。'
+    link: /posts/chushu-end-of-heat/
+    linkTitle: '处暑：暑气至此而止，秋意悄然登场'
+  - id: yimi
+    name: 薏米
+    art: yimi
+    need: 120
+    at: [小满, 芒种, 夏至, 小暑]
+    quote: '夏秋结珠，去壳白如玉。'
+    link: /posts/grain-in-ear-mangzhong/
+    linkTitle: '芒种：北方麦黄，江南梅熟——一个"忙种"的节气'
+    aka: ['薏苡', '薏仁']
+  - id: ganzhe
+    name: 甘蔗
+    art: ganzhe
+    need: 144
+    at: [秋分, 寒露, 霜降, 立冬]
+    quote: '节节拔高，秋后甜汁最足。'
+    link: /posts/rain-water-yushui/
+    linkTitle: '雨水：东风解冻，散而为雨'
+  - id: cong
+    name: 葱
+    art: cong
+    need: 48
+    at: [秋分, 寒露, 霜降, 立冬, 小雪]
+    quote: '葱白长长，掐一把就香。'
+    link: /posts/tofu-board-before-xiaoxue/
+    linkTitle: '小雪前四日，做一板豆腐'
+    aka: ['大葱', '小葱']
+  - id: jiang
+    name: 姜
+    art: jiang
+    need: 96
+    at: [小满, 芒种, 夏至, 小暑, 大暑, 立秋]
+    quote: '夏长姜叶，秋收辛辣。'
+    link: /posts/major-heat-dashu/
+    linkTitle: '大暑：炎蒸极盛，万物荣华'
+    aka: ['生姜']
+  - id: huajiao
+    name: 花椒
+    art: huajiao
+    need: 120
+    at: [大暑, 立秋, 处暑, 白露]
+    quote: '一树小花椒，晒干了麻香。'
+    link: /posts/pepper-walled-palace/
+    linkTitle: '把花椒和进泥里抹墙'
+  - id: manjing
+    name: 蔓菁
+    art: manjing
+    need: 72
+    at: [霜降, 立冬, 小雪, 大雪]
+    quote: '古蔬蔓菁，根叶都能入瓮。'
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: '菹：秋蔬入瓮，一冬清味'
+    aka: ['芜菁', '大头菜']
+  - id: dongkui
+    name: 冬葵
+    art: dongkui
+    need: 72
+    at: [霜降, 立冬, 小雪, 大雪]
+    quote: '葵叶滑嫩，古人饭桌上的常蔬。'
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: '菹：秋蔬入瓮，一冬清味'
+    aka: ['冬苋菜', '葵菜']
+  - id: gailan
+    name: 芥蓝
+    art: gailan
+    need: 72
+    at: [秋分, 寒露, 霜降, 立冬]
+    quote: '梗脆花小，霜后更清甜。'
+    link: /posts/song-winter-cabbage/
+    linkTitle: '北方的冬天，从一窖白菜开始'
+  - id: xiancai
+    name: 苋菜
+    art: xiancai
+    need: 48
+    at: [小满, 芒种, 夏至, 小暑, 大暑]
+    quote: '红根绿叶，暑天长得快。'
+    link: /posts/autumn-equinox-qiufen/
+    linkTitle: '秋分：昼夜平分，桂子飘香'
+    aka: ['野苋菜', '秋碧蒿']
+  - id: kucai
+    name: 苦菜
+    art: kucai
+    need: 48
+    at: [立夏, 小满, 芒种, 夏至]
+    quote: '苦菜秀时，田埂已见小白花。'
+    link: /posts/grain-full-solar-term/
+    linkTitle: '小满：小麦初盈，万物见长'
+    aka: ['苦荬菜', '败酱']
+  - id: shu
+    name: 黍
+    art: shu
+    need: 120
+    at: [小暑, 大暑, 立秋, 处暑, 秋分]
+    quote: '黍穗低垂，古时酿酒做饭都靠它。'
+    link: /posts/porridge-slow-fire-winter/
+    linkTitle: '粥：一瓯慢火，暖过三冬'
+    aka: ['黍米', '糜子']
+  - id: ji
+    name: 稷
+    art: ji
+    need: 120
+    at: [夏至, 小暑, 大暑, 立秋]
+    quote: '稷为百谷之长，穗密而沉。'
+    link: /posts/chinese-rice-culture/
+    linkTitle: '禾乃登：处暑田头的七千年稻香'
+    aka: ['粟', '小米']
+  - id: liang
+    name: 粱
+    art: liang
+    need: 120
+    at: [小暑, 大暑, 立秋, 处暑]
+    quote: '粱穗红沉，秋场上一片好颜色。'
+    link: /posts/chinese-rice-culture/
+    linkTitle: '禾乃登：处暑田头的七千年稻香'
+    aka: ['高粱', '粱米']
+  - id: lingjiao
+    name: 菱
+    art: lingjiao
+    need: 96
+    water: true
+    at: [大暑, 立秋, 处暑, 白露, 秋分]
+    quote: '菱叶贴水，翻过来一串红菱。'
+    link: /posts/bi-qi-water-chestnut/
+    linkTitle: '谁把一冬的甜，埋进了泥里'
+    aka: ['菱角']
+  - id: jiaobai
+    name: 茭白
+    art: jiaobai
+    need: 96
+    water: true
+    at: [小满, 芒种, 夏至, 小暑, 大暑]
+    quote: '菰叶丛里，白嫩茭白正鼓。'
+    link: /posts/zongzi-thousand-year-flavor/
+    linkTitle: '粽子：一枚粽叶包裹的千年滋味'
+    aka: ['菰', '菰米']
+  - id: cigu
+    name: 慈姑
+    art: cigu
+    need: 120
+    water: true
+    at: [寒露, 霜降, 立冬, 小雪]
+    quote: '泥里一团白，微苦回甜。'
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: '菹：秋蔬入瓮，一冬清味'
+    aka: ['茨菰']
+  - id: shuiqin
+    name: 水芹
+    art: shuiqin
+    need: 72
+    water: true
+    at: [霜降, 立冬, 小雪, 大雪, 冬至]
+    quote: '水边一丛青，掐来清芬。'
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: '菹：秋蔬入瓮，一冬清味'
+  - id: qianshi
+    name: 芡实
+    art: qianshi
+    need: 120
+    water: true
+    at: [小暑, 大暑, 立秋, 处暑, 白露]
+    quote: '叶大如盘，藏的鸡头米赛珍珠。'
+    link: /posts/bi-qi-water-chestnut/
+    linkTitle: '谁把一冬的甜，埋进了泥里'
+    aka: ['鸡头米']
+  - id: chuncai
+    name: 莼菜
+    art: chuncai
+    need: 72
+    water: true
+    at: [清明, 谷雨, 立夏, 小满]
+    quote: '春水嫩莼，滑如凝脂。'
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: '菹：秋蔬入瓮，一冬清味'
+  - id: luwei
+    name: 芦苇
+    art: luwei
+    need: 96
+    water: true
+    at: [立秋, 处暑, 白露, 秋分, 寒露]
+    quote: '芦花一开，秋水就有了头绪。'
+    link: /posts/reed-flower-autumn/
+    linkTitle: '蒹葭苍苍：一丛芦花里的秋水远人'
+    aka: ['蒹葭', '芦花']
+  - id: changpu
+    name: 菖蒲
+    art: changpu
+    need: 96
+    water: true
+    at: [立夏, 小满, 芒种, 夏至]
+    quote: '叶如剑，端午挂在门边。'
+    link: /posts/dragon-boat-festival/
+    linkTitle: '端午'
+  - id: shi
+    name: 柿
+    art: shi
+    need: 192
+    at: [秋分, 寒露, 霜降, 立冬]
+    quote: '霜一打，柿子树就挂满小红灯。'
+    link: /posts/persimmon-culture/
+    linkTitle: '柿：霜后枝头的一树如意红'
+    aka: ['柿子']
+  - id: lizi
+    name: 栗
+    art: lizi
+    need: 192
+    at: [处暑, 白露, 秋分, 寒露]
+    quote: '栗蓬裂开，里面躺着油亮栗子。'
+    link: /posts/chestnut-ritual-and-sweet/
+    linkTitle: '栗：战栗之礼，甘香之实'
+    aka: ['栗子', '板栗']
+  - id: putao
+    name: 葡萄
+    art: putao
+    need: 144
+    at: [大暑, 立秋, 处暑, 白露, 秋分]
+    quote: '一串串挂在架下，由青转紫。'
+    link: /posts/chinese-grape-culture/
+    linkTitle: '葡萄：丝绸之路上的千年琼浆'
+  - id: juzi
+    name: 橘
+    art: juzi
+    need: 192
+    at: [立冬, 小雪, 大雪, 冬至]
+    quote: '霜后丹黄，剥开一室清香。'
+    link: /posts/tangerine-south-country/
+    linkTitle: '橘：霜后丹黄，自有岁寒心'
+    aka: ['橘子', '柑橘']
+  - id: tao
+    name: 桃
+    art: tao
+    need: 168
+    at: [立夏, 小满, 芒种, 夏至]
+    quote: '春看桃花夏吃桃，枝头一茬红。'
+    link: /posts/qingming-festival-customs/
+    linkTitle: '清明节：追思故人，踏青赏春'
+    aka: ['桃树', '桃子']
+  - id: xing
+    name: 杏
+    art: xing
+    need: 168
+    at: [小满, 芒种, 夏至]
+    quote: '杏子黄时，麦子也熟了。'
+    link: /posts/qingming-festival-customs/
+    linkTitle: '清明节：追思故人，踏青赏春'
+    aka: ['杏树', '杏子']
+  - id: li
+    name: 梨
+    art: li
+    need: 168
+    at: [立秋, 处暑, 白露, 秋分]
+    quote: '秋梨压枝，汁水最足。'
+    link: /posts/insects-awaken-jingzhe/
+    linkTitle: '惊蛰：春雷乍动，万物生机'
+    aka: ['梨树', '梨子']
+  - id: zao
+    name: 枣
+    art: zao
+    need: 168
+    at: [处暑, 白露, 秋分, 寒露]
+    quote: '枣子红一圈，就打一圈。'
+    link: /posts/chestnut-ritual-and-sweet/
+    linkTitle: '栗：战栗之礼，甘香之实'
+    aka: ['枣树', '红枣']
+  - id: shiliu
+    name: 石榴
+    art: shiliu
+    need: 168
+    at: [处暑, 白露, 秋分, 寒露]
+    quote: '石榴咧嘴，露出一肚子红玛瑙。'
+    link: /posts/chinese-sachet-fragrant-elegance/
+    linkTitle: '香囊端阳：一枚香囊里的东方美学'
+    aka: ['石榴树']
+  - id: pipa
+    name: 枇杷
+    art: pipa
+    need: 192
+    at: [立夏, 小满, 芒种]
+    quote: '枇杷黄在初夏，叶下藏金。'
+    link: /posts/persimmon-culture/
+    linkTitle: '柿：霜后枝头的一树如意红'
+    aka: ['枇杷树']
+  - id: yangmei
+    name: 杨梅
+    art: yangmei
+    need: 168
+    at: [小满, 芒种, 夏至]
+    quote: '梅雨一到，杨梅就红了。'
+    link: /posts/meiyu-plum-rain-season/
+    linkTitle: '梅雨：江南烟雨里的黄梅时节'
+  - id: lizhi
+    name: 荔枝
+    art: lizhi
+    need: 192
+    at: [夏至, 小暑, 大暑]
+    quote: '一树丹红，剥开晶亮。'
+    link: /posts/yizhan-bell/
+    linkTitle: '铺兵腰上挂着一串铃'
+  - id: pingguo
+    name: 苹果
+    art: pingguo
+    need: 192
+    at: [处暑, 白露, 秋分, 寒露]
+    quote: '秋霜过后，苹果红了脸。'
+    link: /posts/persimmon-culture/
+    linkTitle: '柿：霜后枝头的一树如意红'
+  - id: cheng
+    name: 橙
+    art: cheng
+    need: 192
+    at: [立冬, 大雪, 冬至, 小寒]
+    quote: '橙黄橘绿，冬日枝头最亮。'
+    link: /posts/tangerine-south-country/
+    linkTitle: '橘：霜后丹黄，自有岁寒心'
+  - id: hetao
+    name: 核桃
+    art: hetao
+    need: 192
+    at: [白露, 秋分, 寒露]
+    quote: '青皮核桃裂开，仁儿油香。'
+    link: /posts/minor-cold-xiaohan/
+    linkTitle: '小寒：井沿的冰一天厚一层'
+    aka: ['胡桃', '核桃树']
+  - id: mei
+    name: 梅
+    art: mei
+    need: 192
+    at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒]
+    quote: '十月先开，一树清孤。'
+    link: /posts/plum-blossom-first-spring/
+    linkTitle: '梅：十月先开，一枝春信'
+    aka: ['梅花', '梅树']
+  - id: gui
+    name: 桂花
+    art: gui
+    need: 192
+    at: [白露, 秋分, 寒露]
+    quote: '一树金黄，风过满院香。'
+    link: /posts/chinese-osmanthus-culture/
+    linkTitle: '桂花：秋来第一香的东方意蕴'
+    aka: ['桂树', '木樨']
+  - id: shuixian
+    name: 水仙
+    art: shuixian
+    need: 144
+    at: [小雪, 大雪, 冬至, 小寒, 大寒]
+    quote: '清水一盂，案头开出水仙。'
+    link: /posts/narcissus-after-xiaoxue/
+    linkTitle: '过了小雪，请一盆水仙进门'
+    aka: ['水仙花']
+  - id: lamei
+    name: 蜡梅
+    art: lamei
+    need: 192
+    at: [大雪, 冬至, 小寒, 大寒]
+    quote: '黄花一枝，先于梅开。'
+    link: /posts/wintersweet/
+    linkTitle: '黄花一枝，开在梅的前头'
+    aka: ['腊梅', '黄梅']
+  - id: yinxing
+    name: 银杏
+    art: yinxing
+    need: 192
+    at: [寒露, 霜降, 立冬, 小雪]
+    quote: '满树黄扇，银杏落了一地。'
+    link: /posts/ginkgo-gold/
+    linkTitle: '谁的银杏，黄到了小雪前'
+    aka: ['银杏树', '白果树']
+  - id: song
+    name: 松
+    art: song
+    need: 240
+    at: [立冬, 小雪, 大雪, 冬至, 小寒, 大寒]
+    quote: '岁寒不凋，松风过耳。'
+    link: /posts/pine-evergreen-winter/
+    linkTitle: '松：后凋之木，岁寒之心'
+    aka: ['松树', '青松']
+  - id: liu
+    name: 柳
+    art: liu
+    need: 120
+    at: [立春, 雨水, 惊蛰, 春分]
+    quote: '柳眼才舒，风一过就软。'
+    link: /posts/start-of-spring-lichun/
+    linkTitle: '立春：万物复苏，一年之计始于春'
+    aka: ['柳树', '垂柳']
+  - id: huai
+    name: 槐
+    art: huai
+    need: 192
+    at: [立夏, 小满, 芒种, 夏至]
+    quote: '槐花一开，白碎碎落一地。'
+    link: /posts/start-of-summer-lixia/
+    linkTitle: '立夏：绿荫初浓，万物繁茂'
+    aka: ['槐树', '国槐']
+  - id: yuqian
+    name: 榆
+    art: yuqian
+    need: 144
+    at: [春分, 清明, 谷雨]
+    quote: '榆钱一串串，春风里先甜。'
+    link: /posts/zhuangzi-xiaoyaoyou-freedom/
+    linkTitle: '庄子与逍遥游：大鹏展翅下的精神自由'
+    aka: ['榆树', '榆钱']
+  - id: sang
+    name: 桑
+    art: sang
+    need: 168
+    at: [立夏, 小满, 芒种]
+    quote: '桑叶正肥，桑葚紫得发黑。'
+    link: /posts/grain-rain-guyu/
+    linkTitle: '谷雨：雨生百谷，春尽夏来'
+    aka: ['桑树', '桑葚']
+  - id: feng
+    name: 枫
+    art: feng
+    need: 168
+    at: [寒露, 霜降, 立冬]
+    quote: '霜一重，枫叶红一重。'
+    link: /posts/maple-frost-red/
+    linkTitle: '枫：一树霜红，千载题诗'
+    aka: ['枫树', '枫叶']
+  - id: mian
+    name: 棉
+    art: mian
+    need: 168
+    at: [夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分]
+    quote: '棉桃吐絮，一畦白如初雪。'
+    link: /posts/cotton-winter-warmth/
+    linkTitle: '棉：立冬授衣，一絮暖天下'
+    aka: ['棉花']
+  - id: ma
+    name: 麻
+    art: ma
+    need: 120
+    at: [谷雨, 立夏, 小满, 芒种, 夏至]
+    quote: '麻秆挺直，剥皮搓成一股线。'
+    link: /posts/ma-hemp/
+    linkTitle: '麻'
+    aka: ['苎麻', '亚麻', '大麻']
+  - id: lancao
+    name: 蓝草
+    art: lancao
+    need: 120
+    at: [立夏, 小满, 芒种, 夏至, 小暑]
+    quote: '蓝草一泡，白布就染了青。'
+    link: /posts/indigo-dyed-cloth/
+    linkTitle: '把一匹白布泡进靛缸，等它蓝'
+    aka: ['蓼蓝', '菘蓝', '马蓝']
+  - id: ai
+    name: 艾
+    art: ai
+    need: 96
+    at: [清明, 谷雨, 立夏, 小满, 芒种]
+    quote: '端午前割一捆，晒干满是药香。'
+    link: /posts/dragon-boat-poetry-culture/
+    linkTitle: '端午诗词：一纸端阳，千古辞章'
+    aka: ['艾草', '艾叶']
+  - id: laliao
+    name: 辣蓼
+    art: laliao
+    need: 72
+    at: [小暑, 大暑, 立秋]
+    quote: '辣蓼一掺，酒曲就有了劲。'
+    link: /posts/jiu-niang/
+    linkTitle: '糯米拌上酒曲，焐出一钵甜'
+  - id: honghua
+    name: 红花
+    art: honghua
+    need: 96
+    at: [小满, 芒种, 夏至]
+    quote: '花一开，摘下来能染出红。'
+    link: /posts/door-god-woodblock/
+    linkTitle: '门神脸上的那一笔红'
+    aka: ['红蓝花']
+  - id: zicao
+    name: 紫草
+    art: zicao
+    need: 120
+    at: [谷雨, 立夏, 小满, 芒种, 夏至]
+    quote: '紫根折断，染出淡淡紫。'
+    link: /posts/door-god-woodblock/
+    linkTitle: '门神脸上的那一笔红'
+  - id: zhu
+    name: 竹
+    art: zhu
+    need: 144
+    at: [春分, 清明, 谷雨, 立夏]
+    quote: '一节一节往上长，风过满院清响。'
+    link: /posts/chinese-bamboo-culture-gentleman-spirit/
+    linkTitle: '中国竹文化—君子之风与东方气节'
+    aka: ['竹子', '毛竹', '青竹']
 recipes:
   - id: cuoliu-baicai
     name: 醋溜白菜

@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['二十四节气', '芒种', '夏至', '梅雨', '江南', '农耕文化', '时令']
 url = '/posts/meiyu-plum-rain-season/'
 slug = 'meiyu-plum-rain-season'
+guiyunju = ['杨梅']
 +++
 
 芒种刚过两天，江南的空气里就有了潮润的味道——**黄梅天，要来了。**

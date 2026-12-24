@@ -8,6 +8,7 @@ image = '/images/posts/pepper-walled-palace/cover.jpg'
 images = ['/images/posts/pepper-walled-palace/cover.jpg']
 url = '/posts/pepper-walled-palace/'
 slug = 'pepper-walled-palace'
+guiyunju = ['花椒']
 +++
 雪压在未央宫的瓦上，廊下的墙泛着浅赭。值夜的人把掌心贴上去，墙面不冰手，细看有一粒粒暗红的碎末嵌在泥里，凑近了是清辛的香。这堵墙有个名字：椒房。大雪之后的长安，白日一天短似一天，宫里人爱在墙边多站一会儿。
 

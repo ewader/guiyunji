@@ -6,6 +6,7 @@ categories = ['草木虫鱼']
 tags = ['桂花', '民俗', '诗词']
 url = '/posts/chinese-osmanthus-culture/'
 slug = 'chinese-osmanthus-culture'
+guiyunju = ['桂花']
 +++
 
 白露既过，暑气渐收，巷陌之间忽然浮起一缕甜香——桂花开了。这香气清可涤尘、浓可致远，古人称它「秋来第一香」。在百花凋敝意欲让位于秋风的时节，桂花不动声色地占尽了整个秋天的芬芳。

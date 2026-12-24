@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['霜降', '二十四节气', '传统民俗', '秋天']
 url = '/posts/frost-descent-shuangjiang/'
 slug = 'frost-descent-shuangjiang'
+guiyunju = ['芋']
 +++
 霜降，是二十四节气中的第十八个节气，也是秋季的最后一个节气。每年公历十月二十三日至二十四日交节，太阳到达黄经二百一十度。霜降意味着天气渐冷、初霜出现，也是秋季到冬季的过渡节气。
 

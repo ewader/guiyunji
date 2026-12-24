@@ -6,6 +6,7 @@ categories = ['艺术']
 tags = ['端午节', '诗词', '屈原', '传统文化', '民俗']
 url = '/posts/dragon-boat-poetry-culture/'
 slug = 'dragon-boat-poetry-culture'
+guiyunju = ['艾']
 +++
 
 粽子香了，龙舟闹了，艾草挂上了门楣。端午节不只是美食与竞技的节日，更是中国文人借以抒怀的精神符号。千百年来，无数诗人在这日提笔，留下或慷慨、或清幽、或感怀的千古辞章。

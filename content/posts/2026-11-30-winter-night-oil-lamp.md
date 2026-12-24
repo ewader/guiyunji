@@ -8,6 +8,7 @@ image = '/images/posts/winter-night-oil-lamp/cover.jpg'
 images = ['/images/posts/winter-night-oil-lamp/cover.jpg']
 url = '/posts/winter-night-oil-lamp/'
 slug = 'winter-night-oil-lamp'
+guiyunju = ['油菜']
 +++
 灯芯烧出一截焦黑的头，火苗就歪了，一蹿一蹿地吐烟。得拿剪子尖把它挑掉。挑下来的那点炭屑落在灯台上，人拿指头一抹，屋里忽然亮堂一寸，灯焰立起来，细细长长的一条，顶端微微发蓝。
 

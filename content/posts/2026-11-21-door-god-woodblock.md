@@ -8,6 +8,7 @@ image = '/images/posts/door-god-woodblock/cover.jpg'
 images = ['/images/posts/door-god-woodblock/cover.jpg']
 url = '/posts/door-god-woodblock/'
 slug = 'door-god-woodblock'
+guiyunju = ['茄子', '红花', '紫草']
 +++
 院子里那棵老槐落得只剩骨架，风从瓦楞上过，带一点铁锈味的凉。这样的天气，北方一些村镇的作坊里反倒热起来：屋里生着火，案上摊着纸，印好的画一叠一叠晾在墙根，墨味压在柴火味底下，进门就闻得出来，年快到了。
 

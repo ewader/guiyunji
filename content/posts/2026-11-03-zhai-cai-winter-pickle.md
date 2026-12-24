@@ -8,7 +8,7 @@ image = '/images/posts/zhai-cai-winter-pickle/cover.jpg'
 images = ['/images/posts/zhai-cai-winter-pickle/cover.jpg']
 url = '/posts/zhai-cai-winter-pickle/'
 slug = 'zhai-cai-winter-pickle'
-guiyunju = ['韭菜', '白菜', '萝卜', '韭黄']
+guiyunju = ['韭菜', '白菜', '萝卜', '韭黄', '芥菜', '蔓菁', '冬葵', '慈姑', '水芹', '莼菜']
 +++
 推门出去，阶上薄霜未化，背阴的墙根还留着细细一层白。这样的日子里走进北方旧巷，常能看见相似的景致：白菜码成齐腰的矮墙，一棵棵立着，外头裹旧报纸；旁边搁几口大水缸，缸底积着去年的盐渍。人蹲在缸边，一手按菜，一手撒盐，撒一层，码一层，压上一块河滩捡来的青石。
 

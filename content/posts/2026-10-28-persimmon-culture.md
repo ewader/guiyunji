@@ -8,6 +8,7 @@ image = '/images/posts/persimmon-culture/cover.jpg'
 images = ['/images/posts/persimmon-culture/cover.jpg']
 url = '/posts/persimmon-culture/'
 slug = 'persimmon-culture'
+guiyunju = ['柿', '枇杷', '苹果']
 +++
 霜降过后，北方的山村会显出另一种热闹。柿叶落尽，枝头只剩果子，一颗颗红得发亮，像谁在树上挂了一串小灯笼。天越灰，它们越亮。农人抬头看一眼，并不急着摘，只说一句：再等一场霜。
 

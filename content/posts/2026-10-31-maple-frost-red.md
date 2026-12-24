@@ -8,6 +8,7 @@ image = '/images/posts/maple-frost-red/cover.jpg'
 images = ['/images/posts/maple-frost-red/cover.jpg']
 url = '/posts/maple-frost-red/'
 slug = 'maple-frost-red'
+guiyunju = ['枫']
 +++
 霜降才过几日，天亮得就晚了。推门出去，石阶上有一层薄薄的白，太阳一出便化，只在墙根背阴处还留着。这时节的风是干的，吹在脸上有点削人。抬头看，院角那棵树前天还半绿，今天已经一半黄了。秋天到了这个地步，颜色是从树梢往下走的，一天一个样。而在一山的黄褐里，总有那么一两株，红得先声夺人。
 

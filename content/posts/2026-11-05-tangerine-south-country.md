@@ -8,6 +8,7 @@ image = '/images/posts/tangerine-south-country/cover.jpg'
 images = ['/images/posts/tangerine-south-country/cover.jpg']
 url = '/posts/tangerine-south-country/'
 slug = 'tangerine-south-country'
+guiyunju = ['橘', '橙']
 +++
 江南的园子这时候最好看：枇杷开了头花，乌桕落尽了叶，只剩一树白籽；而橘树是唯一还绿着的，叶子厚，颜色深，被夜里的霜一打，反倒亮起来。枝上挂着果，一半青，一半黄，青的还硬，黄的已经透了，太阳斜过来的时候，整棵树像被人从里头点了一盏灯。
 

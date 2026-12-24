@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['雨水', '二十四节气', '传统民俗', '春天']
 url = '/posts/rain-water-yushui/'
 slug = 'rain-water-yushui'
+guiyunju = ['山药', '甘蔗']
 +++
 雨水，是二十四节气中的第二个节气。每年公历二月十八日至二十日交节，太阳到达黄经三百三十度。此时气温回升、冰雪融化、降水增多，故名雨水。
 

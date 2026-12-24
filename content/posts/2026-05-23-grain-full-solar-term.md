@@ -7,6 +7,7 @@ tags = ['小满', '二十四节气', '农耕', '夏收', '芒种']
 author = '归云集'
 url = '/posts/grain-full-solar-term/'
 slug = 'grain-full-solar-term'
+guiyunju = ['麦', '苦菜']
 +++
 
 「四月中，小满者，物致于此小得盈满。」——《月令七十二候集解》

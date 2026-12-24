@@ -8,6 +8,7 @@ image = '/images/posts/pine-evergreen-winter/cover.jpg'
 images = ['/images/posts/pine-evergreen-winter/cover.jpg']
 url = '/posts/pine-evergreen-winter/'
 slug = 'pine-evergreen-winter'
+guiyunju = ['松']
 +++
 
 西墙根那株松，针叶还是旧年的墨绿，比夏天反倒沉了些，像是把一年里剩下的绿都收进了针尖上。园子里的树差不多一夜就空了：梧桐只剩几片卷边的大叶挂在梢头，槐树是一串枯豆荚，昨夜落了霜，草地白了一层，太阳一出来就化。

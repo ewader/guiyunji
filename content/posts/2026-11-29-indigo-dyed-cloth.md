@@ -8,6 +8,7 @@ image = '/images/posts/indigo-dyed-cloth/cover.jpg'
 images = ['/images/posts/indigo-dyed-cloth/cover.jpg']
 url = '/posts/indigo-dyed-cloth/'
 slug = 'indigo-dyed-cloth'
+guiyunju = ['蓝草']
 +++
 小雪过了几日，苏北平原上的风开始带刃。染坊的院子中央立着晾架，七八米高，一根横杆横过去，底下是几副木叉。刚出缸的布被挑上杆，长的一匹垂到离地一尺，风一来，布面鼓成一弯弧，又慢慢落回去。天是灰白的，那一排蓝就显得格外深。
 

@@ -8,6 +8,7 @@ image = '/images/posts/plum-blossom-first-spring/cover.jpg'
 images = ['/images/posts/plum-blossom-first-spring/cover.jpg']
 url = '/posts/plum-blossom-first-spring/'
 slug = 'plum-blossom-first-spring'
+guiyunju = ['梅']
 +++
 
 南方来的消息说，岭上的梅开了。园子里的树这时候都空了：槐树剩一串枯豆荚，梧桐只剩几片卷了边的大叶挂着，风穿过枝桠的声音比夏天干净。北方的梅还要等两场雪。

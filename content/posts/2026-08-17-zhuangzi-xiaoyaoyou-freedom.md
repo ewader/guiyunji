@@ -6,6 +6,7 @@ categories = ['历史']
 tags = ['庄子', '道家', '逍遥游', '先秦哲学', '自由']
 url = '/posts/zhuangzi-xiaoyaoyou-freedom/'
 slug = 'zhuangzi-xiaoyaoyou-freedom'
+guiyunju = ['榆']
 +++
 
 农历七月，夏末秋初，云淡天高。仰望穹苍，最容易想起庄子笔下那振翅九万里的大鹏——「水击三千里，抟扶摇而上者九万里」。两千多年前，庄子以一场宏大的想象，为中国人打开了一扇通往精神自由的门。

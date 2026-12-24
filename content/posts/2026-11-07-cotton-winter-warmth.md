@@ -8,6 +8,7 @@ image = '/images/posts/cotton-winter-warmth/cover.jpg'
 images = ['/images/posts/cotton-winter-warmth/cover.jpg']
 url = '/posts/cotton-winter-warmth/'
 slug = 'cotton-winter-warmth'
+guiyunju = ['棉']
 +++
 立冬的信是摸得出来的。清晨推门，风不再像秋日那样干爽，而是带着水汽，直往领口里钻。院里晾衣绳上昨夜忘收的毛巾冻得发硬，一折，「咔」地响一声。母亲在屋里翻箱倒柜，把压了一年的棉被抱到日头底下晒。被面是旧的，蓝印花布洗得发白，拍一下，腾起一团看不见的尘与絮。她说，立冬了，被子要见见太阳。
 

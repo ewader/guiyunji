@@ -8,6 +8,7 @@ image = '/images/posts/tofu-board-before-xiaoxue/cover.jpg'
 images = ['/images/posts/tofu-board-before-xiaoxue/cover.jpg']
 url = '/posts/tofu-board-before-xiaoxue/'
 slug = 'tofu-board-before-xiaoxue'
+guiyunju = ['豆', '葱']
 +++
 院子里先白的是缸沿。薄霜结了一圈，手指一按，裂成几块，露出底下青灰的陶。这时候该泡豆子了。
 

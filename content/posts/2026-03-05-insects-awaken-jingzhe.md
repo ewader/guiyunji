@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['惊蛰', '二十四节气', '传统民俗', '春天']
 url = '/posts/insects-awaken-jingzhe/'
 slug = 'insects-awaken-jingzhe'
+guiyunju = ['梨']
 +++
 惊蛰，古称「启蛰」，是二十四节气中的第三个节气。每年公历三月五日至六日交节，太阳到达黄经三百四十五度。惊蛰意为天气回暖，春雷始鸣，惊醒蛰伏于地下冬眠的昆虫。
 

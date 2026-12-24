@@ -318,16 +318,46 @@ def check_js(info):
     renderer = renderer_match.group(1) if renderer_match else ""
     if not renderer:
         err("assets/guiyunju.js 里没找到 cropSVG 作物绘制分发")
+    art_match = re.search(r"var\s+NEW_CROP_ART\s*=\s*\{([\s\S]*?)\n  \};", src)
+    generic_arts = set()
+    if art_match:
+        for line in art_match.group(1).splitlines():
+            m = re.match(r"^\s{2,6}([a-z][a-z0-9]*)\s*:\s*\{", line)
+            if m:
+                generic_arts.add(m.group(1))
     for cid, c in info["crop_by_id"].items():
         art = str(c.get("art") or cid)
         if stages and art not in stages:
             err("作物 %s 的 art=%r 在 CROP_STAGES 里没有阶段定义" % (cid, art))
-        if renderer and not re.search(r"id\s*===\s*['\"]%s['\"]" % re.escape(art), renderer):
-            err("作物 %s 的 art=%r 没有 cropSVG 绘制分支" % (cid, art))
+        if renderer and art not in generic_arts and not re.search(r"id\s*===\s*['\"]%s['\"]" % re.escape(art), renderer):
+            err("作物 %s 的 art=%r 没有 cropSVG 绘制分支（也不在 NEW_CROP_ART）" % (cid, art))
     used_art = {str(c.get("art") or cid) for cid, c in info["crop_by_id"].items()}
+    for a in generic_arts:
+        if a not in used_art:
+            warn("NEW_CROP_ART.%s 没有作物用到" % a)
     for k in stages:
         if k not in used_art and k != "he":
             warn("CROP_STAGES 里的 %r 没有被任何作物用到" % k)
+    # 阶段表与通用画稿配置的基础一致性
+    stage_names_len = {}
+    for k in (stages or []):
+        km0 = re.search(r"^\s{2,6}%s:\s*(STAGE_[A-Z0-9_]+)" % re.escape(k), src, re.M)
+        if km0:
+            sm = re.search(r"var\s+%s\s*=\s*\{\s*names:\s*\[([^\]]*)\]" % km0.group(1), src)
+            if sm:
+                stage_names_len[k] = len([x for x in sm.group(1).split(",") if x.strip()])
+    for cid, c in info["crop_by_id"].items():
+        art = str(c.get("art") or cid)
+        if art in generic_arts:
+            gm = re.search(r"\n\s{2,6}%s:\s*\{([^\n]*)\}" % re.escape(art), src)
+            if gm:
+                nm = re.search(r"\bn:\s*(\d+)", gm.group(1))
+                if nm and art in stage_names_len:
+                    if int(nm.group(1)) != stage_names_len[art] - 2:
+                        err("NEW_CROP_ART.%s 的 n=%s 与 CROP_STAGES 阶段数 %d 不一致" % (art, nm.group(1), stage_names_len[art]))
+                km = re.search(r"k:\s*'([a-z]+)'", gm.group(1))
+                if km and km.group(1) not in ("leaf", "root", "grain", "vine", "tree", "aqua"):
+                    err("NEW_CROP_ART.%s 的画稿类型 k=%r 不认识" % (art, km.group(1)))
 
     if set(pantry) != set(jars):
         only_p = sorted(set(pantry) - set(jars))

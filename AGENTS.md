@@ -48,7 +48,8 @@ python3 scripts/guiyunju-sync.py
 脚本现在同时做三件事（退出码 1 表示有必须修的错）：
 
 - 校验 `data/guiyunju.yaml`：作物/食谱/节气场景/`term_notes`（节气农事手记）的必填字段、节气名、ID 唯一、链接文章存在且标题对得上。
-- 对照 `assets/guiyunju.js`：每样作物的 `art` 要在 `CROP_STAGES` 里有阶段定义，`PANTRY` 与 `JAR_KIND` 的窖藏物要一一对应。
-- 比对文章：列还没进归云居的作物（MISS → ERROR），近 21 天标题/tags 提到现有作物却没标 `guiyunju` 的给提醒。
+- 对照 `assets/guiyunju.js`：每样作物的 `art` 要在 `CROP_STAGES` 里有阶段定义；要么有专属 `cropSVG` 分支，要么在 `NEW_CROP_ART` 里配了通用画稿（leaf/root/grain/vine/tree/aqua，见 `newCropArt`）；`PANTRY` 与 `JAR_KIND` 的窖藏物要一一对应。
+- 比对文章：`guiyunju` 标记必须落在已知作物名/id/aka；近 21 天标题/tags 提到现有作物却没标 `guiyunju` 的给提醒。
+- 注意：当前脚本不会自动扫描正文找“还没入库的新作物”（`MISS` 清单需人工维护候选词/文章）。新增作物时手工补 `data/guiyunju.yaml`（作物、引用文章链接/标题、aka）、`CROP_STAGES` 阶段表、`NEW_CROP_ART` 或专属画稿，并给对应文章加 `guiyunju` 标记。
 
-有 MISS 时按清单补 `data/guiyunju.yaml`（作物条目 + 食谱 + 必要时 `term_notes`）、`assets/guiyunju.js` 的作物画、当令节气与文章链接。
+归云居现收录全站写到的 85 种植物（菜、粮、瓜果、水生、果树花木、纤维药草）；通用画稿分阶段表：`STAGE_LEAF5/HERB6/ROOT5/GRAIN5/GRAIN6/VINE6/TREE6/AQUA5`。

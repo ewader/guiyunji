@@ -6,6 +6,7 @@ categories = ['岁时节令']
 tags = ['立夏', '二十四节气', '传统民俗', '夏天']
 url = '/posts/start-of-summer-lixia/'
 slug = 'start-of-summer-lixia'
+guiyunju = ['槐']
 +++
 立夏，是二十四节气中的第七个节气，也是夏季的第一个节气。每年公历五月五日至七日交节，太阳到达黄经四十五度。立夏表示告别春天，是夏天的开始。
 

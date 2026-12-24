@@ -8,7 +8,7 @@ image = '/images/posts/bi-qi-water-chestnut/cover.jpg'
 images = ['/images/posts/bi-qi-water-chestnut/cover.jpg']
 url = '/posts/bi-qi-water-chestnut/'
 slug = 'bi-qi-water-chestnut'
-guiyunju = ['荸荠']
+guiyunju = ['荸荠', '花生', '菱', '芡实']
 +++
 塘水放得半干，泥面结了一层薄壳。铁锹插下去，往上一翻，黑泥里滚出几个紫红的圆球，裹着湿泥，须毛上还挂着碎冰碴。提一桶到水边涮净，指甲刮去薄皮，露出来的肉白得发亮，咬一口，凉，脆，甜得很干净。
 

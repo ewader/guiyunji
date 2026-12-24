@@ -6,6 +6,7 @@ categories = ['草木虫鱼']
 tags = ['竹子', '四君子', '传统文化', '诗词', '国画', '文人精神', '节气']
 url = '/posts/chinese-bamboo-culture-gentleman-spirit/'
 slug = 'chinese-bamboo-culture-gentleman-spirit'
+guiyunju = ['竹']
 +++
 
 ## 绿筠初发，君子之风

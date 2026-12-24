@@ -17,6 +17,7 @@ image = '/images/posts/wintersweet/cover.jpg'
 images = ['/images/posts/wintersweet/cover.jpg']
 url = '/posts/wintersweet/'
 slug = 'wintersweet'
+guiyunju = ['蜡梅']
 +++
 院子西南角有一丛蜡梅，高过人头。这个时节别的花木都空了枝，它的叶子还挂着几片，褐色，卷着边，迟迟不落。花先开了几朵，小小的，钟形，黄得不亮，像旧蜡。凑近了才有香，香是往鼻子里钻的那一种，天冷，反倒清楚。此时梅花还没有动静，要再等些日子。
 

@@ -8,6 +8,7 @@ image = '/images/posts/narcissus-after-xiaoxue/cover.jpg'
 images = ['/images/posts/narcissus-after-xiaoxue/cover.jpg']
 url = '/posts/narcissus-after-xiaoxue/'
 slug = 'narcissus-after-xiaoxue'
+guiyunju = ['水仙']
 +++
 市上多了一样不起眼的东西：水仙头。灰褐色的鳞茎，拳头大小，裹着几层旧纸似的皮，堆在竹筐里，看着像一兜洋葱。懂行的人把球托在手里掂一掂，拣那手感沉实、芽苞饱满的，用报纸一卷带回家。清水一碟，卵石几粒，窗台上一放，这个冬天的日子就算有了着落。
 
