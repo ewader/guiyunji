@@ -8,6 +8,7 @@ image = '/images/posts/spring-wine-brewing/cover.jpg'
 images = ['/images/posts/spring-wine-brewing/cover.jpg']
 url = '/posts/spring-wine-brewing/'
 slug = 'spring-wine-brewing'
+guiyunju = ['稻']
 +++
 新米从场院里收回来，还带着日头的暖。簸箕一扬，糠皮随风落远，剩下的粒粒饱满，倒进缸里用井水浸着。水刚打上来，凉得刺骨。酒曲掰成小块搁在案头，等米蒸透、摊凉，再一并拌进去。这类活儿讲究时辰：立冬前后浸米，小雪前后下曲，到得大雪边上，缸里已经静静发了十来天的酵。乡下人管这叫冬酿。天冷，发酵慢，酒醅不易酸败，正好把味道一点点养出来。开春再压榨，酒名唤作春酒。
 

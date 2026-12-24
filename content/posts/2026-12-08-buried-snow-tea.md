@@ -8,6 +8,7 @@ image = '/images/posts/buried-snow-tea/cover.jpg'
 images = ['/images/posts/buried-snow-tea/cover.jpg']
 url = '/posts/buried-snow-tea/'
 slug = 'buried-snow-tea'
+guiyunju = ['茶']
 +++
 院墙根底下的土冻得梆硬，铁锹下去只崩起一层薄皮。往下挖了两尺，锹头撞上陶器，闷闷地响一声。是那只坛子。坛口封的黄泥冻裂了几道缝，小锤轻轻一磕，泥盖连着油纸整块揭下来，一股冷气顶着脸往上冒。里头是去年腊月存的雪，化剩小半坛，水色发青，看不见一粒杂质。
 

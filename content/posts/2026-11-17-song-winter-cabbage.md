@@ -8,6 +8,7 @@ image = '/images/posts/song-winter-cabbage/cover.jpg'
 images = ['/images/posts/song-winter-cabbage/cover.jpg']
 url = '/posts/song-winter-cabbage/'
 slug = 'song-winter-cabbage'
+guiyunju = ['白菜']
 +++
 郑州的早市上，白菜开始论堆卖。三轮车斗里码成半人高的墙，外帮青白，菜心裹得紧，切口上挂着夜里的水汽。买的人不问价，先上手掂，掂完翻过来看根，根削得平不平，中间有没有黑心。一棵十来斤，抱在怀里沉甸甸。摊主抽根麻绳从中间一勒，打个活结，往电动车踏板上一搁，人就骑走了。
 

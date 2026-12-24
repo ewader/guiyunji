@@ -8,6 +8,7 @@ image = '/images/posts/winter-radish-frost-sweet/cover.jpg'
 images = ['/images/posts/winter-radish-frost-sweet/cover.jpg']
 url = '/posts/winter-radish-frost-sweet/'
 slug = 'winter-radish-frost-sweet'
+guiyunju = ['萝卜']
 +++
 霜一浓，菜市里的萝卜就换了一副面孔。夏天里水灵灵的青缨子蔫成了深绿，萝卜本身却愈发沉实，红头的、白身的、青皮的，带着湿泥码在小车上一摞一摞。买的人拿指头弹一弹，听声挑萝卜——声音清脆的，皮就绷得紧，瓤就密。这点学问不在书上，在手上。
 

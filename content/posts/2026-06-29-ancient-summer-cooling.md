@@ -6,6 +6,7 @@ categories = ['器物']
 tags = ['消暑', '古代生活', '饮食文化', '夏日']
 url = '/posts/ancient-summer-cooling-wisdom/'
 slug = 'ancient-summer-cooling-wisdom'
+guiyunju = ['西瓜']
 +++
 
 六月尾巴，暑气渐盛。小暑还有八天就要到了，三伏天也不远了。现代人夏天靠空调续命，随手打开冰箱就是冰西瓜冰可乐。但古人没有电，没有压缩机，他们是靠什么熬过漫长炎夏的？

@@ -6,6 +6,7 @@ categories = ['饮食']
 tags = ['西瓜', '饮食文化', '夏季民俗', '丝绸之路']
 url = '/posts/chinese-watermelon-culture/'
 slug = 'chinese-watermelon-culture'
+guiyunju = ['西瓜']
 +++
 
 盛夏七月，瓜果飘香。西瓜，堪称中国人夏日消暑的「第一果」，一刀下去，红瓤黑籽，清甜汁水沁人心脾。然而很少有人知道，这枚如今遍地皆是的水果，其实是一位远道而来的「西域客人」，在中国已有一千多年的扎根史。

@@ -8,6 +8,7 @@ image = '/images/posts/minor-cold-xiaohan/cover.jpg'
 images = ['/images/posts/minor-cold-xiaohan/cover.jpg']
 url = '/posts/minor-cold-xiaohan/'
 slug = 'minor-cold-xiaohan'
+guiyunju = ['蒜']
 +++
 井沿上结了冰。清早去提水，桶绳一放，桶底磕在冰面上，咚的一声，得拿扁担头把冰敲碎，桶才沉得下去。屋里的水缸也冻了一层，水瓢搁在缸沿上没拿出来，冻住了，得用手心捂一阵才掰得动。
 
