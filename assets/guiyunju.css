@@ -459,7 +459,8 @@
 .gyj .seed-sheet .seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
 .gyj .seed-sheet .seed{width:100%;justify-content:flex-start;padding:8px 10px}
 .gyj .sheet .recipes{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-/* 时笺：节气农事手记 */
+/* 时笺：节气农事手记（并入「手记」面板上半部） */
+.gyj .termnote{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--rule-2)}
 .gyj .tn-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .gyj .tn-seal{flex:0 0 44px;width:44px;height:44px;border-radius:6px;background:var(--cinnabar);color:#fbf8f0;font-family:var(--kai);font-size:22px;display:flex;align-items:center;justify-content:center}
 .gyj .tn-kicker{font-family:var(--kai);font-size:11.5px;letter-spacing:.26em;color:var(--celadon);display:block}

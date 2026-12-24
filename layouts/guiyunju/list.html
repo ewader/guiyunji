@@ -223,14 +223,11 @@
         <button class="dock-btn" data-sheet="book" type="button" title="农书：山居图鉴">
           <svg viewBox="0 0 24 24"><path d="M5 5 a2 2 0 0 1 2 -2 h12 v16 h-12 a2 2 0 0 0 -2 2z"/><path d="M5 19 a2 2 0 0 1 2 -2 h12"/><path d="M10 8 h6 M10 12 h6"/></svg><span>农书</span><i class="bdge" id="bdBook" hidden></i>
         </button>
-        <button class="dock-btn" data-sheet="journal" type="button" title="手记：每日小记、收成、做菜与封坛">
+        <button class="dock-btn" data-sheet="journal" type="button" title="手记：节气时笺、每日小记、收成、做菜与封坛">
           <svg viewBox="0 0 24 24"><path d="M6 4 v16"/><circle cx="6" cy="8" r="1.7"/><circle cx="6" cy="13" r="1.7"/><circle cx="6" cy="18" r="1.7"/><path d="M11 8 h8 M11 13 h8 M11 18 h6"/></svg><span>手记</span>
         </button>
         <button class="dock-btn" data-sheet="season" type="button" title="节气、候笺与逛逛四时">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2 v2.5 M12 19.5 v2.5 M2 12 h2.5 M19.5 12 h2.5 M5 5 l1.8 1.8 M17.2 17.2 L19 19 M19 5 l-1.8 1.8 M6.8 17.2 L5 19"/></svg><span>节气</span>
-        </button>
-        <button class="dock-btn" data-sheet="note" type="button" title="时笺：节气农事手记，记一笺、存成图">
-          <svg viewBox="0 0 24 24"><path d="M8 4 v16 M12 4 v16 M16 4 v16"/><path d="M5 8 h14 M5 16 h14"/></svg><span>时笺</span><i class="bdge dot" id="bdNote" hidden></i>
         </button>
         <button class="dock-btn" data-sheet="account" type="button" title="山居帖：邮箱存取">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20 Q 5 14 12 14 Q 19 14 19 20"/></svg><span>山居</span><i class="bdge dot" id="bdAccount" hidden></i>
@@ -302,20 +299,18 @@
       </section>
           </section>
           <section class="sheet-pane" data-pane="journal">
+            <div class="termnote" id="termNote"></div>
       <section class="panel" id="journalPanel">
         <div class="panel-head">
           <div>
-            <p class="sec-label">山 居 手 记</p>
-            <h2 class="sec-title">来过的日子</h2>
+            <p class="sec-label">来 过 的 日 子</p>
+            <h2 class="sec-title">手记时间轴</h2>
           </div>
           <span class="panel-cnt" id="journalCnt">还没动笔</span>
         </div>
         <ol class="jlist" id="journalList"></ol>
         <div class="jpager" id="journalPager" hidden></div>
       </section>
-          </section>
-          <section class="sheet-pane" data-pane="note">
-            <div class="termnote" id="termNote"></div>
           </section>
           <section class="sheet-pane" data-pane="season">
             <div class="hou-panel" id="houPanel">
@@ -381,7 +376,7 @@
     <p class="rule-note">
       一候五日；作物按小时长：当令 48–96 小时可收，非时慢一半。浇一次水保一天墒，松过土保两天；雨雪天算浇过。土干或长草时停住不长，不倒退；锄掉草还能保墒。
       下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收；想换别的，用「铲」铲掉即可。
-      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书、手记、时笺与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
+      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书、手记（含节气时笺）与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
     </p>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
