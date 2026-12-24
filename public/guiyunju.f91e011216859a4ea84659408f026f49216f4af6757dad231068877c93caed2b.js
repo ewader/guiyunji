@@ -334,7 +334,7 @@
     return out;
   }
   var LOG_CAP = 1200;
-  var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1, uproot: 1 };
+  var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1, uproot: 1, note: 1 };
   function pushLog(e) {
     if (!state.log) state.log = [];
     e.at = Date.now();
@@ -578,7 +578,7 @@
   }
   function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 3, lastTick: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), log: [], guideOff: false, sound: true, ambient: true };
+    return { v: 3, lastTick: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), notes: {}, log: [], guideOff: false, sound: true, ambient: true };
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -666,6 +666,16 @@
       }
     }
     if (s.met.crops.he) { s.met.crops.ou = (s.met.crops.ou || 0) + s.met.crops.he; delete s.met.crops.he; }
+    if (raw.notes && typeof raw.notes === 'object') {
+      for (var nk in raw.notes) {
+        if (!Object.prototype.hasOwnProperty.call(raw.notes, nk)) continue;
+        if (!/^\d{4}-[^\s]{1,4}$/.test(nk)) continue;
+        var nv = raw.notes[nk];
+        if (typeof nv === 'string') nv = { t: nv, at: 0 };
+        if (!nv || typeof nv.t !== 'string' || !nv.t.trim()) continue;
+        s.notes[nk] = { t: nv.t.trim().slice(0, 200), at: Math.max(0, Math.floor(+nv.at || 0)) };
+      }
+    }
     var logArr = [];
     if (raw.log && raw.log.length) {
       for (var li = 0; li < raw.log.length; li++) {
@@ -692,6 +702,10 @@
           for (var ri = 0; ri < RECIPES.length; ri++) if (RECIPES[ri].id === it.id) okRecipe = true;
           if (!okRecipe) continue;
           ent.id = String(it.id);
+        } else if (lk === 'note') {
+          if (typeof it.t !== 'string' || !it.t.trim()) continue;
+          ent.t = it.t.trim().slice(0, 120);
+          ent.term = ORDER.indexOf(String(it.term)) >= 0 ? String(it.term) : '';
         } else {
           if (!JAR_KIND[it.kind]) continue;
           ent.kind = String(it.kind);
@@ -2961,17 +2975,20 @@
       for (key in mt) if (mt[key] > 0) n++;
       if (n > 0) { bd.hidden = false; bd.textContent = String(n); } else bd.hidden = true;
     }
+    var bdN = $('bdNote');
+    if (bdN) bdN.hidden = !!(state.notes && state.notes[termKey()]);
     bd = $('bdAccount');
     if (bd) bd.hidden = !!email;
   }
 
-  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '手记'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
+  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '手记'], note: ['节 气 农 事 手 记', '时笺'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
   var openSheetName = '';
   function openSheet(name) {
     var mask = $('sheetMask');
     if (!mask || !SHEET_TITLES[name]) return;
     openSheetName = name;
     if (name === 'journal') { journalPage = 0; renderJournal(); }
+    if (name === 'note') renderTermNote();
     var panes = mask.querySelectorAll('.sheet-pane');
     for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('on', panes[i].getAttribute('data-pane') === name);
     $('sheetTitle').textContent = SHEET_TITLES[name][1];
@@ -3224,6 +3241,7 @@
     renderRecipes();
     renderAlmanac();
     renderJournal();
+    renderTermNote();
     renderTools();
     renderAccount();
   }
@@ -3561,7 +3579,7 @@
 
   /* ───────── 手记：时间轴（每日小记、收成、做菜、封坛启封），按日子倒排分页 ───────── */
   var JOURNAL_PAGE = 20, journalPage = 0;
-  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲' };
+  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲', note: '笺' };
   function journalText(e) {
     if (e.k === 'event') return escHtml(e.t || '');
     if (e.k === 'harvest') {
@@ -3576,6 +3594,9 @@
       var nm = e.id;
       for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === e.id) nm = RECIPES[i].name;
       return '做了 <b>' + escHtml(nm) + '</b>';
+    }
+    if (e.k === 'note') {
+      return '<span class="jnote">时笺</span> ' + (e.term ? '<b>' + escHtml(e.term) + '</b> · ' : '') + escHtml(e.t || '');
     }
     var jk = JAR_KIND[e.kind];
     var jn = jk ? jk.name : e.kind;
@@ -3696,6 +3717,287 @@
     renderSeeds();
     updatePlots();
     renderGuide();
+  }
+
+  /* ───────── 时笺：节气农事手记 ───────── */
+  function termKey(t) { return (ctx.todayStr || '').slice(0, 4) + '-' + (t || ctx.term); }
+  function seasonCrops(term) {
+    var out = [];
+    for (var i = 0; i < CROP_LIST.length; i++) if (inSeason(CROP_LIST[i].id, term)) out.push(CROP_LIST[i]);
+    return out;
+  }
+  function termHouName() {
+    return ['初候', '二候', '三候'][ctx.hou] + (ctx.houName ? ' · ' + ctx.houName : '');
+  }
+  function termYard() {
+    var grow = [], ready = [], empty = 0, planted = 0;
+    for (var i = 0; i < PLOT_N; i++) {
+      var p = state.plots[i];
+      if (!p.seed) { empty++; continue; }
+      var c = CROPS[p.seed];
+      if (!c) continue;
+      planted++;
+      if (p.prog >= p.need) { ready.push({ i: i, c: c }); continue; }
+      var st = cropStageDef(c.art || c.id);
+      var sn = st.names[stageIndex(c.art || c.id, p.prog / p.need)] || '';
+      var rate = plotRate(p) || 1;
+      grow.push({ i: i, c: c, stage: sn, left: Math.max(0, (p.need - p.prog) / rate) });
+    }
+    var start = ctx.termDay * DAY - TZ8;
+    var harvested = 0, cooked = 0, sealed = 0;
+    for (var j = 0; j < (state.log || []).length; j++) {
+      var e = state.log[j];
+      if (e.at < start) continue;
+      if (e.k === 'harvest') harvested += (e.n || 1);
+      else if (e.k === 'cook') cooked++;
+      else if (e.k === 'seal') sealed++;
+    }
+    return { grow: grow, ready: ready, empty: empty, planted: planted, harvested: harvested, cooked: cooked, sealed: sealed };
+  }
+  function termYardText(y) {
+    var seg = [];
+    if (y.grow.length) {
+      var gs = [];
+      for (var i = 0; i < y.grow.length; i++) gs.push((y.grow[i].i === 4 ? '荷塘' : '') + y.grow[i].c.name + '正' + (y.grow[i].stage || '长着'));
+      seg.push((y.ready.length ? '' : '院里') + gs.join('、') + '。');
+    }
+    if (y.ready.length) {
+      var rs = [];
+      for (var j = 0; j < y.ready.length; j++) rs.push((y.ready[j].i === 4 ? '荷塘' : '') + y.ready[j].c.name);
+      seg.push('熟了等着收：' + rs.join('、') + '。');
+    }
+    if (!y.grow.length && !y.ready.length) seg.push('田畦空着，还没下种。');
+    var stats = [];
+    if (y.harvested) stats.push('收了 ' + y.harvested + ' 份');
+    if (y.cooked) stats.push('做食 ' + y.cooked + ' 道');
+    if (y.sealed) stats.push('封坛 ' + y.sealed + ' 次');
+    if (stats.length) seg.push('本节气已' + stats.join('、') + '。');
+    return seg.join('');
+  }
+  function termYardBrief(y) {
+    if (y.grow.length) {
+      var gs = [];
+      for (var i = 0; i < y.grow.length; i++) gs.push(y.grow[i].c.name + '正' + (y.grow[i].stage || '长着'));
+      return '院里' + gs.join('、') + (y.ready.length ? '，另有 ' + y.ready.length + ' 畦可收' : '') + '。';
+    }
+    if (y.ready.length) return y.ready.length + ' 畦熟着等收。';
+    return '田里还空着，当令的挑一样种下。';
+  }
+  function termDraft() {
+    var s = ctx.term + termHouName() + '。';
+    s += termYardBrief(termYard());
+    return s.slice(0, 200);
+  }
+  function termLinks() {
+    var out = [], seen = {};
+    function add(title, url) {
+      if (!url || seen[url]) return;
+      seen[url] = 1;
+      out.push({ title: title || url, url: url });
+    }
+    var cs = seasonCrops(ctx.term);
+    for (var j = 0; j < cs.length && out.length < 4; j++) add(cs[j].linkTitle, cs[j].link);
+    var tl = (DATA.termLinks || {})[ctx.term] || [];
+    for (var i = 0; i < tl.length && out.length < 8; i++) add(tl[i].title, tl[i].url);
+    return out;
+  }
+  function renderTermNote() {
+    var host = $('termNote');
+    if (!host || !ctx.term) return;
+    var key = termKey(), saved = state.notes && state.notes[key];
+    var nongshi = (DATA.nongshi || {})[ctx.term] || '';
+    var y = termYard();
+    var seasonCh = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' }[ctx.season] || '时';
+    var inCrops = seasonCrops(ctx.term);
+    var chips = '';
+    for (var i = 0; i < inCrops.length; i++) {
+      var c = inCrops[i];
+      var planted = 0, inWh = state.warehouse[c.id] || 0;
+      for (var pi = 0; pi < PLOT_N; pi++) if (state.plots[pi].seed === c.id) planted++;
+      var tags = '';
+      if (planted) tags += '<span class="tn-tag in">院里 ' + planted + '</span>';
+      if (inWh) tags += '<span class="tn-tag">仓 ' + inWh + '</span>';
+      chips += '<a class="tn-crop" href="' + escHtml(c.link || '#') + '" title="' + escHtml(c.quote || '') + '">'
+        + '<span class="tn-ci">' + seedIcon(c.id) + '</span>'
+        + '<span class="tn-cn"><b>' + escHtml(c.name) + '</b><em>' + (isWaterCrop(c.id) ? '池塘 ' : '当令 ') + c.need + ' 小时</em>' + tags + '</span></a>';
+    }
+    var links = termLinks(), lhtml = '';
+    for (var li = 0; li < links.length; li++) {
+      lhtml += '<li><a href="' + escHtml(links[li].url) + '">' + escHtml(links[li].title) + '</a></li>';
+    }
+    var dateTxt = ctx.todayStr.slice(0, 4) + '年' + (+ctx.todayStr.slice(5, 7)) + '月' + (+ctx.todayStr.slice(8, 10)) + '日';
+    var meta = dateTxt + ' · 入' + ctx.term + '第 ' + (ctx.daysIn + 1) + ' 日' + (ctx.next && ctx.daysToNext > 0 ? ' · 距' + ctx.next.name + ' ' + ctx.daysToNext + ' 日' : '');
+    var status = saved
+      ? '已记于 ' + (+ctx.todayStr.slice(5, 7)) + '月' + (+ctx.todayStr.slice(8, 10)) + '日 ' + hhmm(saved.at || 0)
+      : '这一笺还没记，草稿改一改就能存';
+    var draft = saved ? saved.t : termDraft();
+    var html = ''
+      + '<div class="tn-head">'
+      +   '<span class="tn-seal" aria-hidden="true">' + seasonCh + '</span>'
+      +   '<div class="tn-title">'
+      +     '<span class="tn-kicker">节气农事手记</span>'
+      +     '<h3>' + escHtml(ctx.term) + '<small>' + escHtml(termHouName()) + '</small></h3>'
+      +     '<p class="tn-meta">' + escHtml(meta) + '</p>'
+      +   '</div>'
+      + '</div>'
+      + (nongshi ? '<blockquote class="tn-nongshi">' + escHtml(nongshi) + '</blockquote>' : '')
+      + '<div class="tn-block"><h4>院里此刻</h4><p class="tn-yard">' + escHtml(termYardText(y)) + '</p></div>'
+      + '<div class="tn-block"><h4>本节气当令</h4><div class="tn-crops">' + chips + '</div></div>'
+      + '<div class="tn-block"><h4>写一笺</h4>'
+      +   '<textarea id="tnText" class="tn-text" maxlength="200" rows="3" placeholder="给这个节气留一句话……">' + escHtml(draft) + '</textarea>'
+      +   '<div class="tn-acts">'
+      +     '<button class="btn primary" type="button" id="tnSave">' + (saved ? '更新这笺' : '存下这笺') + '</button>'
+      +     '<button class="btn" type="button" id="tnImg">存为图片</button>'
+      +     '<button class="btn" type="button" id="tnCopy">复制文字</button>'
+      +     '<span class="tn-status" id="tnStatus">' + escHtml(status) + '</span>'
+      +   '</div>'
+      + '</div>'
+      + (lhtml ? '<div class="tn-block"><h4>读一读</h4><ul class="tn-links">' + lhtml + '</ul></div>' : '');
+    host.innerHTML = html;
+  }
+  function saveTermNote() {
+    var ta = $('tnText');
+    if (!ta) return;
+    var text = String(ta.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!text) { toast('还没落笔，先写一句'); ta.focus(); return; }
+    if (!state.notes) state.notes = {};
+    var key = termKey(), isNew = !state.notes[key];
+    state.notes[key] = { t: text, at: Date.now() };
+    if (isNew) pushLog({ k: 'note', term: ctx.term, t: text.slice(0, 80) });
+    renderHud();
+    renderTermNote();
+    renderJournal();
+    updateDockBadges();
+    save();
+    toast('已记下' + ctx.term + '这一笺');
+  }
+  function termCardParts() {
+    var nongshi = (DATA.nongshi || {})[ctx.term] || '';
+    var y = termYard();
+    var ta = $('tnText');
+    var saved = state.notes && state.notes[termKey()];
+    var note = ta ? String(ta.value || '').replace(/\s+/g, ' ').trim() : (saved ? saved.t : '');
+    var inCrops = seasonCrops(ctx.term), names = [];
+    for (var i = 0; i < inCrops.length; i++) names.push(inCrops[i].name);
+    return { nongshi: nongshi, yard: termYardText(y), note: note, crops: names.join('、') };
+  }
+  function termPlainText() {
+    var p = termCardParts();
+    var lines = ['【' + ctx.term + ' · ' + termHouName() + '】' + ctx.todayStr];
+    if (p.nongshi) lines.push(p.nongshi);
+    lines.push(p.yard);
+    if (p.note) lines.push('手记：' + p.note);
+    if (p.crops) lines.push('当令：' + p.crops);
+    lines.push('归云集 · 归云居 https://www.guiyun.org/guiyunju/');
+    return lines.join('\n');
+  }
+  function canvasWrap(g, text, maxW) {
+    var lines = [], cur = '';
+    var closePunct = '。，、；：！？）」』》.,;:!?)';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+      var test = cur + ch;
+      if (g.measureText(test).width > maxW && cur) {
+        /* 行首不留标点：句读允许挂在上一行行尾 */
+        if (closePunct.indexOf(ch) >= 0) { cur = test; continue; }
+        lines.push(cur); cur = ch;
+      } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function drawTermCard() {
+    var W = 1080, H = 1440;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    if (!g) return null;
+    var serif = '"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif';
+    var kai = '"LXGW WenKai","Kaiti SC","KaiTi","STKaiti","Noto Serif SC",serif';
+    var p = termCardParts();
+    g.fillStyle = '#f6f1e2'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#d3c8b0'; g.lineWidth = 2; g.strokeRect(44, 44, W - 88, H - 88);
+    g.strokeStyle = 'rgba(211,200,176,.55)'; g.lineWidth = 1; g.strokeRect(58, 58, W - 116, H - 116);
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'center';
+    g.fillStyle = '#5f675f'; g.font = '24px ' + kai;
+    g.fillText('归 云 居 · 节 气 农 事 手 记', W / 2, 132);
+    g.fillStyle = '#1f2421'; g.font = '112px ' + kai;
+    g.fillText(ctx.term, W / 2, 294);
+    /* 朱印：归云二字竖排 */
+    g.fillStyle = '#b83b2a'; g.fillRect(W / 2 + 168, 200, 72, 72);
+    g.fillStyle = '#f6f1e2'; g.font = '24px ' + kai;
+    g.fillText('归', W / 2 + 204, 231);
+    g.fillText('云', W / 2 + 204, 261);
+    g.fillStyle = '#5b7a72'; g.font = '32px ' + serif;
+    g.fillText(termHouName(), W / 2, 358);
+    g.fillStyle = '#5f675f'; g.font = '26px ' + serif;
+    var meta = ctx.todayStr + ' · 入' + ctx.term + '第 ' + (ctx.daysIn + 1) + ' 日' + (ctx.next && ctx.daysToNext > 0 ? ' · 距' + ctx.next.name + ' ' + ctx.daysToNext + ' 日' : '');
+    g.fillText(meta, W / 2, 410);
+    g.strokeStyle = '#d3c8b0'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(168, 466); g.lineTo(W - 168, 466); g.stroke();
+
+    g.textAlign = 'left';
+    var X = 150, MAXW = W - 300, y = 540;
+    function section(label, text, size, lh, color) {
+      if (!text) return;
+      if (y > 1210) return;
+      g.fillStyle = '#b83b2a'; g.font = '24px ' + serif;
+      g.fillText(label, X, y);
+      y += 52;
+      g.fillStyle = color || '#2e332f'; g.font = size + 'px ' + serif;
+      var lines = canvasWrap(g, text, MAXW);
+      for (var i = 0; i < lines.length; i++) {
+        if (y > 1250) { break; }
+        g.fillText(lines[i], X, y);
+        y += lh;
+      }
+      y += 26;
+    }
+    section('农 事', p.nongshi, 34, 56);
+    section('院 里', p.yard, 28, 46, '#4a524d');
+    section('手 记', p.note, 32, 50);
+
+    g.textAlign = 'center';
+    g.strokeStyle = 'rgba(211,200,176,.8)'; g.beginPath(); g.moveTo(168, 1290); g.lineTo(W - 168, 1290); g.stroke();
+    if (p.crops) {
+      g.fillStyle = '#5b7a72'; g.font = '24px ' + serif;
+      g.fillText('当令 · ' + p.crops, W / 2, 1336);
+    }
+    g.fillStyle = '#5f675f'; g.font = '22px ' + serif;
+    g.fillText('归云集 · 归云居　www.guiyun.org/guiyunju', W / 2, 1372);
+    return cv;
+  }
+  function saveTermImage() {
+    var cv = drawTermCard();
+    if (!cv) { toast('这台设备画不了图片'); return; }
+    var name = '归云居-时笺-' + (ctx.todayStr || '') + '-' + ctx.term + '.png';
+    function done(url, revoke) {
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); if (revoke) URL.revokeObjectURL(url); }, 800);
+      toast('已存成图片：' + name);
+    }
+    if (cv.toBlob) {
+      cv.toBlob(function (b) { if (b) done(URL.createObjectURL(b), true); else done(cv.toDataURL('image/png'), false); }, 'image/png');
+    } else done(cv.toDataURL('image/png'), false);
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
   }
 
   /* ───────── 保存与云同步 ───────── */
@@ -3883,6 +4185,7 @@
     renderRecipes();
     renderAlmanac();
     renderJournal();
+    renderTermNote();
     renderTools();
     renderAccount();
   }
@@ -4018,6 +4321,24 @@
       var b = e.target.closest ? e.target.closest('[data-alm]') : null;
       if (!b) return;
       showAlm(b.getAttribute('data-alm'), b.getAttribute('data-id'));
+    });
+    var tnHost = $('termNote');
+    if (tnHost) tnHost.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      if (b.id === 'tnSave') saveTermNote();
+      else if (b.id === 'tnImg') saveTermImage();
+      else if (b.id === 'tnCopy') {
+        var txt = termPlainText();
+        copyText(txt).then(function (ok) {
+          if (ok) toast('时笺文字已复制');
+          else {
+            var ta = $('tnText');
+            if (ta) { ta.focus(); ta.select(); }
+            toast('复制不了，已选中文字，按 Ctrl+C 复制');
+          }
+        });
+      }
     });
     var jpEl = $('journalPager');
     if (jpEl) jpEl.addEventListener('click', function (e) {

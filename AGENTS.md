@@ -39,10 +39,16 @@ public/            构建产物，入库
 
 ## 归云居作物同步
 
-文章里写到可种的庄稼（菜、瓜、果、粮、水生菜等），在 front matter 加一行 `guiyunju = ['荸荠']`（写常用名，多个就写列表；已有作物可写 id）。发布后跑：
+文章里写到可种的庄稼（菜、瓜、果、粮、水生菜等），在 front matter 加一行 `guiyunju = ['荸荠']`（写常用名，多个就写列表；已有作物可写 id）。发布前跑：
 
 ```bash
 python3 scripts/guiyunju-sync.py
 ```
 
-脚本会列出还没进归云居的作物；管家按清单补 `data/guiyunju.yaml`（作物条目 + 食谱）、`assets/guiyunju.js` 的四阶段作物画、当令节气与文章链接。
+脚本现在同时做三件事（退出码 1 表示有必须修的错）：
+
+- 校验 `data/guiyunju.yaml`：作物/食谱/节气场景/`term_notes`（节气农事手记）的必填字段、节气名、ID 唯一、链接文章存在且标题对得上。
+- 对照 `assets/guiyunju.js`：每样作物的 `art` 要在 `CROP_STAGES` 里有阶段定义，`PANTRY` 与 `JAR_KIND` 的窖藏物要一一对应。
+- 比对文章：列还没进归云居的作物（MISS → ERROR），近 21 天标题/tags 提到现有作物却没标 `guiyunju` 的给提醒。
+
+有 MISS 时按清单补 `data/guiyunju.yaml`（作物条目 + 食谱 + 必要时 `term_notes`）、`assets/guiyunju.js` 的作物画、当令节气与文章链接。
