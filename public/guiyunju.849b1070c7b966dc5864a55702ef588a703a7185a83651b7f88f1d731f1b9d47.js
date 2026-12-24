@@ -2975,20 +2975,17 @@
       for (key in mt) if (mt[key] > 0) n++;
       if (n > 0) { bd.hidden = false; bd.textContent = String(n); } else bd.hidden = true;
     }
-    var bdN = $('bdNote');
-    if (bdN) bdN.hidden = !!(state.notes && state.notes[termKey()]);
     bd = $('bdAccount');
     if (bd) bd.hidden = !!email;
   }
 
-  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '手记'], note: ['节 气 农 事 手 记', '时笺'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
+  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '手记'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
   var openSheetName = '';
   function openSheet(name) {
     var mask = $('sheetMask');
     if (!mask || !SHEET_TITLES[name]) return;
     openSheetName = name;
-    if (name === 'journal') { journalPage = 0; renderJournal(); }
-    if (name === 'note') renderTermNote();
+    if (name === 'journal') { journalPage = 0; renderJournal(); renderTermNote(); }
     var panes = mask.querySelectorAll('.sheet-pane');
     for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('on', panes[i].getAttribute('data-pane') === name);
     $('sheetTitle').textContent = SHEET_TITLES[name][1];
@@ -3612,7 +3609,7 @@
     if (journalPage < 0) journalPage = 0;
     if (cnt) cnt.textContent = total ? '共 ' + total + ' 则' : '还没动笔';
     if (!total) {
-      host.innerHTML = '<li class="jempty">还没有手记。每天打开页面会记下一则小记；收成、做菜、封坛与启封也会一条条记进来。</li>';
+      host.innerHTML = '<li class="jempty">时间轴还空着。每天打开页面会记下一则小记；时笺、收成、做菜、封坛与启封也会一条条记进来。</li>';
       if (pager) { pager.hidden = true; pager.innerHTML = ''; }
       return;
     }
