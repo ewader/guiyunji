@@ -94,9 +94,9 @@
         </div>
         <div class="fest-tag" id="festTag" hidden></div>
         <div class="chores" id="chores">
-          <span class="chore" id="cWater">待浇 <b>0</b></span>
-          <span class="chore weed" id="cWeed">有草 <b>0</b></span>
-          <span class="chore" id="cReady">可收 <b>0</b></span>
+          <button class="chore" id="cWater" type="button" title="点一下切到「水」，再点田里浇水">待浇 <b>0</b></button>
+          <button class="chore weed" id="cWeed" type="button" title="点一下切到「锄」，再点长草的畦">有草 <b>0</b></button>
+          <button class="chore" id="cReady" type="button" title="点一下切到「收」，再点熟了的畦">可收 <b>0</b></button>
           <span class="chore wxday" id="cWx">今日有雨，不必浇</span>
         </div>
       </div>
@@ -181,6 +181,8 @@
         <g id="plotsSvg"></g>
         <g id="fx"></g>
       </svg>
+      <div class="tod-light" id="todLight" aria-hidden="true"></div>
+      <div class="tod-warm" id="todWarm" aria-hidden="true"></div>
 
       <div class="pop" id="pop">
         <div class="seal" id="popSeal">收</div>
@@ -342,6 +344,20 @@
               <button class="pv-btn" id="pvReset" type="button" hidden>回到今日</button>
               <span class="pv-tip" id="pvTip">只看场景，不改田里的进度</span>
             </div>
+            <div class="jiu-card" id="jiuCard" hidden>
+              <div class="jiu-head">
+                <div>
+                  <p class="sec-label">九 九 消 寒 图</p>
+                  <h3 class="sub-title">冬至一阳生，一日染一瓣</h3>
+                </div>
+                <span class="panel-cnt" id="jiuCnt"></span>
+              </div>
+              <div class="jiu-svg" id="jiuSvg"></div>
+              <div class="jiu-foot">
+                <span class="jiu-tip" id="jiuTip"></span>
+                <button class="btn" id="jiuImg" type="button">存为图片</button>
+              </div>
+            </div>
           </section>
           <section class="sheet-pane" data-pane="account">
     <div class="account" id="account">
@@ -379,7 +395,8 @@
     <p class="rule-note">
       一候五日；作物按小时长：当令 48–96 小时可收，非时慢一半。浇一次水保一天墒，松过土保两天；雨雪天算浇过。土干或长草时停住不长，不倒退；锄掉草还能保墒。
       下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收；想换别的，用「铲」铲掉即可。
-      天气按节气推演，不是当地实况。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书、手记（含节气时笺）与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
+      左上角「待浇 / 有草 / 可收」可直接点，自动换好农具；空畦锄松后会直接打开种子囊。数九从冬至起 81 日，可在「节气」面板逐日染一瓣消寒图（漏下可补染，也能存成图片）。
+      天气按节气推演，不是当地实况；天光随北京时间分清晨、白昼、黄昏、入夜，入夜收日头、亮窗灯。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书、手记（含节气时笺）与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效，「风」管环境音（风声、雨雪、虫鸟），可分开开关。
     </p>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -1036,3 +1036,15 @@ button{font:inherit;color:inherit}
   .bk-nm{font-size:16px}
   .bk-au{display:block;margin-left:0;margin-top:2px}
 }
+
+/* 归云居反向入口：文章里的作物可回归云居种 */
+.gyj-hook{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:34px 0 0;
+  padding:14px 18px;background:var(--paper-2);border:1px solid var(--rule);
+  border-left:2px solid var(--celadon)}
+.gyj-hook-k{font-family:var(--kai);font-size:12px;letter-spacing:.2em;color:var(--celadon)}
+.gyj-hook-t{font-size:13.5px;color:var(--ink-soft);letter-spacing:.03em}
+.gyj-hook-t b{font-weight:500;color:var(--ink);margin-left:4px}
+.gyj-hook-a{margin-left:auto;font-size:13px;color:var(--cinnabar);text-decoration:none;
+  letter-spacing:.06em;border-bottom:1px solid var(--cinnabar-soft);padding-bottom:1px;transition:.2s}
+.gyj-hook-a:hover{color:var(--cinnabar-deep);border-color:var(--cinnabar)}
+@media (max-width:640px){.gyj-hook{padding:12px 14px;gap:8px}.gyj-hook-a{margin-left:0}}

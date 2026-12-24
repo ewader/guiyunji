@@ -70,6 +70,16 @@
     var d = new Date(ms + TZ8);
     return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
   }
+  /* 天光时段（北京时间）：清晨 5–8、白昼 8–17、黄昏 17–19:30、入夜 19:30–5 */
+  function periodNow(ms) {
+    var d = new Date((ms || Date.now()) + TZ8);
+    var mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (mins >= 300 && mins < 480) return 'dawn';
+    if (mins >= 480 && mins < 1020) return 'day';
+    if (mins >= 1020 && mins < 1170) return 'dusk';
+    return 'night';
+  }
+  var PERIOD_NAME = { dawn: '清晨', day: '白昼', dusk: '黄昏', night: '入夜' };
   function hash01(str) {
     var h = 2166136261;
     for (var i = 0; i < str.length; i++) {
@@ -468,20 +478,19 @@
       today: tn,
       todayStr: dayStr(tn),
       weather: weatherForDay(tn),
+      period: periodNow(),
       next: next,
       daysToNext: next ? Math.max(0, next.day - tn) : 0,
       isNine: null,
     };
-    /* 数九：冬至起 81 天，每 9 天一个九 */
-    if (ctx.term === '冬至' || ctx.term === '小寒' || ctx.term === '大寒' || (ctx.term === '立春' && ctx.daysIn < 10)) {
-      var dz = null;
-      for (var i = TERM_TIMELINE.length - 1; i >= 0; i--) {
-        if (TERM_TIMELINE[i].name === '冬至' && TERM_TIMELINE[i].day <= tn) { dz = TERM_TIMELINE[i]; break; }
-      }
-      if (dz) {
-        var dn = tn - dz.day;
-        if (dn >= 0 && dn < 81) ctx.isNine = { day: dn + 1, jiu: Math.floor(dn / 9) + 1 };
-      }
+    /* 数九：冬至起 81 天到惊蛰前后，每 9 天一个九；不再只限冬至到立春初候 */
+    var dz = null;
+    for (var i = TERM_TIMELINE.length - 1; i >= 0; i--) {
+      if (TERM_TIMELINE[i].name === '冬至' && TERM_TIMELINE[i].day <= tn) { dz = TERM_TIMELINE[i]; break; }
+    }
+    if (dz) {
+      var dn = tn - dz.day;
+      if (dn >= 0 && dn < 81) ctx.isNine = { day: dn + 1, jiu: Math.floor(dn / 9) + 1, start: dayStr(dz.day) };
     }
     /* 农历节日：当天在场景里加节日点缀（真实日期，不受预览影响） */
     ctx.fest = null;
@@ -509,11 +518,22 @@
 
   /* 逛逛四时：只改画面与候笺，不改规则（规则一律读 ctx 的真实节气/日期） */
   var VIEW = { term: null, fest: null };
+  var INIT_SEED = '';
   function initViewFromUrl() {
     var pm = /[?&]term=([^&]+)/.exec(location.search);
     if (pm) { try { var pt = decodeURIComponent(pm[1]); if (pt && PALETTE[pt]) VIEW.term = pt; } catch (e) {} }
     var fm = /[?&]fest=([^&]+)/.exec(location.search);
     if (fm) { try { var fn = decodeURIComponent(fm[1]); if (fn && FEST_ART[fn]) VIEW.fest = fn; } catch (e) {} }
+    var sm = /[?&]seed=([^&]+)/.exec(location.search);
+    if (sm) {
+      try {
+        var sv = decodeURIComponent(sm[1]);
+        if (sv && CROPS[sv]) INIT_SEED = sv;
+        else if (sv) {
+          for (var k in CROPS) if (CROPS[k].name === sv) { INIT_SEED = k; break; }
+        }
+      } catch (e) {}
+    }
   }
   function viewTerm() { return VIEW.term || ctx.term; }
   function viewPal() { var t = viewTerm(); return (t === ctx.term ? ctx.palette : PALETTE[t]) || ctx.palette || {}; }
@@ -617,7 +637,7 @@
   }
   function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 3, lastTick: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), notes: {}, log: [], guideOff: false, sound: true, ambient: true };
+    return { v: 3, lastTick: null, plots: [blankPlot(), blankPlot(), blankPlot(), blankPlot(), blankPlot()], warehouse: {}, dishes: {}, cellar: [], met: blankMet(), notes: {}, jiu: null, log: [], guideOff: false, sound: true, ambient: true };
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -673,7 +693,7 @@
     if (raw.warehouse && typeof raw.warehouse === 'object') {
       for (var k in raw.warehouse) {
         if (k === 'he') k = 'ou'; /* 旧存档：荷并入莲 */
-        if (CROPS[k]) {
+        if (CROPS[k] || PANTRY[k]) {
           var n = Math.floor(+raw.warehouse[k] || 0);
           if (n > 0) s.warehouse[k] = Math.min(9999, (s.warehouse[k] || 0) + n);
         }
@@ -713,6 +733,17 @@
         if (typeof nv === 'string') nv = { t: nv, at: 0 };
         if (!nv || typeof nv.t !== 'string' || !nv.t.trim()) continue;
         s.notes[nk] = { t: nv.t.trim().slice(0, 200), at: Math.max(0, Math.floor(+nv.at || 0)) };
+      }
+    }
+    if (raw.jiu && typeof raw.jiu === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(raw.jiu.start || '')) && raw.jiu.dyed && raw.jiu.dyed.length) {
+      var jd = [];
+      for (var ji = 0; ji < raw.jiu.dyed.length; ji++) {
+        var jv = Math.floor(+raw.jiu.dyed[ji] || 0);
+        if (jv >= 1 && jv <= 81 && jd.indexOf(jv) < 0) jd.push(jv);
+      }
+      if (jd.length) {
+        jd.sort(function (a, b) { return a - b; });
+        s.jiu = { start: String(raw.jiu.start), dyed: jd };
       }
     }
     var logArr = [];
@@ -785,6 +816,7 @@
     for (var k in s.warehouse) if (s.warehouse[k] > 0) return true;
     for (var r in s.dishes) if (s.dishes[r] > 0) return true;
     if (s.cellar && s.cellar.length) return true;
+    if (s.jiu && s.jiu.dyed && s.jiu.dyed.length) return true;
     for (var m in s.met && s.met.terms || {}) if (s.met.terms[m] > 0) return true;
     return false;
   }
@@ -881,6 +913,11 @@
     else if (wx === 'snow') { p.wind = Math.max(0.008, p.wind * 0.65); p.insect = 0; p.birds = 0; }
     else if (wx === 'cloudy') { p.wind *= 1.15; }
     else { p.wind *= 0.85; }
+    /* 天数时段：入夜虫鸟轻，黄昏渐歇，清晨鸟声略起 */
+    var per = periodNow();
+    if (per === 'night') { p.wind *= 0.75; p.insect *= 0.32; p.birds = 0; }
+    else if (per === 'dusk') { p.wind *= 0.9; p.insect *= 0.7; p.birds *= 0.35; }
+    else if (per === 'dawn') { p.birds *= 1.25; }
     return p;
   }
   function initAmbNodes() {
@@ -2918,7 +2955,9 @@
     var zyOn = !VIEW.fest && ctx.zhengYue && festName !== '春节' && festName !== '除夕';
     var hasMoon = art.deco && (art.deco.indexOf('moon') >= 0 || festName === '中秋' || festName === '元宵');
     var previewing = !!(VIEW.term || VIEW.fest);
-    stage.className = 'gyj-stage s-' + vSeason + ' wx-' + viewWeather() + (hasMoon ? ' has-moon' : '') + (festName ? ' has-fest' : '') + (previewing ? ' previewing' : '');
+    var per = periodNow();
+    ctx.period = per;
+    stage.className = 'gyj-stage s-' + vSeason + ' wx-' + viewWeather() + ' p-' + per + (hasMoon ? ' has-moon' : '') + (festName ? ' has-fest' : '') + (previewing ? ' previewing' : '');
     var sceneKey = vterm + '|' + festName + '|' + (zyOn ? 'zy' : '');
     if (lastSceneKey !== sceneKey) {
       var host = $('scenery');
@@ -3007,6 +3046,7 @@
     } else {
       line = vterm + ' · ' + ['初候', '二候', '三候'][ctx.hou] + (viewHouName() ? ' ' + viewHouName() : '');
       if (ctx.isNine) line += ' · 数九第 <b>' + ctx.isNine.day + '</b> 日';
+      line += ' · ' + (PERIOD_NAME[ctx.period] || '白昼');
       if (vfest) line += ' · 今日<b>' + vfest.name + '</b>';
       if (ctx.daysToNext > 0 && ctx.next) line += ' · 距' + ctx.next.name + ' ' + ctx.daysToNext + ' 日';
     }
@@ -3118,6 +3158,7 @@
     if (!mask || !SHEET_TITLES[name]) return;
     openSheetName = name;
     if (name === 'journal') { journalPage = 0; renderJournal(); renderTermNote(); }
+    if (name === 'season') renderJiu();
     var panes = mask.querySelectorAll('.sheet-pane');
     for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('on', panes[i].getAttribute('data-pane') === name);
     $('sheetTitle').textContent = SHEET_TITLES[name][1];
@@ -3346,13 +3387,21 @@
   function checkNewDay() {
     var newDay = todayNum() !== ctx.today;
     if (newDay) { refreshCtx(); noteVisit(); }
+    var per = periodNow();
+    var periodChanged = per !== ctx.period;
+    if (periodChanged) ctx.period = per;
     var r = settle();
     if (newDay || (r && r.visual)) {
       renderAll();
       if (newDay) toast('过了一日：' + ctx.term + '，' + WX_NAME[ctx.weather] + '。');
       save(true);
-    } else if (r && r.grew) {
-      persistLocal();
+    } else {
+      if (periodChanged) {
+        renderScene();
+        renderFx();
+        renderHud();
+      }
+      if (r && r.grew) persistLocal();
     }
     maybeAiJournal();
   }
@@ -3371,6 +3420,7 @@
     renderAlmanac();
     renderJournal();
     renderTermNote();
+    renderJiu();
     renderTools();
     renderAccount();
   }
@@ -3445,11 +3495,17 @@
       toast('草锄了。土松着，这下浇水能保两天。');
       return;
     }
-    if (p.tilled) { toast(p.seed ? '土还松着，保着墒呢，不用再锄' : '土松好了，可以下种了'); sfx('deny'); return; }
+    if (p.tilled) {
+      sfx('deny');
+      if (!p.seed) { toast('土松好了，挑一样种子下种吧。'); openSheet('seeds'); }
+      else toast('土还松着，保着墒呢，不用再锄');
+      return;
+    }
     p.tilled = true;
     sfx('plant'); burst(i, 'soil');
     save(); rerender();
-    toast(p.seed ? '松了土：往后浇一次水能保两天。' : '松了土，可以下种了。');
+    if (!p.seed) { toast('松了土，挑一样种子下种吧。'); openSheet('seeds'); }
+    else toast('松了土：往后浇一次水能保两天。');
   }
   function harvest(i) {
     var p = state.plots[i];
@@ -3820,7 +3876,7 @@
       if (p.weed) weed++;
     }
     var txt;
-    if (!seeded && !tilledEmpty) txt = '① 先选「锄」，点一块空畦松土；莲和荸荠可直接点「种子」选好、点池塘下种。';
+    if (!seeded && !tilledEmpty) txt = '① 先点一块空畦松土（松好会自动打开种子囊）；莲和荸荠直接点「种子」选好、点池塘下种。';
     else if (tilledEmpty && !seeded) txt = '② 点田边「种子」选一样，再点松好的畦下种。';
     else if (ready) txt = '熟了的畦角上有红点：选「收」，点它收成入仓。';
     else if (weed) txt = '长草的那畦停住不长：选「锄」点掉；松过土再浇水能保两天。';
@@ -3846,6 +3902,125 @@
     renderSeeds();
     updatePlots();
     renderGuide();
+  }
+
+  /* ───────── 九九消寒图：冬至起 81 日，九朵梅各九瓣，染一瓣过一日 ───────── */
+  var JIU_LABELS = ['一九', '二九', '三九', '四九', '五九', '六九', '七九', '八九', '九九'];
+  function jiuDyed() {
+    if (!ctx.isNine) return [];
+    if (!state.jiu || state.jiu.start !== ctx.isNine.start) return [];
+    return state.jiu.dyed || [];
+  }
+  function jiuDayOf(n) { return Math.floor((n - 1) / 9) + 1; }
+  function jiuSvgEl(dyed, interactive) {
+    var centers = [[100, 72], [300, 72], [500, 72], [100, 202], [300, 202], [500, 202], [100, 332], [300, 332], [500, 332]];
+    var r = 45, s = '<svg viewBox="0 0 600 450" class="jiu-el" role="img" aria-label="九九消寒图">';
+    for (var b = 0; b < 9; b++) {
+      var cx = centers[b][0], cy = centers[b][1];
+      s += '<g class="jiu-blossom">';
+      for (var p = 0; p < 9; p++) {
+        var n = b * 9 + p + 1;
+        var isDyed = dyed.indexOf(n) >= 0;
+        var isFuture = interactive && n > ctx.isNine.day;
+        var isToday = interactive && n === ctx.isNine.day && !isDyed;
+        var cls = 'jiu-petal' + (isDyed ? ' dyed' : '') + (isFuture ? ' future' : '') + (isToday ? ' today' : '');
+        s += '<ellipse class="' + cls + '" data-petal="' + n + '" cx="' + cx + '" cy="' + (cy - r * 0.56) + '" rx="' + (r * 0.25) + '" ry="' + (r * 0.42) + '" transform="rotate(' + (p * 40) + ' ' + cx + ' ' + cy + ')"' +
+          (interactive && !isFuture ? ' tabindex="0" role="button" aria-label="第 ' + n + ' 瓣"' : '') + '><title>' + JIU_LABELS[b] + '第 ' + (p + 1) + ' 日</title></ellipse>';
+      }
+      s += '<circle class="jiu-core" cx="' + cx + '" cy="' + cy + '" r="7"/>';
+      for (var d = 0; d < 5; d++) s += '<circle class="jiu-stamen" cx="' + A(cx + Math.cos(d * 1.26) * 5) + '" cy="' + A(cy + Math.sin(d * 1.26) * 5) + '" r="1.4"/>';
+      s += '<text class="jiu-lbl" x="' + cx + '" y="' + (cy + r + 20) + '">' + JIU_LABELS[b] + '</text></g>';
+    }
+    return s + '</svg>';
+  }
+  function renderJiu() {
+    var card = $('jiuCard'), host = $('jiuSvg'), cnt = $('jiuCnt'), tip = $('jiuTip');
+    if (!card || !host) return;
+    if (!ctx.isNine) { card.hidden = true; return; }
+    card.hidden = false;
+    var dyed = jiuDyed(), today = ctx.isNine.day;
+    host.innerHTML = jiuSvgEl(dyed, true);
+    if (cnt) cnt.textContent = '已染 ' + dyed.length + ' / 81';
+    if (tip) tip.textContent = dyed.length >= 81
+      ? '九九尽，春深了。'
+      : '数九第 ' + today + ' 日 · ' + JIU_LABELS[jiuDayOf(today) - 1] + ' · 点一瓣染朱' + (dyed.length < today ? '，漏下的可补染' : '');
+  }
+  function dyePetal(n) {
+    if (!ctx.isNine) return;
+    if (n < 1 || n > 81) return;
+    if (n > ctx.isNine.day) { toast('还没到那一日，莫急。'); sfx('deny'); return; }
+    if (!state.jiu || state.jiu.start !== ctx.isNine.start) state.jiu = { start: ctx.isNine.start, dyed: [] };
+    if (state.jiu.dyed.indexOf(n) >= 0) { toast('这一瓣已经染过了。'); return; }
+    state.jiu.dyed.push(n);
+    state.jiu.dyed.sort(function (a, b) { return a - b; });
+    tone(587, 0.16, 'sine', 0.028, 740);
+    renderJiu();
+    save();
+    toast(n === ctx.isNine.day ? '染下今日一瓣：数九第 ' + n + ' 日。' : '补染了第 ' + n + ' 日的一瓣。');
+  }
+  function drawJiuCard() {
+    var W = 1080, H = 1440;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    if (!g) return null;
+    var serif = '"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif';
+    var kai = '"LXGW WenKai","Kaiti SC","KaiTi","STKaiti","Noto Serif SC",serif';
+    g.fillStyle = '#f6f1e2'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#d3c8b0'; g.lineWidth = 2; g.strokeRect(44, 44, W - 88, H - 88);
+    g.strokeStyle = 'rgba(211,200,176,.55)'; g.lineWidth = 1; g.strokeRect(58, 58, W - 116, H - 116);
+    g.textAlign = 'center';
+    g.fillStyle = '#1f2421'; g.font = '68px ' + kai;
+    g.fillText('九 九 消 寒 图', W / 2, 204);
+    g.fillStyle = '#5b7a72'; g.font = '28px ' + serif;
+    g.fillText('冬至一阳生 · 一日染一瓣', W / 2, 266);
+    var dyed = jiuDyed(), today = ctx.isNine.day;
+    g.fillStyle = '#5f675f'; g.font = '24px ' + serif;
+    g.fillText('自 ' + ctx.isNine.start + ' 起 · 数九第 ' + today + ' 日 · 已染 ' + dyed.length + ' / 81', W / 2, 322);
+    g.strokeStyle = '#d3c8b0'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(160, 364); g.lineTo(W - 160, 364); g.stroke();
+    var cx0 = [230, 540, 850], cy0 = [470, 770, 1070], r = 86, b, p, d;
+    for (b = 0; b < 9; b++) {
+      var cx = cx0[b % 3], cy = cy0[Math.floor(b / 3)];
+      for (p = 0; p < 9; p++) {
+        var n = b * 9 + p + 1, isDyed = dyed.indexOf(n) >= 0;
+        g.save();
+        g.translate(cx, cy);
+        g.rotate(p * 40 * Math.PI / 180);
+        g.beginPath();
+        g.ellipse(0, -r * 0.56, r * 0.25, r * 0.42, 0, 0, Math.PI * 2);
+        g.fillStyle = isDyed ? '#c24832' : (n > today ? '#f3ecdb' : '#fbf6ea');
+        g.fill();
+        g.strokeStyle = isDyed ? '#8f2e20' : '#d3c4a6';
+        g.lineWidth = isDyed ? 2 : 1.4;
+        g.stroke();
+        g.restore();
+      }
+      g.fillStyle = '#d3a95e'; g.beginPath(); g.arc(cx, cy, 15, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#8f6a2e';
+      for (d = 0; d < 5; d++) { g.beginPath(); g.arc(cx + Math.cos(d * 1.26) * 8, cy + Math.sin(d * 1.26) * 8, 2.4, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = '#8a8171'; g.font = '22px ' + serif;
+      g.fillText(JIU_LABELS[b], cx, cy + r + 36);
+    }
+    g.strokeStyle = 'rgba(211,200,176,.8)'; g.beginPath(); g.moveTo(160, 1290); g.lineTo(W - 160, 1290); g.stroke();
+    g.fillStyle = '#5f675f'; g.font = '22px ' + serif;
+    g.fillText('归云集 · 归云居　www.guiyun.org/guiyunju', W / 2, 1366);
+    return cv;
+  }
+  function saveJiuImage() {
+    if (!ctx.isNine) return;
+    var cv = drawJiuCard();
+    if (!cv) { toast('这台设备画不了图片'); return; }
+    var name = '归云居-消寒图-' + ctx.isNine.start + '.png';
+    function done(url, revoke) {
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); if (revoke) URL.revokeObjectURL(url); }, 800);
+      toast('已存成图片：' + name);
+    }
+    if (cv.toBlob) {
+      cv.toBlob(function (b) { if (b) done(URL.createObjectURL(b), true); else done(cv.toDataURL('image/png'), false); }, 'image/png');
+    } else done(cv.toDataURL('image/png'), false);
   }
 
   /* ───────── 时笺：节气农事手记 ───────── */
@@ -4280,8 +4455,9 @@
       for (k in nx.warehouse) wh += nx.warehouse[k] || 0;
       for (k in nx.dishes) wh += nx.dishes[k] || 0;
       var jn = nx.log ? nx.log.length : 0;
+      var jp = nx.jiu && nx.jiu.dyed ? nx.jiu.dyed.length : 0;
       $('accConfirmTxt').textContent = '这份存档：田里 ' + planted + ' 畦（可收 ' + ready + '）· 仓廪与吃食 ' + wh + ' 份 · 窖藏 '
-        + nx.cellar.length + ' 坛 · 手记 ' + jn + ' 则。导入会覆盖现在的田亩、仓廪、图鉴与手记' + (email ? '，并同步覆盖云端存档' : '') + '。';
+        + nx.cellar.length + ' 坛 · 手记 ' + jn + ' 则' + (jp ? ' · 消寒图 ' + jp + ' 瓣' : '') + '。导入会覆盖现在的田亩、仓廪、图鉴、手记' + (jp ? '与消寒图' : '') + (email ? '，并同步覆盖云端存档' : '') + '。';
       $('accConfirm').hidden = false;
     };
     rd.onerror = function () { toast('文件读不出来'); };
@@ -4315,6 +4491,7 @@
     renderAlmanac();
     renderJournal();
     renderTermNote();
+    renderJiu();
     renderTools();
     renderAccount();
   }
@@ -4353,6 +4530,19 @@
     for (var i = 0; i < tools.length; i++) {
       tools[i].addEventListener('click', function () { chooseTool(this.getAttribute('data-tool')); });
     }
+    /* 左上角农事清单可直接点：点了就换好对应农具 */
+    function chorePick(id) {
+      if (id === 'cWater') { chooseTool('water'); toast('已选「水」：点待浇的那一畦。'); }
+      else if (id === 'cWeed') { chooseTool('hoe'); toast('已选「锄」：点长草的那一畦。'); }
+      else if (id === 'cReady') { chooseTool('basket'); toast('已选「收」：点熟了的畦。'); }
+    }
+    ['cWater', 'cWeed', 'cReady'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener('click', function () {
+        if (el.className.indexOf('on') < 0) return;
+        chorePick(id);
+      });
+    });
     $('seeds').addEventListener('click', function (e) {
       var s = e.target.closest ? e.target.closest('.seed') : null;
       if (!s) return;
@@ -4469,6 +4659,23 @@
         });
       }
     });
+    var jiuHost = $('jiuSvg');
+    if (jiuHost) {
+      jiuHost.addEventListener('click', function (e) {
+        var p = e.target.closest ? e.target.closest('[data-petal]') : null;
+        if (!p) return;
+        dyePetal(+p.getAttribute('data-petal'));
+      });
+      jiuHost.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var p = e.target.closest ? e.target.closest('[data-petal]') : null;
+        if (!p) return;
+        e.preventDefault();
+        dyePetal(+p.getAttribute('data-petal'));
+      });
+    }
+    var jiuImg = $('jiuImg');
+    if (jiuImg) jiuImg.addEventListener('click', saveJiuImage);
     var jpEl = $('journalPager');
     if (jpEl) jpEl.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-jpage]') : null;
@@ -4496,6 +4703,14 @@
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   }
 
+  /* 从文章带 ?seed= 进来：取好那包种子（云端读档冲掉选择时也补一次） */
+  function applyBootSeed() {
+    if (!INIT_SEED || !CROPS[INIT_SEED] || state._seed === INIT_SEED) return;
+    chooseSeed(INIT_SEED);
+    var stEl = $('stage');
+    if (stEl && stEl.scrollIntoView) { try { stEl.scrollIntoView({ block: 'center' }); } catch (e) {} }
+  }
+
   /* 启动 */
   initViewFromUrl();
   bootState();
@@ -4507,6 +4722,7 @@
   $('btnSound').classList.toggle('on', state.sound);
   bind();
   renderAll();
+  applyBootSeed();
   if ((settled && (settled.grew || settled.visual)) || journalAdded) {
     persistLocal(true);
     save();
@@ -4535,6 +4751,7 @@
       settle();
       if (journalAdded) save(true); else persistLocal(false);
       renderAll();
+      applyBootSeed();
       maybeAiJournal();
       setStatus('云端已同步 ' + hhmm(syncInfo.ts));
     }).catch(function () {

@@ -51,8 +51,11 @@
 .gyj .term-tag b{color:var(--cinnabar);font-weight:400;margin-right:6px}
 .gyj .chores{display:flex;gap:6px;flex-wrap:wrap}
 .gyj .chore{display:none;align-items:center;gap:5px;background:rgba(251,248,240,.86);border:1px solid var(--rule);
-  border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--ink-soft)}
+  border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--ink-soft);font-family:inherit;line-height:inherit}
 .gyj .chore.on{display:inline-flex}
+.gyj button.chore{cursor:pointer;transition:border-color .16s,background .16s,color .16s}
+.gyj button.chore:hover{border-color:var(--celadon);color:var(--ink);background:rgba(251,248,240,.98)}
+.gyj button.chore:focus-visible{outline:2px solid var(--celadon);outline-offset:2px}
 .gyj .chore b{color:var(--cinnabar);font-weight:600}
 .gyj .chore.weed b{color:#6f8a4a}
 .gyj .wx{font-family:var(--kai);font-size:12.5px;color:var(--celadon);border-left:1px solid var(--rule);margin-left:8px;padding-left:8px;letter-spacing:.06em;font-style:normal}
@@ -100,6 +103,17 @@
 .gyj .gyj-stage.wx-snow #sunWrap{opacity:.3}
 .gyj .gyj-stage #cloudCover,.gyj .gyj-stage #sunWrap{transition:opacity .6s}
 .gyj .gyj-stage.has-moon #sunWrap{opacity:0}
+/* 天光时段：清晨、白昼、黄昏、入夜（按北京时间） */
+.gyj .gyj-stage .tod-light{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  transition:opacity .9s ease,background .9s ease}
+.gyj .gyj-stage .tod-warm{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s ease;
+  background:radial-gradient(ellipse 13% 20% at 84.5% 48.5%,rgba(255,205,112,.78),rgba(255,196,96,.3) 42%,rgba(255,190,90,0) 72%)}
+.gyj .gyj-stage.p-dawn .tod-light{opacity:1;background:linear-gradient(180deg,rgba(255,206,160,.26) 0%,rgba(255,232,200,.12) 46%,rgba(255,255,255,0) 100%)}
+.gyj .gyj-stage.p-dusk .tod-light{opacity:1;background:linear-gradient(180deg,rgba(226,132,82,.30) 0%,rgba(247,184,124,.20) 40%,rgba(255,220,170,.06) 82%)}
+.gyj .gyj-stage.p-night .tod-light{opacity:1;background:linear-gradient(180deg,rgba(20,32,54,.62) 0%,rgba(31,44,68,.48) 46%,rgba(26,36,56,.38) 100%)}
+.gyj .gyj-stage.p-dusk .tod-warm{opacity:.55}
+.gyj .gyj-stage.p-night .tod-warm{opacity:1}
+.gyj .gyj-stage.p-night #sunWrap{opacity:0}
 .gyj .gyj-stage .lantern{transform-box:fill-box;transform-origin:top center;animation:gyjLantern 4.6s ease-in-out infinite alternate}
 @keyframes gyjLantern{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .gyj .gyj-stage .swallows{animation:gyjFly 9s ease-in-out infinite alternate}
@@ -459,6 +473,27 @@
 .gyj .seed-sheet .seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
 .gyj .seed-sheet .seed{width:100%;justify-content:flex-start;padding:8px 10px}
 .gyj .sheet .recipes{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+/* 九九消寒图 */
+.gyj .jiu-card{margin-top:14px;padding:14px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+.gyj .jiu-card[hidden]{display:none}
+.gyj .jiu-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:8px}
+.gyj .jiu-head .sub-title{margin:0;font-family:var(--kai);font-weight:400;font-size:17px;color:var(--ink);letter-spacing:.04em}
+.gyj .jiu-svg{max-width:520px;margin:0 auto}
+.gyj .jiu-el{display:block;width:100%;height:auto;overflow:visible}
+.gyj .jiu-petal{fill:#fbf6ea;stroke:#d3c4a6;stroke-width:1.3;transition:fill .25s,stroke .25s}
+.gyj .jiu-petal.dyed{fill:#c24832;stroke:#8f2e20}
+.gyj .jiu-petal.today{stroke:var(--cinnabar);stroke-width:2;stroke-dasharray:3 2}
+.gyj .jiu-petal.future{opacity:.5}
+.gyj .jiu-petal[role="button"]{cursor:pointer}
+.gyj .jiu-petal[role="button"]:hover{stroke:var(--celadon);stroke-width:2.2}
+.gyj .jiu-petal.dyed[role="button"]:hover{stroke:#8f2e20}
+.gyj .jiu-petal:focus-visible{outline:none;stroke:var(--celadon);stroke-width:2.4}
+.gyj .jiu-core{fill:#d3a95e;stroke:#8a6a2e;stroke-width:.8}
+.gyj .jiu-stamen{fill:#8f6a2e}
+.gyj .jiu-lbl{font-family:var(--kai);font-size:14px;fill:var(--muted);text-anchor:middle;letter-spacing:.12em}
+.gyj .jiu-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.gyj .jiu-tip{font-size:11.5px;color:var(--muted);line-height:1.6}
+
 /* 时笺：节气农事手记（并入「手记」面板上半部） */
 .gyj .termnote{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--rule-2)}
 .gyj .tn-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}

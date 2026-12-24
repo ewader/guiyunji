@@ -108,7 +108,25 @@
     </div>
     {{ end }}{{ end }}
 
-    {{/* 阅读量 · 点赞：数据由 /api/metrics 异步拉取，脚本没跑起来就整块不显示 */}}
+    {{/* 归云居反向入口：文章标了 guiyunju 的作物，回院里能直接接着种 */}}{{ with .Params.guiyunju -}}
+      {{- $marks := . -}}
+      {{- if eq (printf "%T" $marks) "string" }}{{ $marks = slice $marks }}{{ end -}}
+      {{- $gyCrops := slice -}}
+      {{- range $marks -}}
+        {{- $m := printf "%s" . -}}
+        {{- range site.Data.guiyunju.crops -}}
+          {{- if or (eq .name $m) (eq .id $m) }}{{ $gyCrops = $gyCrops | append . }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- with $gyCrops }}
+      <div class="gyj-hook">
+        <span class="gyj-hook-k">归 云 居</span>
+        <span class="gyj-hook-t">院里也种得<b>{{ range $i, $c := . }}{{ if $i }} · {{ end }}{{ $c.name }}{{ end }}</b></span>
+        <a class="gyj-hook-a" href="{{ "/guiyunju/" | relURL }}?seed={{ (index . 0).id }}">去种一畦 →</a>
+      </div>
+      {{- end -}}
+    {{- end -}}
+{{/* 阅读量 · 点赞：数据由 /api/metrics 异步拉取，脚本没跑起来就整块不显示 */}}
     <div class="article-metrics" id="articleMetrics" data-path="{{ .RelPermalink }}">
       <span class="metric">
         <span class="metric-num" data-views>—</span><span class="metric-unit">阅</span>
