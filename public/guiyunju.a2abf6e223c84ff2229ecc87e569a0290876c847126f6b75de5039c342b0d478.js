@@ -344,8 +344,71 @@
     }
     return out;
   }
+  /* ───────── 仙鹤：每天自己出门玩一趟，回来带种子、收成或一件见闻 ───────── */
+  var CRANE_NEWS = [
+    { s: 'spring', t: '飞到山那边，看见一坡油菜花开得正黄，田埂上还有放纸鸢的孩童。' },
+    { s: 'spring', t: '在溪口遇见一群北归的燕子，跟着它们飞过了两道山梁。' },
+    { s: 'spring', t: '落在村头的老柳上歇脚，看见农人正弯着腰插秧。' },
+    { s: 'spring', t: '去南坡转了一圈，衔回一根带着花苞的桃枝。' },
+    { s: 'spring', t: '飞过一片茶园，采茶的人正趁着晨露摘明前芽。' },
+    { s: 'spring', t: '在渡口看船夫解缆，岸边的荠菜花开了满地。' },
+    { s: 'spring', t: '飞到邻村，见一户人家在檐下新筑了燕巢。' },
+    { s: 'spring', t: '落到田埂上，看一头水牛慢吞吞地拉着犁。' },
+    { s: 'spring', t: '去竹林里转了一圈，听见新笋顶开落叶的声响。' },
+    { s: 'spring', t: '在杏花树下歇了歇，回来时翅尖落了满身花瓣。' },
+    { s: 'spring', t: '飞过一条小河，见几只白鸭排着队下了水。' },
+    { s: 'spring', t: '到山寺里逛了逛，见院里玉兰开得像雪。' },
+    { s: 'summer', t: '去河滩上玩了一圈，看见几个孩子光着脚摸鱼，裤脚全湿了。' },
+    { s: 'summer', t: '落在荷塘边的老槐上，听树下下棋的老人争了一下午。' },
+    { s: 'summer', t: '飞到西岭，山间的云正从谷底慢慢升起来。' },
+    { s: 'summer', t: '在稻田上方盘旋了几圈，秧苗已经绿得连成一片。' },
+    { s: 'summer', t: '沿着河飞了很远，看见瓜田里躺着一个个滚圆的大西瓜。' },
+    { s: 'summer', t: '去山寺的塔尖上歇晌，听了半晌蝉鸣和钟声。' },
+    { s: 'summer', t: '落在溪边的石头上，看几只白鹅排着队游过去。' },
+    { s: 'summer', t: '飞到竹林深处，遇见一只正在打盹的花猫。' },
+    { s: 'summer', t: '到荷塘另一边转了一圈，看见满池莲花开得正好。' },
+    { s: 'summer', t: '飞过打谷场，草垛上晾着刚收回来的新麦。' },
+    { s: 'summer', t: '在桥头歇脚，看晚霞把半边天都染红了。' },
+    { s: 'summer', t: '去山涧边喝水，遇见一只小鹿也在低头饮水。' },
+    { s: 'autumn', t: '飞到西岭，看见满坡柿子红了，农人正搭着梯子采摘。' },
+    { s: 'autumn', t: '沿着河飞了很远，见着运粮的船一条接一条。' },
+    { s: 'autumn', t: '去桂花林里打了一转，回来时沾了一身香气。' },
+    { s: 'autumn', t: '在晒谷场上空盘旋，金黄的稻谷摊了满满一地。' },
+    { s: 'autumn', t: '飞过一片芦苇荡，芦花白得像刚落了一场小雪。' },
+    { s: 'autumn', t: '去镇上看了看，街口支起了卖糖炒栗子的小摊。' },
+    { s: 'autumn', t: '落在田埂上，看一群大雁排成人字往南飞。' },
+    { s: 'autumn', t: '飞到一片棉花地，棉桃裂开，白得像天上的云。' },
+    { s: 'autumn', t: '到果园里转了一圈，枝头的石榴都咧开了嘴。' },
+    { s: 'autumn', t: '在石桥边站了一会儿，看见出嫁的队伍吹吹打打过了桥。' },
+    { s: 'autumn', t: '去山上摘了一把野山楂，酸得直咂嘴。' },
+    { s: 'autumn', t: '飞到村口看见晒秋，红辣椒和黄玉米摆了一屋顶。' },
+    { s: 'winter', t: '去镇上逛了逛，集市上有人写春联、炸馓子。' },
+    { s: 'winter', t: '在雪坡上遇见一只野兔，绕着跑了两圈才回来。' },
+    { s: 'winter', t: '飞过结冰的河面，看见几个孩子在冰上抽陀螺。' },
+    { s: 'winter', t: '去梅林转了一圈，红梅已经开了几枝。' },
+    { s: 'winter', t: '落在庙门口的大树上，闻见屋里飘出腊八粥的香。' },
+    { s: 'winter', t: '飞到山那边，看见人家屋檐下挂满了一排腊肉。' },
+    { s: 'winter', t: '在雪后的松林里歇脚，四周静得只听见雪落的声音。' },
+    { s: 'winter', t: '到湖边看了看，岸边的枯苇上凝了一层白霜。' },
+    { s: 'winter', t: '飞进一户人家的院子，窗上贴着新剪的红窗花。' },
+    { s: 'winter', t: '去村头看人杀年猪，灶房上的白气冒了一整天。' },
+    { s: 'winter', t: '飞到山上，看见远处的雪山被日头照得金灿灿的。' },
+    { s: 'winter', t: '落在屋檐下躲雪，听屋里一家人围着炉子说笑。' },
+    { t: '飞到邻村，看见一户人家正在新起的青瓦房上梁。' },
+    { t: '在古寺的飞檐上歇了一会儿，听了半晌钟声。' },
+    { t: '去云深处转了一圈，回来时衔着一小片晚霞似的红叶。' },
+    { t: '飞过湖面，看见渔人收网，网里银光乱跳。' },
+    { t: '落在小学堂的窗外，听孩子们念了一早晨的书。' },
+    { t: '飞到很远的大湖边，见着了成群的白色水鸟。' },
+    { t: '去山里人家讨了口水喝，院里晒着新采的草药。' },
+    { t: '飞过一片油菜田，回来时翅尖上沾了点点花粉。' },
+    { t: '到山外的集市上逛了一天，看过吹糖人的和捏面人的。' },
+    { t: '在古树上过了一夜，清早被一阵钟声叫醒。' },
+    { t: '飞过一道青石岭，岭上开满了不知名的小白花。' },
+    { t: '去溪边照了照自己的影子，顺便抓了两条小鱼。' }
+  ];
   var LOG_CAP = 1200;
-  var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1, uproot: 1, note: 1 };
+  var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1, uproot: 1, note: 1, crane: 1 };
   function pushLog(e) {
     if (!state.log) state.log = [];
     e.at = Date.now();
@@ -750,7 +813,7 @@
   }
   function blankMet() { return { crops: {}, dishes: {}, terms: {}, hous: {} }; }
   function freshState() {
-    return { v: 3, lastTick: null, plots: blankPlots(), warehouse: {}, dishes: {}, cellar: [], met: blankMet(), notes: {}, jiu: null, log: [], guideOff: false, sound: true };
+    return { v: 3, lastTick: null, plots: blankPlots(), warehouse: {}, dishes: {}, cellar: [], met: blankMet(), notes: {}, jiu: null, log: [], guideOff: false, sound: true, crane: { lastDay: '', seeds: {} } };
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -896,6 +959,17 @@
           if (typeof it.t !== 'string' || !it.t.trim()) continue;
           ent.t = it.t.trim().slice(0, 120);
           ent.term = ORDER.indexOf(String(it.term)) >= 0 ? String(it.term) : '';
+        } else if (lk === 'crane') {
+          if (it.g === 'news') {
+            if (typeof it.t !== 'string' || !it.t.trim()) continue;
+            ent.g = 'news';
+            ent.t = it.t.trim().slice(0, 120);
+          } else if (it.g === 'seed' || it.g === 'produce') {
+            if (!CROPS[it.id]) continue;
+            ent.g = it.g;
+            ent.id = String(it.id);
+            ent.n = Math.max(1, Math.min(99, Math.floor(+it.n || 1)));
+          } else continue;
         } else {
           if (!JAR_KIND[it.kind]) continue;
           ent.kind = String(it.kind);
@@ -927,6 +1001,16 @@
     }
     s.guideOff = !!raw.guideOff;
     s.sound = raw.sound !== false;
+    if (raw.crane && typeof raw.crane === 'object') {
+      if (typeof raw.crane.lastDay === 'string' && parseDay(raw.crane.lastDay) !== null) s.crane.lastDay = raw.crane.lastDay;
+      if (raw.crane.seeds && typeof raw.crane.seeds === 'object') {
+        for (var csk in raw.crane.seeds) {
+          if (!Object.prototype.hasOwnProperty.call(raw.crane.seeds, csk)) continue;
+          var csn = Math.floor(+raw.crane.seeds[csk] || 0);
+          if (CROPS[csk] && csn > 0) s.crane.seeds[csk] = Math.min(99, csn);
+        }
+      }
+    }
     return s;
   }
   function hasProgress(s) {
@@ -934,6 +1018,7 @@
     for (var i = 0; i < s.plots.length; i++) if (s.plots[i] && s.plots[i].seed) return true;
     for (var k in s.warehouse) if (s.warehouse[k] > 0) return true;
     for (var r in s.dishes) if (s.dishes[r] > 0) return true;
+    for (var cs in s.crane && s.crane.seeds || {}) if (s.crane.seeds[cs] > 0) return true;
     if (s.cellar && s.cellar.length) return true;
     if (s.jiu && s.jiu.dyed && s.jiu.dyed.length) return true;
     for (var m in s.met && s.met.terms || {}) if (s.met.terms[m] > 0) return true;

@@ -2,18 +2,34 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.guiyun.org/tags/</loc>
-    <lastmod>2026-12-24T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-25T08:00:00+08:00</lastmod>
   </url>
   <url>
-    <loc>https://www.guiyun.org/tags/%E5%86%AC%E4%BB%A4/</loc>
-    <lastmod>2026-12-24T08:00:00+08:00</lastmod>
+    <loc>https://www.guiyun.org/tags/%E9%9D%9E%E9%81%97/</loc>
+    <lastmod>2026-12-25T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/categories/</loc>
-    <lastmod>2026-12-24T08:00:00+08:00</lastmod>
+    <lastmod>2026-12-25T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/gongyi/</loc>
+    <lastmod>2026-12-25T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/</loc>
+    <lastmod>2026-12-25T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/nian-hua/</loc>
+    <lastmod>2026-12-25T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/</loc>
+    <lastmod>2026-12-25T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/tags/%E5%86%AC%E4%BB%A4/</loc>
     <lastmod>2026-12-24T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -26,10 +42,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/categories/qiwu/</loc>
-    <lastmod>2026-12-24T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/posts/</loc>
     <lastmod>2026-12-24T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -67,10 +79,6 @@
   <url>
     <loc>https://www.guiyun.org/posts/jing-mirror/</loc>
     <lastmod>2026-12-22T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/categories/gongyi/</loc>
-    <lastmod>2026-12-21T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/jiujiu-xiaohan-tu/</loc>
@@ -491,10 +499,6 @@
   <url>
     <loc>https://www.guiyun.org/posts/chinese-bridge-culture-heritage/</loc>
     <lastmod>2026-08-11T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/tags/%E9%9D%9E%E9%81%97/</loc>
-    <lastmod>2026-08-10T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/chinese-traditional-instruments/</loc>
