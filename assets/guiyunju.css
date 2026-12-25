@@ -60,6 +60,9 @@
 .gyj .chore.weed b{color:#6f8a4a}
 .gyj .wx{font-family:var(--kai);font-size:12.5px;color:var(--celadon);border-left:1px solid var(--rule);margin-left:8px;padding-left:8px;letter-spacing:.06em;font-style:normal}
 .gyj .chore.wxday{color:var(--celadon)}
+.gyj .crane-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(251,248,240,.86);border:1px solid var(--rule);
+  border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--celadon);font-family:inherit;line-height:inherit;backdrop-filter:blur(2px)}
+.gyj .crane-tag[hidden]{display:none}
 .gyj .hud-right button{
   font-family:var(--serif);font-size:12px;padding:6px 11px;border-radius:8px;cursor:pointer;
   border:1px solid var(--rule);background:rgba(251,248,240,.85);color:var(--ink-soft);
@@ -156,8 +159,12 @@
 .gyj .ripple{animation:gyjRipple 4s ease-out infinite;transform-origin:center;transform-box:fill-box}
 .gyj .ripple.r2{animation-delay:2s}
 @keyframes gyjRipple{0%{transform:scale(.6);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+.gyj .crane-root{transition:opacity .45s ease}
+.gyj .crane-root.away{opacity:0;pointer-events:none}
 .gyj .crane-wrap{animation:gyjWalk 26s ease-in-out infinite alternate}
 @keyframes gyjWalk{from{transform:translateX(-26px)}to{transform:translateX(34px)}}
+.gyj .crane-root.justback .crane-wrap{animation:gyjCraneBack 2.4s cubic-bezier(.22,.8,.36,1) both}
+@keyframes gyjCraneBack{0%{transform:translate(210px,-180px) scale(.5);opacity:0}30%{opacity:1}100%{transform:translate(0,0) scale(1);opacity:1}}
 .gyj .crane-bob{animation:gyjBob 3.2s ease-in-out infinite}
 @keyframes gyjBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 .gyj .crane{cursor:pointer}
@@ -214,6 +221,8 @@
 .gyj .seed:hover{border-color:var(--celadon);transform:translateY(-1px)}
 .gyj .seed.on{border-color:var(--cinnabar);color:var(--cinnabar);background:#fdf6f3;box-shadow:0 0 0 1px rgba(184,59,42,.25)}
 .gyj .seed.off{opacity:.62}
+.gyj .seed.crane-seed{border-color:rgba(91,122,114,.55);background:#f2f7f3}
+.gyj .seed.crane-seed .m{color:var(--celadon)}
 .gyj .seed svg{width:30px;height:30px;overflow:visible;filter:saturate(1.22) contrast(1.05) drop-shadow(0 1px 1px rgba(30,22,10,.22))}
 .gyj .seed .m{font-size:11px;color:var(--muted);margin-left:2px}
 
@@ -423,6 +432,8 @@
 .gyj .jrow.k-cook .jk{color:#8a6a2a;border-color:rgba(176,135,52,.5);background:#fbf6e8}
 .gyj .jrow.k-seal .jk,.gyj .jrow.k-open .jk{color:var(--celadon);border-color:rgba(91,122,114,.5);background:var(--celadon-wash)}
 .gyj .jrow.k-uproot .jk{color:#7a6a55;border-color:var(--rule);background:#f4efe4}
+.gyj .jrow.k-crane .jk{color:var(--celadon);border-color:rgba(91,122,114,.55);background:var(--celadon-wash)}
+.gyj .jrow.k-crane .jbody{font-family:var(--kai);letter-spacing:.02em}
 .gyj .jempty{margin:6px 0;font-size:12.5px;color:var(--muted);line-height:1.8}
 .gyj .jpager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
 .gyj .jpager[hidden]{display:none}
@@ -534,8 +545,10 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .hud-right{right:10px;top:10px}
   .gyj .term-tag{font-size:12.5px;padding:4px 10px}
   .gyj .day-note{font-size:11.5px;gap:6px;max-width:calc(100vw - 104px);padding:2px 8px 2px 5px}
+  .gyj .day-note .dn-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .gyj .day-note .dn-lbl{font-size:9.5px;padding:0 6px;letter-spacing:.1em}
-  .gyj .chore{font-size:10.5px;padding:2px 8px}
+  .gyj .hud-left{gap:6px}
+  .gyj .chore,.gyj .crane-tag{font-size:10.5px;padding:2px 8px}
   .gyj .tools{flex:0 0 auto}
   .gyj .seedbag{min-width:0;flex:1 1 100%}
   .gyj .seed{min-height:44px;padding:6px 10px 6px 7px}
@@ -565,6 +578,6 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj-topbar .in{padding:0 14px}
 }
 @media (prefers-reduced-motion:reduce){
-  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-bob,.gyj .crop-in.sway,.gyj .ready-dot,
+  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-root.justback .crane-wrap,.gyj .crane-bob,.gyj .crop-in.sway,.gyj .ready-dot,
   .gyj .lantern,.gyj .swallows,.gyj .kite,.gyj .butterfly,.gyj .dragonfly,.gyj .firefly,.gyj .magpie,.gyj .duck,.gyj .dew,.gyj .boat,.gyj .sky-dragon,.gyj .firecrackers,.gyj .steam-line{animation:none}
 }

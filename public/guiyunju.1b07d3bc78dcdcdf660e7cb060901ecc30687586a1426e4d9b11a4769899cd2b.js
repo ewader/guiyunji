@@ -1018,7 +1018,7 @@
     for (var i = 0; i < s.plots.length; i++) if (s.plots[i] && s.plots[i].seed) return true;
     for (var k in s.warehouse) if (s.warehouse[k] > 0) return true;
     for (var r in s.dishes) if (s.dishes[r] > 0) return true;
-    for (var cs in s.crane && s.crane.seeds || {}) if (s.crane.seeds[cs] > 0) return true;
+    if (s.crane && s.crane.seeds) for (var cs in s.crane.seeds) if (s.crane.seeds[cs] > 0) return true;
     if (s.cellar && s.cellar.length) return true;
     if (s.jiu && s.jiu.dyed && s.jiu.dyed.length) return true;
     for (var m in s.met && s.met.terms || {}) if (s.met.terms[m] > 0) return true;
@@ -3496,7 +3496,7 @@
     for (i = 0; i < art.trees.length; i++) s += treeSvg(art.trees[i], 400 + i * 310);
     s += hutSvg(art.deco.indexOf('lantern') >= 0);
     s += pondSvg(art.pond, seed);
-    s += '<g transform="translate(915,386)"><g class="crane-wrap"><g class="crane-bob">' +
+    s += '<g class="crane-root" transform="translate(915,386)"><g class="crane-wrap"><g class="crane-bob">' +
       '<g class="crane" transform="scale(1.35)"><g class="crane-head">' +
       '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#fbf8f0" stroke-width="5.4" fill="none" stroke-linecap="round"/>' +
       '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#cdc3ae" stroke-width="1" fill="none" opacity=".6"/>' +
@@ -3552,6 +3552,7 @@
     var sy = (142 - 40 * alt).toFixed(0);
     var sun = $('sunWrap');
     if (sun) sun.setAttribute('transform', 'translate(' + sx + ',' + sy + ')');
+    syncCraneDom();
   }
 
   function renderFx() {
@@ -3655,6 +3656,18 @@
     $('cWx').className = 'chore wxday' + (realWet ? ' on' : '');
     $('cWx').textContent = realWet ? (ctx.weather === 'snow' ? '落雪，不必浇' : '有雨，不必浇') : '';
 
+    var ct = $('craneTag');
+    if (ct) {
+      var cw = craneWindow(ctx.today !== undefined ? ctx.today : todayNum()), cnow = Date.now(), ctxt = '';
+      if (cnow >= cw.outAt && cnow < cw.backAt) {
+        ct.hidden = false;
+        ctxt = window.innerWidth && window.innerWidth <= 480
+          ? '鹤出门了 · ' + hhmm(cw.backAt) + ' 回'
+          : '仙鹤出门了 · 约 ' + hhmm(cw.backAt) + ' 回来';
+      } else { ct.hidden = true; }
+      if (ct.textContent !== ctxt) ct.textContent = ctxt;
+    }
+
     var dn = $('dayNote'), dnt = $('dayNoteTxt');
     var evs = todayEvents();
     var dtext = evs.length ? evs[evs.length - 1].t : '';
@@ -3678,10 +3691,23 @@
       (inSeason(CROP_LIST[i].id) ? inS : off).push(CROP_LIST[i]);
     }
     var all = inS.concat(off);
+    var craneIds = [];
+    if (state.crane && state.crane.seeds) {
+      for (var ck in state.crane.seeds) {
+        if (Object.prototype.hasOwnProperty.call(state.crane.seeds, ck) && CROPS[ck] && state.crane.seeds[ck] > 0) craneIds.push(ck);
+      }
+    }
+    craneIds.sort(function (a, b) { return CROPS[a].name.localeCompare(CROPS[b].name, 'zh'); });
     var html = '';
+    for (var cq = 0; cq < craneIds.length; cq++) {
+      var cc = CROPS[craneIds[cq]], ccn = state.crane.seeds[craneIds[cq]];
+      var cOn = state._seed === cc.id && state._cranePick;
+      html += '<button type="button" class="seed crane-seed' + (cOn ? ' on' : '') + '" data-seed="' + cc.id + '" data-crane="1" aria-pressed="' + (cOn ? 'true' : 'false') + '" title="仙鹤衔回的' + cc.name + '种子 ×' + ccn + '：种下时按当令算，' + cc.need + ' 小时可收，收 2 份。">' +
+        seedIcon(cc.id) + '<span>' + cc.name + '</span><span class="m">鹤衔 ×' + ccn + '</span></button>';
+    }
     for (var k = 0; k < all.length; k++) {
       var c = all[k];
-      var on = state._seed === c.id;
+      var on = state._seed === c.id && !state._cranePick;
       var isIn = inSeason(c.id);
       var warn = '';
       if (isIn && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next) {
@@ -3694,7 +3720,7 @@
         seedIcon(c.id) + '<span>' + c.name + '</span><span class="m">' + mTxt + '</span></button>';
     }
     $('seeds').innerHTML = html;
-    $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样';
+    $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 鹤衔种子 ' + craneIds.length + ' 样' : '');
     $('seedLbl').title = '按下种当日的节气分当令与非时；这里按今日 ' + ctx.term + ' 列出' + (VIEW.term ? '（正在预览 ' + VIEW.term + '，田地仍按今日算）' : '');
   }
 
@@ -3972,12 +3998,16 @@
     var periodChanged = per !== ctx.period;
     if (periodChanged) ctx.period = per;
     var r = settle();
-    if (newDay || (r && r.visual)) {
+    var c = craneTick();
+    if (newDay || (r && r.visual) || c.changed) {
       renderAll();
       if (newDay) toast('过了一日：' + ctx.term + '，' + WX_NAME[ctx.weather] + '。');
       save(true);
     } else {
-      if (periodChanged) {
+      if (c.awayChanged || c.arrived) {
+        syncCraneDom();
+        renderHud();
+      } else if (periodChanged) {
         renderScene();
         renderFx();
         renderHud();
@@ -4009,18 +4039,25 @@
 
   function chooseTool(t) {
     tool = t;
-    if (t !== 'seed') state._seed = null;
+    if (t !== 'seed') { state._seed = null; state._cranePick = false; }
     renderTools();
     renderSeeds();
   }
-  function chooseSeed(id) {
+  function chooseSeed(id, fromCrane) {
     if (!CROPS[id]) return;
-    state._seed = (state._seed === id && tool === 'seed') ? null : id;
-    if (state._seed) tool = 'seed';
+    var isCrane = !!fromCrane && craneSeedCount(id) > 0;
+    var same = state._seed === id && tool === 'seed' && (!!state._cranePick === isCrane);
+    if (same) { state._seed = null; state._cranePick = false; }
+    else { state._seed = id; state._cranePick = isCrane; tool = 'seed'; }
     renderTools();
     renderSeeds();
     if (state._seed) {
       var good = inSeason(id), c = CROPS[id];
+      if (isCrane) {
+        toast('选了仙鹤衔回的 ' + c.name + ' 种子（×' + craneSeedCount(id) + '）：种下时按当令算，' + c.need + ' 小时可收，收 2 份。'
+          + (isWaterCrop(id) ? '它是水生作物，点荷塘水面下种。' : '点一块松过土的空畦下种。'));
+        return;
+      }
       var days = good && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next
         ? '（' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改）' : '';
       var whenTxt = good ? '当令，' + c.need + ' 小时可收，收 2 份。' : '非时，慢一半，约 ' + (c.need * 2) + ' 小时，收 1 份。';
@@ -4039,16 +4076,24 @@
       if (isWaterCrop(seedId)) { toast(c.name + '是水生作物，要种在荷塘里，不能种在旱畦里'); sfx('deny'); return; }
       if (!p.tilled) { toast('土还板结着，先锄一下松土'); sfx('deny'); return; }
     }
+    var useCrane = !!(state._cranePick && state._seed === seedId && craneSeedCount(seedId) > 0);
     p.seed = seedId; p.prog = 0; p.need = c.need; p.plantedAt = Date.now(); p.wateredAt = null;
     p.weed = false; p.weedSeen = false; p.weedDay = null;
-    p.good = inSeason(seedId); /* 下种这一刻定当令，过季不改 */
+    p.good = useCrane ? true : inSeason(seedId); /* 下种这一刻定当令，过季不改；仙鹤衔回的种子按当令算 */
+    if (useCrane) {
+      state.crane.seeds[seedId]--;
+      if (state.crane.seeds[seedId] <= 0) {
+        delete state.crane.seeds[seedId];
+        state._seed = null; state._cranePick = false; tool = 'hoe';
+      }
+    }
     sfx('plant'); burst(i, isPondPlot(i) ? 'water' : 'soil');
     save(); rerender();
     var when = p.good ? '当令，' + c.need + ' 小时可收，收 2 份' : '非时，约 ' + (c.need * 2) + ' 小时可收，收 1 份';
     var warn = '';
-    if (p.good && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next) warn = ' ' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改。';
-    if (isPondPlot(i)) toast('把' + c.name + '种进' + plotLabel(i) + '：' + when + '。塘里水足，按小时自己长，不用浇水。' + warn);
-    else toast('播下 ' + c.name + '：' + when + '。' + (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水，土干了会停住不长。') + warn);
+    if (!useCrane && p.good && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next) warn = ' ' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改。';
+    if (isPondPlot(i)) toast((useCrane ? '把仙鹤衔回的' : '把') + c.name + '种进' + plotLabel(i) + '：' + when + '。' + (useCrane ? '鹤衔种子按当令算。' : '塘里水足，按小时自己长，不用浇水。') + warn);
+    else toast((useCrane ? '播下仙鹤衔回的 ' : '播下 ') + c.name + (useCrane ? ' 种子：' : '：') + when + '。' + (useCrane ? '鹤衔种子按当令算。' : (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水，土干了会停住不长。')) + warn);
   }
   function water(i) {
     var p = state.plots[i];
@@ -4345,9 +4390,15 @@
 
   /* ───────── 手记：时间轴（每日小记、收成、做菜、封坛启封），按日子倒排分页 ───────── */
   var JOURNAL_PAGE = 20, journalPage = 0;
-  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲', note: '笺' };
+  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲', note: '笺', crane: '鹤' };
   function journalText(e) {
     if (e.k === 'event') return escHtml(e.t || '');
+    if (e.k === 'crane') {
+      var crc = CROPS[e.id];
+      if (e.g === 'news') return '<span class="jnote">仙鹤见闻</span> ' + escHtml(e.t || '');
+      if (e.g === 'seed') return '仙鹤衔回 <b>' + escHtml(crc ? crc.name : e.id) + '</b> 种子 ×' + (e.n || 1);
+      return '仙鹤带回 <b>' + escHtml(crc ? crc.name : e.id) + '</b> ×' + (e.n || 1);
+    }
     if (e.k === 'harvest') {
       var c = CROPS[e.id];
       return '收了 <b>' + escHtml(c ? c.name : e.id) + '</b> ×' + (e.n || 1) + (e.g === 0 ? '<span class="jnote">非时，得 1 份</span>' : '');
@@ -4949,7 +5000,7 @@
           state = localCache.state;
           syncInfo.ts = localCache.ts;
           syncInfo.dirty = true;
-          refreshCtx(); settle(); renderAll();
+          refreshCtx(); settle(); craneTick(); renderAll();
           persistLocal(true);
           setStatus('本机有未同步的进度，正在上传…');
           cloudSave();
@@ -4958,8 +5009,10 @@
           state = cloud;
           syncInfo.ts = j.updatedAt || Date.now();
           syncInfo.dirty = false;
-          refreshCtx(); settle(); renderAll();
-          persistLocal(false);
+          refreshCtx(); settle();
+          var craneLogin = craneTick();
+          renderAll();
+          if (journalAdded || craneLogin.changed) save(true); else persistLocal(false);
           setStatus('云端的进度已取回 ' + hhmm(syncInfo.ts));
           toast('已登录，取回了云端的田亩和仓库。');
         }
@@ -4967,7 +5020,7 @@
         var seedState = localCache && hasProgress(localCache.state) ? localCache.state : (localWas && hasProgress(localWas.state) ? localWas.state : state);
         state = seedState;
         syncInfo.ts = 0; syncInfo.dirty = true;
-        refreshCtx(); settle(); renderAll();
+        refreshCtx(); settle(); craneTick(); renderAll();
         persistLocal(true);
         setStatus('首次使用这个邮箱，正在存到云端…');
         cloudSave();
@@ -4987,7 +5040,10 @@
     try { localStorage.removeItem(EMAIL_KEY); } catch (e) {}
     bootState();
     syncInfo.mode = 'local';
-    refreshCtx(); settle(); renderAll();
+    refreshCtx(); settle();
+    var craneLogout = craneTick();
+    renderAll();
+    if (journalAdded || craneLogout.changed) save(true); else persistLocal();
     $('accEmail').value = '';
     toast('已换人：现在是不记名的本机进度。');
   }
@@ -5049,10 +5105,136 @@
     state = pendingImport;
     cancelImport();
     $('btnSound').classList.toggle('on', state.sound);
-    refreshCtx(); settle();
+    refreshCtx(); settle(); craneTick();
     renderAll();
     save();
     toast('已导入存档');
+  }
+
+  /* ───────── 仙鹤出游：每天 06:30–10:00 自己出门，玩 1.5–4 小时回来 ───────── */
+  function craneWindow(dayN) {
+    var ds = dayStr(dayN), dayStart = dayN * DAY - TZ8;
+    var outMin = 390 + Math.floor(hash01('crane|out|' + ds) * 210);
+    var durMin = 90 + Math.floor(hash01('crane|dur|' + ds) * 150);
+    var backMin = Math.min(outMin + durMin, 21 * 60);
+    return { outAt: dayStart + outMin * 60000, backAt: dayStart + backMin * 60000 };
+  }
+  function craneGiftFor(dayN) {
+    var ds = dayStr(dayN), termName = termAtDay(dayN).name;
+    var roll = hash01('crane|gift|' + ds);
+    var i, id, cid;
+    if (roll < 0.34) return { type: 'none' };
+    if (roll < 0.64) {
+      /* 种子：多半挑一样不在当令的，种下时按当令算，正好补个时鲜 */
+      var off = [], all = [];
+      for (i = 0; i < CROP_LIST.length; i++) {
+        id = CROP_LIST[i].id;
+        all.push(id);
+        if (!inSeason(id, termName)) off.push(id);
+      }
+      var pool = (off.length && hash01('crane|seedpick|' + ds) < 0.68) ? off : all;
+      var sid = pool[Math.floor(hash01('crane|seed|' + ds) * pool.length)];
+      return { type: 'seed', id: sid, n: hash01('crane|seedn|' + ds) < 0.32 ? 2 : 1 };
+    }
+    if (roll < 0.86) {
+      var season = (PALETTE[termName] || {}).season || 'winter';
+      var poolN = [];
+      for (i = 0; i < CRANE_NEWS.length; i++) {
+        if (!CRANE_NEWS[i].s || CRANE_NEWS[i].s === season) poolN.push(CRANE_NEWS[i].t);
+      }
+      var text = poolN[Math.floor(hash01('crane|news|' + ds) * poolN.length)];
+      return { type: 'news', text: text };
+    }
+    var inS = [], allC = [];
+    for (i = 0; i < CROP_LIST.length; i++) {
+      cid = CROP_LIST[i].id;
+      allC.push(cid);
+      if (inSeason(cid, termName)) inS.push(cid);
+    }
+    var pp = inS.length ? inS : allC;
+    var pid = pp[Math.floor(hash01('crane|prod|' + ds) * pp.length)];
+    return { type: 'produce', id: pid, n: hash01('crane|prodn|' + ds) < 0.4 ? 2 : 1 };
+  }
+  function cropLinkHtml(c) {
+    return c && c.link ? ' <a href="' + escHtml(c.link) + '">《' + escHtml(c.linkTitle || '归云集') + '》 →</a>' : '';
+  }
+  function giveCraneGift(gift, live) {
+    if (!state.crane || typeof state.crane !== 'object') state.crane = { lastDay: '', seeds: {} };
+    if (!state.crane.seeds || typeof state.crane.seeds !== 'object') state.crane.seeds = {};
+    if (gift.type === 'none') {
+      if (live) toast('仙鹤回来了，这回空着手，什么也没带。');
+      return;
+    }
+    if (gift.type === 'seed') {
+      var c = CROPS[gift.id];
+      if (!c) return;
+      state.crane.seeds[gift.id] = Math.min(99, (state.crane.seeds[gift.id] || 0) + gift.n);
+      pushLog({ k: 'crane', g: 'seed', id: gift.id, n: gift.n });
+      if (live) {
+        showPop('鹤', '仙鹤衔回 ' + c.name + '种子 ×' + gift.n,
+          '已放进种子囊；种下时算当令，' + c.need + ' 小时可收，收 2 份。' + cropLinkHtml(c));
+        toast('仙鹤回来了，衔回一包' + c.name + '种子 ×' + gift.n + '。');
+      }
+    } else if (gift.type === 'produce') {
+      var p = CROPS[gift.id];
+      if (!p) return;
+      state.warehouse[gift.id] = Math.min(9999, (state.warehouse[gift.id] || 0) + gift.n);
+      pushLog({ k: 'crane', g: 'produce', id: gift.id, n: gift.n });
+      if (live) {
+        showPop('鹤', '仙鹤带回 ' + p.name + ' ×' + gift.n, '不知从哪儿衔回来的，已入仓。' + cropLinkHtml(p));
+        toast('仙鹤回来了，带回 ' + p.name + ' ×' + gift.n + '。');
+      }
+    } else {
+      pushLog({ k: 'crane', g: 'news', t: String(gift.text || '').slice(0, 120) });
+      if (live) {
+        showPop('鹤', '仙鹤回来了', escHtml(gift.text));
+        toast('仙鹤回来了，带回一件新鲜事。');
+      }
+    }
+  }
+  var craneAway = null, craneAnimUntil = 0;
+  function craneTick(opts) {
+    opts = opts || {};
+    var now = Date.now(), tn = todayNum(), ds = dayStr(tn);
+    if (!state.crane || typeof state.crane !== 'object') state.crane = { lastDay: '', seeds: {} };
+    if (!state.crane.seeds || typeof state.crane.seeds !== 'object') state.crane.seeds = {};
+    var w = craneWindow(tn);
+    var away = now >= w.outAt && now < w.backAt;
+    var res = { changed: false, arrived: false, away: away, awayChanged: false, window: w };
+    if (now >= w.backAt && state.crane.lastDay !== ds) {
+      var gift = craneGiftFor(tn);
+      giveCraneGift(gift, !opts.quiet);
+      state.crane.lastDay = ds;
+      res.changed = true; res.arrived = true;
+      craneAnimUntil = Date.now() + 2600;
+    }
+    if (craneAway !== null && craneAway !== away) {
+      res.awayChanged = true;
+      if (!opts.quiet && away) toast('仙鹤飞出去玩了，约 ' + hhmm(w.backAt) + ' 回来。');
+    }
+    craneAway = away;
+    return res;
+  }
+  function syncCraneDom() {
+    var root = document.querySelector('#scene .crane-root');
+    if (!root) return;
+    if (craneAway === null) {
+      var tn = ctx.today !== undefined ? ctx.today : todayNum(), w = craneWindow(tn);
+      craneAway = Date.now() >= w.outAt && Date.now() < w.backAt;
+    }
+    root.classList.toggle('away', !!craneAway);
+    var anim = Date.now() < craneAnimUntil;
+    root.classList.toggle('justback', anim);
+    if (anim) {
+      clearTimeout(syncCraneDom._t);
+      syncCraneDom._t = setTimeout(function () {
+        var r = document.querySelector('#scene .crane-root');
+        if (r) r.classList.remove('justback');
+      }, 2600);
+    }
+  }
+  function craneSeedCount(id) {
+    return (state.crane && state.crane.seeds && state.crane.seeds[id]) || 0;
   }
 
   /* ───────── 装配事件 ───────── */
@@ -5126,7 +5308,7 @@
     $('seeds').addEventListener('click', function (e) {
       var s = e.target.closest ? e.target.closest('.seed') : null;
       if (!s) return;
-      chooseSeed(s.getAttribute('data-seed'));
+      chooseSeed(s.getAttribute('data-seed'), s.getAttribute('data-crane') === '1');
       closeSheet();
     });
     $('recipes').addEventListener('click', function (e) {
@@ -5147,7 +5329,10 @@
       if (!crane) return;
       crane.classList.add('call');
       sfx('crane');
-      toast(CRANE_LINES[viewTerm()] || '晴空一鹤排云上，便引诗情到碧霄。');
+      var cwNow = craneWindow(ctx.today !== undefined ? ctx.today : todayNum()), nowMs = Date.now(), cLate = '';
+      if (nowMs < cwNow.outAt) cLate = '（仙鹤在家，约 ' + hhmm(cwNow.outAt) + ' 出门玩）';
+      else cLate = '（仙鹤今日已出游归来）';
+      toast((CRANE_LINES[viewTerm()] || '晴空一鹤排云上，便引诗情到碧霄。') + cLate);
       setTimeout(function () { crane.classList.remove('call'); }, 1200);
     });
     var pvT = $('pvTerm'), pvF = $('pvFest'), pvR = $('pvReset');
@@ -5283,6 +5468,7 @@
   bootState();
   refreshCtx();
   var settled = settle();
+  var craneRes = craneTick();
   buildPlots();
   adjustViewBox();
   if (email) { $('accEmail').value = email; }
@@ -5290,7 +5476,7 @@
   bind();
   renderAll();
   applyBootSeed();
-  if ((settled && (settled.grew || settled.visual)) || journalAdded) {
+  if ((settled && (settled.grew || settled.visual)) || journalAdded || craneRes.changed) {
     persistLocal(true);
     save();
   }
@@ -5316,7 +5502,8 @@
       syncInfo.dirty = false;
       refreshCtx();
       settle();
-      if (journalAdded) save(true); else persistLocal(false);
+      var craneResCloud = craneTick();
+      if (journalAdded || craneResCloud.changed) save(true); else persistLocal(false);
       renderAll();
       applyBootSeed();
       maybeAiJournal();
