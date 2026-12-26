@@ -3169,6 +3169,111 @@
       '<path d="M-4 -4 L-3 1 Q 0 3 3 1 L 4 -4 Z" fill="#e3ebe5" stroke="#5b7a72" stroke-width="1.1" stroke-linejoin="round"/>' +
       '<ellipse cx="0" cy="-4" rx="4" ry="1.5" fill="#c9a55a" stroke="#5b7a72" stroke-width=".9"/>';
   }
+  /* ── 院里小景：竹丛、石井、陶缸、鸡 ── */
+  function bambooLeaf(x, y, ang, sc, col) {
+    return '<g transform="translate(' + x + ',' + y + ') rotate(' + ang + ') scale(' + sc + ')"><path d="M0 0 Q 9 -4 19 -0.5 Q 9 4.4 0 0 Z" fill="' + col + '" opacity=".92"/></g>';
+  }
+  function bambooClumpSvg(season) {
+    var s = '<g class="yard-bamboo">';
+    var stalks = [[958, 369, 230, 6.2, -4], [975, 370, 258, 5, 3], [941, 372, 292, 4.6, -2], [988, 368, 310, 3.8, 2]];
+    for (var i = 0; i < stalks.length; i++) {
+      var st = stalks[i], bx = st[0], by = st[1], top = st[2], wd = st[3], lean = st[4];
+      s += '<ellipse cx="' + bx + '" cy="' + (by + 2) + '" rx="' + (wd * 1.8) + '" ry="3.4" fill="#1c2a10" opacity=".16"/>';
+      s += '<path d="M' + bx + ' ' + by + ' Q ' + (bx + lean * 0.5) + ' ' + ((by + top) / 2) + ' ' + (bx + lean) + ' ' + top + '" stroke="#63824f" stroke-width="' + wd + '" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M' + (bx - wd * 0.2) + ' ' + by + ' Q ' + (bx + lean * 0.5 - wd * 0.2) + ' ' + ((by + top) / 2) + ' ' + (bx + lean - wd * 0.2) + ' ' + top + '" stroke="#93b27a" stroke-width="' + (wd * 0.32).toFixed(1) + '" fill="none" stroke-linecap="round" opacity=".75"/>';
+      for (var ny = by - 22; ny > top + 12; ny -= 27) {
+        var t = (by - ny) / (by - top);
+        var nx = bx + lean * t;
+        s += '<path d="M' + (nx - wd * 0.75).toFixed(1) + ' ' + ny + ' Q ' + nx.toFixed(1) + ' ' + (ny - 2) + ' ' + (nx + wd * 0.75).toFixed(1) + ' ' + ny + '" stroke="#4e6b40" stroke-width="1.2" fill="none" opacity=".8"/>';
+      }
+    }
+    var leaves = [
+      [949, 246, -150, 0.78, '#6d8f5b'], [956, 240, -20, 0.82, '#87a970'], [960, 268, 165, 0.72, '#5f8150'],
+      [972, 286, -12, 0.86, '#7b9d66'], [979, 280, 175, 0.7, '#5c7c4d'], [966, 314, -145, 0.74, '#6d8f5b'],
+      [981, 318, 15, 0.72, '#85a76e'], [936, 312, -165, 0.68, '#6a8b57'], [944, 304, -35, 0.72, '#82a46b'],
+      [986, 338, 8, 0.66, '#7b9d66'], [930, 336, 168, 0.62, '#5f8150'], [968, 226, 35, 0.7, '#7b9d66'],
+      [932, 286, -120, 0.64, '#5c7c4d'], [980, 258, -30, 0.68, '#6d8f5b']
+    ];
+    for (var li = 0; li < leaves.length; li++) {
+      var lf = leaves[li];
+      s += bambooLeaf(lf[0], lf[1], lf[2], lf[3], lf[4]);
+      if (season === 'winter' && li % 3 === 0) {
+        s += '<g transform="translate(' + lf[0] + ',' + lf[1] + ') rotate(' + lf[2] + ') scale(' + lf[3] + ')"><path d="M3 -2.6 Q 10 -5.2 17 -1.8" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/></g>';
+      }
+    }
+    return s + '</g>';
+  }
+  function wellSvg(season) {
+    var s = '<g class="yard-well" transform="translate(440,382)">';
+    s += '<ellipse cx="2" cy="30" rx="40" ry="9" fill="#1c2a10" opacity=".2"/>';
+    /* 井台与石井圈 */
+    s += '<ellipse cx="0" cy="23" rx="33" ry="11" fill="#9c9686" stroke="#6f695c" stroke-width="1.3"/>';
+    s += '<path d="M-26 -2 Q-25 20 -24 23 Q0 34 24 23 Q25 20 26 -2 Z" fill="url(#stoneG)" stroke="#6f695c" stroke-width="1.5" stroke-linejoin="round"/>';
+    s += '<path d="M-26 10 Q0 20 26 10 M-10 2 L-9 27 M9 2 L9 27 M0 8 L0 30" stroke="#7d7769" stroke-width="1" fill="none" opacity=".55"/>';
+    s += '<ellipse cx="0" cy="-2" rx="27" ry="9.5" fill="#c8c2b2" stroke="#6f695c" stroke-width="1.6"/>';
+    s += '<ellipse cx="0" cy="-2" rx="20" ry="6.6" fill="#4f6b6b"/>';
+    s += '<ellipse cx="-4" cy="-3" rx="10" ry="3" fill="#7fa0a0" opacity=".55"/>';
+    if (season === 'winter') s += '<ellipse cx="0" cy="-1.5" rx="19" ry="6" fill="#ffffff" opacity=".82"/>';
+    /* 井架、辘轳与井绳 */
+    s += '<path d="M-31 4 L-31 -48 M31 4 L31 -48" stroke="#7a5229" stroke-width="4.2" stroke-linecap="round"/>';
+    s += '<path d="M-31 4 L-31 -48 M31 4 L31 -48" stroke="#d2a064" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>';
+    s += '<path d="M-39 -45 L39 -45" stroke="#8a5a30" stroke-width="5.4" stroke-linecap="round"/>';
+    s += '<path d="M-37 -46.5 L37 -46.5" stroke="#e0b276" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>';
+    s += '<circle cx="31" cy="-45" r="3.4" fill="#b98550" stroke="#5c3917" stroke-width="1.1"/>';
+    s += '<path d="M31 -45 l9 7 l-3 1.6" stroke="#7a5229" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M5 -43 L5 -18" stroke="#c9b48a" stroke-width="1.4" fill="none"/>';
+    /* 吊着的木桶 */
+    s += '<path d="M-3 -20 Q-2 -16 0 -16 Q2 -16 3 -20" stroke="#7a5229" stroke-width="1.5" fill="none"/>';
+    s += '<path d="M-7 -16 L-5 -4 Q0 -1 5 -4 L7 -16 Z" fill="url(#woodG2)" stroke="#70451f" stroke-width="1.2" stroke-linejoin="round"/>';
+    s += '<ellipse cx="0" cy="-16" rx="7" ry="2.3" fill="#a8c0c4" stroke="#70451f" stroke-width="1"/>';
+    s += '<path d="M-6 -10 Q0 -8 6 -10" stroke="#7a4a22" stroke-width="1" fill="none" opacity=".6"/>';
+    /* 井边一丛小草 */
+    s += '<path d="M-36 27 q -2 -8 -7 -10 M-36 27 q 2 -7 7 -8 M37 26 q -1 -7 5 -9" stroke="#7f9660" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>';
+    if (season === 'winter') s += '<ellipse cx="-13" cy="-49" rx="15" ry="3.2" fill="#ffffff" opacity=".85"/><ellipse cx="13" cy="-49" rx="15" ry="3.2" fill="#ffffff" opacity=".85"/>';
+    return s + '</g>';
+  }
+  function wineJarSvg(season) {
+    var s = '<g class="yard-jar" transform="translate(708,374)">';
+    s += '<ellipse cx="0" cy="19" rx="18" ry="4.6" fill="#1c2a10" opacity=".22"/>';
+    s += '<path d="M-12 -8 Q-19 3 -14 15 Q-9 20 0 20 Q9 20 14 15 Q19 3 12 -8 Z" fill="#756752" stroke="#4a3f32" stroke-width="1.3"/>';
+    s += '<path d="M-9 -3 Q-13 5 -10 13" stroke="#a5937a" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>';
+    s += '<ellipse cx="0" cy="-9" rx="13" ry="4.2" fill="#8e7f68" stroke="#4a3f32" stroke-width="1.2"/>';
+    s += '<ellipse cx="0" cy="-12" rx="14.5" ry="4.4" fill="url(#woodG2)" stroke="#6b411c" stroke-width="1.2"/>';
+    s += '<path d="M-11 -13 Q0 -15 11 -13" stroke="#ffe2b3" stroke-width="1" fill="none" opacity=".6"/>';
+    s += '<rect x="-3" y="-18" width="6" height="5" rx="2" fill="#8a5a30"/>';
+    if (season === 'winter') s += '<ellipse cx="0" cy="-14" rx="13" ry="3.6" fill="#ffffff" opacity=".88"/>';
+    return s + '</g>';
+  }
+  function henSvg(x, y, sc, mirror, bodyCol) {
+    var s = '<g transform="translate(' + x + ',' + y + ') scale(' + (mirror ? -sc : sc) + ',' + sc + ')"><g class="hen-bob">';
+    s += '<ellipse cx="0" cy="0" rx="10" ry="7" fill="' + bodyCol + '" stroke="#7d5a38" stroke-width="1"/>';
+    s += '<path d="M-8 -2 Q-15 -7 -18 -2 Q-14 1 -9 2 Z" fill="' + bodyCol + '" stroke="#7d5a38" stroke-width=".9"/>';
+    s += '<path d="M-2 -3 Q3 1 8 -1" stroke="#f1dfc1" stroke-width="1.2" fill="none" opacity=".7"/>';
+    s += '<circle cx="8" cy="-8" r="5" fill="' + bodyCol + '" stroke="#7d5a38" stroke-width="1"/>';
+    s += '<path d="M6 -13 q1 -4 4 -3 q0 2 2 2 q1 -3 4 -1 q-1 3 -3 4" fill="#c24832"/>';
+    s += '<path d="M12 -8 l7 1.6 l-7 2 z" fill="#d9a441"/>';
+    s += '<circle cx="10" cy="-9" r="1.2" fill="#2f332e"/>';
+    s += '<path d="M-3 7 v6 M3 7 v6 M-4 13 l3 -1 M4 13 l3 -1" stroke="#b7832f" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+    s += '</g></g>';
+    return s;
+  }
+  function chickSvg(x, y, sc) {
+    return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')"><g class="hen-bob" style="animation-duration:1.9s;animation-delay:-.7s">' +
+      '<ellipse cx="0" cy="0" rx="5.2" ry="4.4" fill="#f0cf6f" stroke="#b58b3d" stroke-width=".8"/>' +
+      '<circle cx="4.2" cy="-4.2" r="3" fill="#f4d77d" stroke="#b58b3d" stroke-width=".8"/>' +
+      '<path d="M6.5 -4 l3 .8 l-3 .9 z" fill="#d98a32"/><circle cx="5.2" cy="-5" r=".8" fill="#2f332e"/>' +
+      '<path d="M-1.5 4 v3 M1.5 4 v3" stroke="#b7832f" stroke-width="1" stroke-linecap="round"/></g></g>';
+  }
+  function yardSvg(season) {
+    var s = '';
+    s += wellSvg(season);
+    s += wineJarSvg(season);
+    s += henSvg(304, 406, 1, false, '#d8b58a');
+    s += henSvg(328, 414, 0.84, true, '#c99a6c');
+    s += chickSvg(290, 417, 1);
+    s += chickSvg(349, 404, 0.88);
+    return s;
+  }
   function teaTableSvg(season) {
     var s = '<g class="tea-table" transform="translate(610,392)">';
     s += '<ellipse cx="0" cy="9" rx="48" ry="9" fill="#1c2a10" opacity=".16"/>';
@@ -3563,6 +3668,7 @@
     s += pk;
     s += fenceSvg();
     for (i = 0; i < art.trees.length; i++) s += treeSvg(art.trees[i], 400 + i * 310);
+    s += bambooClumpSvg(season);
     s += hutSvg(art.deco.indexOf('lantern') >= 0);
     s += pondSvg(art.pond, seed);
     s += '<g class="crane-root" transform="translate(915,386)"><g class="crane-wrap"><g class="crane-bob">' +
@@ -3578,6 +3684,7 @@
       '<path d="M 17 11 q 14 7 23 3 q -8 10 -23 6 z" fill="#2f3431" opacity=".82"/>' +
       '<path d="M -9 3 q 15 11 27 2" stroke="#cdc3ae" stroke-width="1" fill="none"/></g></g></g></g>';
     s += grassSvg(season);
+    s += yardSvg(season);
     s += teaTableSvg(season);
     s += decoSvg(art.deco, art, season, seed);
     if (zy) s += festSvg('春节', art);
