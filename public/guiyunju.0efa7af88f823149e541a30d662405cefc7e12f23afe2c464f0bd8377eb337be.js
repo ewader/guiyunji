@@ -3678,7 +3678,7 @@
     for (i = 0; i < art.trees.length; i++) s += treeSvg(art.trees[i], 400 + i * 310);
     s += hutSvg(art.deco.indexOf('lantern') >= 0);
     s += pondSvg(art.pond, seed);
-    s += '<g class="crane-root" transform="translate(620,390)"><g class="crane-wrap"><g class="crane-bob">' +
+    s += '<g class="crane-root" transform="translate(915,386)"><g class="crane-wrap"><g class="crane-bob">' +
       '<g class="crane" transform="scale(1.35)"><g class="crane-head">' +
       '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#fbf8f0" stroke-width="5.4" fill="none" stroke-linecap="round"/>' +
       '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#cdc3ae" stroke-width="1" fill="none" opacity=".6"/>' +
