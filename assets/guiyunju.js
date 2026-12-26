@@ -4642,38 +4642,118 @@
     return state.jiu.dyed || [];
   }
   function jiuDayOf(n) { return Math.floor((n - 1) / 9) + 1; }
-  function jiuSvgEl(dyed, interactive) {
-    var centers = [[100, 72], [300, 72], [500, 72], [100, 202], [300, 202], [500, 202], [100, 332], [300, 332], [500, 332]];
-    var r = 45, s = '<svg viewBox="0 0 600 450" class="jiu-el" role="img" aria-label="九九消寒图">';
+  /* 素梅一枝：九朵花、每朵九瓣，共八十一瓣 */
+  var JIU_BRANCHES = [
+    ['M 78 862 C 132 838 186 806 236 762', 16],
+    ['M 236 762 C 286 718 312 660 356 622', 13],
+    ['M 356 622 C 404 580 446 520 500 486', 11],
+    ['M 500 486 C 548 456 590 404 630 366', 8],
+    ['M 630 366 C 666 330 690 290 712 244', 5],
+    ['M 248 736 C 220 706 190 676 172 626', 6],
+    ['M 172 626 C 166 594 188 568 214 546', 4],
+    ['M 372 606 C 430 628 486 656 540 676', 6],
+    ['M 540 676 C 580 690 620 692 664 676', 4],
+    ['M 540 676 C 584 644 614 604 640 560', 4],
+    ['M 486 500 C 460 452 438 408 424 356', 5],
+    ['M 424 356 C 418 326 430 300 452 276', 3.5],
+    ['M 626 372 C 660 384 692 394 728 392', 4],
+    ['M 728 392 C 742 396 750 404 756 414', 2.5],
+    ['M 690 288 C 652 268 620 250 590 224', 4],
+    ['M 590 224 C 570 206 556 190 552 172', 2.5],
+    ['M 128 830 C 106 800 94 776 90 744', 4.5]
+  ];
+  var JIU_BLOSSOMS = [[150, 790, 50], [286, 700, 52], [186, 610, 47], [470, 646, 50], [622, 680, 46], [432, 380, 47], [530, 486, 50], [706, 390, 44], [640, 248, 46]];
+  var JIU_LABEL_POS = [[150, 862], [286, 774], [130, 690], [470, 718], [622, 748], [432, 449], [530, 558], [706, 456], [640, 316]];
+  var JIU_BUDS = [[90, 742, 6], [764, 418, 5], [552, 170, 5.5], [662, 552, 5], [118, 816, 4.5], [690, 236, 4], [420, 344, 4.5], [584, 214, 4]];
+  var JIU_KAI = 'LXGW WenKai, Kaiti SC, KaiTi, STKaiti, Noto Serif CJK SC, serif';
+  var JIU_SERIF = 'Noto Serif SC, Noto Serif CJK SC, Source Han Serif SC, Songti SC, SimSun, serif';
+
+  function jiuArtSvg(dyed, interactive) {
+    var today = ctx.isNine ? ctx.isNine.day : 81;
+    var full = dyed.length >= 81;
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1120" width="800" height="1120" class="jiu-el" role="img" aria-label="九九消寒图">';
+    s += '<defs>' +
+      '<linearGradient id="jiuPaperG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9f3e6"/><stop offset="1" stop-color="#f0e6d0"/></linearGradient>' +
+      '<radialGradient id="jiuDyedG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#dc6a4e"/><stop offset="1" stop-color="#b13624"/></radialGradient>' +
+      '<radialGradient id="jiuBudG" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#e08d7b"/><stop offset="1" stop-color="#b8503f"/></radialGradient>' +
+      '</defs>';
+    s += '<rect width="800" height="1120" fill="url(#jiuPaperG)"/>';
+    /* 纸纹：极淡的纤维点 */
+    for (var di = 0; di < 54; di++) {
+      var dx = (di * 137 + 31) % 748 + 26, dy = (di * 239 + 17) % 1058 + 26;
+      s += '<circle cx="' + dx + '" cy="' + dy + '" r="' + (0.7 + (di % 3) * 0.45).toFixed(1) + '" fill="#8c7a5c" opacity=".075"/>';
+    }
+    s += '<rect x="32" y="32" width="736" height="1056" fill="none" stroke="#c9b995" stroke-width="2"/>';
+    s += '<rect x="44" y="44" width="712" height="1032" fill="none" stroke="#dad0b7" stroke-width="1"/>';
+    /* 题名 */
+    s += '<text x="400" y="112" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="48" letter-spacing="12" fill="#232723">九九消寒图</text>';
+    s += '<text x="400" y="150" text-anchor="middle" font-family="' + JIU_SERIF + '" font-size="19" letter-spacing="3" fill="#5b7a72">冬至一阳生 · 一日染一瓣</text>';
+    s += '<rect x="652" y="70" width="30" height="46" rx="5" fill="#b33a2a"/>';
+    s += '<rect x="655.5" y="73.5" width="23" height="39" rx="3" fill="none" stroke="#f8eedd" stroke-width="1" opacity=".7"/>';
+    s += '<text x="667" y="89" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="14" fill="#fbf5e6">消</text>';
+    s += '<text x="667" y="105" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="14" fill="#fbf5e6">寒</text>';
+    /* 梅枝：墨褐枝干，圆头圆角，先枝后花 */
+    for (var bi = 0; bi < JIU_BRANCHES.length; bi++) {
+      s += '<path d="' + JIU_BRANCHES[bi][0] + '" fill="none" stroke="#584737" stroke-width="' + JIU_BRANCHES[bi][1] + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    s += '<path d="M 78 862 C 132 838 186 806 236 762 C 286 718 312 660 356 622 C 404 580 446 520 500 486 C 548 456 590 404 630 366" fill="none" stroke="#8a735a" stroke-width="1.8" opacity=".35" stroke-linecap="round"/>';
+    /* 几点花苞 */
+    for (var ui = 0; ui < JIU_BUDS.length; ui++) {
+      var ub = JIU_BUDS[ui];
+      s += '<circle cx="' + ub[0] + '" cy="' + ub[1] + '" r="' + ub[2] + '" fill="url(#jiuBudG)" stroke="#9c3c2c" stroke-width=".8"/>';
+    }
+    /* 九朵梅花，每朵九瓣：一九到九九 */
     for (var b = 0; b < 9; b++) {
-      var cx = centers[b][0], cy = centers[b][1];
+      var cx = JIU_BLOSSOMS[b][0], cy = JIU_BLOSSOMS[b][1], R = JIU_BLOSSOMS[b][2];
+      var rot0 = (b % 3) * 7;
       s += '<g class="jiu-blossom">';
       for (var p = 0; p < 9; p++) {
         var n = b * 9 + p + 1;
         var isDyed = dyed.indexOf(n) >= 0;
-        var isFuture = interactive && n > ctx.isNine.day;
-        var isToday = interactive && n === ctx.isNine.day && !isDyed;
+        var isFuture = interactive && n > today;
+        var isToday = interactive && n === today && !isDyed;
         var cls = 'jiu-petal' + (isDyed ? ' dyed' : '') + (isFuture ? ' future' : '') + (isToday ? ' today' : '');
-        s += '<ellipse class="' + cls + '" data-petal="' + n + '" cx="' + cx + '" cy="' + (cy - r * 0.56) + '" rx="' + (r * 0.25) + '" ry="' + (r * 0.42) + '" transform="rotate(' + (p * 40) + ' ' + cx + ' ' + cy + ')"' +
-          (interactive && !isFuture ? ' tabindex="0" role="button" aria-label="第 ' + n + ' 瓣"' : '') + '><title>' + JIU_LABELS[b] + '第 ' + (p + 1) + ' 日</title></ellipse>';
+        var fill = isDyed ? 'url(#jiuDyedG)' : '#fbf5e6';
+        var stroke = isDyed ? '#8f2e20' : (isToday ? '#b83b2a' : '#cbbba0');
+        var sw = isToday ? 2.2 : 1.2;
+        s += '<ellipse class="' + cls + '" data-petal="' + n + '" cx="' + cx + '" cy="' + A(cy - R * 0.60) + '" rx="' + A(R * 0.24) + '" ry="' + A(R * 0.42) + '" transform="rotate(' + (p * 40 + rot0) + ' ' + cx + ' ' + cy + ')"' +
+          ' fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"' +
+          (isFuture ? ' opacity=".5"' : '') + (isToday ? ' stroke-dasharray="3 2"' : '') +
+          (interactive && !isFuture ? ' tabindex="0" role="button" aria-label="第 ' + n + ' 瓣"' : '') +
+          '><title>' + JIU_LABELS[b] + '第 ' + (p + 1) + ' 日</title></ellipse>';
       }
-      s += '<circle class="jiu-core" cx="' + cx + '" cy="' + cy + '" r="7"/>';
-      for (var d = 0; d < 5; d++) s += '<circle class="jiu-stamen" cx="' + A(cx + Math.cos(d * 1.26) * 5) + '" cy="' + A(cy + Math.sin(d * 1.26) * 5) + '" r="1.4"/>';
-      s += '<text class="jiu-lbl" x="' + cx + '" y="' + (cy + r + 20) + '">' + JIU_LABELS[b] + '</text></g>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + A(R * 0.16) + '" fill="#e3bf77" stroke="#9a7838" stroke-width="1"/>';
+      for (var st = 0; st < 5; st++) {
+        s += '<circle cx="' + A(cx + Math.cos(st * 1.26) * R * 0.1) + '" cy="' + A(cy + Math.sin(st * 1.26) * R * 0.1) + '" r="1.4" fill="#8f6a2e"/>';
+      }
+      s += '<text x="' + JIU_LABEL_POS[b][0] + '" y="' + JIU_LABEL_POS[b][1] + '" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="18" letter-spacing="2" fill="#66665a">' + JIU_LABELS[b] + '</text>';
+      s += '</g>';
     }
+    /* 题款：九字联、进度、落款与闲章 */
+    s += '<path d="M 118 902 L 682 902" fill="none" stroke="#cdbf9f" stroke-width="1.2"/>';
+    s += '<text x="400" y="944" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="25" letter-spacing="6" fill="#343a35">亭前垂柳珍重待春风</text>';
+    s += '<text x="400" y="982" text-anchor="middle" font-family="' + JIU_SERIF + '" font-size="15" letter-spacing="1" fill="#6b6a5e">' + (ctx.isNine ? '自 ' + ctx.isNine.start + ' 起 · ' : '') + '已染 ' + dyed.length + ' / 81</text>';
+    s += '<text x="400" y="1016" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="22" letter-spacing="3" fill="#5b7a72">' + (full ? '九九已尽，春回人间' : '待到九九尽，春满人间') + '</text>';
+    s += '<rect x="652" y="914" width="58" height="92" rx="6" fill="#b33a2a"/>';
+    s += '<rect x="657" y="919" width="48" height="82" rx="3.5" fill="none" stroke="#f8eedd" stroke-width="1" opacity=".72"/>';
+    s += '<text x="681" y="943" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="19" fill="#fbf5e6">归</text>';
+    s += '<text x="681" y="970" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="19" fill="#fbf5e6">云</text>';
+    s += '<text x="681" y="997" text-anchor="middle" font-family="' + JIU_KAI + '" font-size="19" fill="#fbf5e6">居</text>';
+    s += '<text x="400" y="1060" text-anchor="middle" font-family="' + JIU_SERIF + '" font-size="13" letter-spacing="1" fill="#8a8171">归云集 · 归云居　www.guiyun.org/guiyunju</text>';
     return s + '</svg>';
   }
   function renderJiu() {
-    var card = $('jiuCard'), host = $('jiuSvg'), cnt = $('jiuCnt'), tip = $('jiuTip');
+    var card = $('jiuCard'), host = $('jiuSvg'), cnt = $('jiuCnt'), tip = $('jiuTip'), btn = $('jiuImg');
     if (!card || !host) return;
     if (!ctx.isNine) { card.hidden = true; return; }
     card.hidden = false;
-    var dyed = jiuDyed(), today = ctx.isNine.day;
-    host.innerHTML = jiuSvgEl(dyed, true);
+    var dyed = jiuDyed(), today = ctx.isNine.day, full = dyed.length >= 81;
+    host.innerHTML = jiuArtSvg(dyed, true);
     if (cnt) cnt.textContent = '已染 ' + dyed.length + ' / 81';
-    if (tip) tip.textContent = dyed.length >= 81
-      ? '九九尽，春深了。'
+    if (tip) tip.textContent = full
+      ? '九九尽，春深了。可落款存图。'
       : '数九第 ' + today + ' 日 · ' + JIU_LABELS[jiuDayOf(today) - 1] + ' · 点一瓣染朱' + (dyed.length < today ? '，漏下的可补染' : '');
+    if (btn) { btn.textContent = full ? '落款存图' : '存为图片'; btn.className = 'btn' + (full ? ' primary' : ''); }
   }
   function dyePetal(n) {
     if (!ctx.isNine) return;
@@ -4686,71 +4766,35 @@
     tone(587, 0.16, 'sine', 0.028, 740);
     renderJiu();
     save();
-    toast(n === ctx.isNine.day ? '染下今日一瓣：数九第 ' + n + ' 日。' : '补染了第 ' + n + ' 日的一瓣。');
-  }
-  function drawJiuCard() {
-    var W = 1080, H = 1440;
-    var cv = document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
-    if (!g) return null;
-    var serif = '"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif';
-    var kai = '"LXGW WenKai","Kaiti SC","KaiTi","STKaiti","Noto Serif SC",serif';
-    g.fillStyle = '#f6f1e2'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#d3c8b0'; g.lineWidth = 2; g.strokeRect(44, 44, W - 88, H - 88);
-    g.strokeStyle = 'rgba(211,200,176,.55)'; g.lineWidth = 1; g.strokeRect(58, 58, W - 116, H - 116);
-    g.textAlign = 'center';
-    g.fillStyle = '#1f2421'; g.font = '68px ' + kai;
-    g.fillText('九 九 消 寒 图', W / 2, 204);
-    g.fillStyle = '#5b7a72'; g.font = '28px ' + serif;
-    g.fillText('冬至一阳生 · 一日染一瓣', W / 2, 266);
-    var dyed = jiuDyed(), today = ctx.isNine.day;
-    g.fillStyle = '#5f675f'; g.font = '24px ' + serif;
-    g.fillText('自 ' + ctx.isNine.start + ' 起 · 数九第 ' + today + ' 日 · 已染 ' + dyed.length + ' / 81', W / 2, 322);
-    g.strokeStyle = '#d3c8b0'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(160, 364); g.lineTo(W - 160, 364); g.stroke();
-    var cx0 = [230, 540, 850], cy0 = [470, 770, 1070], r = 86, b, p, d;
-    for (b = 0; b < 9; b++) {
-      var cx = cx0[b % 3], cy = cy0[Math.floor(b / 3)];
-      for (p = 0; p < 9; p++) {
-        var n = b * 9 + p + 1, isDyed = dyed.indexOf(n) >= 0;
-        g.save();
-        g.translate(cx, cy);
-        g.rotate(p * 40 * Math.PI / 180);
-        g.beginPath();
-        g.ellipse(0, -r * 0.56, r * 0.25, r * 0.42, 0, 0, Math.PI * 2);
-        g.fillStyle = isDyed ? '#c24832' : (n > today ? '#f3ecdb' : '#fbf6ea');
-        g.fill();
-        g.strokeStyle = isDyed ? '#8f2e20' : '#d3c4a6';
-        g.lineWidth = isDyed ? 2 : 1.4;
-        g.stroke();
-        g.restore();
-      }
-      g.fillStyle = '#d3a95e'; g.beginPath(); g.arc(cx, cy, 15, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#8f6a2e';
-      for (d = 0; d < 5; d++) { g.beginPath(); g.arc(cx + Math.cos(d * 1.26) * 8, cy + Math.sin(d * 1.26) * 8, 2.4, 0, Math.PI * 2); g.fill(); }
-      g.fillStyle = '#8a8171'; g.font = '22px ' + serif;
-      g.fillText(JIU_LABELS[b], cx, cy + r + 36);
-    }
-    g.strokeStyle = 'rgba(211,200,176,.8)'; g.beginPath(); g.moveTo(160, 1290); g.lineTo(W - 160, 1290); g.stroke();
-    g.fillStyle = '#5f675f'; g.font = '22px ' + serif;
-    g.fillText('归云集 · 归云居　www.guiyun.org/guiyunju', W / 2, 1366);
-    return cv;
+    if (state.jiu.dyed.length >= 81) toast('九九尽，春满人间。可点「落款存图」保存。');
+    else toast(n === ctx.isNine.day ? '染下今日一瓣：数九第 ' + n + ' 日。' : '补染了第 ' + n + ' 日的一瓣。');
   }
   function saveJiuImage() {
     if (!ctx.isNine) return;
-    var cv = drawJiuCard();
-    if (!cv) { toast('这台设备画不了图片'); return; }
+    var svg = jiuArtSvg(jiuDyed(), false);
+    var W = 1080, H = 1512;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    if (!g) { toast('这台设备画不了图片'); return; }
     var name = '归云居-消寒图-' + ctx.isNine.start + '.png';
-    function done(url, revoke) {
-      var a = document.createElement('a');
-      a.href = url; a.download = name;
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { a.remove(); if (revoke) URL.revokeObjectURL(url); }, 800);
-      toast('已存成图片：' + name);
-    }
-    if (cv.toBlob) {
-      cv.toBlob(function (b) { if (b) done(URL.createObjectURL(b), true); else done(cv.toDataURL('image/png'), false); }, 'image/png');
-    } else done(cv.toDataURL('image/png'), false);
+    var img = new Image();
+    img.onload = function () {
+      g.fillStyle = '#f6efe0'; g.fillRect(0, 0, W, H);
+      g.drawImage(img, 0, 0, W, H);
+      function done(url, revoke) {
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { a.remove(); if (revoke) URL.revokeObjectURL(url); }, 800);
+        toast('已存成图片：' + name);
+      }
+      if (cv.toBlob) {
+        cv.toBlob(function (b) { if (b) done(URL.createObjectURL(b), true); else done(cv.toDataURL('image/png'), false); }, 'image/png');
+      } else done(cv.toDataURL('image/png'), false);
+    };
+    img.onerror = function () { toast('图片没生成成，刷新页面再试一次。'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
   /* ───────── 时笺：节气农事手记 ───────── */

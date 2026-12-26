@@ -493,20 +493,14 @@
 .gyj .jiu-card[hidden]{display:none}
 .gyj .jiu-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:8px}
 .gyj .jiu-head .sub-title{margin:0;font-family:var(--kai);font-weight:400;font-size:17px;color:var(--ink);letter-spacing:.04em}
-.gyj .jiu-svg{max-width:520px;margin:0 auto}
-.gyj .jiu-el{display:block;width:100%;height:auto;overflow:visible}
-.gyj .jiu-petal{fill:#fbf6ea;stroke:#d3c4a6;stroke-width:1.3;transition:fill .25s,stroke .25s}
-.gyj .jiu-petal.dyed{fill:#c24832;stroke:#8f2e20}
-.gyj .jiu-petal.today{stroke:var(--cinnabar);stroke-width:2;stroke-dasharray:3 2}
-.gyj .jiu-petal.future{opacity:.5}
+.gyj .jiu-svg{max-width:500px;margin:0 auto}
+.gyj .jiu-el{display:block;width:100%;height:auto}
+.gyj .jiu-petal{transition:fill .25s,stroke .2s,opacity .2s}
 .gyj .jiu-petal[role="button"]{cursor:pointer}
-.gyj .jiu-petal[role="button"]:hover{stroke:var(--celadon);stroke-width:2.2}
-.gyj .jiu-petal.dyed[role="button"]:hover{stroke:#8f2e20}
-.gyj .jiu-petal:focus-visible{outline:none;stroke:var(--celadon);stroke-width:2.4}
-.gyj .jiu-core{fill:#d3a95e;stroke:#8a6a2e;stroke-width:.8}
-.gyj .jiu-stamen{fill:#8f6a2e}
-.gyj .jiu-lbl{font-family:var(--kai);font-size:14px;fill:var(--muted);text-anchor:middle;letter-spacing:.12em}
-.gyj .jiu-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.gyj .jiu-petal[role="button"]:hover{stroke:var(--celadon);stroke-width:2.4}
+.gyj .jiu-petal.dyed[role="button"]:hover{stroke:#7e2619}
+.gyj .jiu-petal:focus-visible{outline:none;stroke:var(--celadon);stroke-width:2.6}
+.gyj .jiu-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
 .gyj .jiu-tip{font-size:11.5px;color:var(--muted);line-height:1.6}
 
 /* 时笺：节气农事手记（并入「手记」面板上半部） */
