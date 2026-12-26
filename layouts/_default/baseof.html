@@ -87,6 +87,8 @@
 
   {{/* main.css 改动后把下面这串版本号改掉，否则老访客吃缓存还是旧样式 */}}
   <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261224a">
+  {{/* 岁时节庆层：13 个岁时节日由 assets/festive.js 按北京时间打开 */}}
+  <link rel="stylesheet" href="{{ "css/festive.css" | relURL }}?v=20261226c">
 
   {{ with .OutputFormats.Get "RSS" }}
     <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
@@ -185,5 +187,18 @@
     {{ end }}
   {{ end }}
   <script src="{{ "js/main.js" | relURL }}" defer></script>
+  {{/* 岁时节庆层：节日日期（源头 data/lunarfests.yaml）与脚本 */}}
+  {{- $fests := dict -}}
+  {{- range site.Data.lunarfests.years -}}
+    {{- $fy := printf "%d" .year -}}
+    {{- $m := dict -}}
+    {{- range .fests -}}{{- $m = merge $m (dict .name .at) -}}{{- end -}}
+    {{- $fests = merge $fests (dict $fy $m) -}}
+  {{- end -}}
+  <script>window.GY_FESTS = {{ $fests | jsonify | safeJS }}; window.GY_BASE = {{ "/" | relURL | jsonify | safeJS }};</script>
+  {{ with resources.Get "festive.js" }}
+    {{ $fest := . | fingerprint }}
+    <script src="{{ $fest.RelPermalink }}" defer></script>
+  {{ end }}
 </body>
 </html>

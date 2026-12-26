@@ -1,0 +1,60 @@
+/* 归云集 · 岁时节庆层（13 个岁时节日自动出现；判定见 assets/festive.js）
+   颜色全部走站点变量，夜读模式自动跟随。 */
+:root{--fest-branch:#6d5a4b;--fest-gold:#d9a441;--fest-ink:#3a4448}
+[data-theme="night"]{--fest-branch:#b09a86;--fest-gold:#e0b25b;--fest-ink:#c9d1cc}
+
+.fest-seal{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:600;font-size:11px;letter-spacing:.1em;
+  color:var(--cinnabar);border:1.2px solid var(--cinnabar);border-radius:3px;
+  padding:2px 5px 2px 6px;line-height:1.25;background:var(--card-hi,var(--paper-2));
+  white-space:nowrap;
+}
+.site-head .brand > .fest-seal{margin-left:2px;align-self:center;font-size:10.5px;padding:2px 4px 2px 5px}
+/* 节令期间品牌旁多一枚小印：略收页头间距，别把搜索框挤窄 */
+html[data-fest] .head-in{gap:12px}
+html[data-fest] .site-head .search{margin-left:8px}
+
+/* 首页「岁朝笺」：夹在首屏与卷一之间的一条窄笺 */
+.fest-strip{padding:26px 0 0}
+.fest-strip + .sec{padding-top:38px}
+.fest-card{
+  position:relative;display:flex;align-items:center;gap:18px;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  background:var(--card);padding:16px 24px 16px 24px;
+  overflow:hidden;box-shadow:0 12px 30px -24px rgba(31,36,33,.35);
+  transition:border-color .25s var(--ease),transform .25s var(--ease);
+}
+.fest-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--cinnabar);opacity:.85}
+.fest-card:hover{border-color:var(--cinnabar-soft);transform:translateY(-1px)}
+.fest-art{position:relative;flex:none;width:132px;height:80px;pointer-events:none}
+.fest-art .fest-plum,
+.fest-art .fest-extra{position:absolute;left:-14px;top:-12px;width:152px;height:104px;overflow:visible}
+.fest-art .fest-extra--fire{left:16px;top:auto;bottom:2px;width:26px;height:38px}
+.fest-art .fest-lantern{position:absolute;top:-16px;width:23px;height:56px;overflow:visible;
+  transform-origin:50% 0;animation:festSway 5.6s ease-in-out infinite alternate}
+.fest-art .fest-lantern.a{left:84px}
+.fest-art .fest-lantern.b{left:106px;animation-delay:-2.1s;animation-duration:6.4s}
+@keyframes festSway{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+.fest-main{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+.fest-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fest-title{font-size:17px;font-weight:600;letter-spacing:.18em;color:var(--ink)}
+.fest-meta{font-family:var(--sans);font-size:11px;letter-spacing:.12em;color:var(--cinnabar);margin-left:2px}
+.fest-line{font-size:13.5px;line-height:1.8;letter-spacing:.06em;color:var(--ink-soft)}
+.fest-go{position:relative;z-index:1;flex:none;font-size:12.5px;letter-spacing:.14em;
+  color:var(--cinnabar);border-bottom:1px solid transparent;white-space:nowrap}
+.fest-card:hover .fest-go{border-bottom-color:var(--cinnabar)}
+
+@media (max-width:720px){
+  .site-head .brand > .fest-seal{font-size:10px;padding:1px 4px 1px 5px;letter-spacing:.06em}
+  .fest-strip{padding:20px 0 0}
+  .fest-card{padding:13px 16px 13px 18px;gap:10px}
+  .fest-art{display:none}
+  .fest-go{display:none}
+  .fest-title{font-size:15.5px}
+  .fest-line{font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fest-art .fest-lantern{animation:none}
+}

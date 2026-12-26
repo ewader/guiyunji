@@ -1,5 +1,6 @@
 # 农历与节令节日（农历日期用 lunardate 换算为公历，北京时间）；元旦按公历 1 月 1 日，
-# 清明取 solartimes.yaml 的交节日期，寒食为清明前一日。覆盖年份与节气表一致（2024–2035）。
+# 清明取 solartimes.yaml 的交节日期，寒食为清明前一日；小年按北方腊月廿三。
+# 覆盖年份与节气表一致（2024–2035）。
 # 重新生成：lunardate + data/solartimes.yaml，勿手改日期。
 years:
   - year: 2024
@@ -10,6 +11,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-18"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "02-02"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-09"
@@ -48,6 +52,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-07"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "01-22"
       - name: 除夕
         lunar: 腊月最后一日
         at: "01-28"
@@ -86,6 +93,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-26"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "02-10"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-16"
@@ -124,6 +134,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-15"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "01-30"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-05"
@@ -162,6 +175,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-04"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "01-19"
       - name: 除夕
         lunar: 腊月最后一日
         at: "01-25"
@@ -200,6 +216,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-22"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "02-06"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-12"
@@ -238,6 +257,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-11"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "01-26"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-02"
@@ -276,6 +298,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-01"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "01-16"
       - name: 除夕
         lunar: 腊月最后一日
         at: "01-22"
@@ -314,6 +339,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-20"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "02-04"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-10"
@@ -352,6 +380,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-08"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "01-23"
       - name: 除夕
         lunar: 腊月最后一日
         at: "01-30"
@@ -390,6 +421,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-27"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "02-11"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-18"
@@ -428,6 +462,9 @@ years:
       - name: 腊八
         lunar: 腊月初八
         at: "01-16"
+      - name: 小年
+        lunar: 腊月廿三
+        at: "01-31"
       - name: 除夕
         lunar: 腊月最后一日
         at: "02-07"
