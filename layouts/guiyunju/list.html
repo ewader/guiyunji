@@ -64,6 +64,7 @@
   "termLinks" $termLinks
   "crops" site.Data.guiyunju.crops
   "recipes" site.Data.guiyunju.recipes
+  "lunarMonths" site.Data.lunarnewmoons.months
   "palette" $palette -}}
 {{- $css := resources.Get "guiyunju.css" | fingerprint -}}
 {{- $js := resources.Get "guiyunju.js" | fingerprint -}}
@@ -200,6 +201,16 @@
       </svg>
       <div class="tod-light" id="todLight" aria-hidden="true"></div>
       <div class="tod-warm" id="todWarm" aria-hidden="true"></div>
+      <svg class="moon-layer" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="moonHaloG">
+            <stop offset="0" stop-color="#fff7df" stop-opacity=".38"/>
+            <stop offset=".55" stop-color="#fff7df" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#fff7df" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g id="moonWrap" transform="translate(808,104)" opacity="0"><g id="moonArt"></g></g>
+      </svg>
 
       <div class="pop" id="pop">
         <div class="seal" id="popSeal">收</div>

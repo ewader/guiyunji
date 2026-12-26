@@ -127,6 +127,45 @@
     FEST_TIMELINE.sort(function (a, b) { return a.day - b.day; });
   })();
 
+  /* 农历每月初一（新月）日期表：用来算今天的农历日与月相 */
+  var LUNAR_MONTHS = [];
+  (function () {
+    var arr = DATA.lunarMonths || [];
+    for (var i = 0; i < arr.length; i++) {
+      var d = parseDay(arr[i].start);
+      if (d !== null) LUNAR_MONTHS.push({ day: d, name: arr[i].name });
+    }
+    LUNAR_MONTHS.sort(function (a, b) { return a.day - b.day; });
+  })();
+  function lunarForDay(dayN) {
+    var cur = null;
+    for (var i = 0; i < LUNAR_MONTHS.length; i++) {
+      if (LUNAR_MONTHS[i].day <= dayN) cur = LUNAR_MONTHS[i];
+      else break;
+    }
+    if (!cur) return null;
+    var day = Math.max(1, Math.min(30, dayN - cur.day + 1));
+    return { month: cur.name, day: day };
+  }
+  var LUNAR_DAY_NAMES = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+  function lunarDayLabel(n) { return LUNAR_DAY_NAMES[Math.max(1, Math.min(30, n)) - 1] || ''; }
+  function moonPhaseInfo(day) {
+    var phase = ((day - 1) % 29.53 + 29.53) % 29.53 / 29.53;
+    var k = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+    var name;
+    if (day <= 1 || day >= 30) name = '朔月';
+    else if (day <= 6) name = '娥眉月';
+    else if (day <= 9) name = '上弦月';
+    else if (day <= 13) name = '盈凸月';
+    else if (day <= 17) name = '满月';
+    else if (day <= 21) name = '亏凸月';
+    else if (day <= 24) name = '下弦月';
+    else name = '残月';
+    return { k: k, phase: phase, name: name };
+  }
+
   function termAt(ms) {
     var cur = null;
     for (var i = 0; i < TERM_TIMELINE.length; i++) {
@@ -3468,8 +3507,26 @@
     }
     return s;
   }
-  function moonSvg() {
-    return '<g class="moon"><circle cx="808" cy="104" r="56" fill="#fff7df" opacity=".18"/><circle cx="808" cy="104" r="36" fill="#fff9e8" opacity=".92"/><circle cx="795" cy="96" r="5" fill="#f1e2bd" opacity=".6"/><circle cx="820" cy="114" r="3.4" fill="#f1e2bd" opacity=".5"/></g>';
+  /* 月相：按农历日画亮面，初一新月不见、十五十六满月、上下弦半圆 */
+  function moonSvg(day) {
+    var info = moonPhaseInfo(day), r = 36;
+    if (info.k < 0.012) return '';
+    var ang = info.phase * Math.PI * 2;
+    var waxing = info.phase < 0.5;
+    var rx = Math.abs(Math.cos(ang)) * r;
+    var sweep = info.k > 0.5 ? 1 : 0;
+    var d = 'M0,-' + r + ' A' + r + ',' + r + ' 0 0 1 0,' + r +
+      ' A' + rx.toFixed(2) + ',' + r + ' 0 0 ' + sweep + ' 0,-' + r + ' Z';
+    var s = '<g' + (waxing ? '' : ' transform="scale(-1,1)"') + '>' +
+      '<circle r="62" fill="url(#moonHaloG)" opacity="' + (0.35 + 0.65 * info.k).toFixed(2) + '"/>' +
+      '<path d="' + d + '" fill="#fff9e6" stroke="#f0e3c2" stroke-width="1"/>' +
+      '<g clip-path="url(#moonLitClip)">' +
+      '<circle cx="-12" cy="-8" r="7" fill="#f3e7c9" opacity=".55"/>' +
+      '<circle cx="10" cy="10" r="9" fill="#f3e7c9" opacity=".45"/>' +
+      '<circle cx="14" cy="-12" r="4.5" fill="#f3e7c9" opacity=".5"/>' +
+      '<circle cx="-8" cy="16" r="4" fill="#f3e7c9" opacity=".45"/>' +
+      '</g></g>';
+    return '<defs><clipPath id="moonLitClip"><path d="' + d + '"/></clipPath></defs>' + s;
   }
 
   function buildScene(term, season, pal, fest, zy) {
@@ -3523,7 +3580,6 @@
     s += grassSvg(season);
     s += teaTableSvg(season);
     s += decoSvg(art.deco, art, season, seed);
-    if (art.deco.indexOf('moon') >= 0 || fest === '中秋' || fest === '元宵') s += moonSvg();
     if (zy) s += festSvg('春节', art);
     if (fest) s += festSvg(fest, art, zy);
     return s;
@@ -3549,11 +3605,10 @@
     var art = TERM_ART[vterm] || {};
     var festName = vfest ? vfest.name : '';
     var zyOn = !VIEW.fest && ctx.zhengYue && festName !== '春节' && festName !== '除夕';
-    var hasMoon = art.deco && (art.deco.indexOf('moon') >= 0 || festName === '中秋' || festName === '元宵');
     var previewing = !!(VIEW.term || VIEW.fest);
     var per = periodNow();
     ctx.period = per;
-    stage.className = 'gyj-stage s-' + vSeason + ' wx-' + viewWeather() + ' p-' + per + (hasMoon ? ' has-moon' : '') + (festName ? ' has-fest' : '') + (previewing ? ' previewing' : '');
+    stage.className = 'gyj-stage s-' + vSeason + ' wx-' + viewWeather() + ' p-' + per + (festName ? ' has-fest' : '') + (previewing ? ' previewing' : '');
     var sceneKey = vterm + '|' + festName + '|' + (zyOn ? 'zy' : '');
     if (lastSceneKey !== sceneKey) {
       var host = $('scenery');
@@ -3567,7 +3622,31 @@
     var sy = (142 - 40 * alt).toFixed(0);
     var sun = $('sunWrap');
     if (sun) sun.setAttribute('transform', 'translate(' + sx + ',' + sy + ')');
+    syncMoon();
     syncCraneDom();
+  }
+
+  /* 晚上才出月亮：晴夜清楚、阴夜隐约、雨雪夜不露脸；月相按农历日每天变 */
+  function syncMoon() {
+    var wrap = $('moonWrap'), artEl = $('moonArt');
+    if (!wrap || !artEl) return;
+    var lunar = lunarForDay(ctx.today);
+    var wx = viewWeather(), per = periodNow(), vis = 0;
+    if (lunar && per === 'night') {
+      if (wx === 'sunny') vis = 1;
+      else if (wx === 'cloudy') vis = 0.22;
+      else if (wx === 'snow') vis = 0.12;
+    }
+    var info = lunar ? moonPhaseInfo(lunar.day) : null;
+    if (info && info.k < 0.012) vis = 0;
+    var key = lunar ? lunar.month + lunar.day : '';
+    if (artEl.getAttribute('data-k') !== key) {
+      artEl.setAttribute('data-k', key);
+      var html = (lunar && info) ? moonSvg(lunar.day) : '';
+      if (html) html = '<title>农历' + lunar.month + lunarDayLabel(lunar.day) + ' · ' + info.name + '</title>' + html;
+      artEl.innerHTML = html;
+    }
+    wrap.setAttribute('opacity', vis);
   }
 
   function renderFx() {
@@ -3643,6 +3722,10 @@
       line = vterm + ' · ' + ['初候', '二候', '三候'][ctx.hou] + (viewHouName() ? ' ' + viewHouName() : '');
       if (ctx.isNine) line += ' · 数九第 <b>' + ctx.isNine.day + '</b> 日';
       line += ' · ' + (PERIOD_NAME[ctx.period] || '白昼');
+      if (ctx.period === 'night') {
+        var lunar = lunarForDay(ctx.today);
+        if (lunar) line += ' · 农历' + lunar.month + lunarDayLabel(lunar.day) + ' · ' + moonPhaseInfo(lunar.day).name;
+      }
       if (vfest) line += ' · 今日<b>' + vfest.name + '</b>';
       if (ctx.daysToNext > 0 && ctx.next) line += ' · 距' + ctx.next.name + ' ' + ctx.daysToNext + ' 日';
     }

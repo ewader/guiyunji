@@ -107,7 +107,8 @@
 .gyj .gyj-stage.wx-snow #cloudCover{opacity:.95;--cloud-a:#cfd6dc;--cloud-b:#b3bec7}
 .gyj .gyj-stage.wx-snow #sunWrap{opacity:.18}
 .gyj .gyj-stage #cloudCover,.gyj .gyj-stage #sunWrap{transition:opacity .6s}
-.gyj .gyj-stage.has-moon #sunWrap{opacity:0}
+.gyj .gyj-stage .moon-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:block}
+.gyj .gyj-stage #moonWrap{transition:opacity .6s;pointer-events:auto}
 /* 天光时段：清晨、白昼、黄昏、入夜（按北京时间） */
 .gyj .gyj-stage .tod-light{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
   transition:opacity .9s ease,background .9s ease}

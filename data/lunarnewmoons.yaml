@@ -1,0 +1,305 @@
+# 农历每月初一（新月）的公历日期与月名，供归云居算月相。
+# 由 scripts/gen-lunar-months.py 用 lunardate 生成，勿手改日期。
+months:
+  - start: "2023-12-13"
+    name: 冬月
+  - start: "2024-01-11"
+    name: 腊月
+  - start: "2024-02-10"
+    name: 正月
+  - start: "2024-03-10"
+    name: 二月
+  - start: "2024-04-09"
+    name: 三月
+  - start: "2024-05-08"
+    name: 四月
+  - start: "2024-06-06"
+    name: 五月
+  - start: "2024-07-06"
+    name: 六月
+  - start: "2024-08-04"
+    name: 七月
+  - start: "2024-09-03"
+    name: 八月
+  - start: "2024-10-03"
+    name: 九月
+  - start: "2024-11-01"
+    name: 十月
+  - start: "2024-12-01"
+    name: 冬月
+  - start: "2024-12-31"
+    name: 腊月
+  - start: "2025-01-29"
+    name: 正月
+  - start: "2025-02-28"
+    name: 二月
+  - start: "2025-03-29"
+    name: 三月
+  - start: "2025-04-28"
+    name: 四月
+  - start: "2025-05-27"
+    name: 五月
+  - start: "2025-06-25"
+    name: 六月
+  - start: "2025-07-25"
+    name: 闰六月
+  - start: "2025-08-23"
+    name: 七月
+  - start: "2025-09-22"
+    name: 八月
+  - start: "2025-10-21"
+    name: 九月
+  - start: "2025-11-20"
+    name: 十月
+  - start: "2025-12-20"
+    name: 冬月
+  - start: "2026-01-19"
+    name: 腊月
+  - start: "2026-02-17"
+    name: 正月
+  - start: "2026-03-19"
+    name: 二月
+  - start: "2026-04-17"
+    name: 三月
+  - start: "2026-05-17"
+    name: 四月
+  - start: "2026-06-15"
+    name: 五月
+  - start: "2026-07-14"
+    name: 六月
+  - start: "2026-08-13"
+    name: 七月
+  - start: "2026-09-11"
+    name: 八月
+  - start: "2026-10-10"
+    name: 九月
+  - start: "2026-11-09"
+    name: 十月
+  - start: "2026-12-09"
+    name: 冬月
+  - start: "2027-01-08"
+    name: 腊月
+  - start: "2027-02-06"
+    name: 正月
+  - start: "2027-03-08"
+    name: 二月
+  - start: "2027-04-07"
+    name: 三月
+  - start: "2027-05-06"
+    name: 四月
+  - start: "2027-06-05"
+    name: 五月
+  - start: "2027-07-04"
+    name: 六月
+  - start: "2027-08-02"
+    name: 七月
+  - start: "2027-09-01"
+    name: 八月
+  - start: "2027-09-30"
+    name: 九月
+  - start: "2027-10-29"
+    name: 十月
+  - start: "2027-11-28"
+    name: 冬月
+  - start: "2027-12-28"
+    name: 腊月
+  - start: "2028-01-26"
+    name: 正月
+  - start: "2028-02-25"
+    name: 二月
+  - start: "2028-03-26"
+    name: 三月
+  - start: "2028-04-25"
+    name: 四月
+  - start: "2028-05-24"
+    name: 五月
+  - start: "2028-06-23"
+    name: 闰五月
+  - start: "2028-07-22"
+    name: 六月
+  - start: "2028-08-20"
+    name: 七月
+  - start: "2028-09-19"
+    name: 八月
+  - start: "2028-10-18"
+    name: 九月
+  - start: "2028-11-16"
+    name: 十月
+  - start: "2028-12-16"
+    name: 冬月
+  - start: "2029-01-15"
+    name: 腊月
+  - start: "2029-02-13"
+    name: 正月
+  - start: "2029-03-15"
+    name: 二月
+  - start: "2029-04-14"
+    name: 三月
+  - start: "2029-05-13"
+    name: 四月
+  - start: "2029-06-12"
+    name: 五月
+  - start: "2029-07-11"
+    name: 六月
+  - start: "2029-08-10"
+    name: 七月
+  - start: "2029-09-08"
+    name: 八月
+  - start: "2029-10-08"
+    name: 九月
+  - start: "2029-11-06"
+    name: 十月
+  - start: "2029-12-05"
+    name: 冬月
+  - start: "2030-01-04"
+    name: 腊月
+  - start: "2030-02-03"
+    name: 正月
+  - start: "2030-03-04"
+    name: 二月
+  - start: "2030-04-03"
+    name: 三月
+  - start: "2030-05-02"
+    name: 四月
+  - start: "2030-06-01"
+    name: 五月
+  - start: "2030-07-01"
+    name: 六月
+  - start: "2030-07-30"
+    name: 七月
+  - start: "2030-08-29"
+    name: 八月
+  - start: "2030-09-27"
+    name: 九月
+  - start: "2030-10-27"
+    name: 十月
+  - start: "2030-11-25"
+    name: 冬月
+  - start: "2030-12-25"
+    name: 腊月
+  - start: "2031-01-23"
+    name: 正月
+  - start: "2031-02-21"
+    name: 二月
+  - start: "2031-03-23"
+    name: 三月
+  - start: "2031-04-22"
+    name: 闰三月
+  - start: "2031-05-21"
+    name: 四月
+  - start: "2031-06-20"
+    name: 五月
+  - start: "2031-07-19"
+    name: 六月
+  - start: "2031-08-18"
+    name: 七月
+  - start: "2031-09-17"
+    name: 八月
+  - start: "2031-10-16"
+    name: 九月
+  - start: "2031-11-15"
+    name: 十月
+  - start: "2031-12-14"
+    name: 冬月
+  - start: "2032-01-13"
+    name: 腊月
+  - start: "2032-02-11"
+    name: 正月
+  - start: "2032-03-12"
+    name: 二月
+  - start: "2032-04-10"
+    name: 三月
+  - start: "2032-05-09"
+    name: 四月
+  - start: "2032-06-08"
+    name: 五月
+  - start: "2032-07-07"
+    name: 六月
+  - start: "2032-08-06"
+    name: 七月
+  - start: "2032-09-05"
+    name: 八月
+  - start: "2032-10-04"
+    name: 九月
+  - start: "2032-11-03"
+    name: 十月
+  - start: "2032-12-03"
+    name: 冬月
+  - start: "2033-01-01"
+    name: 腊月
+  - start: "2033-01-31"
+    name: 正月
+  - start: "2033-03-01"
+    name: 二月
+  - start: "2033-03-31"
+    name: 三月
+  - start: "2033-04-29"
+    name: 四月
+  - start: "2033-05-28"
+    name: 五月
+  - start: "2033-06-27"
+    name: 六月
+  - start: "2033-07-26"
+    name: 七月
+  - start: "2033-08-25"
+    name: 八月
+  - start: "2033-09-23"
+    name: 九月
+  - start: "2033-10-23"
+    name: 十月
+  - start: "2033-11-22"
+    name: 冬月
+  - start: "2033-12-22"
+    name: 闰冬月
+  - start: "2034-01-20"
+    name: 腊月
+  - start: "2034-02-19"
+    name: 正月
+  - start: "2034-03-20"
+    name: 二月
+  - start: "2034-04-19"
+    name: 三月
+  - start: "2034-05-18"
+    name: 四月
+  - start: "2034-06-16"
+    name: 五月
+  - start: "2034-07-16"
+    name: 六月
+  - start: "2034-08-14"
+    name: 七月
+  - start: "2034-09-13"
+    name: 八月
+  - start: "2034-10-12"
+    name: 九月
+  - start: "2034-11-11"
+    name: 十月
+  - start: "2034-12-11"
+    name: 冬月
+  - start: "2035-01-09"
+    name: 腊月
+  - start: "2035-02-08"
+    name: 正月
+  - start: "2035-03-10"
+    name: 二月
+  - start: "2035-04-08"
+    name: 三月
+  - start: "2035-05-08"
+    name: 四月
+  - start: "2035-06-06"
+    name: 五月
+  - start: "2035-07-05"
+    name: 六月
+  - start: "2035-08-04"
+    name: 七月
+  - start: "2035-09-02"
+    name: 八月
+  - start: "2035-10-01"
+    name: 九月
+  - start: "2035-10-31"
+    name: 十月
+  - start: "2035-11-30"
+    name: 冬月
+  - start: "2035-12-29"
+    name: 腊月
+  - start: "2036-01-28"
+    name: 正月
