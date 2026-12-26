@@ -3212,7 +3212,7 @@
     return s + '</g>';
   }
   function wellSvg(season) {
-    var s = '<g class="yard-well" transform="translate(440,382)">';
+    var s = '<g class="yard-well" transform="translate(204,384)">';
     s += '<ellipse cx="2" cy="30" rx="40" ry="9" fill="#1c2a10" opacity=".2"/>';
     /* 井台与石井圈 */
     s += '<ellipse cx="0" cy="23" rx="33" ry="11" fill="#9c9686" stroke="#6f695c" stroke-width="1.3"/>';
@@ -3283,7 +3283,7 @@
     return s;
   }
   function teaTableSvg(season) {
-    var s = '<g class="tea-table" transform="translate(610,392)">';
+    var s = '<g class="tea-table" transform="translate(922,397) scale(.82)">';
     s += '<ellipse cx="0" cy="9" rx="48" ry="9" fill="#1c2a10" opacity=".16"/>';
     s += '<g transform="translate(-55,2)">' + bambooChairSvg(false) + '</g>';
     s += '<g transform="translate(55,2)">' + bambooChairSvg(true) + '</g>';
@@ -3679,7 +3679,7 @@
     s += bambooClumpSvg(season);
     s += hutSvg(art.deco.indexOf('lantern') >= 0);
     s += pondSvg(art.pond, seed);
-    s += '<g class="crane-root" transform="translate(915,386)"><g class="crane-wrap"><g class="crane-bob">' +
+    s += '<g class="crane-root" transform="translate(620,390)"><g class="crane-wrap"><g class="crane-bob">' +
       '<g class="crane" transform="scale(1.35)"><g class="crane-head">' +
       '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#fbf8f0" stroke-width="5.4" fill="none" stroke-linecap="round"/>' +
       '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#cdc3ae" stroke-width="1" fill="none" opacity=".6"/>' +
