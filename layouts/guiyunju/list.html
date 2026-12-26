@@ -109,6 +109,7 @@
         <defs>
           <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="var(--sky-a)"/>
+            <stop offset=".55" stop-color="var(--sky-b)"/>
             <stop offset="1" stop-color="var(--sky-b)"/>
           </linearGradient>
           <linearGradient id="pondG" x1="0" y1="0" x2="0" y2="1">
@@ -162,6 +163,9 @@
           <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
             <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#22301a" flood-opacity=".3"/>
           </filter>
+          <filter id="cloudSoft" x="-10%" y="-40%" width="120%" height="180%">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
         </defs>
 
         <rect width="1000" height="600" fill="url(#skyG)"/>
@@ -171,9 +175,22 @@
         <g class="cloud c2" opacity=".65"><ellipse cx="420" cy="120" rx="70" ry="14" fill="#fffdf7"/><ellipse cx="380" cy="112" rx="38" ry="11" fill="#fffdf7"/></g>
         <g class="cloud c3"><ellipse cx="700" cy="70" rx="46" ry="11" fill="#fffdf7"/></g>
         <g id="cloudCover" opacity="0">
-          <ellipse cx="300" cy="70" rx="220" ry="42" fill="#efeade" opacity=".85"/>
-          <ellipse cx="620" cy="104" rx="260" ry="40" fill="#e9e4d6" opacity=".8"/>
-          <ellipse cx="900" cy="60" rx="180" ry="36" fill="#efeade" opacity=".8"/>
+          <g filter="url(#cloudSoft)">
+            <g fill="var(--cloud-b)">
+              <ellipse cx="90" cy="34" rx="250" ry="58"/>
+              <ellipse cx="390" cy="22" rx="300" ry="68"/>
+              <ellipse cx="720" cy="36" rx="280" ry="64"/>
+              <ellipse cx="980" cy="18" rx="190" ry="52"/>
+            </g>
+            <g fill="var(--cloud-a)">
+              <ellipse cx="230" cy="62" rx="190" ry="40"/>
+              <ellipse cx="530" cy="48" rx="230" ry="46"/>
+              <ellipse cx="840" cy="66" rx="180" ry="40"/>
+              <ellipse cx="410" cy="118" rx="240" ry="26" opacity=".82"/>
+              <ellipse cx="760" cy="128" rx="210" ry="24" opacity=".78"/>
+              <ellipse cx="110" cy="112" rx="180" ry="24" opacity=".7"/>
+            </g>
+          </g>
         </g>
 
         <g id="scenery"></g>

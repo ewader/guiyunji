@@ -2603,6 +2603,18 @@
     if (!a) return hex;
     return hslHex(a[0], a[1] * sm, a[2] * lm);
   }
+  /* 天色随天气分档：晴透蓝、阴灰沉、雨更暗、雪泛白；季节只微调色相 */
+  var SKY_WX = {
+    sunny: { spring: ['#94c9ea', '#e8f4ee'], summer: ['#74b6e5', '#d9eff6'], autumn: ['#8cbfe0', '#f0f1df'], winter: ['#a1cde5', '#ecf3f1'] },
+    cloudy: { spring: ['#adb8b6', '#dcdfd7'], summer: ['#a4b1b6', '#d7dddd'], autumn: ['#b3b3a6', '#e0dccd'], winter: ['#b4bdc0', '#dfe2e0'] },
+    rain: { spring: ['#8096a0', '#b9c5c6'], summer: ['#738b98', '#b2c0c4'], autumn: ['#7f929d', '#bcc6c5'], winter: ['#8899a3', '#c1cacc'] },
+    snow: { spring: ['#b6c2cd', '#e7ecef'], summer: ['#b6c2cd', '#e7ecef'], autumn: ['#b6c2cd', '#e7ecef'], winter: ['#b2bfcb', '#e5ebef'] }
+  };
+  function skyForWeather(season, wx, pal) {
+    var t = SKY_WX[wx] || SKY_WX.sunny;
+    var pair = t[season] || t.winter;
+    return [pair[0], pair[1]];
+  }
 
   /* ── 远山 ── */
   function sceneMountains(season, pal, seed) {
@@ -3523,7 +3535,10 @@
     var vterm = viewTerm(), vfest = viewFest(), vSeason = viewSeason(), pal = viewPal();
     function setVar(k, v) { if (v) stage.style.setProperty(k, v); }
     var wetSeason = viewSeason();
-    if (pal.sky) { setVar('--sky-a', vivid(pal.sky[0], 1.35, 1.0)); setVar('--sky-b', vivid(pal.sky[1], 1.2, 1.02)); }
+    if (pal.sky) {
+      var sky = skyForWeather(vSeason, viewWeather(), pal);
+      setVar('--sky-a', sky[0]); setVar('--sky-b', sky[1]);
+    }
     if (pal.ground) {
       /* 草地/田野调浓：春嫩绿、夏浓绿、秋金褐、冬雪米白 */
       setVar('--ground', vivid(pal.ground[0], wetSeason === 'winter' ? 1.15 : 1.85, wetSeason === 'winter' ? 1.0 : 0.9));

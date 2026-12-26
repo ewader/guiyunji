@@ -39,7 +39,8 @@
 /* 场景 */
 .gyj .gyj-stage{position:relative;border:1px solid var(--rule);border-radius:14px;overflow:hidden;
   background:var(--paper-2);box-shadow:0 18px 40px -26px rgba(31,36,33,.35);
-  --sky-a:#e3e9e7;--sky-b:#f7f2e6;--ground:#f2ecdd;--ground-2:#e9e2cf;
+  --sky-a:#9cc9e4;--sky-b:#edf3f1;--ground:#f2ecdd;--ground-2:#e9e2cf;
+  --cloud-a:#c2cbd0;--cloud-b:#a8b4bb;
   --mtn-1:#b3c0ba;--mtn-2:#c9d3cc;--pond-a:#d3e0dd;--pond-b:#b9ccc8}
 .gyj .scene{display:block;width:100%;height:auto;touch-action:manipulation}
 .gyj .hud{position:absolute;display:flex;align-items:center;gap:10px;z-index:4}
@@ -98,12 +99,13 @@
 .gyj .gyj-stage .pond-pads{transition:opacity .8s}
 .gyj .gyj-stage.s-spring .bamboo{opacity:1}
 .gyj .gyj-stage .bamboo{transition:opacity .6s}
-.gyj .gyj-stage.wx-cloudy #cloudCover{opacity:.72}
-.gyj .gyj-stage.wx-cloudy #sunWrap{opacity:.25}
-.gyj .gyj-stage.wx-rain #cloudCover{opacity:.9}
-.gyj .gyj-stage.wx-rain #sunWrap{opacity:.08}
-.gyj .gyj-stage.wx-snow #cloudCover{opacity:.68}
-.gyj .gyj-stage.wx-snow #sunWrap{opacity:.3}
+.gyj .gyj-stage.wx-sunny #cloudCover{opacity:0}
+.gyj .gyj-stage.wx-cloudy #cloudCover{opacity:1;--cloud-a:#b7c0c5;--cloud-b:#9ca8b0}
+.gyj .gyj-stage.wx-cloudy #sunWrap{opacity:.14}
+.gyj .gyj-stage.wx-rain #cloudCover{opacity:1;--cloud-a:#8b9aa5;--cloud-b:#71818c}
+.gyj .gyj-stage.wx-rain #sunWrap{opacity:.04}
+.gyj .gyj-stage.wx-snow #cloudCover{opacity:.95;--cloud-a:#cfd6dc;--cloud-b:#b3bec7}
+.gyj .gyj-stage.wx-snow #sunWrap{opacity:.18}
 .gyj .gyj-stage #cloudCover,.gyj .gyj-stage #sunWrap{transition:opacity .6s}
 .gyj .gyj-stage.has-moon #sunWrap{opacity:0}
 /* 天光时段：清晨、白昼、黄昏、入夜（按北京时间） */
