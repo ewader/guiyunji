@@ -383,68 +383,68 @@
     }
     return out;
   }
-  /* ───────── 仙鹤：每天自己出门玩一趟，回来带种子、收成或一件见闻 ───────── */
+  /* ───────── 小猫：每天自己出门玩一趟，回来带种子、收成或一件见闻 ───────── */
   var CRANE_NEWS = [
-    { s: 'spring', t: '飞到山那边，看见一坡油菜花开得正黄，田埂上还有放纸鸢的孩童。' },
-    { s: 'spring', t: '在溪口遇见一群北归的燕子，跟着它们飞过了两道山梁。' },
-    { s: 'spring', t: '落在村头的老柳上歇脚，看见农人正弯着腰插秧。' },
-    { s: 'spring', t: '去南坡转了一圈，衔回一根带着花苞的桃枝。' },
-    { s: 'spring', t: '飞过一片茶园，采茶的人正趁着晨露摘明前芽。' },
+    { s: 'spring', t: '走到山那边，看见一坡油菜花开得正黄，田埂上还有放纸鸢的孩童。' },
+    { s: 'spring', t: '在溪口遇见一群北归的燕子，沿着溪边跟了半里地。' },
+    { s: 'spring', t: '溜达到村头的老柳下歇脚，看见农人正弯着腰插秧。' },
+    { s: 'spring', t: '去南坡转了一圈，回来时嘴里叼着一根带着花苞的桃枝。' },
+    { s: 'spring', t: '穿过一片茶园，采茶的人正趁着晨露摘明前芽。' },
     { s: 'spring', t: '在渡口看船夫解缆，岸边的荠菜花开了满地。' },
-    { s: 'spring', t: '飞到邻村，见一户人家在檐下新筑了燕巢。' },
-    { s: 'spring', t: '落到田埂上，看一头水牛慢吞吞地拉着犁。' },
+    { s: 'spring', t: '走到邻村，见一户人家在檐下新筑了燕巢。' },
+    { s: 'spring', t: '蹲在田埂上，看一头水牛慢吞吞地拉着犁。' },
     { s: 'spring', t: '去竹林里转了一圈，听见新笋顶开落叶的声响。' },
-    { s: 'spring', t: '在杏花树下歇了歇，回来时翅尖落了满身花瓣。' },
-    { s: 'spring', t: '飞过一条小河，见几只白鸭排着队下了水。' },
+    { s: 'spring', t: '在杏花树下打了个滚，回来时毛上落了满身花瓣。' },
+    { s: 'spring', t: '沿着小河走，见几只白鸭排着队下了水。' },
     { s: 'spring', t: '到山寺里逛了逛，见院里玉兰开得像雪。' },
     { s: 'summer', t: '去河滩上玩了一圈，看见几个孩子光着脚摸鱼，裤脚全湿了。' },
-    { s: 'summer', t: '落在荷塘边的老槐上，听树下下棋的老人争了一下午。' },
-    { s: 'summer', t: '飞到西岭，山间的云正从谷底慢慢升起来。' },
-    { s: 'summer', t: '在稻田上方盘旋了几圈，秧苗已经绿得连成一片。' },
-    { s: 'summer', t: '沿着河飞了很远，看见瓜田里躺着一个个滚圆的大西瓜。' },
-    { s: 'summer', t: '去山寺的塔尖上歇晌，听了半晌蝉鸣和钟声。' },
-    { s: 'summer', t: '落在溪边的石头上，看几只白鹅排着队游过去。' },
-    { s: 'summer', t: '飞到竹林深处，遇见一只正在打盹的花猫。' },
-    { s: 'summer', t: '到荷塘另一边转了一圈，看见满池莲花开得正好。' },
-    { s: 'summer', t: '飞过打谷场，草垛上晾着刚收回来的新麦。' },
-    { s: 'summer', t: '在桥头歇脚，看晚霞把半边天都染红了。' },
+    { s: 'summer', t: '躺在荷塘边的老槐树荫里，听树下下棋的老人争了一下午。' },
+    { s: 'summer', t: '走到西岭脚下，山间的云正从谷底慢慢升起来。' },
+    { s: 'summer', t: '在稻田边转了几圈，秧苗已经绿得连成一片。' },
+    { s: 'summer', t: '沿着河走了很远，看见瓜田里躺着一个个滚圆的大西瓜。' },
+    { s: 'summer', t: '去山寺的台阶上歇晌，听了半晌蝉鸣和钟声。' },
+    { s: 'summer', t: '趴在溪边的石头上，看几只白鹅排着队游过去。' },
+    { s: 'summer', t: '钻进竹林深处，遇见一只正在打盹的狸花猫，互相闻了闻。' },
+    { s: 'summer', t: '绕到荷塘另一边，看见满池莲花开得正好。' },
+    { s: 'summer', t: '溜过打谷场，草垛上晾着刚收回来的新麦。' },
+    { s: 'summer', t: '蹲在桥头歇脚，看晚霞把半边天都染红了。' },
     { s: 'summer', t: '去山涧边喝水，遇见一只小鹿也在低头饮水。' },
-    { s: 'autumn', t: '飞到西岭，看见满坡柿子红了，农人正搭着梯子采摘。' },
-    { s: 'autumn', t: '沿着河飞了很远，见着运粮的船一条接一条。' },
-    { s: 'autumn', t: '去桂花林里打了一转，回来时沾了一身香气。' },
-    { s: 'autumn', t: '在晒谷场上空盘旋，金黄的稻谷摊了满满一地。' },
-    { s: 'autumn', t: '飞过一片芦苇荡，芦花白得像刚落了一场小雪。' },
+    { s: 'autumn', t: '走到西岭，看见满坡柿子红了，农人正搭着梯子采摘。' },
+    { s: 'autumn', t: '沿着河走了很远，见着运粮的船一条接一条。' },
+    { s: 'autumn', t: '钻进桂花林里转了一圈，回来时沾了一身香气。' },
+    { s: 'autumn', t: '在晒谷场边转悠，金黄的稻谷摊了满满一地。' },
+    { s: 'autumn', t: '穿过一片芦苇荡，芦花白得像刚落了一场小雪。' },
     { s: 'autumn', t: '去镇上看了看，街口支起了卖糖炒栗子的小摊。' },
-    { s: 'autumn', t: '落在田埂上，看一群大雁排成人字往南飞。' },
-    { s: 'autumn', t: '飞到一片棉花地，棉桃裂开，白得像天上的云。' },
+    { s: 'autumn', t: '蹲在田埂上，看一群大雁排成人字往南飞。' },
+    { s: 'autumn', t: '走到一片棉花地，棉桃裂开，白得像天上的云。' },
     { s: 'autumn', t: '到果园里转了一圈，枝头的石榴都咧开了嘴。' },
-    { s: 'autumn', t: '在石桥边站了一会儿，看见出嫁的队伍吹吹打打过了桥。' },
-    { s: 'autumn', t: '去山上摘了一把野山楂，酸得直咂嘴。' },
-    { s: 'autumn', t: '飞到村口看见晒秋，红辣椒和黄玉米摆了一屋顶。' },
+    { s: 'autumn', t: '在石桥边坐了一会儿，看见出嫁的队伍吹吹打打过了桥。' },
+    { s: 'autumn', t: '去山上摘了一颗野山楂，酸得直咂嘴。' },
+    { s: 'autumn', t: '走到村口看见晒秋，红辣椒和黄玉米摆了一屋顶。' },
     { s: 'winter', t: '去镇上逛了逛，集市上有人写春联、炸馓子。' },
-    { s: 'winter', t: '在雪坡上遇见一只野兔，绕着跑了两圈才回来。' },
-    { s: 'winter', t: '飞过结冰的河面，看见几个孩子在冰上抽陀螺。' },
+    { s: 'winter', t: '在雪坡上遇见一只野兔，追着跑了两圈才回来。' },
+    { s: 'winter', t: '走过结冰的河面，看见几个孩子在冰上抽陀螺。' },
     { s: 'winter', t: '去梅林转了一圈，红梅已经开了几枝。' },
-    { s: 'winter', t: '落在庙门口的大树上，闻见屋里飘出腊八粥的香。' },
-    { s: 'winter', t: '飞到山那边，看见人家屋檐下挂满了一排腊肉。' },
+    { s: 'winter', t: '蹲在庙门口，闻见屋里飘出腊八粥的香。' },
+    { s: 'winter', t: '走到山那边，看见人家屋檐下挂满了一排腊肉。' },
     { s: 'winter', t: '在雪后的松林里歇脚，四周静得只听见雪落的声音。' },
     { s: 'winter', t: '到湖边看了看，岸边的枯苇上凝了一层白霜。' },
-    { s: 'winter', t: '飞进一户人家的院子，窗上贴着新剪的红窗花。' },
+    { s: 'winter', t: '溜进一户人家的院子，窗上贴着新剪的红窗花。' },
     { s: 'winter', t: '去村头看人杀年猪，灶房上的白气冒了一整天。' },
-    { s: 'winter', t: '飞到山上，看见远处的雪山被日头照得金灿灿的。' },
-    { s: 'winter', t: '落在屋檐下躲雪，听屋里一家人围着炉子说笑。' },
-    { t: '飞到邻村，看见一户人家正在新起的青瓦房上梁。' },
-    { t: '在古寺的飞檐上歇了一会儿，听了半晌钟声。' },
-    { t: '去云深处转了一圈，回来时衔着一小片晚霞似的红叶。' },
-    { t: '飞过湖面，看见渔人收网，网里银光乱跳。' },
-    { t: '落在小学堂的窗外，听孩子们念了一早晨的书。' },
-    { t: '飞到很远的大湖边，见着了成群的白色水鸟。' },
+    { s: 'winter', t: '爬上小山包，看见远处的雪山被日头照得金灿灿的。' },
+    { s: 'winter', t: '蹲在屋檐下躲雪，听屋里一家人围着炉子说笑。' },
+    { t: '走到邻村，看见一户人家正在新起的青瓦房上梁。' },
+    { t: '在古寺的台阶上歇了一会儿，听了半晌钟声。' },
+    { t: '去云深处转了一圈，回来时尾巴上沾了一小片晚霞似的红叶。' },
+    { t: '走过湖边，看见渔人收网，网里银光乱跳。' },
+    { t: '蹲在学堂的窗外，听孩子们念了一早晨的书。' },
+    { t: '走到很远的大湖边，见着了成群的白色水鸟。' },
     { t: '去山里人家讨了口水喝，院里晒着新采的草药。' },
-    { t: '飞过一片油菜田，回来时翅尖上沾了点点花粉。' },
+    { t: '穿过一片油菜田，回来时毛上沾了点点花粉。' },
     { t: '到山外的集市上逛了一天，看过吹糖人的和捏面人的。' },
-    { t: '在古树上过了一夜，清早被一阵钟声叫醒。' },
-    { t: '飞过一道青石岭，岭上开满了不知名的小白花。' },
-    { t: '去溪边照了照自己的影子，顺便抓了两条小鱼。' }
+    { t: '在古树洞里打了个盹，清早被一阵钟声叫醒。' },
+    { t: '翻过一道青石岭，岭上开满了不知名的小白花。' },
+    { t: '去溪边照了照自己的影子，顺便拨弄了两下小鱼。' }
   ];
   var LOG_CAP = 1200;
   var LOG_KINDS = { event: 1, harvest: 1, cook: 1, seal: 1, open: 1, uproot: 1, note: 1, crane: 1 };
@@ -1131,7 +1131,7 @@
     else if (kind === 'weed') { noise(0.12, 0.04); tone(240, 0.1, 'triangle', 0.03, 180); }
     else if (kind === 'harvest') { tone(660, 0.12, 'sine', 0.04); setTimeout(function () { tone(880, 0.16, 'sine', 0.035); }, 110); }
     else if (kind === 'cook') { tone(330, 0.14, 'triangle', 0.04, 440); setTimeout(function () { tone(550, 0.18, 'sine', 0.03); }, 130); }
-    else if (kind === 'crane') { tone(880, 0.35, 'sine', 0.03, 660); }
+    else if (kind === 'cat') { tone(620, 0.16, 'sine', 0.03, 780); setTimeout(function () { tone(780, 0.14, 'sine', 0.025, 600); }, 140); }
     else if (kind === 'deny') { tone(150, 0.12, 'sine', 0.035); }
   }
 
@@ -3678,18 +3678,35 @@
     for (i = 0; i < art.trees.length; i++) s += treeSvg(art.trees[i], 400 + i * 310);
     s += hutSvg(art.deco.indexOf('lantern') >= 0);
     s += pondSvg(art.pond, seed);
-    s += '<g class="crane-root" transform="translate(915,386)"><g class="crane-wrap"><g class="crane-bob">' +
-      '<g class="crane" transform="scale(1.35)"><g class="crane-head">' +
-      '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#fbf8f0" stroke-width="5.4" fill="none" stroke-linecap="round"/>' +
-      '<path d="M -18 0 C -30 -12 -29 -34 -17 -45" stroke="#cdc3ae" stroke-width="1" fill="none" opacity=".6"/>' +
-      '<circle cx="-15" cy="-48" r="5.6" fill="#fbf8f0" stroke="#cdc3ae" stroke-width="1"/>' +
-      '<circle cx="-14" cy="-51" r="2.1" fill="#b83b2a"/>' +
-      '<path d="M -9.5 -48 l 11 2 l -11 2.4 z" fill="#3a3f3a"/></g>' +
-      '<path d="M -2 24 L -4 46 M 7 24 L 8 46" stroke="#3a3f3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-      '<path d="M -4 46 l -6 3 M 8 46 l -6 3" stroke="#3a3f3a" stroke-width="1.6" fill="none"/>' +
-      '<ellipse cx="0" cy="6" rx="25" ry="15" fill="#fbf8f0" stroke="#cdc3ae" stroke-width="1.2" transform="rotate(-8)"/>' +
-      '<path d="M 17 11 q 14 7 23 3 q -8 10 -23 6 z" fill="#2f3431" opacity=".82"/>' +
-      '<path d="M -9 3 q 15 11 27 2" stroke="#cdc3ae" stroke-width="1" fill="none"/></g></g></g></g>';
+    /* 屋檐下打盹的小猫：蜷成一团，尾巴绕到脚边 */
+    s += '<g class="crane-root" transform="translate(846,342)"><g class="crane-wrap"><g class="crane-bob">' +
+      '<g class="crane">' +
+      '<ellipse cx="-2" cy="2" rx="26" ry="5" fill="#1c2a10" opacity=".2"/>' +
+      '<ellipse cx="-2" cy=".5" rx="25" ry="4.6" fill="#dcc197" opacity=".5"/>' +
+      '<g class="cat-tail">' +
+      '<path d="M -18 -6 C -27 1 -20 7 -7 6.5 C 4 6 14 6.5 21 2.5" fill="none" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M -18 -6 C -27 1 -20 7 -7 6.5 C 4 6 14 6.5 21 2.5" fill="none" stroke="#e3a057" stroke-width="3.8" stroke-linecap="round"/>' +
+      '<path d="M -22 0 l 3.5 1.5 M -17 5 l 4 -.5 M 1 6 l 3 -1 M 9 5.6 l 3 -1" stroke="#c47a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path d="M -19 -5 C -20 -16 -9 -23 4 -23 C 17 -23 25 -16 24 -6 C 23 2 2 4 -10 2 C -15 1 -18 -1 -19 -5 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.3"/>' +
+      '<path d="M -13 -17 q 2 4 0 9 M -6 -21 q 2 5 0 10 M 1 -22 q 2 5 0 9" stroke="#c47a3a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>' +
+      '<ellipse cx="11" cy="-4.5" rx="12" ry="6" fill="#f8ecd6"/>' +
+      '<path d="M 3 -2 q 4 2 8 0 M 11 -2 q 4 2 8 0" stroke="#d9c3a1" stroke-width="1" fill="none"/>' +
+      '<g class="crane-head">' +
+      '<path d="M 5 -18 L 4 -29 L 13 -22 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M 5 -25 L 6 -20 L 10.5 -22 Z" fill="#e9a3a0"/>' +
+      '<path d="M 18 -22 L 27 -29 L 26 -17 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M 23 -25 L 19.5 -20.5 L 24.5 -19 Z" fill="#e9a3a0"/>' +
+      '<ellipse cx="15" cy="-13" rx="11" ry="9" fill="#e5a158" stroke="#8a5a32" stroke-width="1.3"/>' +
+      '<path d="M 10 -20 l 1.5 4 M 15 -21 l 1.5 4" stroke="#c47a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="17" cy="-10.5" rx="7" ry="4.6" fill="#f8ecd6"/>' +
+      '<path d="M 9.5 -13.5 q 2.5 2.6 5 0 M 17.5 -13.5 q 2.5 2.6 5 0" stroke="#4f3f30" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M 15 -10.8 l 3.4 0 l -1.7 2 z" fill="#d88b84"/>' +
+      '<path d="M 16.7 -8.7 q -1 1.5 -2.8 1 M 16.7 -8.7 q 1 1.5 2.8 1" stroke="#7a5a48" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
+      '<path d="M 23 -11 l 7 -2 M 23 -9.5 l 7 .6 M 8 -11 l -6 -2 M 8 -9.5 l -6 .6" stroke="#8a7a68" stroke-width=".7" fill="none" opacity=".7" stroke-linecap="round"/>' +
+      '</g>' +
+      '<g class="cat-zzz" fill="#6f7d76" font-family="KaiTi, STKaiti, serif"><text x="28" y="-27" font-size="11">z</text><text x="34" y="-36" font-size="8">z</text></g>' +
+      '</g></g></g></g>';
     s += grassSvg(season);
     s += yardSvg(season);
     s += teaTableSvg(season);
@@ -3811,15 +3828,15 @@
     fx.innerHTML = s;
   }
 
-  var CRANE_LINES = {
-    '立春': '东风解冻，鹤先知暖。', '雨水': '好雨知时节，当春乃发生。', '惊蛰': '一雷惊蛰始，万物各起身。',
-    '春分': '玄鸟至，雷发声，一鹤排云。', '清明': '晴空一鹤排云上，便引诗情到碧霄。', '谷雨': '雨生百谷，鹤立青田。',
-    '立夏': '绿阴铺野换新光，鹤影过横塘。', '小满': '小荷才露尖尖角，鹤未晚。', '芒种': '时雨及芒种，四野皆插秧。',
-    '夏至': '昼晷已云极，宵漏自此长。', '小暑': '倏忽温风至，因循小暑来。', '大暑': '大暑三秋近，林钟九夏移。',
-    '立秋': '乳鸦啼散玉屏空，一枕新凉一扇风。', '处暑': '离离暑云散，袅袅凉风起。', '白露': '露从今夜白，月是故乡明。',
-    '秋分': '金气秋分，风清露冷秋期半。', '寒露': '袅袅凉风动，凄凄寒露零。', '霜降': '霜降碧天静，秋事促西风。',
-    '立冬': '细雨生寒未有霜，庭前木叶半青黄。', '小雪': '莫怪虹无影，如今小雪时。', '大雪': '六出飞花入户时，坐看青竹变琼枝。',
-    '冬至': '天时人事日相催，冬至阳生春又来。', '小寒': '小寒连大吕，欢鹊垒新巢。', '大寒': '旧雪未及消，新雪又拥户。'
+  var CAT_LINES = {
+    '立春': '东风解冻，小猫在檐下伸了个懒腰。', '雨水': '好雨知时节，小猫听雨打瓦。', '惊蛰': '一雷惊蛰始，小猫耳朵动了动。',
+    '春分': '玄鸟至，小猫在花影里打盹。', '清明': '清明风暖，小猫睡得正香。', '谷雨': '雨生百谷，小猫守着檐下一角。',
+    '立夏': '绿阴铺野，小猫挪到阴凉里。', '小满': '小满未满，小猫肚皮圆圆。', '芒种': '时雨芒种，小猫在檐下躲雨。',
+    '夏至': '昼长夜短，小猫睡了一整天。', '小暑': '倏忽温风至，小猫摊成一张饼。', '大暑': '大暑三秋近，小猫找最凉的石阶。',
+    '立秋': '一枕新凉，小猫爱睡屋檐下。', '处暑': '离离暑云散，小猫又出来溜达。', '白露': '露从今夜白，小猫爪子沾了露水。',
+    '秋分': '金气秋分，小猫追着落叶跑。', '寒露': '袅袅凉风动，小猫缩成一团。', '霜降': '霜降碧天静，小猫爱晒太阳。',
+    '立冬': '细雨生寒，小猫赖在灶边不肯走。', '小雪': '莫怪虹无影，小猫在窗前看雪。', '大雪': '六出飞花，小猫踩着梅花印回来。',
+    '冬至': '冬至阳生，小猫蜷在檐下睡得沉。', '小寒': '小寒三九，小猫守着暖和的窗。', '大寒': '旧雪未消，小猫盼着天晴。'
   };
 
   function renderHud() {
@@ -3880,8 +3897,8 @@
       if (cnow >= cw.outAt && cnow < cw.backAt) {
         ct.hidden = false;
         ctxt = window.innerWidth && window.innerWidth <= 480
-          ? '鹤出门了 · ' + hhmm(cw.backAt) + ' 回'
-          : '仙鹤出门了 · 约 ' + hhmm(cw.backAt) + ' 回来';
+          ? '小猫出门了 · ' + hhmm(cw.backAt) + ' 回'
+          : '小猫出门了 · 约 ' + hhmm(cw.backAt) + ' 回来';
       } else { ct.hidden = true; }
       if (ct.textContent !== ctxt) ct.textContent = ctxt;
     }
@@ -3925,8 +3942,8 @@
     for (var cq = 0; cq < craneIds.length; cq++) {
       var cc = CROPS[craneIds[cq]], ccn = state.crane.seeds[craneIds[cq]];
       var cOn = state._seed === cc.id && state._cranePick;
-      html += '<button type="button" class="seed crane-seed' + (cOn ? ' on' : '') + '" data-seed="' + cc.id + '" data-crane="1" aria-pressed="' + (cOn ? 'true' : 'false') + '" title="仙鹤衔回的' + cc.name + '种子 ×' + ccn + '：种下时按当令算，' + cc.need + ' 小时可收，收 2 份。">' +
-        seedIcon(cc.id) + '<span>' + cc.name + '</span><span class="m">鹤衔 ×' + ccn + '</span></button>';
+      html += '<button type="button" class="seed crane-seed' + (cOn ? ' on' : '') + '" data-seed="' + cc.id + '" data-crane="1" aria-pressed="' + (cOn ? 'true' : 'false') + '" title="小猫衔回的' + cc.name + '种子 ×' + ccn + '：种下时按当令算，' + cc.need + ' 小时可收，收 2 份。">' +
+        seedIcon(cc.id) + '<span>' + cc.name + '</span><span class="m">猫衔 ×' + ccn + '</span></button>';
     }
     for (var k = 0; k < all.length; k++) {
       var c = all[k];
@@ -3947,15 +3964,15 @@
     var note = $('seedNote');
     if (pickIdx >= 0) {
       var lbl = plotLabel(pickIdx);
-      $('seedLbl').textContent = (pickPond ? '水生作物 · ' : '') + '当令 ' + inS.length + ' 样 · 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 鹤衔 ' + craneIds.length + ' 样' : '');
+      $('seedLbl').textContent = (pickPond ? '水生作物 · ' : '') + '当令 ' + inS.length + ' 样 · 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 猫衔 ' + craneIds.length + ' 样' : '');
       $('seedLbl').title = '点一样种子，直接种进' + lbl;
       if (note) note.textContent = pickPond
-        ? '点一样水生作物，直接种进' + lbl + '；塘里不用锄土、不用浇水。当令按小时长得快、收 2 份，非时慢一半、收 1 份；鹤衔种子按当令算、收 2 份。'
-        : '点一样种子，直接种进' + lbl + '（旱畦已顺带松好土）。当令按小时长得快、收 2 份，非时慢一半、收 1 份；鹤衔种子排在最前面，种下按当令算、收 2 份。';
+        ? '点一样水生作物，直接种进' + lbl + '；塘里不用锄土、不用浇水。当令按小时长得快、收 2 份，非时慢一半、收 1 份；猫衔种子按当令算、收 2 份。'
+        : '点一样种子，直接种进' + lbl + '（旱畦已顺带松好土）。当令按小时长得快、收 2 份，非时慢一半、收 1 份；猫衔种子排在最前面，种下按当令算、收 2 份。';
     } else {
-      $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 鹤衔种子 ' + craneIds.length + ' 样' : '');
+      $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 猫衔种子 ' + craneIds.length + ' 样' : '');
       $('seedLbl').title = '按下种当日的节气分当令与非时；这里按今日 ' + ctx.term + ' 列出' + (VIEW.term ? '（正在预览 ' + VIEW.term + '，田地仍按今日算）' : '');
-      if (note) note.textContent = '点一块空畦会弹出种子菜单，点一样就直接种下；莲、荸荠等水生作物点荷塘水面选种（塘里分左中右三处，可同时种三样）。也可以先在这里选好种子，再点空畦下种。六畦旱地加一口荷塘；当令按小时长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。仙鹤每天清早自己出门，回来时有时会衔回种子；带回来的种子排在最前面，带「鹤衔」字样，种下时按当令算、收 2 份。';
+      if (note) note.textContent = '点一块空畦会弹出种子菜单，点一样就直接种下；莲、荸荠等水生作物点荷塘水面选种（塘里分左中右三处，可同时种三样）。也可以先在这里选好种子，再点空畦下种。六畦旱地加一口荷塘；当令按小时长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。小猫平常在屋檐下打盹，每天清早也会自己出门溜达，回来时有时会衔回种子；带回来的种子排在最前面，带「猫衔」字样，种下时按当令算、收 2 份。';
     }
   }
 
@@ -4331,7 +4348,7 @@
     if (state._seed) {
       var good = inSeason(id), c = CROPS[id];
       if (isCrane) {
-        toast('选了仙鹤衔回的 ' + c.name + ' 种子（×' + craneSeedCount(id) + '）：种下时按当令算，' + c.need + ' 小时可收，收 2 份。'
+        toast('选了小猫衔回的 ' + c.name + ' 种子（×' + craneSeedCount(id) + '）：种下时按当令算，' + c.need + ' 小时可收，收 2 份。'
           + (isWaterCrop(id) ? '它是水生作物，点荷塘水面下种。' : '点一块松过土的空畦下种。'));
         return;
       }
@@ -4356,7 +4373,7 @@
     var useCrane = !!(state._cranePick && state._seed === seedId && craneSeedCount(seedId) > 0);
     p.seed = seedId; p.prog = 0; p.need = c.need; p.plantedAt = Date.now(); p.wateredAt = null;
     p.weed = false; p.weedSeen = false; p.weedDay = null;
-    p.good = useCrane ? true : inSeason(seedId); /* 下种这一刻定当令，过季不改；仙鹤衔回的种子按当令算 */
+    p.good = useCrane ? true : inSeason(seedId); /* 下种这一刻定当令，过季不改；小猫衔回的种子按当令算 */
     if (useCrane) {
       state.crane.seeds[seedId]--;
       if (state.crane.seeds[seedId] <= 0) {
@@ -4369,8 +4386,8 @@
     var when = p.good ? '当令，' + c.need + ' 小时可收，收 2 份' : '非时，约 ' + (c.need * 2) + ' 小时可收，收 1 份';
     var warn = '';
     if (!useCrane && p.good && ctx.daysToNext > 0 && ctx.daysToNext * 24 < c.need && ctx.next) warn = ' ' + ctx.next.name + '还有 ' + ctx.daysToNext + ' 日到；现在下种按当令算，过季不改。';
-    if (isPondPlot(i)) toast((useCrane ? '把仙鹤衔回的' : '把') + c.name + '种进' + plotLabel(i) + '：' + when + '。' + (useCrane ? '鹤衔种子按当令算。' : '塘里水足，按小时自己长，不用浇水。') + warn);
-    else toast((useCrane ? '播下仙鹤衔回的 ' : '播下 ') + c.name + (useCrane ? ' 种子：' : '：') + when + '。' + (useCrane ? '鹤衔种子按当令算。' : (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水，土干了会停住不长。')) + warn);
+    if (isPondPlot(i)) toast((useCrane ? '把小猫衔回的' : '把') + c.name + '种进' + plotLabel(i) + '：' + when + '。' + (useCrane ? '猫衔种子按当令算。' : '塘里水足，按小时自己长，不用浇水。') + warn);
+    else toast((useCrane ? '播下小猫衔回的 ' : '播下 ') + c.name + (useCrane ? ' 种子：' : '：') + when + '。' + (useCrane ? '猫衔种子按当令算。' : (isWet() ? '今日有雨雪，土是湿的。' : '记得浇水，土干了会停住不长。')) + warn);
   }
   function water(i) {
     var p = state.plots[i];
@@ -4779,14 +4796,14 @@
 
   /* ───────── 手记：时间轴（每日小记、收成、做菜、封坛启封），按日子倒排分页 ───────── */
   var JOURNAL_PAGE = 20, journalPage = 0;
-  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲', note: '笺', crane: '鹤' };
+  var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲', note: '笺', crane: '猫' };
   function journalText(e) {
     if (e.k === 'event') return escHtml(e.t || '');
     if (e.k === 'crane') {
       var crc = CROPS[e.id];
-      if (e.g === 'news') return '<span class="jnote">仙鹤见闻</span> ' + escHtml(e.t || '');
-      if (e.g === 'seed') return '仙鹤衔回 <b>' + escHtml(crc ? crc.name : e.id) + '</b> 种子 ×' + (e.n || 1);
-      return '仙鹤带回 <b>' + escHtml(crc ? crc.name : e.id) + '</b> ×' + (e.n || 1);
+      if (e.g === 'news') return '<span class="jnote">小猫见闻</span> ' + escHtml(e.t || '');
+      if (e.g === 'seed') return '小猫衔回 <b>' + escHtml(crc ? crc.name : e.id) + '</b> 种子 ×' + (e.n || 1);
+      return '小猫带回 <b>' + escHtml(crc ? crc.name : e.id) + '</b> ×' + (e.n || 1);
     }
     if (e.k === 'harvest') {
       var c = CROPS[e.id];
@@ -5544,7 +5561,7 @@
     toast('已导入存档');
   }
 
-  /* ───────── 仙鹤出游：每天 06:30–10:00 自己出门，玩 1.5–4 小时回来 ───────── */
+  /* ───────── 小猫出游：每天 06:30–10:00 自己出门，玩 1.5–4 小时回来 ───────── */
   function craneWindow(dayN) {
     var ds = dayStr(dayN), dayStart = dayN * DAY - TZ8;
     var outMin = 390 + Math.floor(hash01('crane|out|' + ds) * 210);
@@ -5595,7 +5612,7 @@
     if (!state.crane || typeof state.crane !== 'object') state.crane = { lastDay: '', seeds: {} };
     if (!state.crane.seeds || typeof state.crane.seeds !== 'object') state.crane.seeds = {};
     if (gift.type === 'none') {
-      if (live) toast('仙鹤回来了，这回空着手，什么也没带。');
+      if (live) toast('小猫回来了，这回空着手，什么也没带。');
       return;
     }
     if (gift.type === 'seed') {
@@ -5604,9 +5621,9 @@
       state.crane.seeds[gift.id] = Math.min(99, (state.crane.seeds[gift.id] || 0) + gift.n);
       pushLog({ k: 'crane', g: 'seed', id: gift.id, n: gift.n });
       if (live) {
-        showPop('鹤', '仙鹤衔回 ' + c.name + '种子 ×' + gift.n,
+        showPop('猫', '小猫衔回 ' + c.name + '种子 ×' + gift.n,
           '已放进种子囊；种下时算当令，' + c.need + ' 小时可收，收 2 份。' + cropLinkHtml(c));
-        toast('仙鹤回来了，衔回一包' + c.name + '种子 ×' + gift.n + '。');
+        toast('小猫回来了，衔回一包' + c.name + '种子 ×' + gift.n + '。');
       }
     } else if (gift.type === 'produce') {
       var p = CROPS[gift.id];
@@ -5614,14 +5631,14 @@
       state.warehouse[gift.id] = Math.min(9999, (state.warehouse[gift.id] || 0) + gift.n);
       pushLog({ k: 'crane', g: 'produce', id: gift.id, n: gift.n });
       if (live) {
-        showPop('鹤', '仙鹤带回 ' + p.name + ' ×' + gift.n, '不知从哪儿衔回来的，已入仓。' + cropLinkHtml(p));
-        toast('仙鹤回来了，带回 ' + p.name + ' ×' + gift.n + '。');
+        showPop('猫', '小猫带回 ' + p.name + ' ×' + gift.n, '不知从哪儿衔回来的，已入仓。' + cropLinkHtml(p));
+        toast('小猫回来了，带回 ' + p.name + ' ×' + gift.n + '。');
       }
     } else {
       pushLog({ k: 'crane', g: 'news', t: String(gift.text || '').slice(0, 120) });
       if (live) {
-        showPop('鹤', '仙鹤回来了', escHtml(gift.text));
-        toast('仙鹤回来了，带回一件新鲜事。');
+        showPop('猫', '小猫回来了', escHtml(gift.text));
+        toast('小猫回来了，带回一件新鲜事。');
       }
     }
   }
@@ -5643,7 +5660,7 @@
     }
     if (craneAway !== null && craneAway !== away) {
       res.awayChanged = true;
-      if (!opts.quiet && away) toast('仙鹤飞出去玩了，约 ' + hhmm(w.backAt) + ' 回来。');
+      if (!opts.quiet && away) toast('小猫出门溜达去了，约 ' + hhmm(w.backAt) + ' 回来。');
     }
     craneAway = away;
     return res;
@@ -5777,11 +5794,11 @@
       var crane = e.target.closest ? e.target.closest('.crane') : null;
       if (!crane) return;
       crane.classList.add('call');
-      sfx('crane');
+      sfx('cat');
       var cwNow = craneWindow(ctx.today !== undefined ? ctx.today : todayNum()), nowMs = Date.now(), cLate = '';
-      if (nowMs < cwNow.outAt) cLate = '（仙鹤在家，约 ' + hhmm(cwNow.outAt) + ' 出门玩）';
-      else cLate = '（仙鹤今日已出游归来）';
-      toast((CRANE_LINES[viewTerm()] || '晴空一鹤排云上，便引诗情到碧霄。') + cLate);
+      if (nowMs < cwNow.outAt) cLate = '（小猫在屋檐下打盹，约 ' + hhmm(cwNow.outAt) + ' 会出门溜达）';
+      else cLate = '（小猫今日已溜达回来，正蜷在檐下睡着）';
+      toast((CAT_LINES[viewTerm()] || '小猫蜷在屋檐下，睡得正香。') + cLate);
       setTimeout(function () { crane.classList.remove('call'); }, 1200);
     });
     var pvT = $('pvTerm'), pvF = $('pvFest'), pvR = $('pvReset');

@@ -173,12 +173,15 @@
 @keyframes gyjRipple{0%{transform:scale(.6);opacity:.55}100%{transform:scale(1.35);opacity:0}}
 .gyj .crane-root{transition:opacity .45s ease}
 .gyj .crane-root.away{opacity:0;pointer-events:none}
-.gyj .crane-wrap{animation:gyjWalk 26s ease-in-out infinite alternate}
-@keyframes gyjWalk{from{transform:translateX(-26px)}to{transform:translateX(34px)}}
-.gyj .crane-root.justback .crane-wrap{animation:gyjCraneBack 2.4s cubic-bezier(.22,.8,.36,1) both}
-@keyframes gyjCraneBack{0%{transform:translate(210px,-180px) scale(.5);opacity:0}30%{opacity:1}100%{transform:translate(0,0) scale(1);opacity:1}}
-.gyj .crane-bob{animation:gyjBob 3.2s ease-in-out infinite}
-@keyframes gyjBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.gyj .crane-wrap{animation:none}
+.gyj .crane-root.justback .crane-wrap{animation:gyjCatBack 2.2s cubic-bezier(.22,.8,.36,1) both}
+@keyframes gyjCatBack{0%{transform:translate(170px,4px) scale(.9);opacity:0}25%{opacity:1}100%{transform:translate(0,0) scale(1);opacity:1}}
+.gyj .crane-bob{animation:gyjCatBreathe 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+@keyframes gyjCatBreathe{0%,100%{transform:scale(1,1) translateY(0)}50%{transform:scale(1.018,.985) translateY(.8px)}}
+.gyj .cat-tail{transform-box:fill-box;transform-origin:15% 50%;animation:gyjCatTail 4.4s ease-in-out infinite alternate}
+@keyframes gyjCatTail{from{transform:rotate(-2deg)}to{transform:rotate(3.5deg)}}
+.gyj .cat-zzz{animation:gyjZzz 4.2s ease-in-out infinite}
+@keyframes gyjZzz{0%,100%{opacity:.12;transform:translateY(2px)}50%{opacity:.62;transform:translateY(-3px)}}
 .gyj .crane{cursor:pointer}
 .gyj .crane.call .crane-head{animation:gyjCall 1.1s ease-out;transform-box:fill-box;transform-origin:bottom right}
 @keyframes gyjCall{0%,100%{transform:translate(0,0) rotate(0)}35%{transform:translate(-4px,-9px) rotate(-14deg)}}
@@ -586,6 +589,6 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj-topbar .in{padding:0 14px}
 }
 @media (prefers-reduced-motion:reduce){
-  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-root.justback .crane-wrap,.gyj .crane-bob,.gyj .crop-in.sway,.gyj .ready-dot,
+  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-root.justback .crane-wrap,.gyj .crane-bob,.gyj .cat-tail,.gyj .cat-zzz,.gyj .crop-in.sway,.gyj .ready-dot,
   .gyj .lantern,.gyj .swallows,.gyj .kite,.gyj .butterfly,.gyj .dragonfly,.gyj .firefly,.gyj .magpie,.gyj .duck,.gyj .dew,.gyj .boat,.gyj .sky-dragon,.gyj .firecrackers,.gyj .steam-line,.gyj .hen-bob{animation:none}
 }
