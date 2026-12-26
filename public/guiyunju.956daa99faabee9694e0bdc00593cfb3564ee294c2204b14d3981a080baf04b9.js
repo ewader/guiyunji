@@ -2656,8 +2656,16 @@
   }
 
   /* ── 远山 ── */
+  /* 远山四季分色：春青绿、夏苍翠、秋赭黄、冬青灰 */
+  var MTN_SEASON = {
+    spring: ['#7fa98f', '#9dc0a2'],
+    summer: ['#5f9189', '#7fae9f'],
+    autumn: ['#b48a5c', '#cfa978'],
+    winter: ['#8ea2b2', '#a9bcc9']
+  };
   function sceneMountains(season, pal, seed) {
-    var m1 = pal.mtn ? pal.mtn[0] : '#b3c0ba', m2 = pal.mtn ? pal.mtn[1] : '#c9d3cc';
+    var mp = MTN_SEASON[season] || MTN_SEASON.winter;
+    var m1 = mp[0], m2 = mp[1];
     var r = srng(seed + 11), ph1 = r() * 6, ph2 = r() * 6, s = '', i;
     function pts(baseY, amp, ph) {
       var a = [];
@@ -3707,7 +3715,8 @@
       setVar('--ground', vivid(pal.ground[0], wetSeason === 'winter' ? 1.15 : 1.85, wetSeason === 'winter' ? 1.0 : 0.9));
       setVar('--ground-2', vivid(pal.ground[1], wetSeason === 'winter' ? 1.2 : 1.9, wetSeason === 'winter' ? 0.97 : 0.84));
     }
-    if (pal.mtn) { setVar('--mtn-1', vivid(pal.mtn[0], 1.5, 0.9)); setVar('--mtn-2', vivid(pal.mtn[1], 1.5, 0.85)); }
+    var mtnSeason = MTN_SEASON[wetSeason] || MTN_SEASON.winter;
+    setVar('--mtn-1', mtnSeason[0]); setVar('--mtn-2', mtnSeason[1]);
     if (pal.pond) { setVar('--pond-a', vivid(pal.pond[0], 1.35, 0.99)); setVar('--pond-b', vivid(pal.pond[1], 1.4, 0.93)); }
     var art = TERM_ART[vterm] || {};
     var festName = vfest ? vfest.name : '';
