@@ -3272,6 +3272,57 @@
       '<path d="M6.5 -4 l3 .8 l-3 .9 z" fill="#d98a32"/><circle cx="5.2" cy="-5" r=".8" fill="#2f332e"/>' +
       '<path d="M-1.5 4 v3 M1.5 4 v3" stroke="#b7832f" stroke-width="1" stroke-linecap="round"/></g></g>';
   }
+  /* 柿子树左侧的猫窝：小木屋、软垫和小食碗 */
+  function catNestSvg(season) {
+    var s = '<g class="cat-nest" transform="translate(584,358)">';
+    s += '<ellipse cx="0" cy="2" rx="36" ry="7" fill="#1c2a10" opacity=".2"/>';
+    s += '<rect x="-25" y="-46" width="50" height="44" rx="3" fill="url(#woodG2)" stroke="#6b411c" stroke-width="1.5"/>';
+    s += '<path d="M-12 -45 v 41 M 0 -45 v 41 M 12 -45 v 41" stroke="#7a4a22" stroke-width="1" opacity=".5" fill="none"/>';
+    s += '<rect x="-15" y="-39" width="30" height="35" rx="13" fill="#4a3b2c"/>';
+    s += '<rect x="-15" y="-39" width="30" height="35" rx="13" fill="none" stroke="#6d4a27" stroke-width="2"/>';
+    s += '<ellipse cx="0" cy="-8" rx="14" ry="4.6" fill="#ead7ad"/>';
+    s += '<ellipse cx="0" cy="-9" rx="10" ry="2.8" fill="#f5e6c4" opacity=".8"/>';
+    s += '<rect x="-19" y="-4" width="38" height="4.5" rx="2" fill="#d6a56b" stroke="#7a4a22" stroke-width="1"/>';
+    s += '<path d="M-34 -44 L0 -76 L34 -44 L30 -39 L-30 -39 Z" fill="url(#roofG)" stroke="#323b37" stroke-width="1.6" stroke-linejoin="round"/>';
+    s += '<path d="M-28 -43 Q0 -52 28 -43 M-20 -49 Q0 -57 20 -49 M-12 -55 Q0 -62 12 -55" stroke="#2c3632" stroke-width="1.1" fill="none" opacity=".5"/>';
+    s += '<path d="M-33 -44 L0 -76 L33 -44" stroke="#aeb9b2" stroke-width="1.8" fill="none" opacity=".45" stroke-linecap="round"/>';
+    if (season === 'winter') s += '<path d="M-30 -45 L0 -73 L30 -45 L26 -42 Q0 -52 -26 -42 Z" fill="#ffffff" opacity=".86"/>';
+    s += '<g transform="translate(32,-2)"><ellipse cx="0" cy="2" rx="8" ry="3" fill="#1c2a10" opacity=".15"/><path d="M-7 -2 L-5 2 Q0 4 5 2 L7 -2 Z" fill="#6d8b82" stroke="#3d5750" stroke-width="1"/><ellipse cx="0" cy="-2" rx="7" ry="2.4" fill="#d9e4dc" stroke="#3d5750" stroke-width=".8"/></g>';
+    return s + '</g>';
+  }
+  /* 屋檐下打盹的小猫：蜷成一团，尾巴绕到脚边 */
+  function catSvg() {
+    var s = '';
+    s += '<g class="crane-root" transform="translate(846,342)"><g class="crane-wrap"><g class="crane-bob">' +
+      '<g class="crane">' +
+      '<ellipse cx="-2" cy="2" rx="26" ry="5" fill="#1c2a10" opacity=".2"/>' +
+      '<ellipse cx="-2" cy=".5" rx="25" ry="4.6" fill="#dcc197" opacity=".5"/>' +
+      '<g class="cat-tail">' +
+      '<path d="M -18 -6 C -27 1 -20 7 -7 6.5 C 4 6 14 6.5 21 2.5" fill="none" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M -18 -6 C -27 1 -20 7 -7 6.5 C 4 6 14 6.5 21 2.5" fill="none" stroke="#e3a057" stroke-width="3.8" stroke-linecap="round"/>' +
+      '<path d="M -22 0 l 3.5 1.5 M -17 5 l 4 -.5 M 1 6 l 3 -1 M 9 5.6 l 3 -1" stroke="#c47a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path d="M -19 -5 C -20 -16 -9 -23 4 -23 C 17 -23 25 -16 24 -6 C 23 2 2 4 -10 2 C -15 1 -18 -1 -19 -5 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.3"/>' +
+      '<path d="M -13 -17 q 2 4 0 9 M -6 -21 q 2 5 0 10 M 1 -22 q 2 5 0 9" stroke="#c47a3a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>' +
+      '<ellipse cx="11" cy="-4.5" rx="12" ry="6" fill="#f8ecd6"/>' +
+      '<path d="M 3 -2 q 4 2 8 0 M 11 -2 q 4 2 8 0" stroke="#d9c3a1" stroke-width="1" fill="none"/>' +
+      '<g class="crane-head">' +
+      '<path d="M 5 -18 L 4 -29 L 13 -22 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M 5 -25 L 6 -20 L 10.5 -22 Z" fill="#e9a3a0"/>' +
+      '<path d="M 18 -22 L 27 -29 L 26 -17 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M 23 -25 L 19.5 -20.5 L 24.5 -19 Z" fill="#e9a3a0"/>' +
+      '<ellipse cx="15" cy="-13" rx="11" ry="9" fill="#e5a158" stroke="#8a5a32" stroke-width="1.3"/>' +
+      '<path d="M 10 -20 l 1.5 4 M 15 -21 l 1.5 4" stroke="#c47a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="17" cy="-10.5" rx="7" ry="4.6" fill="#f8ecd6"/>' +
+      '<path d="M 9.5 -13.5 q 2.5 2.6 5 0 M 17.5 -13.5 q 2.5 2.6 5 0" stroke="#4f3f30" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M 15 -10.8 l 3.4 0 l -1.7 2 z" fill="#d88b84"/>' +
+      '<path d="M 16.7 -8.7 q -1 1.5 -2.8 1 M 16.7 -8.7 q 1 1.5 2.8 1" stroke="#7a5a48" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
+      '<path d="M 23 -11 l 7 -2 M 23 -9.5 l 7 .6 M 8 -11 l -6 -2 M 8 -9.5 l -6 .6" stroke="#8a7a68" stroke-width=".7" fill="none" opacity=".7" stroke-linecap="round"/>' +
+      '</g>' +
+      '<g class="cat-zzz" fill="#6f7d76" font-family="KaiTi, STKaiti, serif"><text x="28" y="-27" font-size="11">z</text><text x="34" y="-36" font-size="8">z</text></g>' +
+      '</g></g></g></g>';
+    return s;
+  }
   function yardSvg(season) {
     var s = '';
     s += wellSvg(season);
@@ -3678,37 +3729,10 @@
     for (i = 0; i < art.trees.length; i++) s += treeSvg(art.trees[i], 400 + i * 310);
     s += hutSvg(art.deco.indexOf('lantern') >= 0);
     s += pondSvg(art.pond, seed);
-    /* 屋檐下打盹的小猫：蜷成一团，尾巴绕到脚边 */
-    s += '<g class="crane-root" transform="translate(846,342)"><g class="crane-wrap"><g class="crane-bob">' +
-      '<g class="crane">' +
-      '<ellipse cx="-2" cy="2" rx="26" ry="5" fill="#1c2a10" opacity=".2"/>' +
-      '<ellipse cx="-2" cy=".5" rx="25" ry="4.6" fill="#dcc197" opacity=".5"/>' +
-      '<g class="cat-tail">' +
-      '<path d="M -18 -6 C -27 1 -20 7 -7 6.5 C 4 6 14 6.5 21 2.5" fill="none" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/>' +
-      '<path d="M -18 -6 C -27 1 -20 7 -7 6.5 C 4 6 14 6.5 21 2.5" fill="none" stroke="#e3a057" stroke-width="3.8" stroke-linecap="round"/>' +
-      '<path d="M -22 0 l 3.5 1.5 M -17 5 l 4 -.5 M 1 6 l 3 -1 M 9 5.6 l 3 -1" stroke="#c47a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-      '</g>' +
-      '<path d="M -19 -5 C -20 -16 -9 -23 4 -23 C 17 -23 25 -16 24 -6 C 23 2 2 4 -10 2 C -15 1 -18 -1 -19 -5 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.3"/>' +
-      '<path d="M -13 -17 q 2 4 0 9 M -6 -21 q 2 5 0 10 M 1 -22 q 2 5 0 9" stroke="#c47a3a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>' +
-      '<ellipse cx="11" cy="-4.5" rx="12" ry="6" fill="#f8ecd6"/>' +
-      '<path d="M 3 -2 q 4 2 8 0 M 11 -2 q 4 2 8 0" stroke="#d9c3a1" stroke-width="1" fill="none"/>' +
-      '<g class="crane-head">' +
-      '<path d="M 5 -18 L 4 -29 L 13 -22 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.2" stroke-linejoin="round"/>' +
-      '<path d="M 5 -25 L 6 -20 L 10.5 -22 Z" fill="#e9a3a0"/>' +
-      '<path d="M 18 -22 L 27 -29 L 26 -17 Z" fill="#e5a158" stroke="#8a5a32" stroke-width="1.2" stroke-linejoin="round"/>' +
-      '<path d="M 23 -25 L 19.5 -20.5 L 24.5 -19 Z" fill="#e9a3a0"/>' +
-      '<ellipse cx="15" cy="-13" rx="11" ry="9" fill="#e5a158" stroke="#8a5a32" stroke-width="1.3"/>' +
-      '<path d="M 10 -20 l 1.5 4 M 15 -21 l 1.5 4" stroke="#c47a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="17" cy="-10.5" rx="7" ry="4.6" fill="#f8ecd6"/>' +
-      '<path d="M 9.5 -13.5 q 2.5 2.6 5 0 M 17.5 -13.5 q 2.5 2.6 5 0" stroke="#4f3f30" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
-      '<path d="M 15 -10.8 l 3.4 0 l -1.7 2 z" fill="#d88b84"/>' +
-      '<path d="M 16.7 -8.7 q -1 1.5 -2.8 1 M 16.7 -8.7 q 1 1.5 2.8 1" stroke="#7a5a48" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
-      '<path d="M 23 -11 l 7 -2 M 23 -9.5 l 7 .6 M 8 -11 l -6 -2 M 8 -9.5 l -6 .6" stroke="#8a7a68" stroke-width=".7" fill="none" opacity=".7" stroke-linecap="round"/>' +
-      '</g>' +
-      '<g class="cat-zzz" fill="#6f7d76" font-family="KaiTi, STKaiti, serif"><text x="28" y="-27" font-size="11">z</text><text x="34" y="-36" font-size="8">z</text></g>' +
-      '</g></g></g></g>';
     s += grassSvg(season);
     s += yardSvg(season);
+    s += catNestSvg(season);
+    s += catSvg();
     s += teaTableSvg(season);
     s += bambooClumpSvg(season);
     s += decoSvg(art.deco, art, season, seed);
@@ -5668,6 +5692,10 @@
   function syncCraneDom() {
     var root = document.querySelector('#scene .crane-root');
     if (!root) return;
+    /* 白天在屋檐下，入夜回柿子树左边的猫窝 */
+    var atNest = periodNow() === 'night';
+    root.setAttribute('transform', atNest ? 'translate(584,355) scale(.78)' : 'translate(846,342)');
+    root.classList.toggle('in-nest', atNest);
     if (craneAway === null) {
       var tn = ctx.today !== undefined ? ctx.today : todayNum(), w = craneWindow(tn);
       craneAway = Date.now() >= w.outAt && Date.now() < w.backAt;
