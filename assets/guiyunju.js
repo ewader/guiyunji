@@ -3334,7 +3334,7 @@
     return s;
   }
   function teaTableSvg(season) {
-    var s = '<g class="tea-table" transform="translate(948,374) scale(.64)">';
+    var s = '<g class="tea-table" transform="translate(948,362) scale(.64)">';
     s += '<ellipse cx="0" cy="9" rx="48" ry="9" fill="#1c2a10" opacity=".16"/>';
     s += '<g transform="translate(-55,2)">' + bambooChairSvg(false) + '</g>';
     s += '<g transform="translate(55,2)">' + bambooChairSvg(true) + '</g>';
