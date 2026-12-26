@@ -5673,9 +5673,13 @@
     if (!state.crane || typeof state.crane !== 'object') state.crane = { lastDay: '', seeds: {} };
     if (!state.crane.seeds || typeof state.crane.seeds !== 'object') state.crane.seeds = {};
     var w = craneWindow(tn);
-    var away = now >= w.outAt && now < w.backAt;
+    var wetDay = isWet();
+    var away = !wetDay && now >= w.outAt && now < w.backAt;
     var res = { changed: false, arrived: false, away: away, awayChanged: false, window: w };
-    if (now >= w.backAt && state.crane.lastDay !== ds) {
+    if (wetDay) {
+      /* 雨雪天不出门，整天待在猫窝里，也不带东西回来 */
+      if (state.crane.lastDay !== ds) { state.crane.lastDay = ds; res.changed = true; }
+    } else if (now >= w.backAt && state.crane.lastDay !== ds) {
       var gift = craneGiftFor(tn);
       giveCraneGift(gift, !opts.quiet);
       state.crane.lastDay = ds;
@@ -5692,15 +5696,16 @@
   function syncCraneDom() {
     var root = document.querySelector('#scene .crane-root');
     if (!root) return;
-    /* 白天在屋檐下，入夜回柿子树左边的猫窝 */
-    var atNest = periodNow() === 'night';
+    /* 白天在屋檐下；入夜、下雨、下雪都在柿子树左边的猫窝里 */
+    var vwx = viewWeather();
+    var atNest = periodNow() === 'night' || vwx === 'rain' || vwx === 'snow';
     root.setAttribute('transform', atNest ? 'translate(584,355) scale(.78)' : 'translate(846,342)');
     root.classList.toggle('in-nest', atNest);
     if (craneAway === null) {
       var tn = ctx.today !== undefined ? ctx.today : todayNum(), w = craneWindow(tn);
-      craneAway = Date.now() >= w.outAt && Date.now() < w.backAt;
+      craneAway = !isWet() && Date.now() >= w.outAt && Date.now() < w.backAt;
     }
-    root.classList.toggle('away', !!craneAway);
+    root.classList.toggle('away', !!craneAway && vwx !== 'rain' && vwx !== 'snow');
     var anim = Date.now() < craneAnimUntil;
     root.classList.toggle('justback', anim);
     if (anim) {
@@ -5824,7 +5829,10 @@
       crane.classList.add('call');
       sfx('cat');
       var cwNow = craneWindow(ctx.today !== undefined ? ctx.today : todayNum()), nowMs = Date.now(), cLate = '';
-      if (nowMs < cwNow.outAt) cLate = '（小猫在屋檐下打盹，约 ' + hhmm(cwNow.outAt) + ' 会出门溜达）';
+      var wetNow = isWet(), perNow = periodNow();
+      if (wetNow) cLate = ctx.weather === 'snow' ? '（落雪天，小猫蜷在猫窝里打盹）' : '（雨天，小猫蜷在猫窝里打盹）';
+      else if (perNow === 'night') cLate = '（入夜了，小猫蜷在猫窝里睡得正香）';
+      else if (nowMs < cwNow.outAt) cLate = '（小猫在屋檐下打盹，约 ' + hhmm(cwNow.outAt) + ' 会出门溜达）';
       else cLate = '（小猫今日已溜达回来，正蜷在檐下睡着）';
       toast((CAT_LINES[viewTerm()] || '小猫蜷在屋檐下，睡得正香。') + cLate);
       setTimeout(function () { crane.classList.remove('call'); }, 1200);
