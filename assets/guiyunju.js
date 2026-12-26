@@ -3212,7 +3212,7 @@
     return s + '</g>';
   }
   function wellSvg(season) {
-    var s = '<g class="yard-well" transform="translate(204,384)">';
+    var s = '<g class="yard-well" transform="translate(190,330) scale(.82)">';
     s += '<ellipse cx="2" cy="30" rx="40" ry="9" fill="#1c2a10" opacity=".2"/>';
     /* 井台与石井圈 */
     s += '<ellipse cx="0" cy="23" rx="33" ry="11" fill="#9c9686" stroke="#6f695c" stroke-width="1.3"/>';
@@ -3283,7 +3283,7 @@
     return s;
   }
   function teaTableSvg(season) {
-    var s = '<g class="tea-table" transform="translate(922,397) scale(.82)">';
+    var s = '<g class="tea-table" transform="translate(948,374) scale(.64)">';
     s += '<ellipse cx="0" cy="9" rx="48" ry="9" fill="#1c2a10" opacity=".16"/>';
     s += '<g transform="translate(-55,2)">' + bambooChairSvg(false) + '</g>';
     s += '<g transform="translate(55,2)">' + bambooChairSvg(true) + '</g>';
@@ -3676,7 +3676,6 @@
     s += pk;
     s += fenceSvg();
     for (i = 0; i < art.trees.length; i++) s += treeSvg(art.trees[i], 400 + i * 310);
-    s += bambooClumpSvg(season);
     s += hutSvg(art.deco.indexOf('lantern') >= 0);
     s += pondSvg(art.pond, seed);
     s += '<g class="crane-root" transform="translate(620,390)"><g class="crane-wrap"><g class="crane-bob">' +
@@ -3694,6 +3693,7 @@
     s += grassSvg(season);
     s += yardSvg(season);
     s += teaTableSvg(season);
+    s += bambooClumpSvg(season);
     s += decoSvg(art.deco, art, season, seed);
     if (zy) s += festSvg('春节', art);
     if (fest) s += festSvg(fest, art, zy);
