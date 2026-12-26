@@ -2528,7 +2528,7 @@
           cropEl.setAttribute('class', 'crop-in');
           pdot.style.display = 'none';
           plotEl.setAttribute('class', 'plot pond-plot');
-          plotEl.setAttribute('aria-label', plotLabel(i) + '：空着，选水生作物点水面下种');
+          plotEl.setAttribute('aria-label', plotLabel(i) + '：空着，点一下选水生作物下种');
           continue;
         }
         var pst = stageOf(p);
@@ -2561,7 +2561,7 @@
         weedEl.innerHTML = p.weed ? '<g class="weed-in">' + weedSVG() + '</g>' : '';
         dot.style.display = 'none';
         prog.setAttribute('d', '');
-        plotEl.setAttribute('aria-label', plotLabel(i) + '：空畦' + (p.tilled ? '，已松土' : '') + (p.weed ? '，有草' : ''));
+        plotEl.setAttribute('aria-label', plotLabel(i) + '：空畦' + (p.tilled ? '，已松土' : '') + (p.weed ? '，有草' : '') + '，点一下选种子下种');
         continue;
       }
       var st = stageOf(p);
@@ -3785,14 +3785,19 @@
 
   function renderSeeds() {
     var inS = [], off = [];
+    var pickIdx = seedPickPlot, pickPond = pickIdx >= 0 ? isPondPlot(pickIdx) : null;
     for (var i = 0; i < CROP_LIST.length; i++) {
+      if (pickIdx >= 0 && isWaterCrop(CROP_LIST[i].id) !== pickPond) continue;
       (inSeason(CROP_LIST[i].id) ? inS : off).push(CROP_LIST[i]);
     }
     var all = inS.concat(off);
     var craneIds = [];
     if (state.crane && state.crane.seeds) {
       for (var ck in state.crane.seeds) {
-        if (Object.prototype.hasOwnProperty.call(state.crane.seeds, ck) && CROPS[ck] && state.crane.seeds[ck] > 0) craneIds.push(ck);
+        if (Object.prototype.hasOwnProperty.call(state.crane.seeds, ck) && CROPS[ck] && state.crane.seeds[ck] > 0) {
+          if (pickIdx >= 0 && isWaterCrop(ck) !== pickPond) continue;
+          craneIds.push(ck);
+        }
       }
     }
     craneIds.sort(function (a, b) { return CROPS[a].name.localeCompare(CROPS[b].name, 'zh'); });
@@ -3805,6 +3810,7 @@
     }
     for (var k = 0; k < all.length; k++) {
       var c = all[k];
+      if (pickIdx >= 0 && isWaterCrop(c.id) !== pickPond) continue;
       var on = state._seed === c.id && !state._cranePick;
       var isIn = inSeason(c.id);
       var warn = '';
@@ -3818,8 +3824,19 @@
         seedIcon(c.id) + '<span>' + c.name + '</span><span class="m">' + mTxt + '</span></button>';
     }
     $('seeds').innerHTML = html;
-    $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 鹤衔种子 ' + craneIds.length + ' 样' : '');
-    $('seedLbl').title = '按下种当日的节气分当令与非时；这里按今日 ' + ctx.term + ' 列出' + (VIEW.term ? '（正在预览 ' + VIEW.term + '，田地仍按今日算）' : '');
+    var note = $('seedNote');
+    if (pickIdx >= 0) {
+      var lbl = plotLabel(pickIdx);
+      $('seedLbl').textContent = (pickPond ? '水生作物 · ' : '') + '当令 ' + inS.length + ' 样 · 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 鹤衔 ' + craneIds.length + ' 样' : '');
+      $('seedLbl').title = '点一样种子，直接种进' + lbl;
+      if (note) note.textContent = pickPond
+        ? '点一样水生作物，直接种进' + lbl + '；塘里不用锄土、不用浇水。当令按小时长得快、收 2 份，非时慢一半、收 1 份；鹤衔种子按当令算、收 2 份。'
+        : '点一样种子，直接种进' + lbl + '（旱畦已顺带松好土）。当令按小时长得快、收 2 份，非时慢一半、收 1 份；鹤衔种子排在最前面，种下按当令算、收 2 份。';
+    } else {
+      $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 鹤衔种子 ' + craneIds.length + ' 样' : '');
+      $('seedLbl').title = '按下种当日的节气分当令与非时；这里按今日 ' + ctx.term + ' 列出' + (VIEW.term ? '（正在预览 ' + VIEW.term + '，田地仍按今日算）' : '');
+      if (note) note.textContent = '点一块空畦会弹出种子菜单，点一样就直接种下；莲、荸荠等水生作物点荷塘水面选种（塘里分左中右三处，可同时种三样）。也可以先在这里选好种子，再点空畦下种。六畦旱地加一口荷塘；当令按小时长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。仙鹤每天清早自己出门，回来时有时会衔回种子；带回来的种子排在最前面，带「鹤衔」字样，种下时按当令算、收 2 份。';
+    }
   }
 
   function renderTools() {
@@ -3857,16 +3874,23 @@
 
   var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '手记'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
   var openSheetName = '';
+  /* 点了哪块地再选种：>=0 时种子菜单只列这块地能种的，点一样直接种下 */
+  var seedPickPlot = -1;
   function openSheet(name) {
     var mask = $('sheetMask');
     if (!mask || !SHEET_TITLES[name]) return;
     openSheetName = name;
+    if (name !== 'seeds') seedPickPlot = -1;
     if (name === 'journal') { journalPage = 0; renderJournal(); renderTermNote(); }
     if (name === 'season') renderJiu();
     var panes = mask.querySelectorAll('.sheet-pane');
     for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('on', panes[i].getAttribute('data-pane') === name);
     $('sheetTitle').textContent = SHEET_TITLES[name][1];
     $('sheetKicker').textContent = SHEET_TITLES[name][0];
+    if (name === 'seeds' && seedPickPlot >= 0) {
+      $('sheetKicker').textContent = '播 种';
+      $('sheetTitle').textContent = plotLabel(seedPickPlot) + ' · 点一样就种下';
+    }
     mask.hidden = false;
     document.body.classList.add('gyj-sheet-open');
     var btns = document.querySelectorAll('.dock-btn[data-sheet]');
@@ -3881,6 +3905,7 @@
     if (!mask || mask.hidden) return;
     mask.hidden = true;
     openSheetName = '';
+    seedPickPlot = -1;
     document.body.classList.remove('gyj-sheet-open');
     var btns = document.querySelectorAll('.dock-btn[data-sheet]');
     for (var i = 0; i < btns.length; i++) btns[i].classList.remove('open');
@@ -4141,6 +4166,20 @@
     renderTools();
     renderSeeds();
   }
+  /* 点空畦：旱畦顺带松土，弹出种子菜单；点一样种子直接种进这块地 */
+  function openSeedPicker(i) {
+    var p = state.plots[i];
+    if (!p) return;
+    if (p.seed) { toast(isPondPlot(i) ? '这处水面已经种上' + CROPS[p.seed].name + '了' : '这一畦已经种上了，想换可先拿「铲」铲掉'); sfx('deny'); return; }
+    if (!isPondPlot(i) && !p.tilled) {
+      p.tilled = true; p.weed = false; p.weedSeen = false; p.weedDay = null;
+      sfx('plant'); burst(i, 'soil');
+      save(); rerender(i);
+    }
+    seedPickPlot = i;
+    renderSeeds();
+    openSheet('seeds');
+  }
   function chooseSeed(id, fromCrane) {
     if (!CROPS[id]) return;
     var isCrane = !!fromCrane && craneSeedCount(id) > 0;
@@ -4195,7 +4234,7 @@
   }
   function water(i) {
     var p = state.plots[i];
-    if (isPondPlot(i)) { toast(p.seed ? '荷塘里水足着呢，不用浇' : '荷塘里水足，在种子囊选水生作物点水面下种就行'); sfx('deny'); return; }
+    if (isPondPlot(i)) { toast(p.seed ? '荷塘里水足着呢，不用浇' : '荷塘里水足，点水面选水生作物下种就行'); sfx('deny'); return; }
     if (!p.seed) { toast('这一畦还空着'); sfx('deny'); return; }
     if (p.prog >= p.need) { toast('已经熟了，快收吧'); sfx('deny'); return; }
     if (isWet()) { toast(ctx.weather === 'snow' ? '雪化了就是水，不必再浇' : '今日有雨，不必再浇'); sfx('deny'); return; }
@@ -4209,7 +4248,7 @@
     var p = state.plots[i];
     if (isPondPlot(i)) {
       if (p.seed) toast('荷塘不用锄，' + CROPS[p.seed].name + '在水里自己长');
-      else toast('荷塘不用锄：在种子囊选水生作物，点水面下种');
+      else toast('荷塘不用锄：点水面选水生作物下种');
       sfx('deny'); return;
     }
     if (p.weed) {
@@ -4221,14 +4260,14 @@
     }
     if (p.tilled) {
       sfx('deny');
-      if (!p.seed) { toast('土松好了，挑一样种子下种吧。'); openSheet('seeds'); }
+      if (!p.seed) { toast('土松好了，挑一样种子下种吧。'); openSeedPicker(i); }
       else toast('土还松着，保着墒呢，不用再锄');
       return;
     }
     p.tilled = true;
     sfx('plant'); burst(i, 'soil');
     save(); rerender();
-    if (!p.seed) { toast('松了土，挑一样种子下种吧。'); openSheet('seeds'); }
+    if (!p.seed) { toast('松了土，挑一样种子下种吧。'); openSeedPicker(i); }
     else toast('松了土：往后浇一次水能保两天。');
   }
   function harvest(i) {
@@ -4264,7 +4303,20 @@
     toast('铲掉了 ' + c.name + '（长到 ' + pct + '%），' + (isPondPlot(i) ? '这处水面空出来了。' : '土还松着，可以直接种别的。'));
   }
   function interact(i) {
-    if (tool === 'seed') { if (state._seed) plant(i, state._seed); else toast('先在种子囊里选一样种子'); return; }
+    var p = state.plots[i];
+    if (!p) return;
+    if (!p.seed) {
+      if (tool === 'seed' && state._seed) {
+        if (!isPondPlot(i) && !p.tilled) {
+          p.tilled = true; p.weed = false; p.weedSeen = false; p.weedDay = null;
+        }
+        plant(i, state._seed);
+        return;
+      }
+      openSeedPicker(i);
+      return;
+    }
+    if (tool === 'seed') { if (state._seed) plant(i, state._seed); else openSeedPicker(i); return; }
     if (tool === 'water') return water(i);
     if (tool === 'basket') return harvest(i);
     if (tool === 'shovel') return uproot(i);
@@ -4606,8 +4658,8 @@
       if (p.weed) weed++;
     }
     var txt;
-    if (!seeded && !tilledEmpty) txt = '① 先点一块空畦松土（松好会自动打开种子囊）；莲、荸荠等水生作物直接点「种子」选好、点荷塘水面下种（塘里可种三处）。';
-    else if (tilledEmpty && !seeded) txt = '② 点田边「种子」选一样，再点松好的畦下种。';
+    if (!seeded && !tilledEmpty) txt = '① 点一块空畦会弹出种子菜单，点一样就直接种下（旱畦顺带松土）；荷塘点水面只列水生作物（塘里可种三处）。';
+    else if (tilledEmpty && !seeded) txt = '② 点松好的畦，弹出种子菜单，点一样就种下。';
     else if (ready) txt = '熟了的畦角上有红点：选「收」，点它收成入仓。';
     else if (weed) txt = '长草的那畦停住不长：选「锄」点掉；松过土再浇水能保两天。';
     else if (needWater) txt = '③ 选「水」点田里浇水；松过土的畦浇一次能保两天，雨雪天不用浇。';
@@ -5450,7 +5502,19 @@
     $('seeds').addEventListener('click', function (e) {
       var s = e.target.closest ? e.target.closest('.seed') : null;
       if (!s) return;
-      chooseSeed(s.getAttribute('data-seed'), s.getAttribute('data-crane') === '1');
+      var sid = s.getAttribute('data-seed'), fromCrane = s.getAttribute('data-crane') === '1';
+      if (seedPickPlot >= 0) {
+        var idx = seedPickPlot;
+        state._seed = sid; state._cranePick = fromCrane; tool = 'seed';
+        plant(idx, sid);
+        state._seed = null; state._cranePick = false; tool = 'hoe';
+        seedPickPlot = -1;
+        renderTools();
+        renderSeeds();
+        closeSheet();
+        return;
+      }
+      chooseSeed(sid, fromCrane);
       closeSheet();
     });
     $('recipes').addEventListener('click', function (e) {
@@ -5486,7 +5550,8 @@
       var b = e.target.closest ? e.target.closest('.dock-btn[data-sheet]') : null;
       if (!b) return;
       var nm = b.getAttribute('data-sheet');
-      if (openSheetName === nm) closeSheet(); else openSheet(nm);
+      if (openSheetName === nm) closeSheet();
+      else { if (nm === 'seeds') seedPickPlot = -1; openSheet(nm); }
     });
     var sClose = $('sheetClose');
     if (sClose) sClose.addEventListener('click', closeSheet);
