@@ -98,6 +98,9 @@
           <button class="chore" id="cWater" type="button" title="点一下切到「水」，再点田里浇水">待浇 <b>0</b></button>
           <button class="chore weed" id="cWeed" type="button" title="点一下切到「锄」，再点长草的畦">有草 <b>0</b></button>
           <button class="chore" id="cReady" type="button" title="点一下切到「收」，再点熟了的畦">可收 <b>0</b></button>
+          <button class="chore act" id="bWaterAll" type="button" title="一键给所有待浇的畦浇透">一键浇水</button>
+          <button class="chore act weed" id="bWeedAll" type="button" title="一键锄掉田里的草">一键除草</button>
+          <button class="chore act grain" id="bReadyAll" type="button" title="一键收掉所有熟了的作物">一键收获</button>
           <span class="chore wxday" id="cWx">今日有雨，不必浇</span>
           <span class="crane-tag" id="craneTag" role="status" aria-live="polite" hidden></span>
         </div>
@@ -423,7 +426,7 @@
     <p class="rule-note">
       一候五日；院里六畦旱地，荷塘分左中右三处，可同时种三样水生作物。作物按小时长：当令 24–120 小时可收（时鲜一两天，粮果三五天），非时慢一半。浇一次水保一天墒，松过土保两天；雨雪天算浇过。土干或长草时停住不长，不倒退；锄掉草还能保墒。
       下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收；想换别的，用「铲」铲掉即可。
-      左上角「待浇 / 有草 / 可收」可直接点，自动换好农具；点一块空畦会直接弹出种子菜单，点一样就种下（旱畦会顺带松土），荷塘点水面只列水生作物。数九从冬至起 81 日，可在「节气」面板逐日染一瓣素梅消寒图，漏下可补染，涂满后能落款存成图片。
+      左上角「待浇 / 有草 / 可收」可直接点，自动换好农具；旁边有「一键浇水 / 一键除草 / 一键收获」时可直接点，会逐畦带起水花、草屑和收成飞字。点一块空畦会直接弹出种子菜单，点一样就种下（旱畦会顺带松土），荷塘点水面只列水生作物。数九从冬至起 81 日，可在「节气」面板逐日染一瓣素梅消寒图，漏下可补染，涂满后能落款存成图片。
       仙鹤每天清早自己出门玩一趟，回来时可能衔一包种子、带一样收成或讲一件见闻，也可能空着手什么也没带；出门期间院里不见它，左上角会标出回来的时辰。
       天气按节气推演，不是当地实况；天光随北京时间分清晨、白昼、黄昏、入夜，入夜收日头、亮窗灯。节气与节日表覆盖 {{ $y0 }}–{{ $y1 }} 年。点田边小图标开种子、仓廪、灶台、农书、手记（含节气时笺）与节气；进度在每次动作后自动保存，填了邮箱的存云端。右上角「♪」管农事音效。
     </p>

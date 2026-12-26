@@ -3750,6 +3750,10 @@
     $('cWeed').innerHTML = '有草 <b>' + weed + '</b>';
     $('cReady').className = 'chore' + (ready ? ' on' : '');
     $('cReady').innerHTML = '可收 <b>' + ready + '</b>';
+    var bw = $('bWaterAll'), bd = $('bWeedAll'), br = $('bReadyAll');
+    if (bw) { bw.className = 'chore act' + (water ? ' on' : ''); bw.disabled = batchBusy; }
+    if (bd) { bd.className = 'chore act weed' + (weed ? ' on' : ''); bd.disabled = batchBusy; }
+    if (br) { br.className = 'chore act grain' + (ready ? ' on' : ''); br.disabled = batchBusy; }
     var realWet = isWet() && !previewing;
     $('cWx').className = 'chore wxday' + (realWet ? ' on' : '');
     $('cWx').textContent = realWet ? (ctx.weather === 'snow' ? '落雪，不必浇' : '有雨，不必浇') : '';
@@ -4013,13 +4017,13 @@
     clearTimeout(popT);
     popT = setTimeout(function () { $('pop').classList.remove('on'); }, 5200);
   }
-  function flyFrom(i, name) {
+  function flyFrom(i, name, amount) {
     var plot = document.querySelector('.plot[data-i="' + i + '"]');
     var box = plot && (plot.querySelector('.soil') || plot.querySelector('.hit'));
     if (!box) return;
     var r = box.getBoundingClientRect();
     var el = document.createElement('div');
-    el.className = 'fly'; el.textContent = name;
+    el.className = 'fly'; el.textContent = name + (amount ? ' ×' + amount : '');
     el.style.left = (r.left + r.width / 2) + 'px';
     el.style.top = (r.top + r.height / 2) + 'px';
     document.body.appendChild(el);
@@ -4038,12 +4042,14 @@
       var el = document.createElementNS('http://www.w3.org/2000/svg', (kind === 'water' || kind === 'grass') ? 'ellipse' : 'circle');
       if (kind === 'water') { el.setAttribute('rx', '2.2'); el.setAttribute('ry', '4.2'); el.setAttribute('fill', '#8fb3c9'); }
       else if (kind === 'grass') { el.setAttribute('rx', '1.6'); el.setAttribute('ry', '4'); el.setAttribute('fill', '#8a9c6a'); }
+      else if (kind === 'harvest') { el.setAttribute('r', (1.8 + Math.random() * 2.4).toFixed(1)); el.setAttribute('fill', k % 2 ? '#e9b84a' : '#c24832'); }
       else { el.setAttribute('r', (1.5 + Math.random() * 2).toFixed(1)); el.setAttribute('fill', '#b8a888'); }
       var sx = cx + (Math.random() - 0.5) * 80, sy = kind === 'water' ? cy - 70 : cy;
       el.setAttribute('cx', sx); el.setAttribute('cy', sy);
       el.setAttribute('opacity', '.9');
       fx.appendChild(el);
-      var dx = (Math.random() - 0.5) * 46, dy = kind === 'water' ? 70 : (kind === 'grass' ? -34 - Math.random() * 16 : -30 - Math.random() * 26);
+      var dx = (Math.random() - 0.5) * (kind === 'harvest' ? 72 : 46);
+      var dy = kind === 'water' ? 70 : (kind === 'grass' ? -34 - Math.random() * 16 : -30 - Math.random() * 26);
       (function (node, ax, ay) {
         try {
           if (node.animate) node.animate([{ transform: 'translate(0,0)', opacity: 0.9 }, { transform: 'translate(' + ax + 'px,' + ay + 'px)', opacity: 0 }], { duration: 650 + Math.random() * 200, easing: 'ease-out' });
@@ -4052,10 +4058,28 @@
       })(el, dx, dy);
     }
   }
+  /* 一键批量时给每块地罩一圈淡光，依次闪过 */
+  function ringFx(i, color) {
+    var p = PLOT_POS[i], fx = $('fx');
+    if (!p || !fx) return;
+    var el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    el.setAttribute('class', 'fx-ring');
+    el.setAttribute('cx', p.x + p.w / 2);
+    el.setAttribute('cy', p.y + p.h / 2);
+    el.setAttribute('rx', p.w * 0.56);
+    el.setAttribute('ry', p.h * 0.56);
+    el.setAttribute('fill', 'none');
+    el.setAttribute('stroke', color || '#d9a441');
+    el.setAttribute('stroke-width', '3.5');
+    el.setAttribute('opacity', '.85');
+    fx.appendChild(el);
+    setTimeout(function () { el.remove(); }, 620);
+  }
 
   /* ───────── 农事 ───────── */
   var tool = 'hoe';
   var busy = false;
+  var batchBusy = false;
 
   function settle() {
     var s = state, now = Date.now();
@@ -4290,6 +4314,104 @@
     showPop('收', c.name + ' ×' + amount, c.quote + ' <a href="' + c.link + '">《' + c.linkTitle + '》 →</a>' + (good ? '' : '（下种时非时，只收 1 份）'));
     toast('收了 ' + c.name + ' ×' + amount + '，已入仓。' + (good ? '' : '（下种时非时，只得 1 份）'));
   }
+  /* 一键照料：依次给每块地做动作，粒子与光圈逐个闪过 */
+  function waterAll() {
+    if (batchBusy) return;
+    var targets = [];
+    for (var i = 0; i < PLOT_N; i++) {
+      var p = state.plots[i];
+      if (p.seed && p.prog < p.need && !isPondPlot(i) && !plotMoistNow(p)) targets.push(i);
+    }
+    if (!targets.length) { toast(isWet() ? (ctx.weather === 'snow' ? '落雪天，不必再浇' : '今日有雨，不必再浇') : '眼下没有待浇的畦。'); sfx('deny'); return; }
+    batchBusy = true;
+    renderHud();
+    var k = 0, total = targets.length;
+    function step() {
+      if (k >= total) {
+        batchBusy = false;
+        save(); rerender();
+        toast('一键浇水：' + total + ' 畦都浇透了。' + (isWet() ? '' : '松过土的能保两天。'));
+        return;
+      }
+      var idx = targets[k++], pl = state.plots[idx];
+      if (pl && pl.seed && pl.prog < pl.need && !plotMoistNow(pl)) {
+        pl.wateredAt = Date.now();
+        sfx('water'); burst(idx, 'water'); ringFx(idx, '#6fa8c4');
+        save(); renderHud(); updatePlots();
+      }
+      setTimeout(step, 150);
+    }
+    step();
+  }
+  function weedAll() {
+    if (batchBusy) return;
+    var targets = [];
+    for (var i = 0; i < PLOT_N; i++) if (!isPondPlot(i) && state.plots[i].weed) targets.push(i);
+    if (!targets.length) { toast('田里没有草要锄。'); sfx('deny'); return; }
+    batchBusy = true;
+    renderHud();
+    var k = 0, total = targets.length;
+    function step() {
+      if (k >= total) {
+        batchBusy = false;
+        save(); rerender();
+        toast('一键除草：锄了 ' + total + ' 处，土松着，浇水能保两天。');
+        return;
+      }
+      var idx = targets[k++], pl = state.plots[idx];
+      if (pl && pl.weed) {
+        pl.weed = false; pl.tilled = true;
+        sfx('weed'); burst(idx, 'grass'); ringFx(idx, '#7e9a56');
+        save(); renderHud(); updatePlots();
+      }
+      setTimeout(step, 150);
+    }
+    step();
+  }
+  function harvestAll() {
+    if (batchBusy) return;
+    var targets = [];
+    for (var i = 0; i < PLOT_N; i++) {
+      var p = state.plots[i];
+      if (p.seed && p.prog >= p.need) targets.push(i);
+    }
+    if (!targets.length) { toast('还没有熟了的作物。'); sfx('deny'); return; }
+    batchBusy = true;
+    renderHud();
+    var k = 0, total = targets.length, totals = {}, order = [], lastC = null;
+    function step() {
+      if (k >= total) {
+        batchBusy = false;
+        save(); rerender();
+        var parts = [];
+        for (var oi = 0; oi < order.length; oi++) parts.push(CROPS[order[oi]].name + ' ×' + totals[order[oi]]);
+        if (total === 1 && lastC) {
+          showPop('收', lastC.name + ' ×' + totals[lastC.id], lastC.quote + ' <a href="' + lastC.link + '">《' + lastC.linkTitle + '》 →</a>');
+          toast('收了 ' + lastC.name + ' ×' + totals[lastC.id] + '，已入仓。');
+        } else {
+          showPop('收', '收了 ' + total + ' 畦', parts.join('、') + '，已入仓。');
+          toast('一键收获：收了 ' + total + ' 畦（' + parts.join('、') + '）。');
+        }
+        return;
+      }
+      var idx = targets[k++], pl = state.plots[idx];
+      if (pl && pl.seed && pl.prog >= pl.need) {
+        var c = CROPS[pl.seed], good = plotGood(pl), amount = good ? 2 : 1;
+        state.warehouse[pl.seed] = Math.min(9999, (state.warehouse[pl.seed] || 0) + amount);
+        state.met.crops[pl.seed] = (state.met.crops[pl.seed] || 0) + 1;
+        pushLog({ k: 'harvest', id: pl.seed, n: amount, g: good ? 1 : 0 });
+        flyFrom(idx, c.name, amount);
+        burst(idx, 'harvest'); ringFx(idx, '#d9a441');
+        sfx('harvest');
+        state.plots[idx] = blankPlot();
+        if (!totals[pl.seed]) { totals[pl.seed] = 0; order.push(pl.seed); }
+        totals[pl.seed] += amount; lastC = c;
+        save(); renderHud(); updatePlots(); updateDockBadges();
+      }
+      setTimeout(step, 180);
+    }
+    step();
+  }
   function uproot(i) {
     var p = state.plots[i];
     if (!p.seed) { toast(isPondPlot(i) ? '这处水面空着，没什么可铲的' : '这一畦空着，没什么可铲的'); sfx('deny'); return; }
@@ -4303,6 +4425,7 @@
     toast('铲掉了 ' + c.name + '（长到 ' + pct + '%），' + (isPondPlot(i) ? '这处水面空出来了。' : '土还松着，可以直接种别的。'));
   }
   function interact(i) {
+    if (batchBusy) return;
     var p = state.plots[i];
     if (!p) return;
     if (!p.seed) {
@@ -5498,6 +5621,10 @@
         if (el.className.indexOf('on') < 0) return;
         chorePick(id);
       });
+    });
+    [['bWaterAll', waterAll], ['bWeedAll', weedAll], ['bReadyAll', harvestAll]].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (el) el.addEventListener('click', function () { if (!this.disabled) pair[1](); });
     });
     $('seeds').addEventListener('click', function (e) {
       var s = e.target.closest ? e.target.closest('.seed') : null;
