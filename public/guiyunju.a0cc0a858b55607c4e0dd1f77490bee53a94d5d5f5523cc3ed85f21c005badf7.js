@@ -23,16 +23,35 @@
 
   /* 正式域名（EdgeOne）没有 D1 绑定，存档与 AI 小记接口走 Cloudflare Pages 的同一份函数（已放行跨域） */
   var API_URL = '/api/guiyunju';
+  var AUTH_URL = '/api/yizhan';
   var EVENT_API = '/api/guiyun-event';
   (function () {
     var h = location.hostname;
     if (h === 'guiyun.org' || h === 'www.guiyun.org') {
       API_URL = 'https://guiyunji.pages.dev/api/guiyunju';
+      AUTH_URL = 'https://guiyunji.pages.dev/api/yizhan';
       EVENT_API = 'https://guiyunji.pages.dev/api/guiyun-event';
     } else if (h === 'localhost' || h === '127.0.0.1') {
       EVENT_API = 'https://guiyunji.pages.dev/api/guiyun-event';
     }
   })();
+  /* 与归云驿站共用同一把钥匙：这里收到验证码换来的令牌，去驿站不用再登一次 */
+  var TOKEN_KEY = 'guiyun-yizhan-token-v1';
+  var authToken = '';
+  /* 驿站把令牌按 JSON 字符串存（带引号），这里读写同一格式；旧的无引号值也认 */
+  function readToken() {
+    try {
+      var raw = localStorage.getItem(TOKEN_KEY) || '';
+      if (!raw) return '';
+      if (raw.charAt(0) === '"') { try { var v = JSON.parse(raw); return typeof v === 'string' ? v : ''; } catch (e) { return ''; } }
+      try { var w = JSON.parse(raw); if (typeof w === 'string') return w; } catch (e2) {}
+      return raw;
+    } catch (e) { return ''; }
+  }
+  function setToken(t) {
+    authToken = t || '';
+    try { if (authToken) localStorage.setItem(TOKEN_KEY, JSON.stringify(authToken)); else localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  }
 
   var CROPS = {};
   var CROP_LIST = DATA.crops || [];
@@ -1079,9 +1098,11 @@
 
   var email = '';
   try { email = (localStorage.getItem(EMAIL_KEY) || '').toLowerCase(); } catch (e) {}
+  authToken = readToken();
+  var pendingEmail = '', authBusy = false;
   var cache = null;
   var state = freshState();
-  var syncInfo = { ts: 0, dirty: false, mode: email ? 'cloud' : 'local' };
+  var syncInfo = { ts: 0, dirty: false, mode: (email && authToken) ? 'cloud' : 'local' };
 
   function bootState() {
     cache = readCache(cacheKey(email));
@@ -4137,13 +4158,15 @@
   }
 
   function renderAccount() {
-    var isIn = !!email;
+    var isIn = !!(email && authToken);
     $('accOut').hidden = isIn;
     $('accIn').hidden = !isIn;
+    var codeRow = $('accCodeRow');
+    if (codeRow && isIn) codeRow.hidden = true;
     $('accWho').textContent = email;
     $('accNote').textContent = isIn
-      ? '进度跟着这个邮箱走；换设备填同一个邮箱就能接着种。这里只放田亩、仓库、食谱、图鉴与手记。也可点「导出到本机」留一份 JSON 备份。'
-      : '只凭邮箱区分存档，不设口令；这里只放田亩、仓库、食谱、图鉴与手记。不填也能玩，进度只存这台设备。也可点「导出到本机」留一份 JSON 备份。';
+      ? '进度跟着这个邮箱走；换设备用同一个邮箱收验证码就能接着种。这里只放田亩、仓库、食谱、图鉴与手记。也可点「导出到本机」留一份 JSON 备份。'
+      : '邮箱收 6 位验证码后存取，不设密码；这里只放田亩、仓库、食谱、图鉴与手记。不填也能玩，进度只存这台设备。也可点「导出到本机」留一份 JSON 备份。';
     var st = $('accStatus');
     if (isIn) {
       if (syncInfo.dirty) { st.textContent = '有改动，正在同步…'; st.className = 'acc-status'; }
@@ -4151,6 +4174,12 @@
       else { st.textContent = '已连接'; st.className = 'acc-status'; }
     }
     updateDockBadges();
+  }
+  function setOutStatus(msg, isErr) {
+    var el = $('accOutStatus');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'acc-status' + (isErr ? ' err' : '');
   }
   function hhmm(ts) {
     var d = new Date(ts + TZ8);
@@ -5410,22 +5439,22 @@
     return Promise.resolve(legacyCopy(text));
   }
 
-  /* ───────── 保存与云同步 ───────── */
+  /* ───────── 保存与云同步（邮箱验证码 → 令牌，与归云驿站通用） ───────── */
   var saveT = null, saving = false, again = false;
   function save(silent) {
     persistLocal(true);
-    if (!email) { if (silent) renderAccount(); return; }
+    if (!email || !authToken) { if (silent) renderAccount(); return; }
     renderAccount();
     clearTimeout(saveT);
     saveT = setTimeout(cloudSave, 700);
   }
   function cloudSave() {
-    if (!email) return;
+    if (!email || !authToken) return;
     if (saving) { again = true; return; }
     saving = true;
-    var body = JSON.stringify({ action: 'save', email: email, data: state });
-    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
-      .then(function (r) { return r.json(); })
+    var body = JSON.stringify({ action: 'save', data: state });
+    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken }, body: body })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: '服务暂时不可用' }; }); })
       .then(function (j) {
         saving = false;
         if (j && j.ok) {
@@ -5433,6 +5462,11 @@
           syncInfo.dirty = false;
           persistLocal(false);
           if (email) { setStatus('云端已同步 ' + hhmm(syncInfo.ts)); }
+        } else if (j && (j.code === 'unauth' || j.error === 'unauth')) {
+          setToken('');
+          syncInfo.mode = 'local';
+          renderAccount();
+          toast('登录已过期，重新收一次验证码就能接着同步。');
         } else {
           setStatus('同步没成功：' + ((j && j.error) || '稍后再试'), true);
         }
@@ -5444,28 +5478,117 @@
       });
   }
   function apiPost(payload) {
-    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json(); });
+    var headers = { 'Content-Type': 'application/json' };
+    if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+    return fetch(API_URL, { method: 'POST', headers: headers, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: '服务暂时不可用' }; }); });
+  }
+  function authPost(action, payload) {
+    var body = { action: action };
+    if (payload) for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
+    return fetch(AUTH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: '服务暂时不可用' }; }); });
   }
 
-  function login() {
+  function sendCode() {
+    if (authBusy) return;
     var raw = ($('accEmail').value || '').trim().toLowerCase();
     if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(raw)) {
       $('accEmail').focus();
       toast('邮箱格式不对，再核对一下');
       return;
     }
-    var btn = $('accLogin');
-    btn.disabled = true; btn.textContent = '正在取存档…';
+    authBusy = true;
+    var btn = $('accSendCode');
+    btn.disabled = true; btn.textContent = '正在寄验证码…';
+    setOutStatus('正在寄验证码…');
+    authPost('auth_request', { email: raw }).then(function (j) {
+      authBusy = false; btn.disabled = false; btn.textContent = '发送验证码';
+      if (!j || !j.ok) {
+        var msg = (j && j.error) || '验证码没寄出去，稍后再试';
+        setOutStatus(msg, true);
+        toast(msg);
+        return;
+      }
+      pendingEmail = raw;
+      $('accCodeRow').hidden = false;
+      $('accCode').value = '';
+      if (j.devCode) {
+        $('accCode').value = j.devCode;
+        setOutStatus('没配发信服务，验证码直接填上了');
+      } else {
+        setOutStatus('验证码已寄到邮箱，10 分钟内有效');
+        toast('验证码已寄到邮箱，十分钟内有效');
+      }
+      $('accCode').focus();
+    }).catch(function () {
+      authBusy = false; btn.disabled = false; btn.textContent = '发送验证码';
+      setOutStatus('网络不通，验证码没寄出去', true);
+      toast('网络不通，验证码没寄出去');
+    });
+  }
+
+  function verifyCode() {
+    if (authBusy) return;
+    var raw = pendingEmail || ($('accEmail').value || '').trim().toLowerCase();
+    var code = ($('accCode').value || '').trim();
+    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(raw)) {
+      $('accEmail').focus();
+      toast('先填邮箱、收一次验证码');
+      return;
+    }
+    if (!/^\d{6}$/.test(code)) {
+      $('accCode').focus();
+      toast('验证码是 6 位数字');
+      return;
+    }
+    authBusy = true;
+    var btn = $('accVerify');
+    btn.disabled = true; btn.textContent = '正在验证…';
+    setOutStatus('正在验证…');
+    authPost('auth_verify', { email: raw, code: code }).then(function (j) {
+      authBusy = false; btn.disabled = false; btn.textContent = '验证并进入';
+      if (!j || !j.ok) {
+        var msg = (j && j.error) || '验证码不对';
+        setOutStatus(msg, true);
+        toast(msg);
+        return;
+      }
+      setToken(j.token || '');
+      if (!authToken) { setOutStatus('登录没成功，再试一次', true); return; }
+      pendingEmail = '';
+      $('accCode').value = '';
+      setOutStatus('');
+      enterAccount(raw);
+    }).catch(function () {
+      authBusy = false; btn.disabled = false; btn.textContent = '验证并进入';
+      setOutStatus('网络不通，没能验证', true);
+      toast('网络不通，没能验证');
+    });
+  }
+
+  /* 验证通过后：读云端存档，按原规则合并本机进度 */
+  function enterAccount(raw) {
     /* 先保留当前匿名进度，若云端是空的就传上去 */
     var localWas = email ? null : { state: JSON.parse(JSON.stringify(state)), ts: Date.now() };
-    apiPost({ action: 'load', email: raw }).then(function (j) {
-      btn.disabled = false; btn.textContent = '凭邮箱存取';
-      if (!j || !j.ok) { toast('没连上存档：' + ((j && j.error) || '稍后再试')); return; }
-      var prevEmail = email;
-      if (prevEmail && prevEmail !== raw) persistLocal();
-      email = raw;
-      try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+    var prevEmail = email;
+    if (prevEmail && prevEmail !== raw) persistLocal();
+    email = raw;
+    try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+    syncInfo.mode = 'cloud';
+    renderAccount();
+    setStatus('正在取云端存档…');
+    apiPost({ action: 'load' }).then(function (j) {
+      if (!j || !j.ok) {
+        if (j && (j.code === 'unauth' || j.error === 'unauth')) {
+          setToken(''); syncInfo.mode = 'local'; renderAccount();
+          toast('登录已过期，重新收一次验证码');
+        } else {
+          toast('没连上存档：' + ((j && j.error) || '稍后再试'));
+        }
+        return;
+      }
+      if (j.email) { email = String(j.email).toLowerCase(); try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {} }
       var cloud = j.found ? normalizeState(j.data) : null;
       var localCache = readCache(cacheKey(email));
       if (cloud) {
@@ -5501,17 +5624,25 @@
         toast(hasProgress(state) ? '已登录，把本机进度存到这个邮箱。' : '已登录，收成会记在这个邮箱下。');
       }
     }).catch(function () {
-      btn.disabled = false; btn.textContent = '凭邮箱存取';
       toast('网络不通，没取到云端存档；先存本机了。');
+      setStatus('网络不通，先用本机进度', true);
     });
   }
 
   function logout() {
-    if (!email) return;
+    if (!email && !authToken) return;
     persistLocal();
-    if (syncInfo.dirty) cloudSave();
+    if (email && authToken && syncInfo.dirty) cloudSave();
+    if (authToken) {
+      var oldToken = authToken;
+      fetch(AUTH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + oldToken }, body: JSON.stringify({ action: 'logout' }) }).catch(function () {});
+    }
+    setToken('');
     email = '';
     try { localStorage.removeItem(EMAIL_KEY); } catch (e) {}
+    pendingEmail = '';
+    $('accCodeRow').hidden = true;
+    setOutStatus('');
     bootState();
     syncInfo.mode = 'local';
     refreshCtx(); settle();
@@ -5523,7 +5654,7 @@
   }
 
   function syncNow() {
-    if (!email) return;
+    if (!email || !authToken) return;
     setStatus('正在同步…');
     cloudSave();
   }
@@ -5878,8 +6009,12 @@
       e.preventDefault();
       interact(+g.getAttribute('data-i'));
     });
-    $('accLogin').addEventListener('click', login);
-    $('accEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+    $('accSendCode').addEventListener('click', sendCode);
+    $('accEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendCode(); });
+    $('accVerify').addEventListener('click', verifyCode);
+    $('accCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') verifyCode(); });
+    var accResend = $('accResend');
+    if (accResend) accResend.addEventListener('click', sendCode);
     $('accLogout').addEventListener('click', logout);
     $('accSync').addEventListener('click', syncNow);
     $('accExport').addEventListener('click', exportSave);
@@ -5946,7 +6081,7 @@
     });
     setInterval(checkNewDay, 60000);
     window.addEventListener('online', function () {
-      if (email && syncInfo.dirty) { setStatus('网络回来了，正在同步…'); cloudSave(); }
+      if (email && authToken && syncInfo.dirty) { setStatus('网络回来了，正在同步…'); cloudSave(); }
     });
   }
 
@@ -5983,17 +6118,50 @@
     persistLocal(true);
     save();
   }
-  /* 有邮箱：打开时和云端对一次（本机有未同步改动则上传，否则取云端） */
-  if (email) {
-    setStatus('正在核对云端存档…');
-    apiPost({ action: 'load', email: email }).then(function (j) {
-      if (!j || !j.ok || !j.found) {
-        if (j && j.ok && hasProgress(state)) { syncInfo.dirty = true; cloudSave(); }
+  /* 有登录令牌：打开时和云端对一次（本机有未同步改动则上传，否则取云端）。
+     令牌与归云驿站通用：在驿站验证过邮箱，来这儿不用再登一次。 */
+  if (authToken) {
+    if (email) setStatus('正在核对云端存档…');
+    apiPost({ action: 'load' }).then(function (j) {
+      if (j && (j.code === 'unauth' || j.error === 'unauth')) {
+        setToken(''); syncInfo.mode = 'local'; renderAccount();
+        if (email) toast('登录已过期，重新收一次验证码就能取回云端存档。');
+        maybeAiJournal();
+        return;
+      }
+      if (!j || !j.ok) {
+        if (email) setStatus('离线中：先用本机进度，联网后自动同步', true);
+        maybeAiJournal();
+        return;
+      }
+      if (j.email) {
+        var cloudEmail = String(j.email).toLowerCase();
+        if (email && email !== cloudEmail) {
+          persistLocal();
+          email = cloudEmail;
+          try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+          bootState();
+          refreshCtx(); settle(); craneTick(); renderAll();
+        } else {
+          email = cloudEmail;
+          try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+        }
+        $('accEmail').value = email;
+      }
+      syncInfo.mode = 'cloud';
+      if (!j.found) {
+        renderAccount();
+        if (hasProgress(state)) {
+          syncInfo.dirty = true;
+          setStatus('正在把本机进度存到云端…');
+          cloudSave();
+        }
         maybeAiJournal();
         return;
       }
       var localWrap = readCache(cacheKey(email));
       if (localWrap && localWrap.dirty && localWrap.ts > (j.updatedAt || 0)) {
+        renderAccount();
         setStatus('本机有改动，正在上传…');
         cloudSave();
         maybeAiJournal();
@@ -6012,10 +6180,11 @@
       maybeAiJournal();
       setStatus('云端已同步 ' + hhmm(syncInfo.ts));
     }).catch(function () {
-      setStatus('离线中：先用本机进度，联网后自动同步', true);
+      if (email) setStatus('离线中：先用本机进度，联网后自动同步', true);
       maybeAiJournal();
     });
   } else {
+    renderAccount();
     maybeAiJournal();
   }
   window.addEventListener('resize', adjustViewBox);

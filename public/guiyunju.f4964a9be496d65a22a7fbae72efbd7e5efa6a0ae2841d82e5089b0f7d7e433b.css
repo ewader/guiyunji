@@ -18,6 +18,8 @@
 .gyj-topbar a{color:var(--ink-soft);text-decoration:none}
 .gyj-topbar .crumb span{margin:0 8px;color:var(--rule)}
 .gyj-topbar .now b{color:var(--cinnabar);font-weight:600}
+.gyj-topbar .top-links{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.gyj-topbar .top-link{white-space:nowrap;color:var(--celadon);border-bottom:1px dotted rgba(91,122,114,.5)}
 
 .gyj .head{padding:26px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 .gyj .eyebrow{font-family:var(--kai);font-size:12px;letter-spacing:.34em;color:var(--celadon);margin:0 0 6px}
@@ -27,6 +29,8 @@
 .gyj .account{margin-bottom:14px;background:var(--paper-2);border:1px solid var(--rule);border-radius:12px;padding:10px 14px}
 .gyj .acc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .gyj .acc-row[hidden]{display:none}
+.gyj .acc-row input#accCode{flex:0 1 180px;min-width:120px;letter-spacing:.18em}
+.gyj .acc-note a{color:var(--celadon);text-decoration:none;border-bottom:1px dotted rgba(91,122,114,.5)}
 .gyj .acc-lbl{font-family:var(--kai);font-size:13px;letter-spacing:.2em;color:var(--celadon)}
 .gyj .acc-row input{flex:1;min-width:200px;font-family:var(--serif);font-size:13px;padding:7px 11px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);outline:none}
 .gyj .acc-row input:focus{border-color:var(--celadon)}

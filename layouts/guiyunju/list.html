@@ -74,7 +74,10 @@
   <div class="gyj-topbar">
     <div class="in">
       <div class="crumb"><a href="{{ "/" | relURL }}">归云集</a><span>/</span>归云居</div>
-      <div class="now" id="nowLine">正在按交节时刻推算今日节气…</div>
+      <div class="top-links">
+        <span class="now" id="nowLine">正在按交节时刻推算今日节气…</span>
+        <a class="top-link" href="{{ "/yizhan/" | relURL }}">去归云驿站寄信 →</a>
+      </div>
     </div>
   </div>
 
@@ -394,8 +397,15 @@
     <div class="account" id="account">
       <div class="acc-row" id="accOut">
         <span class="acc-lbl">山居帖</span>
-        <input id="accEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="填邮箱，收成记在云端，换设备也能接着种">
-        <button class="btn primary" id="accLogin" type="button">凭邮箱存取</button>
+        <input id="accEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="填邮箱，收一次验证码，收成记在云端">
+        <button class="btn primary" id="accSendCode" type="button">发送验证码</button>
+      </div>
+      <div class="acc-row" id="accCodeRow" hidden>
+        <span class="acc-lbl">验证码</span>
+        <input id="accCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="看看邮箱里的 6 位数字">
+        <button class="btn primary" id="accVerify" type="button">验证并进入</button>
+        <button class="btn" id="accResend" type="button">重发</button>
+        <span class="acc-status" id="accOutStatus"></span>
       </div>
       <div class="acc-row" id="accIn" hidden>
         <span class="acc-who">山居帖 · <b id="accWho"></b></span>
@@ -414,7 +424,8 @@
         <button class="btn primary" id="accConfirmYes" type="button">确认导入</button>
         <button class="btn" id="accConfirmNo" type="button">取消</button>
       </div>
-      <p class="acc-note" id="accNote">只凭邮箱区分存档，不设口令；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。点「导出到本机」存一份 JSON 备份，换设备时用「从文件导入」恢复。</p>
+      <p class="acc-note" id="accNote">邮箱收 6 位验证码后存取，不设密码；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。点「导出到本机」存一份 JSON 备份，换设备时用「从文件导入」恢复。</p>
+      <p class="acc-note"><a href="{{ "/yizhan/" | relURL }}">去归云驿站寄信、留笺 →</a>　同一个邮箱、同一次验证，两边都认；驿市还能把归云居仓里的收成卖成铜钱换邮票。</p>
     </div>
 
 

@@ -1,14 +1,14 @@
 /**
  * 归云集 · 归云居存档接口（Cloudflare Pages Functions + D1）
  *
- * POST /api/guiyunju  { action: "load", email }
- *                  → { ok, found, data, rev, updatedAt }
- * POST /api/guiyunju  { action: "save", email, data }
+ * POST /api/guiyunju  { action: "load" }        Authorization: Bearer <token>
+ *                  → { ok, email, found, data, rev, updatedAt }
+ * POST /api/guiyunju  { action: "save", data }  Authorization: Bearer <token>
  *                  → { ok, rev, updatedAt }
  *
- * 只凭邮箱区分存档，不设口令：库里只放田亩、仓库、食谱进度，不放任何私人信息。
- * 存档是客户端算好的 JSON 对象，服务端只做大小与格式把关，不做游戏规则校验
- * （没有排行、交易，改档只骗自己）。
+ * 登录：先调同项目 /api/yizhan 的 auth_request / auth_verify 拿令牌（邮箱 6 位验证码），
+ * 与归云驿站共用 yz_sessions；邮箱只从令牌里取，不再认请求体里自报的邮箱。
+ * 库里只放田亩、仓库、食谱进度，不放任何私人信息。
  */
 
 const SITE_HOSTS = new Set([
@@ -31,6 +31,20 @@ function json(data, status = 200) {
       "Cache-Control": "no-store",
     },
   });
+}
+
+function bearer(request) {
+  const h = request.headers.get("authorization") || "";
+  const m = /^Bearer\s+([a-f0-9]{20,80})$/i.exec(h.trim());
+  return m ? m[1].toLowerCase() : "";
+}
+
+async function sessionEmail(env, request, now) {
+  const token = bearer(request);
+  if (!token) return "";
+  const s = await env.DB.prepare("SELECT email, expires_at FROM yz_sessions WHERE token = ?1").bind(token).first();
+  if (!s || s.expires_at < now) return "";
+  return s.email;
 }
 
 function bad(msg, code, status = 400) {
@@ -60,7 +74,7 @@ function corsHeaders(request) {
   if (origin && originAllowed(request)) {
     h["Access-Control-Allow-Origin"] = origin;
     h["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-    h["Access-Control-Allow-Headers"] = "Content-Type";
+    h["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
     h["Access-Control-Max-Age"] = "86400";
   }
   return h;
@@ -94,25 +108,34 @@ async function handlePost({ request, env }) {
     return bad("请求格式错误", "bad_json");
   }
 
-  const email = cleanEmail(body?.email);
-  if (!email) return bad("邮箱格式不对", "bad_email");
   const action = String(body?.action || "");
+  if (action !== "load" && action !== "save") return bad("不支持的操作", "bad_action");
 
   try {
+    const email = await sessionEmail(env, request, Date.now());
+    if (!email) {
+      return new Response(JSON.stringify({ ok: false, error: "请先用邮箱验证码登录", code: "unauth" }), {
+        status: 401,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
     if (action === "load") {
       const row = await env.DB.prepare(
         "SELECT data, rev, updated_at FROM gyj_saves WHERE email = ?1"
       )
         .bind(email)
         .first();
-      if (!row) return json({ ok: true, found: false, data: null, rev: 0, updatedAt: 0 });
+      if (!row) return json({ ok: true, email, found: false, data: null, rev: 0, updatedAt: 0 });
       let data = null;
       try {
         data = JSON.parse(row.data);
       } catch {
         data = null;
       }
-      return json({ ok: true, found: !!data, data, rev: row.rev, updatedAt: row.updated_at });
+      return json({ ok: true, email, found: !!data, data, rev: row.rev, updatedAt: row.updated_at });
     }
 
     if (action === "save") {

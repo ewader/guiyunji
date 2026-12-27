@@ -1,0 +1,22 @@
+{{ define "main" }}
+{{- /* 归云驿站 1.0：站内页面。样式全部收在 .yz 下，沿用归云集页头、页脚、logo 与夜读模式。
+       数据：/api/yizhan（Cloudflare Pages 项目 guiyunji，D1 绑定 DB），与归云居共用邮箱验证码登录。 */ -}}
+{{- $css := resources.Get "yizhan.css" | fingerprint -}}
+{{- $js := resources.Get "yizhan.js" | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<div class="yz" id="yz">
+  <div class="yz-topbar">
+    <div class="in">
+      <div class="crumb"><a href="{{ "/" | relURL }}">归云集</a><span>/</span>归云驿站</div>
+      <div class="top-links">
+        <span>行至山水间，且在此歇脚</span>
+        <a href="{{ "/guiyunju/" | relURL }}">去归云居种一畦 →</a>
+      </div>
+    </div>
+  </div>
+  <div id="app"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <script>window.__YZ_EMBEDDED__ = true;</script>
+  <script src="{{ $js.RelPermalink }}" defer></script>
+</div>
+{{ end }}
