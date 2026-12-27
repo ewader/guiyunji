@@ -170,6 +170,13 @@ async function handlePost({ request, env }) {
       await settleAll(env, now);
       return json(Object.assign({ ok: true }, await buildState(env, auth ? auth.email : null, now)), 200, request);
     }
+    /* 首页「今日驿笺」：只给公开的最近几笺、几封信，不带邮箱与全量数据 */
+    if (action === "home") {
+      await settleAll(env, now);
+      const notesRes = await env.DB.prepare("SELECT id, sign, text, alias, station, at FROM yz_notes WHERE status = 'ok' ORDER BY at DESC LIMIT 3").all();
+      const shelfRes = await env.DB.prepare("SELECT id, title, theme, body, alias, station, at FROM yz_shelf WHERE status = 'ok' ORDER BY at DESC LIMIT 2").all();
+      return json({ ok: true, now, notes: notesRes.results || [], shelf: shelfRes.results || [] }, 200, request);
+    }
     if (!auth) fail("请先登录（邮箱验证码）", 401);
     const fn = MUTATIONS[action];
     if (!fn) fail("不支持的操作", 400);
@@ -211,7 +218,15 @@ async function authRequest(env, body, request, now) {
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) fail("邮箱格式不对");
   await env.DB.prepare("DELETE FROM yz_codes WHERE expires_at < ?1").bind(now - HOUR).run();
   const last = await env.DB.prepare("SELECT created_at FROM yz_codes WHERE email = ?1 ORDER BY id DESC LIMIT 1").bind(email).first();
-  if (last && now - last.created_at < 55 * 1000) fail("刚发过一封，等半分钟再试");
+  if (last && now - last.created_at < 55 * 1000) {
+    /* 刚发过：不重发，也不当失败——告诉前端验证码已在邮箱里，直接露出验证码输入框 */
+    const wait = Math.max(1, Math.ceil((55 * 1000 - (now - last.created_at)) / 1000));
+    if (!env.RESEND_API_KEY) {
+      const row = await env.DB.prepare("SELECT code, expires_at FROM yz_codes WHERE email = ?1 ORDER BY id DESC LIMIT 1").bind(email).first();
+      if (row && row.expires_at > now) return json({ ok: true, sent: false, already: true, wait, devCode: row.code }, 200, request);
+    }
+    return json({ ok: true, sent: false, already: true, wait }, 200, request);
+  }
   const hourCount = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_codes WHERE email = ?1 AND created_at > ?2").bind(email, now - HOUR).first();
   if (hourCount && hourCount.c >= 6) fail("这一小时发得太多了，歇会儿再来");
   const code = randCode();

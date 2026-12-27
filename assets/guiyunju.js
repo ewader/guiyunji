@@ -5516,6 +5516,8 @@
       if (j.devCode) {
         $('accCode').value = j.devCode;
         setOutStatus('没配发信服务，验证码直接填上了');
+      } else if (j.already) {
+        setOutStatus('验证码刚发过，看看上一封邮件（' + (j.wait || 30) + ' 秒后可点「重发」）');
       } else {
         setOutStatus('验证码已寄到邮箱，10 分钟内有效');
         toast('验证码已寄到邮箱，十分钟内有效');

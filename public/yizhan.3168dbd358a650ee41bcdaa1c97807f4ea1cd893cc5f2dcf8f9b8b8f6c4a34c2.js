@@ -137,11 +137,12 @@ function freshDraft() { return { title: '', theme: '山中来信', body: '', mod
 const ui = {
   view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all',
   teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft(),
-  auth: { email: '', code: '', sent: false, devCode: '' }
+  auth: freshAuth()
 };
+function freshAuth() { return { email: '', code: '', sent: false, devCode: '', sending: false, verifying: false, already: false, wait: 0 }; }
 function resetUI() {
   Object.assign(ui, { view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all', teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft() });
-  ui.auth = { email: '', code: '', sent: false, devCode: '' };
+  ui.auth = freshAuth();
 }
 function hasProfile() { return !!(state && state.profile && state.profile.alias); }
 function ensureProfile() {
@@ -864,17 +865,17 @@ function renderLogin() {
           <label for="login-email">邮箱</label>
           <input id="login-email" type="email" inputmode="email" maxlength="120" placeholder="you@example.com" value="${esc(a.email)}" autocomplete="email">
         </div>
-        ${a.sent ? `<div class="field">
+        <div class="field">
           <label for="login-code">验证码（6 位数字）</label>
-          <input id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="看看邮箱里的六位数" value="${esc(a.code)}" autocomplete="one-time-code">
+          <input id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="先点「发送验证码」，再把邮件里的六位数填在这里" value="${esc(a.code)}" autocomplete="one-time-code">
         </div>
-        ${a.devCode ? `<p class="hint-code">这里没配发信服务，验证码直接给你：<b>${a.devCode}</b></p>` : ''}` : ''}
+        ${a.devCode ? `<p class="hint-code">这里没配发信服务，验证码直接给你：<b>${a.devCode}</b></p>` : ''}
         <div class="gate-actions">
-          <span class="muted">${a.devCode ? '验证码直接给出了：点一下填好' : (a.sent ? '验证码 10 分钟内有效' : '不设密码，只认邮箱')}</span>
+          <span class="muted">${a.already ? `验证码刚发过，看看上一封邮件（${a.wait} 秒后可重发）` : a.devCode ? '验证码直接给出了：点一下填好' : (a.sent ? '验证码 10 分钟内有效' : '不设密码，只认邮箱')}</span>
           <span class="row">
-            ${a.sent && a.devCode ? `<button class="btn ghost" data-action="fill-code">填上验证码</button>` : ''}
-            <button class="btn ghost" data-action="send-code">${a.sent ? '重发验证码' : '发送验证码'}</button>
-            ${a.sent ? `<button class="btn" data-action="verify-code">进驿站</button>` : ''}
+            ${a.devCode ? `<button class="btn ghost" data-action="fill-code">填上验证码</button>` : ''}
+            <button class="btn ghost" data-action="send-code"${a.sending ? ' disabled' : ''}>${a.sending ? '正在发送…' : (a.sent ? '重发验证码' : '发送验证码')}</button>
+            <button class="btn" data-action="verify-code"${a.verifying ? ' disabled' : ''}>${a.verifying ? '正在进站…' : '进驿站'}</button>
           </span>
         </div>
         <p class="gate-browse">只想先四处看看？<button data-action="browse-guest">以游客身份进驿站</button></p>
@@ -1110,21 +1111,34 @@ function onClick(e) {
     case 'gate-alias': { const inp = document.getElementById('gate-alias'); if (inp) { inp.value = el.dataset.alias; inp.focus(); } break; }
     case 'gate-station': document.querySelectorAll('.st-chip').forEach(b => b.classList.toggle('on', b === el)); break;
     case 'send-code': simple(async () => {
+      if (ui.auth.sending || ui.auth.verifying) return;
       const email = (document.getElementById('login-email') && document.getElementById('login-email').value || ui.auth.email || '').trim().toLowerCase();
-      ui.auth.email = email;
-      const res = await api('auth_request', { email });
-      ui.auth.sent = true; ui.auth.devCode = res.devCode || ''; ui.auth.code = '';
-      toast(res.devCode ? '验证码已直接给出（未配发信服务）' : '验证码已寄到邮箱，十分钟内有效');
+      if (!email) { const inp = document.getElementById('login-email'); if (inp) inp.focus(); toast('先填一下邮箱'); return; }
+      ui.auth.email = email; ui.auth.sending = true; render();
+      try {
+        const res = await api('auth_request', { email });
+        ui.auth.sent = true; ui.auth.devCode = res.devCode || ''; ui.auth.code = '';
+        ui.auth.already = !!res.already; ui.auth.wait = Number(res.wait) || 0;
+        if (res.already) toast(res.devCode ? '验证码刚发过，已经帮你填上了' : '验证码刚发过，看看上一封邮件，填进去就能进站');
+        else toast(res.devCode ? '验证码已直接给出（未配发信服务）' : '验证码已寄到邮箱，十分钟内有效');
+        setTimeout(() => { const el = document.getElementById('login-code'); if (el) el.focus(); }, 0);
+      } finally { ui.auth.sending = false; }
     }); break;
     case 'fill-code': { const c = document.getElementById('login-code'); if (c) c.value = ui.auth.devCode || ''; ui.auth.code = ui.auth.devCode || ''; break; }
     case 'verify-code': simple(async () => {
+      if (ui.auth.sending || ui.auth.verifying) return;
       const email = (ui.auth.email || '').trim().toLowerCase();
       const code = ((document.getElementById('login-code') && document.getElementById('login-code').value) || ui.auth.code || '').trim();
-      await api('auth_verify', { email, code });
-      await refreshState();
-      ui.auth = { email: '', code: '', sent: false, devCode: '' };
-      browsing = false; ui.view = 'home';
-      toast('邮箱认下了，进驿站吧');
+      if (!email) { const inp = document.getElementById('login-email'); if (inp) inp.focus(); toast('先填一下邮箱'); return; }
+      if (!/^\d{6}$/.test(code)) { const inp = document.getElementById('login-code'); if (inp) inp.focus(); toast('验证码是 6 位数字'); return; }
+      ui.auth.verifying = true; render();
+      try {
+        await api('auth_verify', { email, code });
+        await refreshState();
+        ui.auth = freshAuth();
+        browsing = false; ui.view = 'home';
+        toast('邮箱认下了，进驿站吧');
+      } finally { ui.auth.verifying = false; }
     }); break;
     case 'browse-guest': simple(async () => { browsing = true; token = ''; await store.del(TOKEN_KEY); await refreshState(); ui.view = 'home'; }); break;
     case 'go-login': browsing = false; render(); break;

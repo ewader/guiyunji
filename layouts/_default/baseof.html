@@ -86,7 +86,7 @@
 
 
   {{/* main.css 改动后把下面这串版本号改掉，否则老访客吃缓存还是旧样式 */}}
-  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261224a">
+  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261228a">
   {{/* 岁时节庆层：13 个岁时节日由 assets/festive.js 按北京时间打开 */}}
   <link rel="stylesheet" href="{{ "css/festive.css" | relURL }}?v=20261226c">
 
@@ -177,6 +177,13 @@
     {{ with resources.Get "solar.js" }}
       {{ $solar := . | fingerprint }}
       <script src="{{ $solar.RelPermalink }}" defer></script>
+    {{ end }}
+  {{ end }}
+  {{/* 首页「卷四 · 归云驿站 · 今日驿笺」：现取最近几条驿笺与架上新笺 */}}
+  {{ if .IsHome }}
+    {{ with resources.Get "home-yizhan.js" }}
+      {{ $yzHome := . | fingerprint }}
+      <script src="{{ $yzHome.RelPermalink }}" defer></script>
     {{ end }}
   {{ end }}
   {{/* 阅读量与点赞：只有文章页需要 */}}
