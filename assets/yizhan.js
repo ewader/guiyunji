@@ -81,7 +81,7 @@ function hash(n) { let x = (Math.imul(n | 0, 2654435761)) >>> 0; x ^= x >>> 15; 
 function cnDay(ts) { return Math.floor((ts + 8 * HOUR) / DAY); }
 function fmtDate(ts) { const d = new Date(ts + 8 * HOUR); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; }
 function relDay(ts) {
-  const now = state ? state.now : Date.now();
+  const now = state ? serverNow() : Date.now();
   const d = cnDay(now) - cnDay(ts);
   if (d <= 0) { const hrs = Math.floor((now - ts) / HOUR); if (hrs <= 0) return '方才'; if (hrs < 6) return `${hrs} 小时前`; return '今日'; }
   return d === 1 ? '昨日' : `${d} 日前`;
@@ -92,7 +92,14 @@ function sum(arr) { return arr.reduce((a, b) => a + b, 0); }
 const store = {
   async get(k) {
     try { if (typeof mausbot !== 'undefined' && mausbot.state && mausbot.state.get) { const v = await mausbot.state.get(k); if (v !== undefined && v !== null) return v; } } catch (e) {}
-    try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+    try {
+      const s = localStorage.getItem(k);
+      if (!s) return null;
+      try { return JSON.parse(s); } catch (pe) {
+        const t = s.trim();
+        return /^[a-f0-9]{20,80}$/i.test(t) ? t : null;
+      }
+    } catch (e) { return null; }
   },
   async set(k, v) {
     try { if (typeof mausbot !== 'undefined' && mausbot.state && mausbot.state.set) await mausbot.state.set(k, v); } catch (e) {}
@@ -107,39 +114,157 @@ window.__yzStore = store;
 
 let state = null;   // 服务端返回的整包 state
 let token = '';
-let browsing = false;
-/* 首页入口卡可带 #notes / #letters / #tea / #journal 等，登录或落户后落到对应去处 */
+let browsing = true; // 默认游客可逛
+let offline = false; // 有 token 但个人态暂时没拉到，先用公开数据浏览
+let fetchedAt = Date.now();
+let reqSeq = 0, appliedStateSeq = 0;
+let lastRefreshAt = 0, lastUnauthToastAt = 0;
+let syncingRetryTimer = null;
+let cooldownTimer = null, bootTimersStarted = false, lastFocusRefresh = 0;
+
 const HASH_VIEWS = { home: 'home', notes: 'notes', letters: 'letters', shelf: 'letters', tea: 'tea', journal: 'journal', map: 'map', notice: 'notice' };
-let pendingView = '';
-function requestedView() {
-  try {
-    const h = String(location.hash || '').replace(/^#/, '').toLowerCase();
-    if (HASH_VIEWS[h]) return HASH_VIEWS[h];
-  } catch (e) {}
-  return '';
+let pendingRoute = null;
+function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+function parseHashRoute() {
+  let raw = '';
+  try { raw = String(location.hash || '').replace(/^#/, ''); } catch (e) { return null; }
+  if (!raw) return null;
+  const parts = raw.split('/');
+  const head = parts[0].toLowerCase();
+  if (!HASH_VIEWS[head]) return null;
+  const route = { view: HASH_VIEWS[head] };
+  if (head === 'shelf') {
+    route.lettersTab = 'shelf';
+    if (parts[1]) { const id = Number(parts[1]); if (isFinite(id)) route.pendingShelfId = id; }
+  } else if (head === 'letters' && parts[1] === 'theme' && parts.length > 2) {
+    route.lettersTab = 'shelf';
+    route.lettersFilter = safeDecode(parts.slice(2).join('/'));
+  } else if (head === 'tea') {
+    route.teaSel = null;
+    if (parts[1] === 'all') route.teaShed = 'all';
+    else if (parts[1]) { const n = Number(parts[1]); if (isFinite(n) && n >= 0 && n <= 4) route.teaShed = Math.floor(n); }
+  }
+  return route;
 }
-function takePendingView() { const v = pendingView; pendingView = ''; return v || 'home'; }
+function routeHashForUI() {
+  if (ui.view === 'tea' && ui.teaSel === null && typeof ui.teaShed === 'number' && ui.teaShed >= 0 && ui.teaShed <= 4) return 'tea/' + ui.teaShed;
+  if (ui.view === 'letters' && ui.lettersTab === 'shelf' && ui.lettersFilter && ui.lettersFilter !== 'all') {
+    return 'letters/theme/' + encodeURIComponent(ui.lettersFilter);
+  }
+  if (ui.view === 'write') return 'letters';
+  if (HASH_VIEWS[ui.view] && ui.view !== 'shelf') return ui.view;
+  return 'home';
+}
+function syncHash(replace) {
+  try {
+    if (typeof history === 'undefined' || !history.pushState) return;
+    const h = routeHashForUI();
+    const cur = String(location.hash || '').replace(/^#/, '');
+    if (cur === h || safeDecode(cur) === safeDecode(h)) return;
+    history[replace ? 'replaceState' : 'pushState'](null, '', '#' + h);
+  } catch (e) {}
+}
+function applyRouteToUI(route) {
+  if (!route) return;
+  ui.modal = null;
+  ui.view = route.view;
+  if (route.lettersTab) ui.lettersTab = route.lettersTab;
+  if (route.lettersFilter !== undefined) ui.lettersFilter = route.lettersFilter;
+  if (route.teaShed !== undefined) ui.teaShed = route.teaShed;
+  if (route.teaSel !== undefined) ui.teaSel = route.teaSel;
+  if (route.pendingShelfId !== undefined) {
+    const id = route.pendingShelfId;
+    delete route.pendingShelfId;
+    if (state && Array.isArray(state.shelf)) {
+      if (state.shelf.some(x => x.id === id)) ui.modal = { type: 'shelf', id };
+      else toast('这封驿书已不在架上');
+    } else {
+      route.pendingShelfId = id;
+    }
+  }
+}
+function applyPendingRoute() {
+  const r = pendingRoute;
+  if (!r) return;
+  applyRouteToUI(r);
+  pendingRoute = (r.pendingShelfId !== undefined && !state) ? r : null;
+}
+let _lastHashEvtKey = '', _lastHashEvtAt = 0;
+function onHashRouteEvent() {
+  const nowMs = Date.now();
+  let curHash = '';
+  try { curHash = location.hash || ''; } catch (e) {}
+  if (curHash === _lastHashEvtKey && nowMs - _lastHashEvtAt < 80) return;
+  _lastHashEvtKey = curHash; _lastHashEvtAt = nowMs;
+  const r = parseHashRoute();
+  if (!r) return;
+  pendingRoute = null;
+  applyRouteToUI(r);
+  render();
+}
 
 function apiURL() {
   const h = location.hostname;
   if (h === 'guiyun.org' || h === 'www.guiyun.org') return 'https://guiyunji.pages.dev/api/yizhan';
   return '/api/yizhan';
 }
-async function cloudCall(action, payload) {
+function isUnauth(res) { return !!(res && (res.status === 401 || res.code === 'unauth')); }
+async function cloudCall(action, payload, opts) {
   const headers = { 'content-type': 'application/json' };
-  if (token) headers['authorization'] = 'Bearer ' + token;
-  let r;
-  try { r = await fetch(apiURL(), { method: 'POST', headers, body: JSON.stringify(Object.assign({ action }, payload || {})) }); }
-  catch (e) { return { ok: false, error: '连不上驿站（网络或服务未启动）' }; }
-  try { return await r.json(); } catch (e) { return { ok: false, error: '驿站没有回话（' + r.status + '）' }; }
+  if (token && !(opts && opts.guest)) headers['authorization'] = 'Bearer ' + token;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let timedOut = false;
+  const timer = ctrl ? setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (e) {} }, 15000) : null;
+  try {
+    const init = { method: 'POST', headers, body: JSON.stringify(Object.assign({ action }, payload || {})) };
+    if (ctrl) init.signal = ctrl.signal;
+    const r = await fetch(apiURL(), init);
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!j || typeof j !== 'object') return { ok: false, status: r.status, network: r.status >= 500, error: '驿站没有回话（' + r.status + '）' };
+    return Object.assign({}, j, { ok: j.ok !== false && r.ok, status: r.status });
+  } catch (e) {
+    return { ok: false, network: true, timeout: timedOut, error: timedOut ? '驿站回话太慢了，稍后再试' : '连不上驿站，检查网络后再试' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
-async function api(action, payload) {
+function applyServerState(res, mySeq) {
+  if (typeof mySeq === 'number' && mySeq < appliedStateSeq) return false;
+  state = res;
+  if (typeof mySeq === 'number') appliedStateSeq = mySeq;
+  fetchedAt = Date.now();
+  return true;
+}
+async function api(action, payload, opts) {
+  const mySeq = ++reqSeq;
   let res;
   if (PREVIEW && window.YzMock) res = await window.YzMock.call(action, payload || {}, token);
   else res = await cloudCall(action, payload || {});
   if (res && res.token) { token = res.token; await store.set(TOKEN_KEY, token); }
-  if (!res || !res.ok) { const msg = (res && res.error) || '出了点岔子'; toast(msg); throw new Error(msg); }
-  if (res.shelf && res.tea) state = res;
+  if (isUnauth(res)) {
+    token = '';
+    await store.del(TOKEN_KEY);
+    if (state) state.profile = null;
+    offline = false;
+    browsing = false;
+    ui.modal = null;
+    ui.syncing = false;
+    ui.auth.sending = false; ui.auth.verifying = false;
+    if (Date.now() - lastUnauthToastAt > 2000) { toast('登录已过期，重新收一次验证码'); lastUnauthToastAt = Date.now(); }
+    render();
+    const uerr = new Error('登录已过期，请重新验证邮箱');
+    uerr.unauth = true;
+    throw uerr;
+  }
+  if (!res || !res.ok) {
+    const msg = (res && res.error) || '出了点岔子';
+    if (!(opts && opts.silent)) toast(msg);
+    const err = new Error(msg);
+    err.res = res;
+    throw err;
+  }
+  if (res.shelf && res.tea) applyServerState(res, mySeq);
   return res;
 }
 
@@ -148,9 +273,11 @@ function freshDraft() { return { title: '', theme: '山中来信', body: '', mod
 const ui = {
   view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all',
   teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft(),
-  auth: freshAuth()
+  auth: freshAuth(), pending: 0, syncing: false,
+  noteText: '', noteSign: '留笺', wallText: '', teaTitle: '', teaBody: '', teaReply: '', teaShedSel: 0,
+  journalText: '', pickLine: '', gateAlias: '', gateStation: 3
 };
-function freshAuth() { return { email: '', code: '', sent: false, devCode: '', sending: false, verifying: false, already: false, wait: 0 }; }
+function freshAuth() { return { email: '', code: '', sent: false, devCode: '', sending: false, verifying: false, already: false, wait: 0, cooldownUntil: 0 }; }
 function resetUI() {
   Object.assign(ui, { view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all', teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft() });
   ui.auth = freshAuth();
@@ -158,15 +285,56 @@ function resetUI() {
 function hasProfile() { return !!(state && state.profile && state.profile.alias); }
 function ensureProfile() {
   if (hasProfile()) return true;
-  toast(browsing ? '先登录并取个别号落户，就能留笺、写信了' : '先取个别号落户，就能留笺、写信了');
+  browsing = false;
+  render();
+  toast(token && state && state.profile ? '先取个别号、择一驿落户，就能留笺、写信了' : '先登录并取个别号落户，就能留笺、写信了');
   return false;
 }
+
+/* ================= 动态节气与干支 ================= */
+const JIE_ORDER = ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑',
+  '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒'];
+const SEASON_WORDS = ['春', '夏', '秋', '冬'];
+let _solarTermsCache = null;
+function allSolarTerms() {
+  if (_solarTermsCache) return _solarTermsCache;
+  const arr = [];
+  const info = (typeof window !== 'undefined' && window.YZ_SITE_INFO) || {};
+  (Array.isArray(info.years) ? info.years : []).forEach(y => {
+    const yr = Number(y.year);
+    (Array.isArray(y.terms) ? y.terms : []).forEach(t => {
+      const ts = new Date(yr + '-' + String(t.at || '').trim().replace(' ', 'T') + ':00+08:00').getTime();
+      if (isFinite(ts)) arr.push({ name: String(t.name || ''), ts, year: yr });
+    });
+  });
+  arr.sort((a, b) => a.ts - b.ts);
+  _solarTermsCache = arr;
+  return arr;
+}
+function termInfo(nowMs) {
+  const now = typeof nowMs === 'number' ? nowMs : (state ? serverNow() : Date.now());
+  const terms = allSolarTerms();
+  let cur = null, lichun = null;
+  for (const t of terms) {
+    if (t.ts <= now) { cur = t; if (t.name === '立春') lichun = t; } else break;
+  }
+  const name = cur ? cur.name : '冬至';
+  const st = STATIONS.find(s => s.jie === name) || STATIONS[21];
+  const idx = JIE_ORDER.indexOf(name);
+  const season = idx >= 0 ? SEASON_WORDS[Math.floor(idx / 6)] : '冬';
+  const gy = lichun ? lichun.year : (cur && cur.year ? cur.year : new Date(now + 8 * HOUR).getUTCFullYear());
+  const y0 = ((gy - 4) % 60 + 60) % 60;
+  const ganzhi = '甲乙丙丁戊己庚辛壬癸'[y0 % 10] + '子丑寅卯辰巳午未申酉戌亥'[y0 % 12];
+  return { name, stationName: st.name, stationBrief: st.brief, season, ganzhi, gy };
+}
+function serverNow() { return state && typeof state.now === 'number' ? state.now + Math.max(0, Date.now() - fetchedAt) : Date.now(); }
 
 /* ================= 邮票与舆图 ================= */
 let _uid = 0;
 function stampSVG(denom, size = 64) {
   const u = 'st' + (++_uid);
   const color = denom === 8 ? '#9c3b2a' : denom === 4 ? '#3d5a80' : denom === 2 ? '#9c5a2a' : '#3f6b5a';
+  const ti = denom === 8 ? termInfo(state ? serverNow() : Date.now()) : null;
   const w = 100, h = 124;
   let holes = '';
   for (let x = 10; x <= w - 10; x += 10) holes += `<circle cx="${x}" cy="4" r="3.1" fill="black"/><circle cx="${x}" cy="${h - 4}" r="3.1" fill="black"/>`;
@@ -181,10 +349,10 @@ function stampSVG(denom, size = 64) {
     }
     art = `
       <text x="50" y="25" text-anchor="middle" font-size="8" fill="#6b5a44" letter-spacing="2.4">归云驿路</text>
-      <text x="50" y="47" text-anchor="middle" font-size="21" fill="#9c3b2a" letter-spacing="3" font-family="serif">冬至</text>
-      <text x="50" y="59" text-anchor="middle" font-size="8" fill="#6b5a44" letter-spacing="2">数九台</text>
+      <text x="50" y="47" text-anchor="middle" font-size="21" fill="#9c3b2a" letter-spacing="3" font-family="serif">${ti.name}</text>
+      <text x="50" y="59" text-anchor="middle" font-size="8" fill="#6b5a44" letter-spacing="2">${ti.stationName}</text>
       ${grid}
-      <text x="50" y="104" text-anchor="middle" font-size="7.5" fill="#6b5a44" letter-spacing="1">一阳生</text>
+      <text x="50" y="104" text-anchor="middle" font-size="7.5" fill="#6b5a44" letter-spacing="1">四时安</text>
       <text x="19" y="104" font-size="8" fill="#6b5a44">八文</text>
       <text x="81" y="104" text-anchor="end" font-size="8" fill="#6b5a44">邮资</text>`;
   } else {
@@ -234,7 +402,7 @@ function mapSVG() {
     if (cosv > 0.25) { anchor = 'start'; dx = 8; } else if (cosv < -0.25) { anchor = 'end'; dx = -8; }
     const sinv = Math.sin(a); const dy = sinv < -0.3 ? 4 : sinv > 0.3 ? 10 : 6;
     const lx = C + (R + 24) * Math.cos(a) + dx, ly = C + (R + 24) * Math.sin(a) + dy;
-    parts.push(`<g class="stn ${sel ? 'sel' : ''}" data-action="select-station" data-station="${s.i}">
+    parts.push(`<g class="stn ${sel ? 'sel' : ''}" data-action="select-station" data-station="${s.i}" tabindex="0" role="button" aria-label="${s.jie}驿 ${s.name}">
       <circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22"/>
       ${sel ? `<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/>` : ''}
       <circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hub ? 9 : 6.5}" stroke="${dm.color}"/>
@@ -242,7 +410,7 @@ function mapSVG() {
     </g>`);
   });
   const hsel = ui.sel === 24;
-  parts.push(`<g class="stn ${hsel ? 'sel' : ''}" data-action="select-station" data-station="24">
+  parts.push(`<g class="stn ${hsel ? 'sel' : ''}" data-action="select-station" data-station="24" tabindex="0" role="button" aria-label="归云驿 云京总驿">
     <circle class="hit" cx="${C}" cy="${C}" r="76"/>
     ${hsel ? `<circle class="pulse" cx="${C}" cy="${C}" r="60"/>` : ''}
     <circle cx="${C}" cy="${C}" r="62" fill="#faf5e6" stroke="#8a3a2a" stroke-width="3"/>
@@ -293,6 +461,7 @@ function shelfCardHTML(s) {
 
 /* ================= 首页 ================= */
 function heroHTML() {
+  const ti = termInfo(serverNow());
   return `<section class="hero">
     <div class="hero-art" aria-hidden="true">
       <svg viewBox="0 0 1200 400" preserveAspectRatio="xMaxYMax slice">
@@ -335,7 +504,7 @@ function heroHTML() {
       <div class="eyebrow">归云集 · 山水之间</div>
       <h1>行至山水间，且在此歇脚。</h1>
       <p class="lede">山路迢迢，来者皆是客。一盏清茶，一纸闲笺。</p>
-      <div class="hero-meta">丙午冬　·　今日有客来访　·　山中有信</div>
+      <div class="hero-meta">${ti.ganzhi}${ti.season}　·　今日有客来访　·　山中有信</div>
       <div class="hero-actions">
         <button class="btn light" data-action="start-note">留一纸闲笺</button>
         <button class="btn ghost-light" data-action="nav" data-view="map">去驿路寄信</button>
@@ -345,6 +514,7 @@ function heroHTML() {
 }
 
 function viewHome() {
+  const ti = termInfo(serverNow());
   const quicks = [
     ['notes', '笺', '驿亭', '来客留言'], ['letters', '书', '驿书', '书信往来'], ['map', '驿', '驿路', '寄信 · 失物'],
     ['tea', '茶', '茶棚', '闲谈交流'], ['journal', '囊', '行囊', '旅行手记'], ['notice', '榜', '告示栏', '山中近讯']
@@ -371,7 +541,7 @@ function viewHome() {
         <div class="sect-head"><div><h2>驿站小事</h2><p>近来山中有些什么。</p></div></div>
         <div class="panel">
           <div class="side-block" style="padding-top:2px">
-            <div class="event"><div class="datebox"><b>冬</b><small>节气</small></div><div><h3>冬至 · 数九台</h3><p>一阳初生，台上画消寒图，数九待春。</p></div></div>
+            <div class="event"><div class="datebox"><b>${ti.season}</b><small>节气</small></div><div><h3>${ti.name} · ${ti.stationName}</h3><p>${ti.stationBrief}。</p></div></div>
           </div>
           <div class="side-block"><h3>本月共读</h3><p>读一本关于自然、时间与生活的书。欢迎去「读书处」留下摘录。</p></div>
           <div class="side-block"><h3>驿站规矩</h3><p>以诚相待，不争高下。不发广告，不扰清静。不设点赞、不做排行，只留一点清闲。</p></div>
@@ -393,10 +563,10 @@ function viewNotes() {
       <aside class="panel compose-note">
         <h3>留一纸闲笺</h3>
         <p class="small muted">今日读到的一句好诗、路上见的一件小事、心里的一点念头。</p>
-        <textarea id="note-text" maxlength="60" placeholder="此刻心有所感，不妨写下来。"></textarea>
+        <textarea id="note-text" maxlength="60" placeholder="此刻心有所感，不妨写下来。">${esc(ui.noteText || '')}</textarea>
         <div class="note-foot-row">
-          <select id="note-sign" aria-label="落款称谓"><option value="留笺">留笺 · 坐下来写一句</option><option value="投宿">投宿 · 今夜借住一宿</option><option value="过客">过客 · 路过留个记号</option></select>
-          <span class="muted small"><span id="note-count">0</span> / 60</span>
+          <select id="note-sign" aria-label="落款称谓">${NOTE_SIGNS.map(sg => `<option value="${sg}" ${(ui.noteSign || '留笺') === sg ? 'selected' : ''}>${sg} · ${{ '留笺': '坐下来写一句', '投宿': '今夜借住一宿', '过客': '路过留个记号' }[sg]}</option>`).join('')}</select>
+          <span class="muted small"><span id="note-count">${(ui.noteText || '').length}</span> / 60</span>
         </div>
         <button class="btn" style="width:100%" data-action="post-note">留笺墙上</button>
         <p class="small muted" style="margin-top:10px;line-height:1.7">${hasProfile() ? `落款会用你的别号与驿名：${stShort(state.profile.station)} · ${esc(state.profile.alias)}` : '游客可随意浏览；留笺需要先登录并落户取个别号。'}</p>
@@ -433,7 +603,7 @@ function transitCard(l) {
       <div class="sealed" style="margin-top:6px">途中失了音讯，原定 ${fmtDate(l.arriveAt)} 到，至今没有消息。</div>
     </div>`;
   }
-  const elapsed = Math.floor((state.now - l.sentAt) / DAY);
+  const elapsed = Math.floor((serverNow() - l.sentAt) / DAY);
   const done = Math.max(0, Math.min(l.hops, elapsed));
   let nodes = '';
   l.path.forEach((n, ix) => {
@@ -463,27 +633,28 @@ function viewBox() {
   }
   let list = '';
   const L = state.letters;
+  const nowMs = serverNow();
   if (ui.boxTab === 'in') {
     const arr = L.filter(l => l.dir === 'in' && l.state === 'delivered').sort((a, b) => b.arriveAt - a.arriveAt);
     list = arr.length ? arr.map(l => {
-      const snip = l.body.replace(/\s+/g, ' ').slice(0, 26);
-      return `<div class="letter-row ${l.read ? '' : 'unread'}" data-action="open-letter" data-id="${l.id}">
-        <div style="min-width:0"><div class="from">${esc(l.fromAlias)} <span class="tag grey" style="margin-left:4px;font-weight:400">${stShort(l.fromStation)}</span></div><div class="snippet">${esc(snip)}…</div></div>
-        <div class="when">${fmtDate(l.arriveAt)} 到</div>
-      </div>`;
+      const snip = (l.body || '').replace(/\s+/g, ' ').slice(0, 26);
+      return `<button type="button" class="letter-row ${l.read ? '' : 'unread'}" data-action="open-letter" data-id="${l.id}">
+        <span class="lr-main"><span class="from">${esc(l.fromAlias)} <span class="tag grey" style="margin-left:4px;font-weight:400">${stShort(l.fromStation)}</span></span><span class="snippet">${esc(snip)}…</span></span>
+        <span class="when">${fmtDate(l.arriveAt)} 到</span>
+      </button>`;
     }).join('') : `<div class="empty">还没有信来。先去写一封，或者等回音。</div>`;
   } else if (ui.boxTab === 'transit') {
-    const arr = L.filter(l => l.dir === 'out' && (l.state === 'transit' || (l.state === 'lost' && state.now < l.revealAt))).sort((a, b) => b.sentAt - a.sentAt);
+    const arr = L.filter(l => l.dir === 'out' && (l.state === 'transit' || (l.state === 'lost' && nowMs < l.revealAt))).sort((a, b) => b.sentAt - a.sentAt);
     list = arr.length ? arr.map(transitCard).join('') : `<div class="empty">没有在途的信。去「写信」提笔吧。</div>`;
   } else if (ui.boxTab === 'sent') {
     const arr = L.filter(l => l.dir === 'out' && l.state === 'delivered').sort((a, b) => b.arriveAt - a.arriveAt);
-    list = arr.length ? arr.map(l => `<div class="letter-row" data-action="open-letter" data-id="${l.id}">
-      <div style="min-width:0"><div class="from">至 ${stShort(l.toStation)} · ${esc(l.toAlias)}</div><div class="snippet">${esc((l.title ? '「' + l.title + '」 ' : '') + l.body.replace(/\s+/g, ' ').slice(0, 24))}…</div></div>
-      <div class="when">${fmtDate(l.arriveAt)} 到</div>
-    </div>`).join('') : `<div class="empty">还没寄到过信。</div>`;
+    list = arr.length ? arr.map(l => `<button type="button" class="letter-row" data-action="open-letter" data-id="${l.id}">
+      <span class="lr-main"><span class="from">至 ${stShort(l.toStation)} · ${esc(l.toAlias)}</span><span class="snippet">${esc((l.title ? '「' + l.title + '」 ' : '') + (l.body || '').replace(/\s+/g, ' ').slice(0, 24))}…</span></span>
+      <span class="when">${fmtDate(l.arriveAt)} 到</span>
+    </button>`).join('') : `<div class="empty">还没寄到过信。</div>`;
   } else {
-    const arr = L.filter(l => l.dir === 'out' && l.state === 'lost' && state.now >= l.revealAt).sort((a, b) => b.lostAt - a.lostAt);
-    const burned = L.filter(l => l.dir === 'out' && l.state === 'burned' && state.now >= l.revealAt).sort((a, b) => b.lostAt - a.lostAt);
+    const arr = L.filter(l => l.dir === 'out' && l.state === 'lost' && nowMs >= l.revealAt).sort((a, b) => b.lostAt - a.lostAt);
+    const burned = L.filter(l => l.dir === 'out' && l.state === 'burned' && nowMs >= l.revealAt).sort((a, b) => b.lostAt - a.lostAt);
     let h = arr.length ? arr.map(l => `<div class="lost-item">
       <div class="env"><span>寄往 <b>${stShort(l.toStation)}</b> · ${esc(l.toAlias)}</span><span class="muted">${fmtDate(l.lostAt)} 失于 ${stShort(l.lostStation)} 一带</span></div>
       <div class="sealed">信使没能把它送到。多半已进了某处失物处，或被人拾走。</div>
@@ -533,8 +704,8 @@ function stationCard(i) {
       <div class="meta"><span>${w.mine ? `<b>${esc(w.alias)}（你）</b>` : esc(w.alias)} · ${stShort(w.station)}</span><span>${relDay(w.at)}${w.mine ? '' : ''}</span></div>
     </div>`).join('') : `<div class="empty">墙上还空着，题第一句。</div>`;
   const lostHTML = lost.length ? lost.map(l => {
-    const ready = state.now >= l.pickableAt;
-    const wait = Math.max(1, Math.ceil((l.pickableAt - state.now) / DAY));
+    const ready = serverNow() >= l.pickableAt;
+    const wait = Math.max(1, Math.ceil((l.pickableAt - serverNow()) / DAY));
     return `<div class="lost-item">
       <div class="env"><span><b>${stShort(l.fromStation)}</b> · ${esc(l.fromAlias)} → <b>${stShort(l.toStation)}</b> · ${esc(l.toAlias)}</span><span class="muted">${relDay(l.lostAt)}失</span></div>
       <div class="sealed">${l.fromSelf ? '这是你自己寄出的信，丢了也不能自己拾。' : '封好如初，不知里面写了什么。'}</div>
@@ -566,7 +737,7 @@ function stationCard(i) {
       <section>
         <h3>驿壁题字</h3>
         <div class="wall-form">
-          <input id="wall-input" type="text" maxlength="40" placeholder="题一句（40 字以内，落款用别号）" autocomplete="off">
+          <input id="wall-input" type="text" maxlength="40" placeholder="题一句（40 字以内，落款用别号）" value="${esc(ui.wallText || '')}" autocomplete="off">
           <button class="btn tiny" data-action="post-wall">题上墙</button>
         </div>
         ${wallHTML}
@@ -578,7 +749,8 @@ function stationCard(i) {
 function viewMap() {
   return `<div class="map-layout">
     <section class="card map-wrap">
-      ${mapSVG()}
+      <div class="map-scroll">${mapSVG()}</div>
+      <p class="map-hint">小屏可左右滑动地图放大看站，或直接点下方驿站名单选站。</p>
       <div class="map-legend">
         <span><i></i>环驿官道 · 每段一日</span>
         <span><i class="dash"></i>御道 · 一日达归云驿</span>
@@ -651,7 +823,7 @@ function viewWrite() {
       fareHTML = `<div style="margin-top:12px">
         <div class="fare-line"><span>路程</span><span>${info.hops} 日${info.hops === 1 ? '（同驿也是一日）' : ''}</span></div>
         <div class="fare-line"><span>邮资</span><b>${info.postage} 文</b></div>
-        <div class="fare-line"><span>预计到</span><span>${fmtDate(state.now + info.hops * DAY)}</span></div>
+        <div class="fare-line"><span>预计到</span><span>${fmtDate(serverNow() + info.hops * DAY)}</span></div>
         ${plan ? `<div class="mini-stamps">${plan.map(dn => stampSVG(dn, 44)).join('')}</div>
           <p class="small muted">贴 ${plan.map(x => x + ' 文').join(' + ')}${sum(plan) > info.postage ? `（多贴 ${sum(plan) - info.postage} 文不退）` : ''}</p>`
         : `<p class="err">邮票不够了。</p><button class="btn tiny ghost" style="margin-top:6px" data-action="nav" data-view="journal">去行囊 · 邮册补票</button>`}
@@ -723,7 +895,7 @@ function viewTea() {
             <div class="rmeta"><span>${r.mine ? `<b style="color:var(--green-d)">${esc(r.alias)}（你）</b>` : esc(r.alias)} · ${stShort(r.station)}</span><span>${relDay(r.at)}${(!r.mine && state.profile) ? ' · ' + reportBtn('tea_reply', r.id) : ''}</span></div>
           </div>`).join('') : '<div class="empty">还没有人回应，坐下先喝口茶。</div>'}
           <div class="reply-box" style="margin-top:16px">
-            <textarea id="tea-reply" maxlength="120" placeholder="接一句，或说说你的想法。（120 字以内）"></textarea>
+            <textarea id="tea-reply" maxlength="120" placeholder="接一句，或说说你的想法。（120 字以内）">${esc(ui.teaReply || '')}</textarea>
             <div class="spread"><span class="muted small">${hasProfile() ? `以「${stShort(state.profile.station)} · ${esc(state.profile.alias)}」落款` : '登录并落户后才能回应'}</span><button class="btn tiny" data-action="tea-reply-post">回应</button></div>
           </div>
         </article>`;
@@ -734,9 +906,9 @@ function viewTea() {
   return `<div class="page-intro"><div><h1>茶棚 · 坐下聊聊</h1><p>不谈输赢，不赶时间。五处茶棚，聊聊日常，也聊聊远方。</p></div><button class="btn" data-action="tea-compose-open">发起闲谈</button></div>
     ${ui.teaCompose ? `<section class="panel compose-topic">
       <h3>发起一场闲谈</h3>
-      <div class="field"><label for="tea-shed">选一处茶棚</label><select id="tea-shed">${SHEDS.map((s, i) => `<option value="${i}">${s.name} · ${s.desc}</option>`).join('')}</select></div>
-      <div class="field"><label for="tea-title">题目</label><input id="tea-title" type="text" maxlength="24" placeholder="想和大家聊些什么？" autocomplete="off"></div>
-      <div class="field"><label for="tea-body">想说的话</label><textarea id="tea-body" maxlength="150" placeholder="说说你的想法、见闻或疑问。（150 字以内）"></textarea></div>
+      <div class="field"><label for="tea-shed">选一处茶棚</label><select id="tea-shed">${SHEDS.map((s, i) => `<option value="${i}" ${Number(ui.teaShedSel || 0) === i ? 'selected' : ''}>${s.name} · ${s.desc}</option>`).join('')}</select></div>
+      <div class="field"><label for="tea-title">题目</label><input id="tea-title" type="text" maxlength="24" placeholder="想和大家聊些什么？" value="${esc(ui.teaTitle || '')}" autocomplete="off"></div>
+      <div class="field"><label for="tea-body">想说的话</label><textarea id="tea-body" maxlength="150" placeholder="说说你的想法、见闻或疑问。（150 字以内）">${esc(ui.teaBody || '')}</textarea></div>
       <div class="row"><button class="btn" data-action="tea-publish">贴出去</button><button class="btn ghost" data-action="tea-compose-close">暂且收起</button></div>
     </section>` : ''}
     <div class="toolbar" style="margin-bottom:14px">
@@ -751,6 +923,7 @@ function viewTea() {
 /* ================= 行囊 ================= */
 function viewJournal() {
   const p = state.profile;
+  const ti = termInfo(serverNow());
   const visited = p ? (p.visited || []) : [];
   const notesMine = state.notes.filter(n => n.mine).length;
   const shelfMine = state.shelf.filter(s => s.mine).length;
@@ -758,7 +931,7 @@ function viewJournal() {
   const teaMine = state.tea.filter(t => t.mine).length + state.tea.reduce((a, t) => a + t.replies.filter(r => r.mine).length, 0);
   const words = notesMine + shelfMine + wallsMine + teaMine;
   const lettersMine = p ? state.letters.filter(l => l.dir === 'out').length : 0;
-  const days = p && p.joinedAt ? (Math.floor((state.now + 8 * HOUR) / DAY) - Math.floor((p.joinedAt + 8 * HOUR) / DAY) + 1) : 0;
+  const days = p && p.joinedAt ? (Math.floor((serverNow() + 8 * HOUR) / DAY) - Math.floor((p.joinedAt + 8 * HOUR) / DAY) + 1) : 0;
   const seals = [...STATIONS, HUB].map(s => {
     const lit = visited.includes(s.i);
     const chars = s.i === 24 ? ['归', '云'] : [s.jie.slice(0, 1), s.jie.slice(1)];
@@ -808,8 +981,8 @@ function viewJournal() {
       </section>
       <section class="panel journal-box">
         <h3>山居手记</h3>
-        <textarea id="journal-input" maxlength="200" placeholder="写下今日一件小事、一段心境，或一畦新绿的菜。（200 字以内）"></textarea>
-        <div class="spread" style="margin:8px 0 14px"><span class="muted small"><span id="journal-count">0</span> / 200</span><button class="btn tiny" data-action="journal-post">记下</button></div>
+        <textarea id="journal-input" maxlength="200" placeholder="写下今日一件小事、一段心境，或一畦新绿的菜。（200 字以内）">${esc(ui.journalText || '')}</textarea>
+        <div class="spread" style="margin:8px 0 14px"><span class="muted small"><span id="journal-count">${(ui.journalText || '').length}</span> / 200</span><button class="btn tiny" data-action="journal-post">记下</button></div>
         ${p && state.journal.length ? state.journal.map(j => `<div class="journal-entry">
           <div class="jtext">${esc(j.text)}</div>
           <div class="jmeta"><span>${fmtDate(j.at)} · ${p.alias ? stShort(p.station) : ''}</span><button class="link-btn danger" data-action="journal-delete" data-id="${j.id}">收起</button></div>
@@ -828,7 +1001,7 @@ function viewJournal() {
       <p class="small muted" style="margin-top:6px">在「归云居 · 山居纪事」把仓里的收成或熟食卖给驿市得铜钱（每日 20 份封顶）；铜钱用来买邮票，寄信时贴。</p>
       <hr class="sep">
       <div class="album-grid">
-        ${[{ d: 1, name: '素票 · 一文' }, { d: 2, name: '素票 · 二文' }, { d: 4, name: '素票 · 四文' }, { d: 8, name: '节气票 · 冬至' }].map(it => `<div class="stamp-card ${p && p.stamps[it.d] ? '' : 'zero'}">
+        ${[{ d: 1, name: '素票 · 一文' }, { d: 2, name: '素票 · 二文' }, { d: 4, name: '素票 · 四文' }, { d: 8, name: '节气票 · ' + ti.name }].map(it => `<div class="stamp-card ${p && p.stamps[it.d] ? '' : 'zero'}">
           ${stampSVG(it.d, 84)}
           <div class="name">${it.name}</div>
           <div class="count">存 <b>${p ? (p.stamps[it.d] || 0) : 0}</b> 张</div>
@@ -836,42 +1009,72 @@ function viewJournal() {
         </div>`).join('')}
       </div>
       <div class="buy-row" style="margin-top:12px">
-        ${KS.map(d => `<button class="btn tiny ghost" data-action="buy" data-denom="${d}">${d === 8 ? '冬至节气票' : '素票'} · ${d} 文</button>`).join('')}
+        ${KS.map(d => `<button class="btn tiny ghost" data-action="buy" data-denom="${d}">${d === 8 ? ti.name + '节气票' : '素票'} · ${d} 文</button>`).join('')}
       </div>
-      <p class="small muted" style="margin-top:8px">每交一节换一枚节气票，过季下架，只进邮册。当前版本固定在冬至。</p>
+      <p class="small muted" style="margin-top:8px">每交一节换一枚节气票，过季下架，只进邮册。当前节气：${ti.name}。</p>
     </section>`;
 }
 
 /* ================= 告示栏 ================= */
 function viewNotice() {
-  const cards = [
-    { tag: '节气活动', title: '冬日围炉 · 留一段暖意', body: '这个冬天，邀请你分享一件让自己感到温暖的小事。不必长，一两句就好。', meta: '征集至：腊月廿三', btn: '去驿亭留一笺', action: `data-action="notice-go" data-kind="view" data-value="notes"` },
-    { tag: '每月共读', title: '读一本关于自然的书', body: '不设门槛，不限版本。摘录一句喜欢的话，说说它为什么留在你心里。', meta: '长期开放', btn: '去读书处看看', action: `data-action="notice-go" data-kind="tea" data-value="1"` },
-    { tag: '四时来信', title: '你那里，下雪了吗？', body: '驿书架上四时来信专题：记录今年冬天的第一场雪，看看不同地方的冬日风物。', meta: '驿书 · 四时来信', btn: '去读四时来信', action: `data-action="notice-go" data-kind="theme" data-value="四时来信"` },
-    { tag: '归云居联动', title: '冬至数九 · 当季种植', body: '归云居里萝卜、荠菜正当时。收成会自动记进手记；攒够铜钱还能买一枚冬至节气票。', meta: '当值节气 · 冬至', btn: '去行囊看看', action: `data-action="notice-go" data-kind="view" data-value="journal"` },
-    { tag: '归云居联动 · 下一步', title: '寄一份山居小礼', body: '在归云居收获一份作物，包成数字小礼，托信使寄给驿站的另一位访客。不涉及真实交易，只是数字世界里的一点心意。', meta: '规划中', btn: '仍在规划', action: '', disabled: true }
-  ];
+  const nowMs = serverNow();
+  const ti = termInfo(nowMs);
+  const info = (typeof window !== 'undefined' && window.YZ_SITE_INFO) || {};
+  const acts = (Array.isArray(info.activities) ? info.activities : []).filter(a => {
+    const s = Number(a.startUnix), e = Number(a.endUnix);
+    if (isFinite(s) && nowMs < s * 1000) return false;
+    if (isFinite(e) && nowMs >= e * 1000) return false;
+    return true;
+  });
+  const crops = (Array.isArray(info.crops) ? info.crops : []).filter(c => Array.isArray(c.at) && c.at.indexOf(ti.name) !== -1);
+  const cropNames = crops.slice(0, 4).map(c => c.name).filter(Boolean).join('、') || '当季青菜';
+  const firstCrop = crops.length && crops[0].id ? String(crops[0].id) : '';
+  const gyjBase = EMBEDDED ? '/guiyunju/' : 'https://www.guiyun.org/guiyunju/';
+  const gyjUrl = firstCrop ? `${gyjBase}?seed=${encodeURIComponent(firstCrop)}` : gyjBase;
   return `<div class="page-intro"><div><h1>告示栏 · 山中近讯</h1><p>节气有序，四时有信。看看驿站最近的邀约。</p></div></div>
     <div class="letter-grid two">
-      ${cards.map(c => `<article class="letter-card" style="cursor:default">
-        <div class="row"><span class="tag ${c.disabled ? 'grey' : ''}">${c.tag}</span></div>
-        <h3>${c.title}</h3>
-        <p class="excerpt" style="display:block;-webkit-line-clamp:unset">${c.body}</p>
-        <div class="byline"><span>${c.meta}</span></div>
-        <div class="actions"><button class="btn tiny ${c.disabled ? 'ghost' : ''}" ${c.action} ${c.disabled ? 'disabled' : ''}>${c.btn}</button></div>
+      ${acts.map(a => `<article class="letter-card" style="cursor:default">
+        <div class="row"><span class="tag">${esc(a.tag || '活动')}</span></div>
+        <h3>${esc(a.title)}</h3>
+        <p class="excerpt" style="display:block;-webkit-line-clamp:unset">${esc(a.body)}</p>
+        <div class="byline"><span>${esc(a.meta || '')}</span></div>
+        <div class="actions"><button class="btn tiny" data-action="notice-go" data-kind="${esc(a.actionKind || 'view')}" data-value="${esc(a.actionValue != null ? a.actionValue : '')}">${esc(a.btn || '去看看')}</button></div>
       </article>`).join('')}
+      <article class="letter-card" style="cursor:default">
+        <div class="row"><span class="tag">归云居联动</span></div>
+        <h3>${esc(ti.name)} · 当季种植</h3>
+        <p class="excerpt" style="display:block;-webkit-line-clamp:unset">归云居里 ${esc(cropNames)} 正当时。收成会自动记进手记，也能去驿市换铜钱。</p>
+        <div class="byline"><span>当值节气 · ${esc(ti.name)}</span></div>
+        <div class="actions">
+          <a class="btn tiny" href="${esc(gyjUrl)}">去归云居看看</a>
+          <button class="btn tiny ghost" data-action="notice-go" data-kind="view" data-value="journal">去行囊看看</button>
+        </div>
+      </article>
+      <article class="letter-card" style="cursor:default">
+        <div class="row"><span class="tag grey">归云居联动 · 下一步</span></div>
+        <h3>寄一份山居小礼</h3>
+        <p class="excerpt" style="display:block;-webkit-line-clamp:unset">在归云居收获一份作物，包成数字小礼，托信使寄给驿站的另一位访客。不涉及真实交易，只是数字世界里的一点心意。</p>
+        <div class="byline"><span>规划中</span></div>
+        <div class="actions"><button class="btn tiny ghost" disabled>仍在规划</button></div>
+      </article>
     </div>`;
 }
 
 /* ================= 登录 / 落户 ================= */
 function renderLogin() {
   const a = ui.auth;
+  const coolRem = Math.max(0, Math.ceil(((a.cooldownUntil || 0) - Date.now()) / 1000));
+  const hint = coolRem > 0
+    ? `验证码刚发过，看看上一封邮件（${coolRem} 秒后可点重发）`
+    : (a.devCode ? '验证码直接给出了：点一下填好' : (a.sent ? '验证码 10 分钟内有效' : '不设密码，只认邮箱'));
+  const sendLabel = a.sending ? '正在发送…' : (coolRem > 0 ? `${coolRem} 秒后可点重发` : (a.sent ? '重发验证码' : '发送验证码'));
   return `<div class="shell">
     <div class="gate">
       <section class="card gate-card">
         <h1 class="gate-title">归云驿站</h1>
         <p class="gate-sub">行至山水间 · 且在此歇脚</p>
         <p class="gate-lede">归云洲二十四驿，环列四时。用邮箱收一封验证码就能进来：在同一个邮箱下，你写的笺、寄的信、走过的驿都跟着你走，换一台设备也还在。</p>
+        ${ui.syncing ? `<p class="notice" style="margin-top:14px;color:var(--ink)">已登录，正在同步驿站……网络通了会自动进站，你也可以先去逛逛。</p>` : ''}
         <div class="field">
           <label for="login-email">邮箱</label>
           <input id="login-email" type="email" inputmode="email" maxlength="120" placeholder="you@example.com" value="${esc(a.email)}" autocomplete="email">
@@ -882,13 +1085,14 @@ function renderLogin() {
         </div>
         ${a.devCode ? `<p class="hint-code">这里没配发信服务，验证码直接给你：<b>${a.devCode}</b></p>` : ''}
         <div class="gate-actions">
-          <span class="muted">${a.already ? `验证码刚发过，看看上一封邮件（${a.wait} 秒后可重发）` : a.devCode ? '验证码直接给出了：点一下填好' : (a.sent ? '验证码 10 分钟内有效' : '不设密码，只认邮箱')}</span>
+          <span class="muted" data-auth-hint>${hint}</span>
           <span class="row">
             ${a.devCode ? `<button class="btn ghost" data-action="fill-code">填上验证码</button>` : ''}
-            <button class="btn ghost" data-action="send-code"${a.sending ? ' disabled' : ''}>${a.sending ? '正在发送…' : (a.sent ? '重发验证码' : '发送验证码')}</button>
-            <button class="btn" data-action="verify-code"${a.verifying ? ' disabled' : ''}>${a.verifying ? '正在进站…' : '进驿站'}</button>
+            <button class="btn ghost" data-action="send-code"${a.sending || coolRem > 0 ? ' disabled' : ''}>${sendLabel}</button>
+            <button class="btn" data-action="verify-code"${a.verifying || ui.syncing ? ' disabled' : ''}>${ui.syncing ? '同步驿站中…' : (a.verifying ? '正在进站…' : '进驿站')}</button>
           </span>
         </div>
+        ${ui.syncing ? `<p class="gate-browse"><button data-action="retry-sync">立即重试同步</button></p>` : ''}
         <p class="gate-browse">只想先四处看看？<button data-action="browse-guest">以游客身份进驿站</button></p>
       </section>
       <p class="foot" style="justify-content:center;border-top:0;margin-top:14px">${PREVIEW ? '1.0 预览版 · 数据只存在本机浏览器（模拟云端）' : '归云驿站 1.0 · 邮箱登录 · 数据存 Cloudflare D1'}</p>
@@ -898,10 +1102,11 @@ function renderLogin() {
 
 function renderJoin() {
   const email = state.profile.email || '';
+  const gs = ui.gateStation != null ? ui.gateStation : 3;
   const dmCols = DOMAINS.map((dm, di) => `
     <div class="dom-col">
       <div class="dom-name" style="color:${dm.color}">${dm.name}</div>
-      ${STATIONS.filter(s => s.domain === di).map(s => `<button class="st-chip ${s.i === 3 ? 'on' : ''}" data-action="gate-station" data-station="${s.i}" title="${s.brief}"><span>${s.jie}驿 <small>${s.name}</small></span></button>`).join('')}
+      ${STATIONS.filter(s => s.domain === di).map(s => `<button class="st-chip ${s.i === gs ? 'on' : ''}" data-action="gate-station" data-station="${s.i}" title="${s.brief}"><span>${s.jie}驿 <small>${s.name}</small></span></button>`).join('')}
     </div>`).join('');
   return `<div class="shell">
     <div class="gate">
@@ -911,7 +1116,7 @@ function renderJoin() {
         <p class="gate-lede">邮箱已经认下了。取个别号（2–8 字，不用真名），再择一驿落户——别号和驿名会写在你的笺和信上，邮箱不会露给任何人。同驿不能重名。</p>
         <div class="field">
           <label for="gate-alias">取个别号</label>
-          <input id="gate-alias" type="text" maxlength="8" placeholder="如：青竹居士" autocomplete="off">
+          <input id="gate-alias" type="text" maxlength="8" placeholder="如：青竹居士" value="${esc(ui.gateAlias || '')}" autocomplete="off">
           <div class="suggests">${['青竹居士', '雨窗客', '拾薪人', '不系舟', '看云生'].map(a => `<button class="suggest" data-action="gate-alias" data-alias="${a}">${a}</button>`).join('')}</div>
         </div>
         <div class="field">
@@ -919,10 +1124,10 @@ function renderJoin() {
           <div class="station-pick">${dmCols}</div>
         </div>
         <div class="gate-actions">
-          <span class="muted">落户驿影响寄信远近，日后可迁居。</span>
+          <span class="muted">落户驿影响寄信远近，先在这一驿住下，慢慢认路。</span>
           <button class="btn" data-action="join">落户</button>
         </div>
-        <p class="gate-browse"><button data-action="logout">换个邮箱</button></p>
+        <p class="gate-browse"><button data-action="browse-guest">先随便逛逛</button> · <button data-action="logout">换个邮箱</button></p>
       </section>
       <p class="foot" style="justify-content:center;border-top:0;margin-top:14px">归云驿站 1.0 · 落户后你会收到两封见面信</p>
     </div>
@@ -937,11 +1142,11 @@ function modalHTML() {
     const s = state.shelf.find(x => x.id === m.id);
     if (!s) return '';
     return `<div class="overlay">
-      <div class="sheet">
-        <button class="sheet-close" data-action="close-modal">合上 ✕</button>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="yz-modal-title">
+        <button class="sheet-close" data-action="close-modal" aria-label="关闭弹窗">合上 ✕</button>
         <div class="sheet-inner">
           <div class="spread" style="margin-bottom:4px">${themeTag(s.theme)}<span class="muted small">${relDay(s.at)} · ${stShort(s.station)}</span></div>
-          <div class="letter-title">驿　书</div>
+          <div class="letter-title" id="yz-modal-title">驿　书</div>
           <div class="letter-rule"></div>
           <div class="letter-h">${esc(s.title)}</div>
           <div class="letter-body">${esc(s.body)}</div>
@@ -960,14 +1165,14 @@ function modalHTML() {
     if (!l) return '';
     const seals = l.path.map(n => `<span class="seal">${stShort(n).replace('驿', '')}<br>驿</span>`).join('');
     return `<div class="overlay">
-      <div class="sheet">
-        <button class="sheet-close" data-action="close-modal">合上 ✕</button>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="yz-modal-title">
+        <button class="sheet-close" data-action="close-modal" aria-label="关闭弹窗">合上 ✕</button>
         <div class="sheet-inner">
           <div class="env-top">
             <div class="env-from"><b>${esc(l.fromAlias)}</b>${stShort(l.fromStation)} 缄 · ${fmtDate(l.sentAt)} 交寄</div>
-            <div class="env-stamps">${stampSVG(l.stampDenoms[0] || 1, 70)}<div class="postmark">${stShort(l.fromStation)}<br>${fmtDate(l.sentAt)}</div></div>
+            <div class="env-stamps">${stampSVG((l.stampDenoms && l.stampDenoms[0]) || 1, 70)}<div class="postmark">${stShort(l.fromStation)}<br>${fmtDate(l.sentAt)}</div></div>
           </div>
-          <div class="letter-title">${l.dir === 'in' ? '来　信' : '寄　出'}</div>
+          <div class="letter-title" id="yz-modal-title">${l.dir === 'in' ? '来　信' : '寄　出'}</div>
           <div class="letter-rule"></div>
           ${l.title ? `<div class="letter-h">${esc(l.title)}</div>` : ''}
           <div class="letter-body">${esc(l.body)}</div>
@@ -986,14 +1191,14 @@ function modalHTML() {
     const item = m.item;
     if (!item) return '';
     return `<div class="overlay">
-      <div class="sheet">
-        <button class="sheet-close" data-action="close-modal">合上 ✕</button>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="yz-modal-title">
+        <button class="sheet-close" data-action="close-modal" aria-label="关闭弹窗">合上 ✕</button>
         <div class="sheet-inner">
           <div class="env-top">
             <div class="env-from"><b>失物 · 已拆封</b>${stShort(item.fromStation)} · ${esc(item.fromAlias)} → ${stShort(item.toStation)} · ${esc(item.toAlias)}</div>
             <div class="env-stamps">${stampSVG(item.stampDenom || 1, 64)}<div class="postmark">${stShort(item.station)}<br>${fmtDate(item.lostAt)} 失</div></div>
           </div>
-          <div class="letter-title">失　物</div>
+          <div class="letter-title" id="yz-modal-title">失　物</div>
           <div class="letter-rule"></div>
           ${item.title ? `<div class="letter-h">${esc(item.title)}</div>` : ''}
           <div class="letter-body">${esc(item.body)}</div>
@@ -1002,7 +1207,7 @@ function modalHTML() {
             <div class="opt">
               <p>续笔送达：在信末续一句（30 字以内），随原信送到。驿丞给 1 文脚力钱。</p>
               <div class="pick-line-row">
-                <input id="pick-line" type="text" maxlength="30" placeholder="续一句，如：路过惊蛰，替你添一笔春意。" autocomplete="off">
+                <input id="pick-line" type="text" maxlength="30" placeholder="续一句，如：路过惊蛰，替你添一笔春意。" value="${esc(ui.pickLine || '')}" autocomplete="off">
                 <button class="btn tiny" data-action="resolve-pick" data-mode="forward" data-id="${item.id}">续笔送达</button>
               </div>
             </div>
@@ -1021,9 +1226,9 @@ function modalHTML() {
   }
   if (m.type === 'logout') {
     return `<div class="overlay">
-      <div class="sheet" style="width:min(420px,100%)">
+      <div class="sheet" style="width:min(420px,100%)" role="dialog" aria-modal="true" aria-labelledby="yz-modal-title">
         <div class="confirm-body">
-          <h2>退出这个邮箱？</h2>
+          <h2 id="yz-modal-title">退出这个邮箱？</h2>
           <p class="muted">你写的笺和信会留在驿站，下次用同一邮箱登录验证码就能接上。</p>
           <div class="sheet-actions">
             <button class="btn ghost" data-action="close-modal">先不退</button>
@@ -1054,27 +1259,64 @@ function shellHTML(main) {
       ${brandHTML}
       <div class="who">
         ${p && p.alias
-          ? `<span class="who-name">${stShort(p.station)} · ${esc(p.alias)}</span><span class="pill">铜钱 <b>${p.coins}</b></span><span class="pill">${fmtDate(state.now)}</span>`
-          : `<span class="who-name">游客</span><button class="btn tiny" data-action="go-login">登录</button>`}
+          ? `<span class="who-name">${stShort(p.station)} · ${esc(p.alias)}</span><span class="pill">铜钱 <b>${p.coins}</b></span><span class="pill">${fmtDate(serverNow())}</span>`
+          : `<span class="who-name">游客</span><button class="btn tiny" data-action="go-login">登录 / 取别号落户</button>`}
         ${preview ? `<span class="clock"><button class="btn tiny ghost" data-action="advance" data-days="1" title="预览时钟：前进一日">过一日</button><button class="btn tiny ghost" data-action="advance" data-days="3" title="预览时钟：前进三日">过三日</button></span>` : ''}
         ${p && p.alias ? `<button class="link-btn" data-action="logout" style="margin-left:2px">退出</button>` : ''}
       </div>
     </header>
+    ${offline ? `<div class="notice offline-note" style="margin-top:10px;color:var(--ink)">现在离线，账号进度稍后重连（当前先看驿站公开内容）。</div>` : ''}
     <nav class="tabs" aria-label="驿站去处">
       ${tabHTML('home', '驿站')}${tabHTML('notes', '驿亭')}${tabHTML('letters', `驿书${unread ? `<span class="dot">${unread}</span>` : ''}`)}${tabHTML('map', '驿路')}${tabHTML('tea', '茶棚')}${tabHTML('journal', '行囊')}${tabHTML('notice', '告示')}
     </nav>
-    <main>${main}</main>
+    <div class="view-body">${main}</div>
     <footer class="foot">
       <span>归云集 · 山中无事，坐看云起 ｜ ${preview ? '1.0 预览版（浏览器内模拟云端，时间手动）' : '归云驿站 · 数据存云端，同一邮箱换设备接着用'} · 居民、回笺与部分内容为内置样例</span>
     </footer>
   </div>`;
 }
 
+const MODAL_FOCUS_SEL = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let lastModalKey = '', modalReturnEl = null, modalReturnSel = '';
+function modalKeyOf() {
+  const m = ui.modal;
+  if (!m) return '';
+  const id = m.id != null ? m.id : (m.item ? m.item.id : '');
+  return m.type + ':' + id;
+}
+function selectorForEl(el) {
+  if (!el || !el.dataset || !el.dataset.action) return '';
+  let s = `[data-action="${el.dataset.action}"]`;
+  if (el.dataset.id != null) s += `[data-id="${el.dataset.id}"]`;
+  if (el.dataset.view) s += `[data-view="${el.dataset.view}"]`;
+  return s;
+}
+function focusModalFirst() {
+  const sheet = document.querySelector('#yz .overlay .sheet');
+  if (!sheet) return;
+  const first = sheet.querySelector(MODAL_FOCUS_SEL);
+  if (first && first.focus) first.focus();
+}
+
 function render() {
   const app = document.getElementById('app');
-  if (!state) { app.innerHTML = `<div class="shell"><div class="gate"><section class="card gate-card"><h1 class="gate-title">归云驿站</h1><p class="gate-sub">连不上驿站</p><p class="gate-lede">这个页面要放在站点上（/api/yizhan）或从预览版打开。想先看界面，用 preview.html。</p></section></div></div>`; return; }
-  if (hasProfile() || (browsing && state.mode)) {
-    if (!hasProfile() && !browsing) browsing = true;
+  if (!app) return;
+  const activeBefore = document.activeElement;
+  const prevModalKey = lastModalKey;
+  const nextModalKey = modalKeyOf();
+  const activeInModal = !!(activeBefore && activeBefore.closest && activeBefore.closest('.overlay .sheet'));
+  if (nextModalKey && nextModalKey !== prevModalKey) {
+    modalReturnEl = (!activeInModal && activeBefore && activeBefore !== document.body) ? activeBefore : null;
+    modalReturnSel = selectorForEl(modalReturnEl);
+  }
+  const activeIdInModal = activeInModal && activeBefore.id ? activeBefore.id : '';
+
+  if (!state) {
+    app.innerHTML = `<div class="shell"><div class="gate"><section class="card gate-card"><h1 class="gate-title">归云驿站</h1><p class="gate-sub">连不上驿站</p><p class="gate-lede">这会儿没连上驿站，稍后再试一次；或先去归云居坐坐。</p><div class="gate-actions"><button class="btn" data-action="retry-boot">重试连接</button><a class="btn ghost" href="/">回归云集首页</a></div></section></div></div>`;
+    lastModalKey = '';
+    return;
+  }
+  if (hasProfile() || browsing) {
     let body = '';
     switch (ui.view) {
       case 'notes': body = viewNotes(); break;
@@ -1087,10 +1329,32 @@ function render() {
       default: body = viewHome();
     }
     app.innerHTML = shellHTML(body) + modalHTML();
-    return;
+  } else if (token && state.profile) {
+    app.innerHTML = renderJoin() + modalHTML();
+  } else {
+    app.innerHTML = renderLogin() + modalHTML();
   }
-  if (token && state.profile) { app.innerHTML = renderJoin(); return; }
-  app.innerHTML = renderLogin();
+
+  const mk = modalKeyOf();
+  if (mk) {
+    const sh = app.querySelector('.shell');
+    if (sh) sh.inert = true;
+    if (mk !== prevModalKey) {
+      focusModalFirst();
+    } else if (activeIdInModal) {
+      const el = document.getElementById(activeIdInModal);
+      if (el && el.focus) el.focus(); else focusModalFirst();
+    } else if (!activeInModal || !document.contains(activeBefore)) {
+      if (!document.querySelector('.overlay .sheet:focus-within')) focusModalFirst();
+    }
+  } else if (prevModalKey) {
+    let target = (modalReturnEl && document.contains(modalReturnEl)) ? modalReturnEl : null;
+    if (!target && modalReturnSel) { try { target = app.querySelector(modalReturnSel); } catch (e) {} }
+    if (target && target.focus) target.focus();
+    modalReturnEl = null; modalReturnSel = '';
+  }
+  lastModalKey = mk;
+  syncCooldownTimer();
 }
 
 function toast(msg) {
@@ -1102,98 +1366,247 @@ function toast(msg) {
 }
 function scrollTop() { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
 
-/* ================= 事件 ================= */
-async function run(fn) { try { await fn(); } catch (e) { /* toast 已提示 */ } render(); }
+/* ================= 冷却倒计时 ================= */
+function coolRemaining() { return Math.max(0, Math.ceil(((ui.auth.cooldownUntil || 0) - Date.now()) / 1000)); }
+function syncCooldownTimer() {
+  if (coolRemaining() <= 0) {
+    if (cooldownTimer) { clearInterval(cooldownTimer); cooldownTimer = null; }
+    return;
+  }
+  if (!cooldownTimer) cooldownTimer = setInterval(tickCooldown, 1000);
+}
+function tickCooldown() {
+  const rem = coolRemaining();
+  const btn = document.querySelector('#yz [data-action="send-code"]');
+  const hint = document.querySelector('#yz [data-auth-hint]');
+  if (rem <= 0) {
+    ui.auth.cooldownUntil = 0; ui.auth.wait = 0; ui.auth.already = false;
+    if (cooldownTimer) { clearInterval(cooldownTimer); cooldownTimer = null; }
+    if (btn && !ui.auth.sending) { btn.disabled = false; btn.textContent = ui.auth.sent ? '重发验证码' : '发送验证码'; }
+    if (hint) hint.textContent = ui.auth.sent ? '验证码 10 分钟内有效' : '不设密码，只认邮箱';
+    return;
+  }
+  if (btn && !ui.auth.sending) { btn.disabled = true; btn.textContent = `${rem} 秒后可点重发`; }
+  if (hint && !ui.auth.sending) hint.textContent = `验证码刚发过，看看上一封邮件（${rem} 秒后可点重发）`;
+}
 
-async function refreshState() {
-  const res = PREVIEW && window.YzMock ? await window.YzMock.call('state', {}, token) : await cloudCall('state', {});
-  if (res && res.ok) { state = res; return true; }
-  return false;
+/* ================= 事件 ================= */
+async function run(fn) {
+  try { await fn(); render(); return true; }
+  catch (e) { return false; }
+}
+
+async function refreshState(opts) {
+  const guest = !!(opts && opts.guest);
+  const mySeq = ++reqSeq;
+  let res;
+  try {
+    if (PREVIEW && window.YzMock) res = await window.YzMock.call('state', {}, guest ? '' : token);
+    else res = await cloudCall('state', {}, { guest });
+  } catch (e) { res = { ok: false, network: true }; }
+  if (res && res.ok) {
+    applyServerState(res, mySeq);
+    if (!guest) offline = false;
+    lastRefreshAt = Date.now();
+    return true;
+  }
+  if (isUnauth(res)) {
+    if (token && !guest) { token = ''; await store.del(TOKEN_KEY); }
+    if (state) state.profile = null;
+    return { ok: false, reason: 'unauth' };
+  }
+  return { ok: false, reason: 'network' };
+}
+
+function finishLoginSync() {
+  if (syncingRetryTimer) { clearTimeout(syncingRetryTimer); syncingRetryTimer = null; }
+  ui.syncing = false;
+  ui.auth = freshAuth();
+  browsing = false;
+  if (hasProfile()) ui.sel = state.profile.station;
+  if (pendingRoute) applyPendingRoute();
+  else ui.view = ui.view || 'home';
+}
+function scheduleSyncRetry(attempt) {
+  if (syncingRetryTimer) clearTimeout(syncingRetryTimer);
+  syncingRetryTimer = setTimeout(async () => {
+    syncingRetryTimer = null;
+    if (!token) { ui.syncing = false; render(); return; }
+    const st = await refreshState();
+    if (st === true) {
+      finishLoginSync(); render(); syncHash(true);
+      toast('邮箱认下了，进驿站吧');
+    } else if (st && st.reason === 'unauth') {
+      ui.syncing = false; browsing = false; render();
+      toast('登录已过期，重新收一次验证码');
+    } else if (attempt < 8) {
+      scheduleSyncRetry(attempt + 1);
+    } else {
+      ui.syncing = false; render();
+      toast('驿站还在忙，点「立即重试同步」再接一次');
+    }
+  }, 2000);
+}
+
+function selectStation(i) {
+  ui.sel = Number(i);
+  render();
+  const sc = document.querySelector('.station-card');
+  if (sc && sc.getBoundingClientRect) {
+    const r = sc.getBoundingClientRect();
+    if (r.top < 0 || r.top > (window.innerHeight || 800) * 0.6) { try { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+  }
+  if (hasProfile() && !(state.profile.visited || []).includes(ui.sel)) {
+    const st = ui.sel;
+    api('visit', { station: st }, { silent: true }).then(() => {
+      if (hasProfile() && !(state.profile.visited || []).includes(st)) state.profile.visited = (state.profile.visited || []).concat(st);
+    }).catch(() => {});
+  }
 }
 
 function onClick(e) {
+  if (!e.target || !(e.target.closest && e.target.closest('#yz'))) return;
   if (e.target.classList && e.target.classList.contains('overlay')) { ui.modal = null; render(); return; }
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const act = el.dataset.action;
-  const simple = (fn) => { run(fn); };
+  const simple = (fn) => {
+    if (ui.pending > 0) { toast('上一步还在路上，稍等一下'); return; }
+    ui.pending++;
+    const isBtn = el.tagName === 'BUTTON';
+    if (el.setAttribute) { el.setAttribute('aria-busy', 'true'); if (isBtn) el.disabled = true; }
+    run(async () => {
+      try { await fn(); }
+      finally { ui.pending = Math.max(0, ui.pending - 1); }
+    }).then(() => {
+      if (el.isConnected) { el.removeAttribute('aria-busy'); if (isBtn && ui.pending === 0) el.disabled = false; }
+    });
+  };
 
   switch (act) {
-    case 'gate-alias': { const inp = document.getElementById('gate-alias'); if (inp) { inp.value = el.dataset.alias; inp.focus(); } break; }
-    case 'gate-station': document.querySelectorAll('.st-chip').forEach(b => b.classList.toggle('on', b === el)); break;
+    case 'gate-alias': {
+      ui.gateAlias = el.dataset.alias || '';
+      const inp = document.getElementById('gate-alias'); if (inp) { inp.value = ui.gateAlias; inp.focus(); }
+      break;
+    }
+    case 'gate-station': {
+      ui.gateStation = Number(el.dataset.station);
+      document.querySelectorAll('#yz .st-chip').forEach(b => b.classList.toggle('on', b === el));
+      break;
+    }
     case 'send-code': simple(async () => {
       if (ui.auth.sending || ui.auth.verifying) return;
+      if (coolRemaining() > 0) { tickCooldown(); return; }
       const email = (document.getElementById('login-email') && document.getElementById('login-email').value || ui.auth.email || '').trim().toLowerCase();
+      ui.auth.email = email;
       if (!email) { const inp = document.getElementById('login-email'); if (inp) inp.focus(); toast('先填一下邮箱'); return; }
-      ui.auth.email = email; ui.auth.sending = true; render();
+      ui.auth.sending = true; render();
       try {
         const res = await api('auth_request', { email });
         ui.auth.sent = true; ui.auth.devCode = res.devCode || ''; ui.auth.code = '';
         ui.auth.already = !!res.already; ui.auth.wait = Number(res.wait) || 0;
-        if (res.already) toast(res.devCode ? '验证码刚发过，已经帮你填上了' : '验证码刚发过，看看上一封邮件，填进去就能进站');
+        const w = Number(res.wait) || 0;
+        ui.auth.cooldownUntil = w > 0 ? Date.now() + w * 1000 : 0;
+        try { localStorage.setItem('gyj_email', email); } catch (e) {}
+        if (res.already || res.sent === false) toast(res.devCode ? '验证码刚发过，已经帮你填上了' : '验证码刚发过，看看上一封邮件，填进去就能进站');
         else toast(res.devCode ? '验证码已直接给出（未配发信服务）' : '验证码已寄到邮箱，十分钟内有效');
-        setTimeout(() => { const el = document.getElementById('login-code'); if (el) el.focus(); }, 0);
-      } finally { ui.auth.sending = false; }
+        ui.auth.sending = false;
+        setTimeout(() => { const el2 = document.getElementById('login-code'); if (el2) el2.focus(); }, 0);
+      } catch (err) {
+        ui.auth.sending = false; render();
+        throw err;
+      }
     }); break;
     case 'fill-code': { const c = document.getElementById('login-code'); if (c) c.value = ui.auth.devCode || ''; ui.auth.code = ui.auth.devCode || ''; break; }
     case 'verify-code': simple(async () => {
       if (ui.auth.sending || ui.auth.verifying) return;
-      const email = (ui.auth.email || '').trim().toLowerCase();
-      const code = ((document.getElementById('login-code') && document.getElementById('login-code').value) || ui.auth.code || '').trim();
-      if (!email) { const inp = document.getElementById('login-email'); if (inp) inp.focus(); toast('先填一下邮箱'); return; }
-      if (!/^\d{6}$/.test(code)) { const inp = document.getElementById('login-code'); if (inp) inp.focus(); toast('验证码是 6 位数字'); return; }
+      const emailEl = document.getElementById('login-email');
+      const codeEl = document.getElementById('login-code');
+      const email = ((emailEl && emailEl.value) || ui.auth.email || '').trim().toLowerCase();
+      const code = (((codeEl && codeEl.value) || ui.auth.code || '')).trim();
+      ui.auth.email = email; ui.auth.code = code;
+      if (!email) { if (emailEl) emailEl.focus(); toast('先填一下邮箱'); return; }
+      if (!/^\d{6}$/.test(code)) { if (codeEl) codeEl.focus(); toast('验证码是 6 位数字'); return; }
       ui.auth.verifying = true; render();
       try {
         await api('auth_verify', { email, code });
-        await refreshState();
-        ui.auth = freshAuth();
-        browsing = false;
-        /* 还没落户的先留着首页带来的去处（#notes 等），等落户后再落过去 */
-        ui.view = hasProfile() ? takePendingView() : (pendingView || 'home');
-        toast('邮箱认下了，进驿站吧');
-      } finally { ui.auth.verifying = false; }
+        try { localStorage.setItem('gyj_email', email); } catch (e) {}
+        ui.auth.verifying = false;
+        const st = await refreshState();
+        if (st === true) {
+          finishLoginSync();
+          toast('邮箱认下了，进驿站吧');
+        } else if (st && st.reason === 'unauth') {
+          browsing = false;
+          toast('登录状态没接上，请重新收一次验证码');
+        } else {
+          ui.syncing = true; browsing = false;
+          render();
+          scheduleSyncRetry(0);
+          return;
+        }
+      } catch (err) {
+        ui.auth.verifying = false; ui.syncing = false; render();
+        throw err;
+      }
     }); break;
-    case 'browse-guest': simple(async () => { browsing = true; token = ''; await store.del(TOKEN_KEY); await refreshState(); ui.view = takePendingView(); }); break;
-    case 'go-login': browsing = false; render(); break;
-    case 'logout': ui.modal = { type: 'logout' }; render(); break;
-    case 'confirm-logout': simple(async () => {
-      try { await api('logout', {}); } catch (e) {}
-      token = ''; await store.del(TOKEN_KEY); browsing = false; ui.modal = null; resetUI();
-      try { if (typeof localStorage !== 'undefined') localStorage.removeItem('gyj_email'); } catch (e) {}
-      await refreshState();
-    }); break;
-    case 'join': simple(async () => {
-      const aliasEl = document.getElementById('gate-alias');
-      const alias = (aliasEl && aliasEl.value || '').trim();
-      const chip = document.querySelector('.st-chip.on');
-      const station = chip ? Number(chip.dataset.station) : 3;
-      await api('join', { alias, station });
-      ui.view = takePendingView(); ui.sel = station;
-      toast(`已落户 ${stShort(station)} · ${alias}`);
-    }); break;
-    case 'start-note':
-      if (!hasProfile()) { browsing = false; render(); toast('先登录并取个别号落户，就能留笺了'); break; }
-      ui.view = 'notes'; render(); scrollTop(); break;
-    case 'nav': {
-      if (el.dataset.view === 'write') { if (!ensureProfile()) break; ui.draft = freshDraft(); ui.view = 'write'; render(); scrollTop(); break; }
-      if (ui.view !== el.dataset.view || el.dataset.view === 'tea') {
-        ui.view = el.dataset.view; ui.modal = null;
-        if (ui.view === 'tea') { ui.teaSel = null; ui.teaCompose = false; }
-        render(); scrollTop();
+    case 'browse-guest': {
+      browsing = true; ui.modal = null;
+      if (pendingRoute) applyPendingRoute();
+      render(); syncHash(true);
+      if (!state) refreshState({ guest: true }).then(r => { if (r === true) render(); });
+      break;
+    }
+    case 'go-login': browsing = false; ui.modal = null; render(); break;
+    case 'retry-sync': {
+      if (token) {
+        ui.syncing = true; render();
+        scheduleSyncRetry(0);
       }
       break;
     }
-    case 'select-station': {
-      ui.sel = Number(el.dataset.station);
+    case 'retry-boot': {
       render();
-      const sc = document.querySelector('.station-card');
-      if (sc) { const r = sc.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * 0.6) { try { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} } }
-      if (hasProfile() && !(state.profile.visited || []).includes(ui.sel)) { api('visit', { station: ui.sel }).then(() => { if (state && state.profile) state.profile.visited = state.profile.visited || []; }).catch(() => {}); }
+      refreshState({ guest: !token }).then(r => { if (r === true) { if (pendingRoute) applyPendingRoute(); render(); } });
       break;
     }
+    case 'logout': ui.modal = { type: 'logout' }; render(); break;
+    case 'confirm-logout': simple(async () => {
+      try { await api('logout', {}); } catch (e) {}
+      token = ''; await store.del(TOKEN_KEY);
+      ui.modal = null; resetUI(); offline = false;
+      try { localStorage.removeItem('gyj_email'); } catch (e) {}
+      browsing = false;
+      await refreshState({ guest: true });
+    }); break;
+    case 'join': simple(async () => {
+      const aliasEl = document.getElementById('gate-alias');
+      const alias = ((aliasEl ? aliasEl.value : ui.gateAlias) || '').trim();
+      ui.gateAlias = aliasEl ? aliasEl.value : ui.gateAlias;
+      const chip = document.querySelector('#yz .st-chip.on');
+      const station = chip ? Number(chip.dataset.station) : (ui.gateStation != null ? ui.gateStation : 3);
+      await api('join', { alias, station });
+      ui.gateAlias = '';
+      applyPendingRoute(); ui.sel = station; ui.view = ui.view || 'home';
+      toast(`已落户 ${stShort(station)} · ${alias}`);
+    }); break;
+    case 'start-note':
+      if (!hasProfile()) { ensureProfile(); break; }
+      ui.view = 'notes'; render(); syncHash(); scrollTop(); break;
+    case 'nav': {
+      if (el.dataset.view === 'write') { if (!ensureProfile()) break; ui.draft = freshDraft(); ui.view = 'write'; render(); scrollTop(); break; }
+      const v = el.dataset.view;
+      ui.view = v; ui.modal = null;
+      if (ui.view === 'tea') { ui.teaSel = null; ui.teaCompose = false; }
+      render(); syncHash(); scrollTop();
+      break;
+    }
+    case 'select-station': selectStation(Number(el.dataset.station)); break;
     case 'goto-station': {
-      ui.sel = Number(el.dataset.station); ui.view = 'map'; render(); scrollTop();
-      if (hasProfile()) api('visit', { station: ui.sel }).catch(() => {});
+      ui.sel = Number(el.dataset.station); ui.view = 'map'; render(); syncHash(); scrollTop();
+      if (hasProfile()) api('visit', { station: ui.sel }, { silent: true }).then(() => {
+        if (hasProfile() && !(state.profile.visited || []).includes(ui.sel)) state.profile.visited = (state.profile.visited || []).concat(ui.sel);
+      }).catch(() => {});
       break;
     }
     case 'compose-from': if (!ensureProfile()) break; { ui.draft = freshDraft(); ui.draft.mode = 'send'; ui.draft.toStation = Number(el.dataset.station); ui.view = 'write'; render(); scrollTop(); } break;
@@ -1209,16 +1622,16 @@ function onClick(e) {
       if ((PREVIEW || state.mode === 'preview') && d.forcedLose) payload.forceLose = true;
       await api('send_letter', payload);
       ui.draft = freshDraft(); ui.view = 'letters'; ui.lettersTab = 'box'; ui.boxTab = 'transit';
-      toast('信已交给信使');
+      toast('信已交给信使'); syncHash(true);
     }); break;
     case 'publish-shelf': simple(async () => {
       const d = ui.draft;
       await api('publish_shelf', { title: d.title || '', theme: d.theme || '山中来信', body: d.body || '' });
       ui.draft = freshDraft(); ui.view = 'letters'; ui.lettersTab = 'shelf'; ui.lettersFilter = 'all';
-      toast('已落笺，留在驿书架上');
+      toast('已落笺，留在驿书架上'); syncHash(true);
     }); break;
-    case 'letters-tab': ui.lettersTab = el.dataset.tab; render(); break;
-    case 'shelf-filter': ui.lettersFilter = el.dataset.theme || 'all'; render(); break;
+    case 'letters-tab': ui.lettersTab = el.dataset.tab; render(); syncHash(true); break;
+    case 'shelf-filter': ui.lettersFilter = el.dataset.theme || 'all'; render(); syncHash(true); break;
     case 'random-shelf': {
       if (!state.shelf.length) { toast('驿书架上还空着'); break; }
       const others = state.shelf.filter(s => !s.mine);
@@ -1238,8 +1651,13 @@ function onClick(e) {
     case 'open-letter': {
       const l = state.letters.find(x => x.id === Number(el.dataset.id));
       if (!l) break;
-      if (l.dir === 'in' && !l.read) { simple(async () => { await api('read_letter', { id: l.id }); ui.modal = { type: 'letter', id: l.id }; }); break; }
-      ui.modal = { type: 'letter', id: l.id }; render(); break;
+      if (l.dir === 'in' && l.state && l.state !== 'delivered') break;
+      const wasUnread = l.dir === 'in' && !l.read;
+      if (wasUnread) l.read = true;
+      ui.modal = { type: 'letter', id: l.id };
+      render();
+      if (wasUnread) api('read_letter', { id: l.id }, { silent: true }).catch(() => { l.read = false; });
+      break;
     }
     case 'close-modal': ui.modal = null; render(); break;
     case 'reply-letter': {
@@ -1249,24 +1667,29 @@ function onClick(e) {
       const d = freshDraft(); d.mode = 'send'; d.toStation = l.fromStation; d.replyTo = { alias: l.fromAlias, station: l.fromStation }; d.theme = '山中来信'; d.title = '';
       ui.draft = d; ui.modal = null; ui.view = 'write'; render(); scrollTop(); break;
     }
-    case 'pick-lost': simple(async () => { const res = await api('pick_lost', { id: Number(el.dataset.id) }); ui.modal = { type: 'pick', item: res.item }; }); break;
+    case 'pick-lost': simple(async () => { ui.pickLine = ''; const res = await api('pick_lost', { id: Number(el.dataset.id) }); ui.modal = { type: 'pick', item: res.item }; }); break;
     case 'resolve-pick': simple(async () => {
       const item = ui.modal && ui.modal.item; if (!item) return;
-      const extra = (document.getElementById('pick-line') && document.getElementById('pick-line').value || '').trim();
+      const plEl = document.getElementById('pick-line');
+      const extra = ((plEl ? plEl.value : ui.pickLine) || '').trim();
       await api('resolve_pick', { id: item.id, mode: el.dataset.mode, extra });
-      ui.modal = null;
+      ui.pickLine = ''; ui.modal = null;
       toast(el.dataset.mode === 'burn' ? '信投入火盆，化作一缕青烟' : '信已托付信使，脚力钱 +1 文');
     }); break;
     case 'post-wall': simple(async () => {
       if (!ensureProfile()) return;
       const inp = document.getElementById('wall-input');
-      await api('post_wall', { station: ui.sel, text: (inp && inp.value || '').trim() });
+      const text = ((inp ? inp.value : ui.wallText) || '').trim();
+      await api('post_wall', { station: ui.sel, text });
+      ui.wallText = '';
       toast('题上了墙');
     }); break;
     case 'post-note': simple(async () => {
       if (!ensureProfile()) return;
       const inp = document.getElementById('note-text'); const signEl = document.getElementById('note-sign');
-      await api('post_note', { text: (inp && inp.value || '').trim(), sign: signEl ? signEl.value : '留笺' });
+      const text = ((inp ? inp.value : ui.noteText) || '').trim();
+      await api('post_note', { text, sign: signEl ? signEl.value : (ui.noteSign || '留笺') });
+      ui.noteText = '';
       toast('已留在驿亭墙上');
     }); break;
     case 'delete-note': simple(async () => { await api('delete_note', { id: Number(el.dataset.id) }); toast('已收起那张笺'); }); break;
@@ -1278,28 +1701,33 @@ function onClick(e) {
     }
     case 'report': simple(async () => { await api('report', { kind: el.dataset.kind, id: Number(el.dataset.id) }); toast('已记下，驿站会留意'); }); break;
     case 'tea-open': ui.teaSel = Number(el.dataset.id); ui.teaCompose = false; render(); scrollTop(); break;
-    case 'tea-back': ui.teaSel = null; render(); scrollTop(); break;
-    case 'tea-shed': ui.teaShed = el.dataset.shed === 'all' ? 'all' : Number(el.dataset.shed); render(); break;
+    case 'tea-back': ui.teaSel = null; render(); syncHash(true); scrollTop(); break;
+    case 'tea-shed': ui.teaShed = el.dataset.shed === 'all' ? 'all' : Number(el.dataset.shed); render(); syncHash(true); break;
     case 'tea-compose-open': if (!ensureProfile()) break; ui.teaCompose = true; ui.teaSel = null; render(); scrollTop(); break;
     case 'tea-compose-close': ui.teaCompose = false; render(); break;
     case 'tea-publish': simple(async () => {
       if (!ensureProfile()) return;
-      const shed = Number((document.getElementById('tea-shed') || {}).value || 0);
-      const title = (document.getElementById('tea-title') || {}).value || '';
-      const body = (document.getElementById('tea-body') || {}).value || '';
+      const shed = Number((document.getElementById('tea-shed') || {}).value || ui.teaShedSel || 0);
+      const titleEl = document.getElementById('tea-title'), bodyEl = document.getElementById('tea-body');
+      const title = (titleEl ? titleEl.value : ui.teaTitle) || '';
+      const body = (bodyEl ? bodyEl.value : ui.teaBody) || '';
       await api('post_tea', { shed, title, body });
-      ui.teaCompose = false; ui.teaShed = 'all'; toast('闲谈贴出去了');
+      ui.teaTitle = ''; ui.teaBody = ''; ui.teaCompose = false; ui.teaShed = 'all'; toast('闲谈贴出去了');
     }); break;
     case 'tea-reply-post': simple(async () => {
       if (!ensureProfile()) return;
-      const text = (document.getElementById('tea-reply') || {}).value || '';
+      const rEl = document.getElementById('tea-reply');
+      const text = (rEl ? rEl.value : ui.teaReply) || '';
       await api('tea_reply', { topicId: ui.teaSel, text });
+      ui.teaReply = '';
       toast('回应贴上了');
     }); break;
     case 'journal-post': simple(async () => {
       if (!ensureProfile()) return;
-      const text = (document.getElementById('journal-input') || {}).value || '';
+      const jEl = document.getElementById('journal-input');
+      const text = (jEl ? jEl.value : ui.journalText) || '';
       await api('journal_add', { text });
+      ui.journalText = '';
       toast('记进了行囊');
     }); break;
     case 'journal-delete': simple(async () => { await api('journal_delete', { id: Number(el.dataset.id) }); toast('已收起'); }); break;
@@ -1307,44 +1735,134 @@ function onClick(e) {
     case 'notice-go': {
       const kind = el.dataset.kind, val = el.dataset.value;
       if (kind === 'view') {
-        if (val === 'notes' && !hasProfile()) { browsing = false; render(); toast('先登录并取个别号落户，就能留笺了'); break; }
-        ui.view = val; ui.modal = null; render(); scrollTop();
-      } else if (kind === 'tea') { ui.view = 'tea'; ui.teaSel = null; ui.teaShed = Number(val); ui.teaCompose = false; render(); scrollTop(); }
-      else if (kind === 'theme') { ui.view = 'letters'; ui.lettersTab = 'shelf'; ui.lettersFilter = val; ui.modal = null; render(); scrollTop(); }
+        ui.view = val; ui.modal = null; render(); syncHash(); scrollTop();
+      } else if (kind === 'tea') {
+        ui.view = 'tea'; ui.teaSel = null;
+        if (val === 'all') ui.teaShed = 'all';
+        else { const n = Number(val); ui.teaShed = (isFinite(n) && n >= 0 && n <= 4) ? n : 'all'; }
+        ui.teaCompose = false; render(); syncHash(); scrollTop();
+      } else if (kind === 'theme') {
+        ui.view = 'letters'; ui.lettersTab = 'shelf'; ui.lettersFilter = val || 'all'; ui.modal = null;
+        render(); syncHash(); scrollTop();
+      } else if (kind === 'link' && val) {
+        try { location.href = val; } catch (e) {}
+      }
       break;
     }
   }
 }
 
 function onChange(e) {
+  if (!e.target || !(e.target.closest && e.target.closest('#yz'))) return;
   if (e.target.id === 'to-station') { const v = e.target.value; ui.draft.toStation = v === '' ? null : Number(v); ui.draft.replyTo = null; render(); }
   if (e.target.id === 'forced-lose') ui.draft.forcedLose = e.target.checked;
   if (e.target.id === 'letter-theme') ui.draft.theme = e.target.value;
+  if (e.target.id === 'note-sign') ui.noteSign = e.target.value;
+  if (e.target.id === 'tea-shed') ui.teaShedSel = Number(e.target.value);
 }
 function onInput(e) {
+  if (!e.target || !(e.target.closest && e.target.closest('#yz'))) return;
   const id = e.target.id;
   if (id === 'letter-body') { ui.draft.body = e.target.value; const c = document.getElementById('body-count'); if (c) c.textContent = e.target.value.length; }
   else if (id === 'letter-title') ui.draft.title = e.target.value;
-  else if (id === 'note-text') { const c = document.getElementById('note-count'); if (c) c.textContent = e.target.value.length; }
-  else if (id === 'journal-input') { const c = document.getElementById('journal-count'); if (c) c.textContent = e.target.value.length; }
+  else if (id === 'note-text') { ui.noteText = e.target.value; const c = document.getElementById('note-count'); if (c) c.textContent = e.target.value.length; }
+  else if (id === 'wall-input') ui.wallText = e.target.value;
+  else if (id === 'tea-title') ui.teaTitle = e.target.value;
+  else if (id === 'tea-body') ui.teaBody = e.target.value;
+  else if (id === 'tea-reply') ui.teaReply = e.target.value;
+  else if (id === 'journal-input') { ui.journalText = e.target.value; const c = document.getElementById('journal-count'); if (c) c.textContent = e.target.value.length; }
+  else if (id === 'pick-line') ui.pickLine = e.target.value;
+  else if (id === 'gate-alias') ui.gateAlias = e.target.value;
   else if (id === 'login-email') ui.auth.email = e.target.value;
   else if (id === 'login-code') ui.auth.code = e.target.value;
 }
+function onKeydown(e) {
+  const inYz = e.target && e.target.closest && e.target.closest('#yz');
+  if (ui.modal) {
+    if (e.key === 'Escape') { e.preventDefault(); ui.modal = null; render(); return; }
+    if (e.key === 'Tab') {
+      const sheet = document.querySelector('#yz .overlay .sheet');
+      if (!sheet) return;
+      const list = Array.prototype.slice.call(sheet.querySelectorAll(MODAL_FOCUS_SEL));
+      if (!list.length) { e.preventDefault(); return; }
+      const first = list[0], last = list[list.length - 1];
+      const cur = document.activeElement;
+      if (e.shiftKey && (cur === first || !sheet.contains(cur))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (cur === last || !sheet.contains(cur))) { e.preventDefault(); first.focus(); }
+    }
+  }
+  if (inYz && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) {
+    const stn = e.target.closest('.stn[data-action="select-station"]');
+    if (stn && stn.tagName.toLowerCase() === 'g') { e.preventDefault(); selectStation(Number(stn.dataset.station)); }
+  }
+}
 
 async function boot() {
-  pendingView = requestedView();
+  pendingRoute = parseHashRoute();
   try { const t = await store.get(TOKEN_KEY); if (typeof t === 'string' && t) token = t; } catch (e) {}
-  if (token) { const ok = await refreshState(); if (!ok) { token = ''; await store.del(TOKEN_KEY); } }
-  if (!state) await refreshState();
-  if (state && state.profile && state.profile.alias) { ui.sel = state.profile.station; ui.view = takePendingView(); }
-  else if (token && state && state.profile) { ui.view = pendingView || 'home'; }
+  try { const em = localStorage.getItem('gyj_email'); if (em) ui.auth.email = em; } catch (e) {}
+  if (token) {
+    const st = await refreshState();
+    if (st !== true) {
+      if (st && st.reason === 'unauth') {
+        browsing = true; offline = false;
+        render();
+        toast('登录已过期，先以游客身份逛逛，需要时再登录');
+      } else {
+        offline = true; browsing = true;
+        const gst = await refreshState({ guest: true });
+        if (gst !== true) offline = false;
+        toast('现在离线，账号进度稍后重连');
+      }
+    }
+  }
+  if (!state) {
+    const gst = await refreshState({ guest: true });
+    if (gst !== true && token) await refreshState();
+  }
+  if (hasProfile()) ui.sel = state.profile.station;
+  if (state) applyPendingRoute();
+  browsing = true;
   render();
+  startTimers();
+}
+
+function startTimers() {
+  if (bootTimersStarted) return;
+  bootTimersStarted = true;
+  const afterBgRefresh = (r) => { if (r === true || (r && r.reason === 'unauth')) render(); };
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastRefreshAt < 3000) return;
+      refreshState().then(afterBgRefresh);
+    });
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('focus', () => {
+      const now = Date.now();
+      if (now - lastFocusRefresh < 10000 || now - lastRefreshAt < 10000) return;
+      lastFocusRefresh = now;
+      refreshState().then(afterBgRefresh);
+    });
+    window.addEventListener('hashchange', onHashRouteEvent);
+    window.addEventListener('popstate', onHashRouteEvent);
+  }
+  setInterval(() => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    refreshState().then(afterBgRefresh);
+  }, 60000);
 }
 
 document.addEventListener('click', onClick);
 document.addEventListener('change', onChange);
 document.addEventListener('input', onInput);
+document.addEventListener('keydown', onKeydown);
 boot();
 
 /* 供测试用 */
-window.__yz = { getState: () => state, getUI: () => ui, refreshState, render, api, hasProfile, fmtDate };
+window.__yz = {
+  getState: () => state, getUI: () => ui, getToken: () => token, isOffline: () => offline,
+  refreshState, render, api, hasProfile, fmtDate, serverNow, parseHashRoute, termInfo,
+  tickCooldown, coolRemaining
+};

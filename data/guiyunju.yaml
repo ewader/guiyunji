@@ -1096,6 +1096,141 @@ recipes:
     link: /posts/snow-grain/
     linkTitle: 一场雪能换多少粮
 
+
+# 家常补谱：果树、时蔬、杂粮食养（食材 id 均对应 crops，link/linkTitle 取自主食材作物）
+  - id: hulu-si-bing
+    name: 葫芦丝饼
+    uses: {hulu: 1, mai: 1}
+    note: 葫芦擦细丝，拌麦粉与少许盐，摊成小饼两面烙黄。
+    link: /posts/suo-lock/
+    linkTitle: 锁
+  - id: chao-manjing
+    name: 清炒蔓菁
+    uses: {manjing: 2, cong: 1}
+    note: 蔓菁切薄片，葱香爆锅后急火快炒，微甜里带点辛辣。
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: 菹：秋蔬入瓮，一冬清味
+  - id: manjing-zhou
+    name: 蔓菁粥
+    uses: {manjing: 1, dao: 1}
+    note: 蔓菁切丁与米同煮，煮到软绵，是最家常的暖粥。
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: 菹：秋蔬入瓮，一冬清味
+  - id: dongkui-geng
+    name: 冬葵羹
+    uses: {dongkui: 2, cong: 1}
+    note: 冬葵嫩叶洗净切段，滑炒后加水煮成浓羹，自古养人。
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: 菹：秋蔬入瓮，一冬清味
+  - id: suanrong-gailan
+    name: 蒜蓉芥蓝
+    uses: {gailan: 2, suan: 1}
+    note: 芥蓝削去老皮斜切，蒜蓉爆香后快炒，梗脆叶嫩。
+    link: /posts/song-winter-cabbage/
+    linkTitle: 北方的冬天，从一窖白菜开始
+  - id: suanrong-xiancai
+    name: 蒜蓉苋菜
+    uses: {xiancai: 2, suan: 1}
+    note: 苋菜大火快炒出红汤，蒜末迟一步下锅，香而不燥。
+    link: /posts/autumn-equinox-qiufen/
+    linkTitle: 秋分：昼夜平分，桂子飘香
+  - id: kucai-tang
+    name: 苦菜汤
+    uses: {kucai: 2, dou: 1}
+    note: 苦菜焯水去涩，与豆同煮成清汤，微苦回甘最清火。
+    link: /posts/grain-full-solar-term/
+    linkTitle: 小满：小麦初盈，万物见长
+  - id: jimi-zhou
+    name: 稷米粥
+    uses: {ji: 2}
+    note: 稷米淘净慢熬，熬出厚厚米油，盛碗就一碟咸菜。
+    link: /posts/chinese-rice-culture/
+    linkTitle: 禾乃登：处暑田头的七千年稻香
+  - id: ji-zao-gao
+    name: 稷米枣糕
+    uses: {ji: 2, zao: 1}
+    note: 稷米磨粉拌上切碎的红枣，上笼蒸成松软甜糕。
+    link: /posts/chinese-rice-culture/
+    linkTitle: 禾乃登：处暑田头的七千年稻香
+  - id: cigu-shao-doufu
+    name: 慈姑烧豆腐
+    uses: {cigu: 2, dou: 1}
+    note: 慈姑去皮切片，与豆点成的豆腐同烧，吸足汤汁最粉糯。
+    link: /posts/zhai-cai-winter-pickle/
+    linkTitle: 菹：秋蔬入瓮，一冬清味
+  - id: qianshi-zhou
+    name: 芡实粥
+    uses: {qianshi: 2}
+    note: 芡实提前浸软，小火煮到开花起沙，清润养脾。
+    link: /posts/bi-qi-water-chestnut/
+    linkTitle: 谁把一冬的甜，埋进了泥里
+  - id: tao-pu
+    name: 桃脯
+    uses: {tao: 2}
+    note: 桃子切瓣糖渍后摊晒或低温烘透，收一屉琥珀色的甜。
+    link: /posts/qingming-festival-customs/
+    linkTitle: 清明节：追思故人，踏青赏春
+  - id: xing-jiang
+    name: 杏子酱
+    uses: {xing: 2}
+    note: 杏子去核切小块，加冰糖慢慢熬到浓稠挂勺，抹馒头正香。
+    link: /posts/qingming-festival-customs/
+    linkTitle: 清明节：追思故人，踏青赏春
+  - id: xing-pu
+    name: 杏脯
+    uses: {xing: 2}
+    note: 杏子切半去核，糖腌一夜再晒到半干，酸甜有嚼劲。
+    link: /posts/qingming-festival-customs/
+    linkTitle: 清明节：追思故人，踏青赏春
+  - id: gui-hua-zao-cha
+    name: 桂花红枣茶
+    uses: {zao: 1, gui: 1}
+    note: 红枣掰开与桂花同沏，滚水焖一会儿，满杯甜香。
+    link: /posts/chestnut-ritual-and-sweet/
+    linkTitle: 栗：战栗之礼，甘香之实
+  - id: shiliu-lu
+    name: 石榴露
+    uses: {shiliu: 2}
+    note: 石榴剥粒轻轻捣汁滤渣，兑凉开水或蜜水，红亮清甜。
+    link: /posts/chinese-sachet-fragrant-elegance/
+    linkTitle: 香囊端阳：一枚香囊里的东方美学
+  - id: pipa-gao
+    name: 枇杷膏
+    uses: {pipa: 2}
+    note: 枇杷去皮核，加冰糖小火熬稠，一勺就能润一冬。
+    link: /posts/persimmon-culture/
+    linkTitle: 柿：霜后枝头的一树如意红
+  - id: lizhi-gan
+    name: 荔枝干
+    uses: {lizhi: 2}
+    note: 荔枝连壳暴晒再焙干，果肉浓缩成蜜，可当干果慢慢嚼。
+    link: /posts/yizhan-bell/
+    linkTitle: 铺兵腰上挂着一串铃
+  - id: pingguo-jiang
+    name: 苹果酱
+    uses: {pingguo: 2}
+    note: 苹果切丁小火熬煮，压成泥再收汁，抹饼夹馒头都合适。
+    link: /posts/persimmon-culture/
+    linkTitle: 柿：霜后枝头的一树如意红
+  - id: tangcheng-pi
+    name: 糖渍橙皮
+    uses: {cheng: 2}
+    note: 橙皮刮去白瓤切细丝，盐水焯后与糖同煮，晶亮不苦。
+    link: /posts/tangerine-south-country/
+    linkTitle: 橘：霜后丹黄，自有岁寒心
+  - id: chengpi-cha
+    name: 橙皮茶
+    uses: {cheng: 1, cha: 1}
+    note: 干橙皮剪一小块与茶叶同泡，果香衬茶香，饭后解腻。
+    link: /posts/tangerine-south-country/
+    linkTitle: 橘：霜后丹黄，自有岁寒心
+  - id: hetao-zao-gao
+    name: 核桃枣糕
+    uses: {hetao: 1, zao: 1}
+    note: 核桃仁烤香掰碎，和红枣泥拌进面糊里烤熟，枣香果仁香。
+    link: /posts/minor-cold-xiaohan/
+    linkTitle: 小寒：井沿的冰一天厚一层
+
 # 节气农事手记：每个节气一句农事提示（nongshi），用在山居「时笺」里
 term_notes:
   - name: 立春

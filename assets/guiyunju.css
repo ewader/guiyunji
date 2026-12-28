@@ -195,6 +195,7 @@
 /* 四畦地 */
 .gyj .tree{filter:drop-shadow(0 7px 5px rgba(22,34,14,.28))}
 .gyj .hut{filter:drop-shadow(0 8px 6px rgba(22,34,14,.28))}
+.gyj #fx,.gyj #weatherFx{pointer-events:none}
 .gyj .plot{cursor:pointer}
 .gyj .plot .hit{pointer-events:all}
 .gyj .plot .soil{transition:fill .5s}
@@ -401,6 +402,31 @@
 .gyj .pop .d a{color:var(--celadon);text-decoration:none;border-bottom:1px solid rgba(91,122,114,.3)}
 
 .gyj .pop .d i{font-style:normal;color:var(--celadon);margin-left:6px}
+.gyj .pop-x{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0}
+.gyj .pop-x:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
+.gyj .j-link{display:inline-block;margin-left:6px;font-size:11.5px;color:var(--celadon);text-decoration:none;border-bottom:1px dotted rgba(91,122,114,.5)}
+.gyj .j-link:hover{text-decoration:underline}
+
+/* 田块快捷按钮：窄屏点塘位/键盘替代的稳妥入口 */
+.gyj .plot-jumps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+.gyj .plot-jump{font-family:var(--serif);font-size:12px;padding:4px 10px;min-height:32px;border-radius:999px;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink-soft);cursor:pointer;line-height:1.4}
+.gyj .plot-jump:hover{border-color:var(--celadon);color:var(--celadon)}
+.gyj .plot-jump:focus-visible{outline:2px solid var(--celadon);outline-offset:2px}
+.gyj .plot-jump.ready{border-color:rgba(184,59,42,.5);color:var(--cinnabar);background:#fdf7f4}
+.gyj .plot-jump.need{border-color:rgba(91,122,114,.5);color:var(--celadon)}
+
+/* 种子囊筛选与搜索 */
+.gyj .seed-tools{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:10px 11px;border:1px solid var(--rule);border-radius:11px;background:var(--paper)}
+.gyj .seed-in-lbl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;user-select:none}
+.gyj .seed-cats{display:flex;flex-wrap:wrap;gap:5px}
+.gyj .scat{font-family:var(--serif);font-size:12px;padding:3px 11px;min-height:30px;border-radius:999px;border:1px solid var(--rule);background:var(--paper-2);color:var(--muted);cursor:pointer}
+.gyj .scat:hover{border-color:var(--celadon);color:var(--ink)}
+.gyj .scat.on{background:var(--celadon);border-color:var(--celadon);color:#fbf8f0}
+.gyj .seed-search{width:100%;min-height:36px;padding:6px 11px;border-radius:8px;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink);font-family:var(--serif);font-size:13px;outline:none}
+.gyj .seed-search:focus{border-color:var(--celadon)}
+.gyj .seed-empty{grid-column:1/-1;margin:6px 0;padding:16px 12px;text-align:center;font-size:13px;color:var(--muted);border:1px dashed var(--rule);border-radius:10px}
+.gyj .acc-reset-row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--rule-2)}
+.gyj .conflict-box{border-color:rgba(184,59,42,.55);background:#fdf4f0}
 
 /* 作物悬停提示：成长进度 */
 .gyj .plot-tip{position:absolute;z-index:7;max-width:240px;padding:7px 11px 8px;background:rgba(251,248,240,.97);border:1px solid var(--rule);border-radius:10px;box-shadow:0 12px 26px -16px rgba(31,36,33,.5);font-size:12px;line-height:1.55;color:var(--ink-soft);pointer-events:none;text-align:left}
@@ -594,7 +620,21 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .wrap{padding:0 14px}
   .gyj-topbar .in{padding:0 14px}
 }
+@media (max-width:600px){
+  .gyj .dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;width:100%;max-width:100%;gap:3px;padding:6px;border-radius:16px;overflow:visible;box-sizing:border-box}
+  .gyj .dock-group{display:contents}
+  .gyj .dock-group:last-child{border-left:0;padding-left:0;margin-left:0}
+  .gyj .dock-sep{display:none}
+  .gyj .dock .tool,.gyj .dock .dock-btn{width:auto;min-width:0;max-width:100%;height:48px;padding:2px 1px;font-size:10.5px;border-radius:10px}
+  .gyj .dock .tool svg,.gyj .dock .dock-btn svg{width:19px;height:19px}
+  .gyj .bdge{right:1px;top:2px}
+  .gyj .bdge.dot{right:6px}
+  .gyj .plot-jump{padding:4px 8px;font-size:11.5px}
+  .gyj .acc-row input{min-width:0}
+}
 @media (prefers-reduced-motion:reduce){
   .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-root.justback .crane-wrap,.gyj .crane-bob,.gyj .cat-tail,.gyj .cat-zzz,.gyj .crop-in.sway,.gyj .ready-dot,
   .gyj .lantern,.gyj .swallows,.gyj .kite,.gyj .butterfly,.gyj .dragonfly,.gyj .firefly,.gyj .magpie,.gyj .duck,.gyj .dew,.gyj .boat,.gyj .sky-dragon,.gyj .firecrackers,.gyj .steam-line,.gyj .hen-bob{animation:none}
+  .gyj .rain,.gyj .snow,.gyj .leafdrop,.gyj .catkin{animation:none !important;opacity:.16}
+  .gyj .sheet{animation:none}
 }

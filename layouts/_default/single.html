@@ -108,24 +108,42 @@
     </div>
     {{ end }}{{ end }}
 
-    {{/* 归云居反向入口：文章标了 guiyunju 的作物，回院里能直接接着种 */}}{{ with .Params.guiyunju -}}
-      {{- $marks := . -}}
-      {{- if eq (printf "%T" $marks) "string" }}{{ $marks = slice $marks }}{{ end -}}
+    {{/* 归云居反向入口：文章 guiyunju 标记（name/id/aka）或作物 link 指向本文时，回院里能直接接着种 */}}
+      {{- $gyPageUrl := strings.TrimSuffix "/" .RelPermalink -}}
+      {{- $gyMarks := slice -}}
+      {{- $gyExtraLink := "" -}}
+      {{- with .Params.guiyunju -}}
+        {{- if eq (printf "%T" .) "string" -}}
+          {{- $gyMarks = slice . -}}
+        {{- else if strings.HasPrefix (printf "%T" .) "map" -}}
+          {{- with index . "link" }}{{ $gyExtraLink = strings.TrimSuffix "/" (printf "%s" .) }}{{ end -}}
+        {{- else -}}
+          {{- range . }}{{ $gyMarks = $gyMarks | append (printf "%s" .) }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
       {{- $gyCrops := slice -}}
-      {{- range $marks -}}
-        {{- $m := printf "%s" . -}}
+      {{- $gySeen := dict -}}
+      {{- range $m0 := $gyMarks -}}
+        {{- $m := strings.TrimSpace (printf "%s" $m0) -}}
         {{- range site.Data.guiyunju.crops -}}
-          {{- if or (eq .name $m) (eq .id $m) }}{{ $gyCrops = $gyCrops | append . }}{{ end -}}
+          {{- $hit := or (eq .name $m) (eq .id $m) -}}
+          {{- if not $hit }}{{ with .aka }}{{ if eq (printf "%T" .) "string" }}{{ if eq (printf "%s" .) $m }}{{ $hit = true }}{{ end }}{{ else }}{{ range . }}{{ if eq (printf "%s" .) $m }}{{ $hit = true }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end -}}
+          {{- if $hit }}{{ if not (index $gySeen .id) }}{{ $gyCrops = $gyCrops | append . }}{{ $gySeen = merge $gySeen (dict .id true) }}{{ end }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- range site.Data.guiyunju.crops -}}
+        {{- $cl := strings.TrimSuffix "/" (printf "%s" .link) -}}
+        {{- if or (and (ne $cl "") (eq $cl $gyPageUrl)) (and (ne $gyExtraLink "") (eq $cl $gyExtraLink)) -}}
+          {{- if not (index $gySeen .id) }}{{ $gyCrops = $gyCrops | append . }}{{ $gySeen = merge $gySeen (dict .id true) }}{{ end -}}
         {{- end -}}
       {{- end -}}
       {{- with $gyCrops }}
       <div class="gyj-hook">
         <span class="gyj-hook-k">归 云 居</span>
-        <span class="gyj-hook-t">院里也种得<b>{{ range $i, $c := . }}{{ if $i }} · {{ end }}{{ $c.name }}{{ end }}</b></span>
+        <span class="gyj-hook-t">院里也种得<b>{{ range $i, $c := . }}{{ if $i }} · {{ end }}<a href="{{ "/guiyunju/" | relURL }}?seed={{ .id }}" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--celadon)" title="去归云居种{{ $c.name }}">{{ $c.name }}</a>{{ end }}</b></span>
         <a class="gyj-hook-a" href="{{ "/guiyunju/" | relURL }}?seed={{ (index . 0).id }}">去种一畦 →</a>
       </div>
       {{- end -}}
-    {{- end -}}
 {{/* 阅读量 · 点赞：数据由 /api/metrics 异步拉取，脚本没跑起来就整块不显示 */}}
     <div class="article-metrics" id="articleMetrics" data-path="{{ .RelPermalink }}">
       <span class="metric">

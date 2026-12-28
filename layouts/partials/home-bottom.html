@@ -1,4 +1,4 @@
-{{- /* 首页页脚前：驿站告示 + 归云居（参考首页 demo 的底部双栏；告示文字与驿站「告示栏」一致，改时同步 assets/yizhan.js 的 viewNotice） */ -}}
+{{- /* 首页页脚前：驿站告示 + 归云居（告示数据来自 data/yizhan-events.yaml，与驿站告示栏共用并按时间窗过滤） */ -}}
 <section class="sec home-bottom" aria-label="驿站告示与归云居">
   <div class="wrap hb-grid">
     <div class="hb-notice">
@@ -6,21 +6,18 @@
         <h3>驿站告示 · 近期活动</h3>
         <a href="{{ "/yizhan/" | relURL }}#notice">全部告示 →</a>
       </div>
-      <a class="hb-notice-row" href="{{ "/yizhan/" | relURL }}#notes">
-        <span class="hb-tag">节气活动</span>
-        <span class="hb-title">冬日围炉 · 留一段暖意</span>
-        <span class="hb-meta">征集至腊月廿三</span>
-      </a>
-      <a class="hb-notice-row" href="{{ "/yizhan/" | relURL }}#tea">
-        <span class="hb-tag">每月共读</span>
-        <span class="hb-title">读一本关于自然的书</span>
-        <span class="hb-meta">长期开放</span>
-      </a>
-      <a class="hb-notice-row" href="{{ "/yizhan/" | relURL }}#letters">
-        <span class="hb-tag">四时来信</span>
-        <span class="hb-title">你那里，下雪了吗？</span>
-        <span class="hb-meta">驿书 · 四时来信</span>
-      </a>
+      {{- $nowSec := now.Unix -}}
+      {{- $shown := 0 -}}
+      {{- range index (index site.Data "yizhan-events") "activities" -}}
+        {{- if and (ge $nowSec .startUnix) (lt $nowSec .endUnix) (lt $shown 3) -}}
+          <a class="hb-notice-row" href="{{ printf "/yizhan/#%s" .hash }}">
+            <span class="hb-tag">{{ .tag }}</span>
+            <span class="hb-title">{{ .title }}</span>
+            <span class="hb-meta">{{ .homeMeta | default .meta }}</span>
+          </a>
+          {{- $shown = add $shown 1 -}}
+        {{- end -}}
+      {{- end -}}
     </div>
     <a class="hb-gyj" href="{{ "/guiyunju/" | relURL }}">
       <span class="hb-gyj-k">归云居 · 过日子</span>

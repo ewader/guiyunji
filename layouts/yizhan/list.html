@@ -1,6 +1,20 @@
 {{ define "main" }}
 {{- /* 归云驿站 1.0：站内页面。样式全部收在 .yz 下，沿用归云集页头、页脚、logo 与夜读模式。
        数据：/api/yizhan（Cloudflare Pages 项目 guiyunji，D1 绑定 DB），与归云居共用邮箱验证码登录。 */ -}}
+{{- $years := slice -}}
+{{- range site.Data.solartimes.years -}}
+  {{- $ts := slice -}}
+  {{- range .terms -}}{{- $ts = $ts | append (dict "name" .name "at" .at) -}}{{- end -}}
+  {{- $years = $years | append (dict "year" .year "terms" $ts) -}}
+{{- end -}}
+{{- $crops := slice -}}
+{{- range site.Data.guiyunju.crops -}}
+  {{- $crops = $crops | append (dict "id" .id "name" .name "at" .at) -}}
+{{- end -}}
+{{- $info := dict
+  "activities" (index (index site.Data "yizhan-events") "activities")
+  "years" $years
+  "crops" $crops -}}
 {{- $css := resources.Get "yizhan.css" | fingerprint -}}
 {{- $js := resources.Get "yizhan.js" | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
@@ -17,6 +31,7 @@
   <div id="app"></div>
   <div id="toasts" aria-live="polite"></div>
   <script>window.__YZ_EMBEDDED__ = true;</script>
+  <script>window.YZ_SITE_INFO = {{ $info | jsonify | safeJS }};</script>
   <script src="{{ $js.RelPermalink }}" defer></script>
 </div>
 {{ end }}

@@ -1,0 +1,40 @@
+# 驿站告示栏与首页「近期活动」共用配置。
+# startUnix / endUnix 为北京时间秒级时间戳；到期后 Hugo 构建与前端展示都会自动隐藏。
+# hash 为驿站页 # 后的路由；前端按 startUnix/endUnix 再过滤一次，避免两次构建之间过期。
+activities:
+  - id: winter-warm
+    tag: 节气活动
+    title: 冬日围炉 · 留一段暖意
+    body: 这个冬天，邀请你分享一件让自己感到温暖的小事。不必长，一两句就好。
+    meta: 征集至：腊月廿三（2027-01-30）
+    homeMeta: 征集至腊月廿三
+    startUnix: 1797868800   # 2026-12-22 00:00:00 +08:00（冬至）
+    endUnix: 1801324800     # 2027-01-31 00:00:00 +08:00（腊月廿三次日零时）
+    hash: "notes"
+    actionKind: view
+    actionValue: "notes"
+    btn: 去驿亭留一笺
+  - id: monthly-reading
+    tag: 每月共读
+    title: 读一本关于自然的书
+    body: 不设门槛，不限版本。摘录一句喜欢的话，说说它为什么留在你心里。
+    meta: 长期开放
+    homeMeta: 长期开放
+    startUnix: 1796054400   # 2026-12-01
+    endUnix: 1893456000     # 2030-01-01
+    hash: "tea/1"
+    actionKind: tea
+    actionValue: "1"
+    btn: 去读书处看看
+  - id: winter-letter
+    tag: 四时来信
+    title: 你那里，下雪了吗？
+    body: 驿书架上四时来信专题：记录今年冬天的第一场雪，看看不同地方的冬日风物。
+    meta: 驿书 · 四时来信
+    homeMeta: 驿书 · 四时来信
+    startUnix: 1796054400   # 2026-12-01
+    endUnix: 1801670400     # 2027-02-04 00:00:00 +08:00（立春）
+    hash: "letters/theme/四时来信"
+    actionKind: theme
+    actionValue: 四时来信
+    btn: 去读四时来信

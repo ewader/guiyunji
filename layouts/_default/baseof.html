@@ -73,6 +73,8 @@
     <meta name="robots" content="noindex,nofollow">
   {{ else if $isSearch }}
     <meta name="robots" content="noindex,follow">
+  {{ else if .Params.noindex }}
+    <meta name="robots" content="noindex,follow">
   {{ else if and (eq .Kind "term") (eq .Type "tags") (lt (len .Pages) 3) }}
     <meta name="robots" content="noindex,follow">
   {{ end }}
@@ -86,7 +88,7 @@
 
 
   {{/* main.css 改动后把下面这串版本号改掉，否则老访客吃缓存还是旧样式 */}}
-  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261228b">
+  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261228c">
   {{/* 岁时节庆层：13 个岁时节日由 assets/festive.js 按北京时间打开 */}}
   <link rel="stylesheet" href="{{ "css/festive.css" | relURL }}?v=20261226c">
 

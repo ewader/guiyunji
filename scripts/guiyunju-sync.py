@@ -3,13 +3,15 @@
 
 用法：python3 scripts/guiyunju-sync.py
 
-查三块：
+查四块：
 1. 数据完整性：data/guiyunju.yaml 的作物、食谱、节气场景、节气农事手记
    —— 必填字段、ID 唯一、节气名合法、颜色/天气齐全、链接文章存在、标题对得上。
 2. 代码对应：assets/guiyunju.js 里的 CROP_STAGES（生长阶段）、PANTRY（窖藏物）、
    JAR_KIND（坛子）与 YAML 的 ID/画稿互相引用得通。
-3. 文章同步：front matter 的 guiyunju 标记能对上作物；近 21 天标题/tags
-   提到现有作物却漏标的给出提醒。
+3. 文章同步与反向入口：front matter 的 guiyunju 标记（name/id/aka 归一到正式作物）
+   能对上作物；模拟 single.html 规则核对每个作物都能被至少一篇文章反向带出；
+   近 21 天标题/tags 提到现有作物却漏标的给出提醒。
+4. 食谱覆盖：可食作物未出现在任何食谱 uses 里的列为 WARN（不拦发布）。
 
 ERROR 会让脚本以 1 退出（发布前先修）；WARN 只提醒，不拦发布。
 """
@@ -38,6 +40,11 @@ TERMS = [
 SEASONS = {"spring", "summer", "autumn", "winter"}
 WX_KEYS = {"sunny", "cloudy", "rain", "snow"}
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+# 纤维/染料/木材/园林观赏等非厨房作物（提示新食谱时排除；与前端分类口径一致）
+NON_EDIBLE_IDS = {
+    "luwei", "changpu", "shuixian", "lamei", "yinxing", "song", "liu", "huai",
+    "yuqian", "sang", "feng", "mian", "ma", "lancao", "honghua", "zicao",
+}
 
 errors = []
 warns = []
@@ -141,6 +148,8 @@ def check_yaml(data, articles):
     crop_by_id = {}
     crop_names = []
     known = {}
+    by_name = {}
+    by_aka = {}
     for i, c in enumerate(crops):
         tag = "crops[%d]" % i
         cid = str(c.get("id") or "").strip()
@@ -160,8 +169,15 @@ def check_yaml(data, articles):
         known[cid] = name
         if name:
             known[name] = name
-        for a in c.get("aka") or []:
-            known[str(a).strip()] = name
+            by_name[name] = c
+        aka_raw = c.get("aka") or []
+        if isinstance(aka_raw, str):
+            aka_raw = [aka_raw]
+        for a in aka_raw:
+            a = str(a).strip()
+            if a:
+                known[a] = name
+                by_aka[a] = c
 
         art = str(c.get("art") or cid)
         need = c.get("need")
@@ -288,14 +304,51 @@ def check_yaml(data, articles):
             elif lt != atitle:
                 warn("%s linkTitle 与文章标题不一致：\n         YAML：%s\n         文章：%s（%s）" % (tag, lt, atitle, articles[link]["base"]))
 
+    used_ingredients = set()
+    for r in recipes:
+        u = r.get("uses") or {}
+        if isinstance(u, dict):
+            used_ingredients.update(u.keys())
+    unused_edible = [c["name"] for c in crops if c.get("id") not in used_ingredients and c.get("id") not in NON_EDIBLE_IDS]
+    if unused_edible:
+        warn("可食用但未出现在任何食谱 uses 里的作物（%d 种）：%s" % (len(unused_edible), "、".join(unused_edible)))
+
     return {
         "crops": crops,
         "known": known,
+        "by_name": by_name,
+        "by_aka": by_aka,
         "crop_ids": crop_ids,
         "crop_by_id": crop_by_id,
         "crop_names": crop_names,
         "recipe_ids": recipe_ids,
     }
+
+
+def match_crop(mark, info):
+    """与 single.html 一致：依次按 id、name、aka 匹配到正式作物。"""
+    m = str(mark or "").strip()
+    if not m:
+        return None
+    return info["crop_by_id"].get(m) or info["by_name"].get(m) or info["by_aka"].get(m)
+
+
+def extract_marks(raw):
+    """返回 (marks_list, extra_link, format_error)。兼容字符串、字符串数组、带 link 的表。"""
+    if raw is None or raw == "":
+        return [], "", False
+    if isinstance(raw, str):
+        return [raw], "", False
+    if isinstance(raw, dict):
+        link = raw.get("link")
+        if link is not None and not isinstance(link, str):
+            return [], "", True
+        return [], link or "", False
+    if isinstance(raw, list):
+        if not all(isinstance(x, str) for x in raw):
+            return [], "", True
+        return raw, "", False
+    return [], "", True
 
 
 def check_js(info):
@@ -372,23 +425,25 @@ def check_js(info):
 
 
 def check_articles(info):
-    known = info["known"]
     crop_names = info["crop_names"]
     missing, hints, marked = [], [], []
     for path in sorted(glob.glob(os.path.join(POSTS, "*.md"))):
         fm = load_front_matter(path)
         base = os.path.basename(path)
         title = str(fm.get("title", ""))
-        marks = fm.get("guiyunju")
+        raw_marks = fm.get("guiyunju")
+        marks, _, bad_format = extract_marks(raw_marks)
+        if bad_format:
+            err("%s 的 guiyunju 标记格式不对（应为作物名字符串或字符串数组）：%r" % (base, raw_marks))
+            continue
         if marks:
-            if isinstance(marks, str):
-                marks = [marks]
-            for name in marks:
-                name = str(name).strip()
+            for m0 in marks:
+                name = str(m0).strip()
                 if not name:
                     continue
-                if name in known:
-                    marked.append((name, base, title))
+                crop = match_crop(name, info)
+                if crop:
+                    marked.append((crop["name"], base, title))
                 else:
                     missing.append((name, base, title))
         else:
@@ -409,6 +464,53 @@ def check_articles(info):
         warn("近 21 天的文章提到现有作物「%s」，但没写 guiyunju 标记：%s（%s）" % (name, base, title))
     if not marked and not missing:
         warn("目前还没有文章写 guiyunju 标记（写了才能和归云居的作物/食谱串起来）")
+
+
+def reverse_for_article(fm, page_url, info):
+    """模拟 layouts/_default/single.html：先按标记（name/id/aka）顺序匹配，再按 crop.link 反查，按 id 去重。"""
+    marks, extra_link, _ = extract_marks(fm.get("guiyunju"))
+    out, seen = [], set()
+
+    def add(cid):
+        if cid and cid not in seen:
+            seen.add(cid)
+            out.append(cid)
+
+    for m0 in marks:
+        c = match_crop(m0, info)
+        if c:
+            add(c["id"])
+    page_norm = norm_url(page_url)
+    extra_norm = norm_url(extra_link)
+    for c in info["crops"]:
+        cl = norm_url(c.get("link"))
+        if (cl and cl == page_norm) or (extra_norm and cl == extra_norm):
+            add(c["id"])
+    return out
+
+
+def check_reverse_coverage(info, articles):
+    """每个作物都必须至少能被一篇文章按模板规则反向带出；crop.link 目标必须能带出本作物。"""
+    covered = set()
+    for url, ent in articles.items():
+        ids = reverse_for_article(ent["fm"], url, info)
+        covered.update(ids)
+
+    # 逐作物核对自己的 link 文章能反查到它，且 link 目标 front matter 显式标记格式正确
+    for c in info["crops"]:
+        cid, cname = c["id"], c["name"]
+        link = norm_url(c.get("link"))
+        if link in articles:
+            fm = articles[link]["fm"]
+            _, _, bad = extract_marks(fm.get("guiyunju"))
+            if bad:
+                err("作物 %s（%s）link 指向的文章 %s 里 guiyunju 标记格式不对" % (cid, cname, articles[link]["base"]))
+            got = reverse_for_article(fm, link, info)
+            if cid not in got:
+                err("作物 %s（%s）的 link 文章 %s 未能按模板规则反向带出它" % (cid, cname, link))
+        if cid not in covered:
+            err("作物 %s（%s）没有任何文章能通过 guiyunju 标记或 link 反向带出（无反向入口）" % (cid, cname))
+    return len(covered)
 
 
 PANTRY_IDS = set()
@@ -432,7 +534,9 @@ def main():
     info = check_yaml(data, articles)
     check_js(info)
     check_articles(info)
+    covered_n = check_reverse_coverage(info, articles)
 
+    print("反向入口覆盖 %d/%d 作物" % (covered_n, len(info["crop_ids"])))
     if oks:
         print("已挂到归云居的作物文章：")
         for line in oks:

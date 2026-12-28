@@ -72,6 +72,7 @@
     springWine: { name: '春酒缸', note: '秋分收稻后封缸，酒在坛里慢慢等春天。', readyName: '立春', uses: { dao: 3 } },
     snowWater: { name: '雪水坛', note: '冬至后收一坛干净的雪，封到立春化水烹茶。', readyName: '立春', uses: {} }
   };
+  var CELLAR_CAP = 3;
 
   /* ───────── 日期与节气（一律按北京时间 UTC+8，不依赖设备时区） ───────── */
   var DAY = 86400000;
@@ -535,7 +536,7 @@
     if (keep.length > LOG_CAP) keep = keep.slice(keep.length - LOG_CAP);
     state.log = keep;
     renderHud();
-    renderJournal();
+    if (openSheetName === 'journal') renderJournal();
     save(true);
     return true;
   }
@@ -882,12 +883,17 @@
     var b = blankPlot();
     if (!p || typeof p !== 'object') return b;
     b.tilled = !!p.tilled;
-    if (p.seed === 'he') p = { seed: 'ou', tilled: p.tilled, weed: p.weed, weedSeen: p.weedSeen, weedDay: p.weedDay, good: p.good, prog: p.prog, need: p.need, plantedDay: p.plantedDay, wateredDay: p.wateredDay };
+    if (p.seed === 'he') {
+      var hp = {}, hk;
+      for (hk in p) if (Object.prototype.hasOwnProperty.call(p, hk)) hp[hk] = p[hk];
+      hp.seed = 'ou';
+      p = hp;
+    }
     if (p.seed && CROPS[p.seed]) {
       b.seed = p.seed;
       var c = CROPS[p.seed];
-      if (typeof p.plantedAt === 'number' && p.plantedAt > 0 && p.need > 12) {
-        /* 新格式：prog/need 以小时计；改过时长的话按进度比例换到现时长，不丢也不卡进度 */
+      if (typeof p.plantedAt === 'number' && p.plantedAt > 0) {
+        /* 新格式（显式时间戳字段）：prog/need 以小时计；改过时长的话按进度比例换到现时长，不丢也不卡进度 */
         b.need = c.need;
         var fracH = Math.max(0, Math.min(1, (+p.prog || 0) / (+p.need || c.need)));
         b.prog = Math.round(fracH * b.need * 10) / 10;
@@ -947,7 +953,8 @@
       }
     }
     if (raw.cellar && raw.cellar.length) {
-      for (var ci = 0; ci < raw.cellar.length && s.cellar.length < 8; ci++) {
+      /* 旧档可能有超过 CELLAR_CAP 的坛子：不强删、不丢用户物；新封坛由 sealJar 按 CELLAR_CAP 拦住 */
+      for (var ci = 0; ci < raw.cellar.length && s.cellar.length < 64; ci++) {
         var c = raw.cellar[ci];
         if (!c || !JAR_KIND[c.kind]) continue;
         s.cellar.push({ kind: c.kind, sealDay: String(c.sealDay || ''), readyDay: String(c.readyDay || ''), readyName: String(c.readyName || '') });
@@ -1083,40 +1090,59 @@
     return false;
   }
 
+  var storageWarned = false, storageWarnToastAt = 0;
+  function noteStorageError() {
+    if (storageWarned) return;
+    storageWarned = true;
+    storageWarnToastAt = Date.now();
+    toast('本机存储不可用，请先导出存档备份');
+    var st = $('accStatus');
+    if (st) { st.textContent = '本机存储不可用，请先导出存档备份'; st.className = 'acc-status err'; }
+  }
   function readCache(key) {
     try {
       var t = localStorage.getItem(key);
       if (!t) return null;
       var o = JSON.parse(t);
       if (!o || typeof o !== 'object') return null;
-      return { state: normalizeState(o.state), ts: +o.ts || 0, dirty: !!o.dirty };
+      return {
+        state: normalizeState(o.state), ts: +o.ts || 0, dirty: !!o.dirty,
+        rev: Math.max(0, Math.floor(+o.rev || 0)), editSeq: Math.max(0, Math.floor(+o.editSeq || 0))
+      };
     } catch (e) { return null; }
   }
   function writeCache(key, wrap) {
-    try { localStorage.setItem(key, JSON.stringify(wrap)); } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(wrap)); } catch (e) { noteStorageError(); }
   }
 
   var email = '';
   try { email = (localStorage.getItem(EMAIL_KEY) || '').toLowerCase(); } catch (e) {}
   authToken = readToken();
   var pendingEmail = '', authBusy = false;
-  var cache = null;
+  var cache = null, editSeq = 0;
   var state = freshState();
-  var syncInfo = { ts: 0, dirty: false, mode: (email && authToken) ? 'cloud' : 'local' };
+  var syncInfo = { ts: 0, rev: 0, dirty: false, mode: (email && authToken) ? 'cloud' : 'local' };
 
   function bootState() {
     cache = readCache(cacheKey(email));
+    syncInfo.rev = cache ? cache.rev : 0;
+    editSeq = Math.max(editSeq, cache ? cache.editSeq : 0);
     if (cache) {
       state = cache.state;
       syncInfo.ts = cache.ts;
       syncInfo.dirty = cache.dirty;
     } else {
       state = freshState();
+      syncInfo.ts = 0;
+      syncInfo.dirty = false;
     }
   }
   function persistLocal(dirty) {
-    if (dirty !== undefined) syncInfo.dirty = dirty;
-    writeCache(cacheKey(email), { state: state, ts: Date.now(), dirty: syncInfo.dirty });
+    if (dirty !== undefined) { syncInfo.dirty = !!dirty; if (dirty) editSeq++; }
+    writeCache(cacheKey(email), {
+      state: state, ts: Date.now(), dirty: !!syncInfo.dirty,
+      rev: Math.max(0, Math.floor(syncInfo.rev || 0)), editSeq: editSeq
+    });
   }
 
   /* ───────── 音效（可静音） ───────── */
@@ -1159,6 +1185,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var toastT;
   function toast(msg) {
+    /* 存储失败告警弹出后的短暂窗口内，不被同动作的「声音开了/浇透了」等提示盖掉 */
+    if (storageWarnToastAt && String(msg).indexOf('本机存储不可用') !== 0 && Date.now() - storageWarnToastAt < 1800) return;
     var el = $('toast');
     if (!el) return;
     el.textContent = msg;
@@ -2452,9 +2480,70 @@
       artLeaf(9, -10, 7, 3.4, 58, g('leafL'), { sw: 0.7, vein: false, shine: false }) +
       '<circle cx="-10" cy="-16" r="2" fill="#f4efe0" stroke="' + ART_INK + '" stroke-width="0.6"/><circle cx="10" cy="-15" r="1.8" fill="#f4efe0" stroke="' + ART_INK + '" stroke-width="0.6"/>';
   }
-  function seedIcon(id) { return '<svg viewBox="-36 -58 72 66" aria-hidden="true">' + ART_DEFS + cropSVG(CROPS[id].art || id, cropStageDef(CROPS[id].art || id).names.length - 1) + '</svg>'; }
+  var seedIconCache = {};
+  var artDefsMounted = false;
+  function ensureArtDefs() {
+    if (artDefsMounted) return;
+    var exist = $('gyjArtDefs');
+    if (exist) { artDefsMounted = true; return; }
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('id', 'gyjArtDefs');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.style.position = 'absolute'; svg.style.width = '0'; svg.style.height = '0'; svg.style.overflow = 'hidden';
+    svg.innerHTML = ART_DEFS;
+    root.insertBefore(svg, root.firstChild);
+    artDefsMounted = true;
+  }
+  function seedIcon(id) {
+    if (!CROPS[id]) return '';
+    if (!seedIconCache[id]) {
+      seedIconCache[id] = '<svg viewBox="-36 -58 72 66" aria-hidden="true">' + cropSVG(CROPS[id].art || id, cropStageDef(CROPS[id].art || id).names.length - 1) + '</svg>';
+    }
+    return seedIconCache[id];
+  }
+
+  var PLOT_SHORT_NAMES = ['东畦', '南畦', '西畦', '北畦', '中畦', '坡畦', '上塘', '中塘', '下塘'];
+  function plotJumpState(i) {
+    var p = state.plots[i];
+    if (!p || !p.seed) return { cls: p && p.weed ? 'need' : '', st: p && p.weed ? '空地，有草' : '空地' };
+    var ready = p.prog >= p.need, needW = !ready && !isPondPlot(i) && !plotMoistNow(p) && !p.weed;
+    return {
+      cls: ready ? 'ready' : (needW ? 'need' : ''),
+      st: ready ? '可收' : (p.weed ? '有草，长着' : (needW ? '待浇' : (isPondPlot(i) ? '水里长着' : '土湿，长着')))
+    };
+  }
+  function buildPlotJumps() {
+    var box = $('plotJumps');
+    if (!box) return;
+    var html = '';
+    for (var i = 0; i < PLOT_N; i++) {
+      html += '<button type="button" class="plot-jump" data-plot="' + i + '" title="点这里照料' + plotLabel(i) + '（等同于点画面里的地块）">' + PLOT_SHORT_NAMES[i] + '</button>';
+    }
+    box.innerHTML = html;
+    box.__sig = '';
+    updatePlotJumps();
+  }
+  function updatePlotJumps() {
+    var box = $('plotJumps');
+    if (!box) return;
+    var parts = [];
+    for (var i = 0; i < PLOT_N; i++) { var js = plotJumpState(i); parts.push(js.cls + ':' + js.st); }
+    var sig = parts.join('|');
+    if (box.__sig === sig) return;
+    box.__sig = sig;
+    var btns = box.querySelectorAll('.plot-jump');
+    for (i = 0; i < btns.length && i < PLOT_N; i++) {
+      var js2 = plotJumpState(i);
+      btns[i].className = 'plot-jump' + (js2.cls ? ' ' + js2.cls : '');
+      btns[i].setAttribute('aria-label', PLOT_SHORT_NAMES[i] + '（' + plotLabel(i) + '）：' + js2.st);
+    }
+  }
 
   /* ───────── 场景与六畦 + 荷塘三处 ───────── */
+  var plotDomCache = [], plotSigs = [], plotArtKeys = [];
   function buildPlots() {
     var host = $('plotsSvg'), html = '';
     for (var i = 0; i < PLOT_POS.length; i++) {
@@ -2511,7 +2600,19 @@
         '<circle class="ready-dot" data-dot="' + i + '" cx="' + (cx + 48) + '" cy="' + (by - 88) + '" r="5" fill="var(--cinnabar)" stroke="#fff6e4" stroke-width="1.6" style="display:none"/>' +
         '</g>';
     }
-    host.innerHTML = ART_DEFS + html;
+    ensureArtDefs();
+    host.innerHTML = html;
+    plotDomCache = []; plotSigs = []; plotArtKeys = [];
+    var groups = host.querySelectorAll('.plot');
+    for (var gIdx = 0; gIdx < groups.length; gIdx++) {
+      var gi = +groups[gIdx].getAttribute('data-i'), ge = groups[gIdx];
+      plotDomCache[gi] = {
+        plotEl: ge, cropEl: ge.querySelector('.crop-in'), pdot: ge.querySelector('.ready-dot'),
+        weedEl: ge.querySelector('.weed'), soil: ge.querySelector('.soil'),
+        tillEl: ge.querySelector('.till'), prog: ge.querySelector('.prog')
+      };
+    }
+    buildPlotJumps();
   }
 
   function stageOf(p) {
@@ -2537,71 +2638,72 @@
 
   function updatePlots(justGrown) {
     for (var i = 0; i < PLOT_N; i++) {
-      var p = state.plots[i];
-      var plotEl = document.querySelector('.plot[data-i="' + i + '"]');
-      if (!plotEl) continue;
-      var cropEl = plotEl.querySelector('.crop-in');
+      var p = state.plots[i], dc = plotDomCache[i];
+      if (!dc || !dc.plotEl) continue;
+      var plotEl = dc.plotEl, cropEl = dc.cropEl;
+      var seed = p.seed || '', st = p.seed ? stageOf(p) : -1;
+      var pctNow = p.seed ? Math.min(100, Math.round(p.prog / p.need * 100)) : 0;
+      var leftH = p.seed ? Math.max(0, (p.need - p.prog) / plotRate(p)) : 0;
+      var wetNow = isWet() && !!p.seed, moist = !!p.seed && plotMoistNow(p);
+      var ready = !!(p.seed && p.prog >= p.need);
+      var hungryFlag = !!(p.seed && !moist && p.plantedAt && (Date.now() - p.plantedAt > HOUR) && st < cropStageDef(p.seed).names.length - 1);
+      var sig = [seed, st, p.tilled ? 1 : 0, p.weed ? 1 : 0, p.good, wetNow ? 1 : 0, moist ? 1 : 0, pctNow, Math.floor(leftH), ready ? 1 : 0, hungryFlag ? 1 : 0].join('|');
+      if (plotSigs[i] === sig && justGrown !== i) continue;
+      plotSigs[i] = sig;
+      var artKey = seed ? seed + ':' + st + ':' + (isPondPlot(i) ? 1 : 0) : '';
+      var weedHtml = p.weed ? '<g class="weed-in">' + weedSVG() + '</g>' : '';
+
       if (isPondPlot(i)) {
         /* 荷塘三处：水生作物不松土不浇水，水面自带水 */
-        var pdot = plotEl.querySelector('.ready-dot');
         if (!p.seed) {
-          cropEl.innerHTML = '';
+          if (plotArtKeys[i] !== '') { cropEl.innerHTML = ''; plotArtKeys[i] = ''; }
           cropEl.setAttribute('class', 'crop-in');
-          pdot.style.display = 'none';
+          dc.pdot.style.display = 'none';
           plotEl.setAttribute('class', 'plot pond-plot');
           plotEl.setAttribute('aria-label', plotLabel(i) + '：空着，点一下选水生作物下种');
-          continue;
-        }
-        var pst = stageOf(p);
-        var pstN = cropStageDef(p.seed).names.length;
-        cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, pst, true);
-        cropEl.setAttribute('class', 'crop-in' + (pst === pstN - 1 ? ' sway' : ''));
-        plotEl.setAttribute('class', 'plot pond-plot has-crop');
-        pdot.style.display = (p.prog >= p.need) ? '' : 'none';
-        plotEl.setAttribute('aria-label', plotLabel(i) + '：' + CROPS[p.seed].name + '，' + plotStageName(p) + '，进度 ' + Math.min(100, Math.round(p.prog / p.need * 100)) + '%，' + (p.prog >= p.need ? '熟了可收' : '水里长着，还差约 ' + fmtDur((p.need - p.prog) / plotRate(p))) + (p.good === false ? '，非时' : ''));
-        if (justGrown === i) {
-          cropEl.classList.remove('grow'); void cropEl.getBoundingClientRect();
-          cropEl.classList.add('grow');
+        } else {
+          if (plotArtKeys[i] !== artKey) { cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, st, true); plotArtKeys[i] = artKey; }
+          var pstN = cropStageDef(p.seed).names.length;
+          cropEl.setAttribute('class', 'crop-in' + (st === pstN - 1 ? ' sway' : ''));
+          plotEl.setAttribute('class', 'plot pond-plot has-crop');
+          dc.pdot.style.display = ready ? '' : 'none';
+          plotEl.setAttribute('aria-label', plotLabel(i) + '：' + CROPS[p.seed].name + '，' + plotStageName(p) + '，进度 ' + pctNow + '%，' + (ready ? '熟了可收' : '水里长着，还差约 ' + fmtDur(leftH)) + (p.good === false ? '，非时' : ''));
+          if (justGrown === i) {
+            cropEl.classList.remove('grow'); void cropEl.getBoundingClientRect();
+            cropEl.classList.add('grow');
+          }
         }
         continue;
       }
-      var weedEl = plotEl.querySelector('.weed');
-      var dot = plotEl.querySelector('.ready-dot');
-      var soil = plotEl.querySelector('.soil');
-      var prog = plotEl.querySelector('.prog');
-      var pos = PLOT_POS[i], cx = pos.x + pos.w / 2;
 
-      var wetNow = isWet() && !!p.seed;
-      var moist = !!p.seed && plotMoistNow(p);
-      soil.setAttribute('fill', (wetNow || moist) ? 'var(--soil-wet)' : (p.tilled ? 'var(--soil-loose)' : 'var(--soil)'));
-      plotEl.querySelector('.till').setAttribute('opacity', p.tilled ? '.85' : '0');
+      var pos = PLOT_POS[i], cx = pos.x + pos.w / 2;
+      dc.soil.setAttribute('fill', (wetNow || moist) ? 'var(--soil-wet)' : (p.tilled ? 'var(--soil-loose)' : 'var(--soil)'));
+      if (dc.tillEl) dc.tillEl.setAttribute('opacity', p.tilled ? '.85' : '0');
+      if (dc.__weed !== !!p.weed) { dc.weedEl.innerHTML = weedHtml; dc.__weed = !!p.weed; }
 
       if (!p.seed) {
-        cropEl.innerHTML = '';
+        if (plotArtKeys[i] !== '') { cropEl.innerHTML = ''; plotArtKeys[i] = ''; }
         cropEl.setAttribute('class', 'crop-in');
-        weedEl.innerHTML = p.weed ? '<g class="weed-in">' + weedSVG() + '</g>' : '';
-        dot.style.display = 'none';
-        prog.setAttribute('d', '');
+        dc.pdot.style.display = 'none';
+        dc.prog.setAttribute('d', '');
         plotEl.setAttribute('aria-label', plotLabel(i) + '：空畦' + (p.tilled ? '，已松土' : '') + (p.weed ? '，有草' : '') + '，点一下选种子下种');
         continue;
       }
-      var st = stageOf(p);
+      if (plotArtKeys[i] !== artKey) { cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, st); plotArtKeys[i] = artKey; }
       var stN = cropStageDef(p.seed).names.length;
-      cropEl.innerHTML = cropSVG(CROPS[p.seed].art || p.seed, st);
       var hungry = !moist && p.plantedAt && (Date.now() - p.plantedAt > HOUR) && st < stN - 1;
       cropEl.setAttribute('class', 'crop-in' + (st === stN - 1 ? ' sway' : '') + (hungry ? ' wilt' : ''));
-      weedEl.innerHTML = p.weed ? '<g class="weed-in">' + weedSVG() + '</g>' : '';
-      var pctNow = Math.min(100, Math.round(p.prog / p.need * 100));
-      plotEl.setAttribute('aria-label', plotLabel(i) + '：' + CROPS[p.seed].name + '，' + plotStageName(p) + '，进度 ' + pctNow + '%，' + (p.prog >= p.need ? '熟了可收' : '还差约 ' + fmtDur((p.need - p.prog) / plotRate(p))) + '，' + (moist ? '土湿' : '待浇水') + (p.weed ? '，有草' : '') + (p.good === false ? '，非时' : ''));
-      dot.style.display = (p.prog >= p.need) ? '' : 'none';
+      plotEl.setAttribute('aria-label', plotLabel(i) + '：' + CROPS[p.seed].name + '，' + plotStageName(p) + '，进度 ' + pctNow + '%，' + (ready ? '熟了可收' : '还差约 ' + fmtDur(leftH)) + '，' + (moist ? '土湿' : '待浇水') + (p.weed ? '，有草' : '') + (p.good === false ? '，非时' : ''));
+      dc.pdot.style.display = ready ? '' : 'none';
       var ratio = Math.min(1, p.prog / p.need);
       var w = 76 * ratio;
-      prog.setAttribute('d', 'M ' + (cx - 38) + ' ' + (pos.y + pos.h + 6) + ' L ' + (cx - 38 + w) + ' ' + (pos.y + pos.h + 6));
+      dc.prog.setAttribute('d', 'M ' + (cx - 38) + ' ' + (pos.y + pos.h + 6) + ' L ' + (cx - 38 + w) + ' ' + (pos.y + pos.h + 6));
       if (justGrown === i) {
         cropEl.classList.remove('grow'); void cropEl.getBoundingClientRect();
         cropEl.classList.add('grow');
       }
     }
+    updatePlotJumps();
   }
 
   /* ───────── 节气场景：24 式重绘（只随节气换，天气由 wx-* 类叠加） ───────── */
@@ -3828,10 +3930,13 @@
   }
 
   function renderFx() {
-    var fx = $('fx');
+    var fx = $('weatherFx') || $('fx');
     if (!fx) return;
-    fx.innerHTML = '';
     var wx = viewWeather(), vterm = viewTerm(), vSeason = viewSeason();
+    var fxKey = vterm + '|' + wx + '|' + vSeason;
+    if (fx.__fxKey === fxKey) return; /* 天气没变：保留原节点，不碰瞬时粒子层 #fx */
+    fx.__fxKey = fxKey;
+    fx.setAttribute('data-fx-key', fxKey);
     var s = '';
     if (wx === 'rain') {
       for (var i = 0; i < 70; i++) {
@@ -3965,34 +4070,71 @@
     renderPreviewBar();
   }
 
-  function renderSeeds() {
-    var inS = [], off = [];
+  var seedOnlyIn = false, seedCat = 'all', seedQuery = '';
+  var SEED_CAT_MAP = {};
+  (function () {
+    var groups = {
+      grain: ['dao', 'mai', 'dou', 'yumi', 'huasheng', 'yimi', 'shu', 'ji', 'liang'],
+      fruit: ['gua', 'xianggua', 'shi', 'lizi', 'putao', 'juzi', 'tao', 'xing', 'li', 'zao', 'shiliu', 'pipa', 'yangmei', 'lizhi', 'pingguo', 'cheng', 'hetao'],
+      flower: ['ju', 'gui', 'mei', 'shuixian', 'lamei', 'yinxing', 'song', 'liu', 'huai', 'yuqian', 'sang', 'feng'],
+      other: ['cha', 'ai', 'zhu', 'mian', 'ma', 'lancao', 'honghua', 'zicao']
+    };
+    for (var k in groups) for (var i = 0; i < groups[k].length; i++) SEED_CAT_MAP[groups[k][i]] = k;
+  })();
+  function cropCat(c) {
+    if (!c) return 'veg';
+    if (c.water) return 'aqua';
+    return SEED_CAT_MAP[c.id] || 'veg';
+  }
+  function seedQueryHit(c) {
+    var q = String(seedQuery || '').toLowerCase().trim();
+    if (!q) return true;
+    if (String(c.name).toLowerCase().indexOf(q) >= 0 || String(c.id).toLowerCase().indexOf(q) >= 0) return true;
+    var ak = c.aka || [];
+    if (typeof ak === 'string') ak = [ak];
+    for (var i = 0; i < ak.length; i++) if (String(ak[i]).toLowerCase().indexOf(q) >= 0) return true;
+    return false;
+  }
+  function collectSeeds() {
+    var inS = [], off = [], shown = [];
     var pickIdx = seedPickPlot, pickPond = pickIdx >= 0 ? isPondPlot(pickIdx) : null;
+    var inCount = 0, offCount = 0;
     for (var i = 0; i < CROP_LIST.length; i++) {
-      if (pickIdx >= 0 && isWaterCrop(CROP_LIST[i].id) !== pickPond) continue;
-      (inSeason(CROP_LIST[i].id) ? inS : off).push(CROP_LIST[i]);
+      var c = CROP_LIST[i];
+      if (pickIdx >= 0 && isWaterCrop(c.id) !== pickPond) continue;
+      var isIn = inSeason(c.id);
+      if (isIn) { inS.push(c); inCount++; } else { off.push(c); offCount++; }
+      if (seedOnlyIn && !isIn) continue;
+      if (seedCat !== 'all' && cropCat(c) !== seedCat) continue;
+      if (!seedQueryHit(c)) continue;
+      shown.push(c);
     }
-    var all = inS.concat(off);
     var craneIds = [];
     if (state.crane && state.crane.seeds) {
       for (var ck in state.crane.seeds) {
         if (Object.prototype.hasOwnProperty.call(state.crane.seeds, ck) && CROPS[ck] && state.crane.seeds[ck] > 0) {
           if (pickIdx >= 0 && isWaterCrop(ck) !== pickPond) continue;
+          if (seedCat !== 'all' && cropCat(CROPS[ck]) !== seedCat) continue;
+          if (!seedQueryHit(CROPS[ck])) continue;
           craneIds.push(ck);
         }
       }
     }
     craneIds.sort(function (a, b) { return CROPS[a].name.localeCompare(CROPS[b].name, 'zh'); });
-    var html = '';
-    for (var cq = 0; cq < craneIds.length; cq++) {
-      var cc = CROPS[craneIds[cq]], ccn = state.crane.seeds[craneIds[cq]];
+    return { inS: inS, off: off, shown: shown, craneIds: craneIds, inCount: inCount, offCount: offCount };
+  }
+  function renderSeedList() {
+    var box = $('seeds');
+    if (!box) return;
+    var r = collectSeeds(), html = '';
+    for (var cq = 0; cq < r.craneIds.length; cq++) {
+      var cc = CROPS[r.craneIds[cq]], ccn = state.crane.seeds[r.craneIds[cq]];
       var cOn = state._seed === cc.id && state._cranePick;
       html += '<button type="button" class="seed crane-seed' + (cOn ? ' on' : '') + '" data-seed="' + cc.id + '" data-crane="1" aria-pressed="' + (cOn ? 'true' : 'false') + '" title="小猫衔回的' + cc.name + '种子 ×' + ccn + '：种下时按当令算，' + cc.need + ' 小时可收，收 2 份。">' +
         seedIcon(cc.id) + '<span>' + cc.name + '</span><span class="m">猫衔 ×' + ccn + '</span></button>';
     }
-    for (var k = 0; k < all.length; k++) {
-      var c = all[k];
-      if (pickIdx >= 0 && isWaterCrop(c.id) !== pickPond) continue;
+    for (var k = 0; k < r.shown.length; k++) {
+      var c = r.shown[k];
       var on = state._seed === c.id && !state._cranePick;
       var isIn = inSeason(c.id);
       var warn = '';
@@ -4005,17 +4147,35 @@
       html += '<button type="button" class="seed' + (on ? ' on' : '') + (isIn ? '' : ' off') + '" data-seed="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + tip + '">' +
         seedIcon(c.id) + '<span>' + c.name + '</span><span class="m">' + mTxt + '</span></button>';
     }
-    $('seeds').innerHTML = html;
+    if (!r.shown.length && !r.craneIds.length) html = '<p class="seed-empty">没有找到这种种子</p>';
+    if (box.__htmlCache !== html) { box.innerHTML = html; box.__htmlCache = html; }
+    return r;
+  }
+  function renderSeeds() {
+    var oi = $('seedOnlyIn');
+    if (oi && oi.checked !== seedOnlyIn) oi.checked = seedOnlyIn;
+    var sq = $('seedSearch');
+    if (sq && sq.value !== seedQuery) sq.value = seedQuery;
+    var cats = document.querySelectorAll('#seedCats .scat');
+    for (var i = 0; i < cats.length; i++) {
+      var on = cats[i].getAttribute('data-scat') === seedCat;
+      cats[i].classList.toggle('on', on);
+      cats[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var r = renderSeedList();
+    var pickIdx = seedPickPlot, pickPond = pickIdx >= 0 ? isPondPlot(pickIdx) : null;
+    var filtering = seedOnlyIn || seedCat !== 'all' || !!String(seedQuery).trim();
+    var flTxt = filtering ? ' · 筛出 ' + (r.shown.length + r.craneIds.length) + ' 种' : '';
     var note = $('seedNote');
     if (pickIdx >= 0) {
       var lbl = plotLabel(pickIdx);
-      $('seedLbl').textContent = (pickPond ? '水生作物 · ' : '') + '当令 ' + inS.length + ' 样 · 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 猫衔 ' + craneIds.length + ' 样' : '');
+      $('seedLbl').textContent = (pickPond ? '水生作物 · ' : '') + '当令 ' + r.inCount + ' 样 · 非时 ' + r.offCount + ' 样' + (r.craneIds.length ? ' · 猫衔 ' + r.craneIds.length + ' 样' : '') + flTxt;
       $('seedLbl').title = '点一样种子，直接种进' + lbl;
       if (note) note.textContent = pickPond
         ? '点一样水生作物，直接种进' + lbl + '；塘里不用锄土、不用浇水。当令按小时长得快、收 2 份，非时慢一半、收 1 份；猫衔种子按当令算、收 2 份。'
         : '点一样种子，直接种进' + lbl + '（旱畦已顺带松好土）。当令按小时长得快、收 2 份，非时慢一半、收 1 份；猫衔种子排在最前面，种下按当令算、收 2 份。';
     } else {
-      $('seedLbl').textContent = ctx.term + ' · 当令 ' + inS.length + ' 样 / 非时 ' + off.length + ' 样' + (craneIds.length ? ' · 猫衔种子 ' + craneIds.length + ' 样' : '');
+      $('seedLbl').textContent = ctx.term + ' · 当令 ' + r.inCount + ' 样 / 非时 ' + r.offCount + ' 样' + (r.craneIds.length && !filtering ? ' · 猫衔种子 ' + r.craneIds.length + ' 样' : '') + flTxt;
       $('seedLbl').title = '按下种当日的节气分当令与非时；这里按今日 ' + ctx.term + ' 列出' + (VIEW.term ? '（正在预览 ' + VIEW.term + '，田地仍按今日算）' : '');
       if (note) note.textContent = '点一块空畦会弹出种子菜单，点一样就直接种下；莲、荸荠等水生作物点荷塘水面选种（塘里分左中右三处，可同时种三样）。也可以先在这里选好种子，再点空畦下种。六畦旱地加一口荷塘；当令按小时长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。小猫平常在屋檐下打盹，每天清早也会自己出门溜达，回来时有时会衔回种子；带回来的种子排在最前面，带「猫衔」字样，种下时按当令算、收 2 份。';
     }
@@ -4023,7 +4183,11 @@
 
   function renderTools() {
     var els = document.querySelectorAll('.gyj .tool');
-    for (var i = 0; i < els.length; i++) els[i].classList.toggle('on', els[i].getAttribute('data-tool') === tool);
+    for (var i = 0; i < els.length; i++) {
+      var on = els[i].getAttribute('data-tool') === tool;
+      els[i].classList.toggle('on', on);
+      els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
     var sb = document.querySelector('.dock-btn[data-sheet="seeds"]');
     if (sb) sb.classList.toggle('armed', state._seed !== null && state._seed !== undefined);
     updateDockBadges();
@@ -4058,13 +4222,63 @@
   var openSheetName = '';
   /* 点了哪块地再选种：>=0 时种子菜单只列这块地能种的，点一样直接种下 */
   var seedPickPlot = -1;
+  var sheetTrigger = null, inertSaved = [], lastSheetName = '';
+  function isSheetOpen() { var m = $('sheetMask'); return !!(m && !m.hidden); }
+  function setSheetInert(on) {
+    var mask = $('sheetMask');
+    if (on) {
+      inertSaved = [];
+      if (!mask) return;
+      /* #sheetMask 可能嵌在 .wrap 内：沿祖先链给「不含弹层的兄弟子树」加 inert，绝不把弹层祖先本身设为 inert */
+      var parent = mask.parentElement;
+      while (parent && parent !== document.body) {
+        for (var i = 0; i < parent.children.length; i++) {
+          var el = parent.children[i];
+          if (el.contains(mask) || el.id === 'toast' || el.id === 'gyjArtDefs') continue;
+          var had = el.hasAttribute('inert');
+          if (!had) el.setAttribute('inert', '');
+          inertSaved.push({ el: el, had: had });
+        }
+        if (parent === root) break;
+        parent = parent.parentElement;
+      }
+    } else {
+      for (var j = 0; j < inertSaved.length; j++) {
+        if (!inertSaved[j].had && inertSaved[j].el) inertSaved[j].el.removeAttribute('inert');
+      }
+      inertSaved = [];
+    }
+  }
+  function renderActiveSheet() {
+    if (!openSheetName) return;
+    if (openSheetName === 'seeds') renderSeeds();
+    else if (openSheetName === 'store') { renderWarehouse(); renderCellar(); }
+    else if (openSheetName === 'kitchen') renderRecipes();
+    else if (openSheetName === 'book') renderAlmanac();
+    else if (openSheetName === 'journal') { renderTermNote(); renderJournal(); }
+    else if (openSheetName === 'season') { renderPreviewBar(); renderJiu(); }
+    else if (openSheetName === 'account') renderAccount();
+  }
+  function sheetFocusables() {
+    var box = $('sheetBox');
+    if (!box) return [];
+    var list = box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+    var out = [];
+    for (var i = 0; i < list.length; i++) if (list[i].getClientRects().length > 0) out.push(list[i]);
+    return out;
+  }
   function openSheet(name) {
     var mask = $('sheetMask');
     if (!mask || !SHEET_TITLES[name]) return;
+    var wasOpen = isSheetOpen();
+    if (!wasOpen) {
+      var ae = document.activeElement;
+      sheetTrigger = (ae && ae !== document.body && !mask.contains(ae)) ? ae : null;
+      setSheetInert(true);
+    }
+    lastSheetName = name;
     openSheetName = name;
     if (name !== 'seeds') seedPickPlot = -1;
-    if (name === 'journal') { journalPage = 0; renderJournal(); renderTermNote(); }
-    if (name === 'season') renderJiu();
     var panes = mask.querySelectorAll('.sheet-pane');
     for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('on', panes[i].getAttribute('data-pane') === name);
     $('sheetTitle').textContent = SHEET_TITLES[name][1];
@@ -4076,11 +4290,17 @@
     mask.hidden = false;
     document.body.classList.add('gyj-sheet-open');
     var btns = document.querySelectorAll('.dock-btn[data-sheet]');
-    for (i = 0; i < btns.length; i++) btns[i].classList.toggle('open', btns[i].getAttribute('data-sheet') === name);
+    for (i = 0; i < btns.length; i++) {
+      var isOpen = btns[i].getAttribute('data-sheet') === name;
+      btns[i].classList.toggle('open', isOpen);
+      btns[i].setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      btns[i].setAttribute('aria-controls', 'sheetBox');
+    }
+    renderActiveSheet();
     var sc = $('sheetScroll');
-    if (sc) sc.scrollTop = 0;
+    if (sc && !wasOpen) sc.scrollTop = 0;
     var x = $('sheetClose');
-    if (x) x.focus();
+    if (x && !wasOpen) x.focus();
   }
   function closeSheet() {
     var mask = $('sheetMask');
@@ -4089,8 +4309,12 @@
     openSheetName = '';
     seedPickPlot = -1;
     document.body.classList.remove('gyj-sheet-open');
+    setSheetInert(false);
     var btns = document.querySelectorAll('.dock-btn[data-sheet]');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('open');
+    for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('open'); btns[i].setAttribute('aria-expanded', 'false'); }
+    var target = (sheetTrigger && sheetTrigger.isConnected) ? sheetTrigger : document.querySelector('.dock-btn[data-sheet="' + lastSheetName + '"]');
+    sheetTrigger = null;
+    if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
   }
 
   var WH_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
@@ -4169,9 +4393,18 @@
       : '邮箱收 6 位验证码后存取，不设密码；这里只放田亩、仓库、食谱、图鉴与手记。不填也能玩，进度只存这台设备。也可点「导出到本机」留一份 JSON 备份。';
     var st = $('accStatus');
     if (isIn) {
-      if (syncInfo.dirty) { st.textContent = '有改动，正在同步…'; st.className = 'acc-status'; }
-      else if (syncInfo.ts) { st.textContent = '云端已同步 ' + hhmm(syncInfo.ts); st.className = 'acc-status'; }
-      else { st.textContent = '已连接'; st.className = 'acc-status'; }
+      var msg = syncInfo.statusText || (conflictState ? '云端与本机都有新进度，请选保留方式' : (syncInfo.dirty ? '有改动待同步' : (syncInfo.ts ? '云端已同步 ' + hhmm(syncInfo.ts) : '已连接')));
+      st.textContent = msg;
+      st.className = 'acc-status' + (syncInfo.statusErr ? ' err' : '');
+    }
+    var scBox = $('syncConflict');
+    if (scBox) {
+      var showSc = !!conflictState && conflictState.email === email;
+      scBox.hidden = !showSc;
+      if (showSc) {
+        var stTxt = $('syncConflictTxt');
+        if (stTxt) stTxt.textContent = '云端（版本 ' + conflictState.rev + '）和本机都有未同步的新进度。不会相加或静默覆盖，请选一种处理方式：';
+      }
     }
     updateDockBadges();
   }
@@ -4187,21 +4420,25 @@
     return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
   function setStatus(msg, isErr) {
+    syncInfo.statusText = msg || '';
+    syncInfo.statusErr = !!isErr;
     if (!email) return;
     var st = $('accStatus');
-    st.textContent = msg;
-    st.className = 'acc-status' + (isErr ? ' err' : '');
+    if (st) { st.textContent = msg; st.className = 'acc-status' + (isErr ? ' err' : ''); }
   }
 
   /* ───────── 对话气泡 / 飞字 / 粒子 ───────── */
   var popT;
+  function schedulePopHide() {
+    clearTimeout(popT);
+    popT = setTimeout(function () { $('pop').classList.remove('on'); }, 5200);
+  }
   function showPop(seal, title, html) {
     $('popSeal').textContent = seal;
     $('popTitle').textContent = title;
     $('popDesc').innerHTML = html;
     $('pop').classList.add('on');
-    clearTimeout(popT);
-    popT = setTimeout(function () { $('pop').classList.remove('on'); }, 5200);
+    schedulePopHide();
   }
   function flyFrom(i, name, amount) {
     var plot = document.querySelector('.plot[data-i="' + i + '"]');
@@ -4271,6 +4508,7 @@
     var s = state, now = Date.now();
     var res = { grew: false, visual: false };
     if (!s.lastTick) { s.lastTick = now; return res; }
+    if (now < s.lastTick - 5 * 60 * 1000) { s.lastTick = now; return res; } /* 系统时钟回拨：夹回当前时间，避免卡在未来 */
     if (now <= s.lastTick) return res;
     var start = s.lastTick, t = start, guard = 0;
     var prevStage = [], prevReady = [];
@@ -4320,7 +4558,7 @@
         if (prevStage[m] !== stageOf(pm) || prevReady[m] !== (pm.prog >= pm.need)) res.visual = true;
       }
     }
-    s.lastTick = now;
+    s.lastTick = t; /* 只推进到实际模拟结算的位置，guard 截断部分留待下次继续算，不静默丢时间 */
     return res;
   }
 
@@ -4345,7 +4583,7 @@
         renderFx();
         renderHud();
       }
-      if (r && r.grew) persistLocal();
+      if (r && r.grew) { persistLocal(true); if (email && authToken) scheduleCloudSave(1200); }
     }
     maybeAiJournal();
   }
@@ -4356,28 +4594,23 @@
     renderFx();
     renderHud();
     renderGuide();
-    renderSeeds();
     updatePlots(justGrown);
-    renderWarehouse();
-    renderCellar();
-    renderRecipes();
-    renderAlmanac();
-    renderJournal();
-    renderTermNote();
-    renderJiu();
     renderTools();
     renderAccount();
+    renderActiveSheet();
   }
   function refreshCtxQuiet() { /* ctx 更新时间相关，日期未变就不重算天气 */ ctx.today = todayNum(); ctx.todayStr = dayStr(ctx.today); }
 
   function chooseTool(t) {
+    if (isSheetOpen()) return;
     tool = t;
     if (t !== 'seed') { state._seed = null; state._cranePick = false; }
     renderTools();
-    renderSeeds();
+    if (openSheetName === 'seeds') renderSeeds();
   }
   /* 点空畦：旱畦顺带松土，弹出种子菜单；点一样种子直接种进这块地 */
   function openSeedPicker(i) {
+    if (isSheetOpen()) return;
     var p = state.plots[i];
     if (!p) return;
     if (p.seed) { toast(isPondPlot(i) ? '这处水面已经种上' + CROPS[p.seed].name + '了' : '这一畦已经种上了，想换可先拿「铲」铲掉'); sfx('deny'); return; }
@@ -4387,7 +4620,6 @@
       save(); rerender(i);
     }
     seedPickPlot = i;
-    renderSeeds();
     openSheet('seeds');
   }
   function chooseSeed(id, fromCrane) {
@@ -4397,7 +4629,7 @@
     if (same) { state._seed = null; state._cranePick = false; }
     else { state._seed = id; state._cranePick = isCrane; tool = 'seed'; }
     renderTools();
-    renderSeeds();
+    if (openSheetName === 'seeds') renderSeeds();
     if (state._seed) {
       var good = inSeason(id), c = CROPS[id];
       if (isCrane) {
@@ -4611,7 +4843,7 @@
     toast('铲掉了 ' + c.name + '（长到 ' + pct + '%），' + (isPondPlot(i) ? '这处水面空出来了。' : '土还松着，可以直接种别的。'));
   }
   function interact(i) {
-    if (batchBusy) return;
+    if (isSheetOpen() || batchBusy) return;
     var p = state.plots[i];
     if (!p) return;
     if (!p.seed) {
@@ -4672,7 +4904,6 @@
   }
 
   /* ───────── 窖藏、图鉴、引导、四时预览 ───────── */
-  var CELLAR_CAP = 3;
   function fmtMD(dayN) {
     if (dayN === null || dayN === undefined) return '';
     var s = dayStr(dayN);
@@ -4713,7 +4944,7 @@
     if (!jk) return;
     var plan = jarPlan(kind);
     if (!plan.ok) { toast(plan.why); sfx('deny'); return; }
-    if (state.cellar.length >= CELLAR_CAP) { toast('窖里最多放 ' + CELLAR_CAP + ' 坛，先启封一坛再封'); sfx('deny'); return; }
+    if (state.cellar.length >= CELLAR_CAP) { toast('窖里已有 ' + state.cellar.length + ' 坛（最多 ' + CELLAR_CAP + ' 坛），先开坛腾位再封'); sfx('deny'); return; }
     for (var id in jk.uses) {
       if (!Object.prototype.hasOwnProperty.call(jk.uses, id)) continue;
       if ((state.warehouse[id] || 0) < jk.uses[id]) { toast('仓里' + CROPS[id].name + '不够，要 ' + jk.uses[id] + ' 份'); sfx('deny'); return; }
@@ -4807,7 +5038,9 @@
       if (n > 0) ph += '<span class="pantry-item">坛启：' + PANTRY[pid].name + ' ×' + n + '</span>';
     }
     pan.innerHTML = ph;
-    $('cellarCnt').textContent = state.cellar.length ? state.cellar.length + ' / ' + CELLAR_CAP + ' 坛在窖' : '空坛 0/' + CELLAR_CAP;
+    $('cellarCnt').textContent = state.cellar.length
+      ? state.cellar.length + ' / ' + CELLAR_CAP + ' 坛在窖' + (state.cellar.length > CELLAR_CAP ? '（先启封腾位）' : '')
+      : '空坛 0/' + CELLAR_CAP;
   }
   function renderAlmanac() {
     var host = $('almanac');
@@ -4844,11 +5077,16 @@
     }
     html += '<div class="alm-sec"><h3>节气<span>访过 ' + tDone + ' / ' + ORDER.length + ' · 见过 ' + hDone + ' / 72 候</span></h3><div class="alm-grid terms">' + chips + '</div></div>';
     host.innerHTML = html;
+    if (almSel) {
+      var selChip = host.querySelector('[data-alm="' + almSel.kind + '"][data-id="' + almSel.id + '"]');
+      if (selChip && !selChip.disabled) showAlm(almSel.kind, almSel.id);
+      else { almSel = null; var det = $('almDetail'); if (det) { det.hidden = true; det.innerHTML = ''; } }
+    }
     $('bookCnt').textContent = (cDone + dDone + tDone) ? '作物 ' + cDone + '/' + CROP_LIST.length + ' · 吃食 ' + dDone + '/' + RECIPES.length + ' · 节气 ' + tDone + '/' + ORDER.length : '还没开卷';
   }
 
   /* ───────── 手记：时间轴（每日小记、收成、做菜、封坛启封），按日子倒排分页 ───────── */
-  var JOURNAL_PAGE = 20, journalPage = 0;
+  var JOURNAL_PAGE = 20, journalPage = 0, almSel = null;
   var LOG_SEAL = { event: '记', harvest: '收', cook: '膳', seal: '封', open: '启', uproot: '铲', note: '笺', crane: '猫' };
   function journalText(e) {
     if (e.k === 'event') return escHtml(e.t || '');
@@ -4860,16 +5098,20 @@
     }
     if (e.k === 'harvest') {
       var c = CROPS[e.id];
-      return '收了 <b>' + escHtml(c ? c.name : e.id) + '</b> ×' + (e.n || 1) + (e.g === 0 ? '<span class="jnote">非时，得 1 份</span>' : '');
+      var hLink = c && c.link ? ' <a class="j-link" href="' + escHtml(c.link) + '">《' + escHtml(c.linkTitle || c.name) + '》</a>' : '';
+      return '收了 <b>' + escHtml(c ? c.name : e.id) + '</b> ×' + (e.n || 1) + (e.g === 0 ? '<span class="jnote">非时，得 1 份</span>' : '') + hLink;
     }
     if (e.k === 'uproot') {
       var uc = CROPS[e.id];
       return '铲掉了 <b>' + escHtml(uc ? uc.name : e.id) + '</b>';
     }
     if (e.k === 'cook') {
-      var nm = e.id;
-      for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === e.id) nm = RECIPES[i].name;
-      return '做了 <b>' + escHtml(nm) + '</b>';
+      var nm = e.id, rLink = '';
+      for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === e.id) {
+        nm = RECIPES[i].name;
+        if (RECIPES[i].link) rLink = ' <a class="j-link" href="' + escHtml(RECIPES[i].link) + '">《' + escHtml(RECIPES[i].linkTitle || nm) + '》</a>';
+      }
+      return '做了 <b>' + escHtml(nm) + '</b>' + rLink;
     }
     if (e.k === 'note') {
       return '<span class="jnote">时笺</span> ' + (e.term ? '<b>' + escHtml(e.term) + '</b> · ' : '') + escHtml(e.t || '');
@@ -4914,6 +5156,7 @@
       + '<button class="btn" type="button" data-jpage="' + (journalPage + 1) + '"' + (journalPage >= pages - 1 ? ' disabled' : '') + '>下一页</button>';
   }
   function showAlm(kind, id) {
+    almSel = { kind: kind, id: id };
     var box = $('almDetail');
     if (!box) return;
     var tag = '', name = '', text = '', extra = '', link = '', linkTitle = '', i;
@@ -4990,7 +5233,7 @@
     renderScene();
     renderFx();
     renderHud();
-    renderSeeds();
+    if (openSheetName === 'seeds') renderSeeds();
     updatePlots();
     renderGuide();
   }
@@ -5080,7 +5323,7 @@
         s += '<ellipse class="' + cls + '" data-petal="' + n + '" cx="' + cx + '" cy="' + A(cy - R * 0.60) + '" rx="' + A(R * 0.24) + '" ry="' + A(R * 0.42) + '" transform="rotate(' + (p * 40 + rot0) + ' ' + cx + ' ' + cy + ')"' +
           ' fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"' +
           (isFuture ? ' opacity=".5"' : '') + (isToday ? ' stroke-dasharray="3 2"' : '') +
-          (interactive && !isFuture ? ' tabindex="0" role="button" aria-label="第 ' + n + ' 瓣"' : '') +
+          (interactive && !isFuture ? ' tabindex="0" role="button" aria-pressed="' + (isDyed ? 'true' : 'false') + '" aria-label="第 ' + n + ' 瓣（' + (isDyed ? '已染' : '未染') + '）"' : '') +
           '><title>' + JIU_LABELS[b] + '第 ' + (p + 1) + ' 日</title></ellipse>';
       }
       s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + A(R * 0.16) + '" fill="#e3bf77" stroke="#9a7838" stroke-width="1"/>';
@@ -5103,18 +5346,24 @@
     s += '<text x="400" y="1060" text-anchor="middle" font-family="' + JIU_SERIF + '" font-size="13" letter-spacing="1" fill="#8a8171">归云集 · 归云居　www.guiyun.org/guiyunju</text>';
     return s + '</svg>';
   }
-  function renderJiu() {
-    var card = $('jiuCard'), host = $('jiuSvg'), cnt = $('jiuCnt'), tip = $('jiuTip'), btn = $('jiuImg');
-    if (!card || !host) return;
-    if (!ctx.isNine) { card.hidden = true; return; }
-    card.hidden = false;
-    var dyed = jiuDyed(), today = ctx.isNine.day, full = dyed.length >= 81;
-    host.innerHTML = jiuArtSvg(dyed, true);
+  function updateJiuMeta(dyed) {
+    var cnt = $('jiuCnt'), tip = $('jiuTip'), btn = $('jiuImg');
+    var today = ctx.isNine ? ctx.isNine.day : 81, full = dyed.length >= 81;
     if (cnt) cnt.textContent = '已染 ' + dyed.length + ' / 81';
-    if (tip) tip.textContent = full
+    if (tip && ctx.isNine) tip.textContent = full
       ? '九九尽，春深了。可落款存图。'
       : '数九第 ' + today + ' 日 · ' + JIU_LABELS[jiuDayOf(today) - 1] + ' · 点一瓣染朱' + (dyed.length < today ? '，漏下的可补染' : '');
     if (btn) { btn.textContent = full ? '落款存图' : '存为图片'; btn.className = 'btn' + (full ? ' primary' : ''); }
+  }
+  function renderJiu() {
+    var card = $('jiuCard'), host = $('jiuSvg');
+    if (!card || !host) return;
+    if (!ctx.isNine) { card.hidden = true; host.__jiuKey = ''; return; }
+    card.hidden = false;
+    var dyed = jiuDyed();
+    var key = ctx.isNine.start + '|' + ctx.isNine.day + '|' + dyed.join(',');
+    if (host.__jiuKey !== key) { host.innerHTML = jiuArtSvg(dyed, true); host.__jiuKey = key; }
+    updateJiuMeta(dyed);
   }
   function dyePetal(n) {
     if (!ctx.isNine) return;
@@ -5125,7 +5374,19 @@
     state.jiu.dyed.push(n);
     state.jiu.dyed.sort(function (a, b) { return a - b; });
     tone(587, 0.16, 'sine', 0.028, 740);
-    renderJiu();
+    var host = $('jiuSvg'), pet = host ? host.querySelector('[data-petal="' + n + '"]') : null;
+    if (pet) {
+      /* 局部改这一瓣的属性：不替换 SVG，键盘焦点留在原瓣上 */
+      pet.setAttribute('fill', 'url(#jiuDyedG)');
+      pet.setAttribute('stroke', '#8f2e20');
+      pet.setAttribute('stroke-width', '1.2');
+      pet.removeAttribute('stroke-dasharray');
+      pet.classList.add('dyed');
+      pet.setAttribute('aria-pressed', 'true');
+      pet.setAttribute('aria-label', '第 ' + n + ' 瓣（已染）');
+      host.__jiuKey = ctx.isNine.start + '|' + ctx.isNine.day + '|' + state.jiu.dyed.join(',');
+      updateJiuMeta(state.jiu.dyed);
+    } else renderJiu();
     save();
     if (state.jiu.dyed.length >= 81) toast('九九尽，春满人间。可点「落款存图」保存。');
     else toast(n === ctx.isNine.day ? '染下今日一瓣：数九第 ' + n + ' 日。' : '补染了第 ' + n + ' 日的一瓣。');
@@ -5178,9 +5439,10 @@
       planted++;
       if (p.prog >= p.need) { ready.push({ i: i, c: c }); continue; }
       var st = cropStageDef(c.art || c.id);
-      var sn = st.names[stageIndex(c.art || c.id, p.prog / p.need)] || '';
+      var stIdx = stageIndex(c.art || c.id, p.prog / p.need);
+      var sn = st.names[stIdx] || '';
       var rate = plotRate(p) || 1;
-      grow.push({ i: i, c: c, stage: sn, left: Math.max(0, (p.need - p.prog) / rate) });
+      grow.push({ i: i, c: c, stage: sn, stIdx: stIdx, left: Math.max(0, (p.need - p.prog) / rate) });
     }
     var start = ctx.termDay * DAY - TZ8;
     var harvested = 0, cooked = 0, sealed = 0;
@@ -5193,11 +5455,16 @@
     }
     return { grow: grow, ready: ready, empty: empty, planted: planted, harvested: harvested, cooked: cooked, sealed: sealed };
   }
+  function growPhrase(g) {
+    var s = g.stage || '';
+    if (g.stIdx === 0 || s === '种子' || s === '种块' || s === '种苗' || s === '种球') return g.c.name + '刚种下';
+    return g.c.name + '已到' + (s || '生长') + '阶段';
+  }
   function termYardText(y) {
     var seg = [];
     if (y.grow.length) {
       var gs = [];
-      for (var i = 0; i < y.grow.length; i++) gs.push((isPondPlot(y.grow[i].i) ? plotLabel(y.grow[i].i) + '·' : '') + y.grow[i].c.name + '正' + (y.grow[i].stage || '长着'));
+      for (var i = 0; i < y.grow.length; i++) gs.push((isPondPlot(y.grow[i].i) ? plotLabel(y.grow[i].i) + '·' : '') + growPhrase(y.grow[i]));
       seg.push((y.ready.length ? '' : '院里') + gs.join('、') + '。');
     }
     if (y.ready.length) {
@@ -5216,12 +5483,13 @@
   function termYardBrief(y) {
     if (y.grow.length) {
       var gs = [];
-      for (var i = 0; i < y.grow.length; i++) gs.push(y.grow[i].c.name + '正' + (y.grow[i].stage || '长着'));
+      for (var i = 0; i < y.grow.length; i++) gs.push(growPhrase(y.grow[i]));
       return '院里' + gs.join('、') + (y.ready.length ? '，另有 ' + y.ready.length + ' 畦可收' : '') + '。';
     }
     if (y.ready.length) return y.ready.length + ' 畦熟着等收。';
     return '田里还空着，当令的挑一样种下。';
   }
+  var termDraftText = '', termDraftFor = '', termDraftDirty = false;
   function termDraft() {
     var s = ctx.term + termHouName() + '。';
     s += termYardBrief(termYard());
@@ -5244,6 +5512,7 @@
     var host = $('termNote');
     if (!host || !ctx.term) return;
     var key = termKey(), saved = state.notes && state.notes[key];
+    if (termDraftFor !== key) { termDraftFor = key; termDraftText = ''; termDraftDirty = false; }
     var nongshi = (DATA.nongshi || {})[ctx.term] || '';
     var y = termYard();
     var seasonCh = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' }[ctx.season] || '时';
@@ -5269,7 +5538,10 @@
     var status = saved
       ? '已记于 ' + (+ctx.todayStr.slice(5, 7)) + '月' + (+ctx.todayStr.slice(8, 10)) + '日 ' + hhmm(saved.at || 0)
       : '这一笺还没记，草稿改一改就能存';
-    var draft = saved ? saved.t : termDraft();
+    var draft = termDraftDirty ? termDraftText : (saved ? saved.t : termDraft());
+    var activeEl = document.activeElement, keepFocus = !!(activeEl && host.contains(activeEl)), keepId = keepFocus ? activeEl.id : '';
+    var selStart = null, selEnd = null;
+    if (keepFocus && activeEl.tagName === 'TEXTAREA') { selStart = activeEl.selectionStart; selEnd = activeEl.selectionEnd; }
     var html = ''
       + '<div class="tn-head">'
       +   '<span class="tn-seal" aria-hidden="true">' + seasonCh + '</span>'
@@ -5293,6 +5565,13 @@
       + '</div>'
       + (lhtml ? '<div class="tn-block"><h4>读一读</h4><ul class="tn-links">' + lhtml + '</ul></div>' : '');
     host.innerHTML = html;
+    if (keepFocus && keepId) {
+      var nextEl = $(keepId);
+      if (nextEl) {
+        try { nextEl.focus({ preventScroll: true }); } catch (e) { nextEl.focus(); }
+        if (selStart !== null && nextEl.setSelectionRange) { try { nextEl.setSelectionRange(selStart, selEnd); } catch (e2) {} }
+      }
+    }
   }
   function saveTermNote() {
     var ta = $('tnText');
@@ -5302,6 +5581,7 @@
     if (!state.notes) state.notes = {};
     var key = termKey(), isNew = !state.notes[key];
     state.notes[key] = { t: text, at: Date.now() };
+    termDraftDirty = false; termDraftText = ''; termDraftFor = '';
     if (isNew) pushLog({ k: 'note', term: ctx.term, t: text.slice(0, 80) });
     renderHud();
     renderTermNote();
@@ -5439,49 +5719,339 @@
     return Promise.resolve(legacyCopy(text));
   }
 
-  /* ───────── 保存与云同步（邮箱验证码 → 令牌，与归云驿站通用） ───────── */
-  var saveT = null, saving = false, again = false;
+  /* ───────── 保存与云同步（rev 乐观锁 + editSeq 本机序号 + 会话代次保护） ───────── */
+  var saveT = null, saving = false, again = false, inFlightEpoch = -1;
+  var retryTimer = null, retryDelay = 3000;
+  var sessionEpoch = 0, cloudReconciled = false, reconcileBusy = false, reconcileOwner = null;
+  var conflictState = null, resetBusy = false, lastLightToast = 0;
+
+  function bumpSession() {
+    sessionEpoch++;
+    clearTimeout(saveT); saveT = null;
+    clearTimeout(retryTimer); retryTimer = null;
+    saving = false; again = false; inFlightEpoch = -1;
+    conflictState = null;
+  }
+  function scheduleCloudSave(delay) {
+    if (!email || !authToken || !cloudReconciled || conflictState || resetBusy) return;
+    clearTimeout(saveT);
+    saveT = setTimeout(function () { saveT = null; cloudSave(); }, delay || 700);
+  }
   function save(silent) {
     persistLocal(true);
     if (!email || !authToken) { if (silent) renderAccount(); return; }
     renderAccount();
-    clearTimeout(saveT);
-    saveT = setTimeout(cloudSave, 700);
+    scheduleCloudSave(700);
   }
-  function cloudSave() {
-    if (!email || !authToken) return;
-    if (saving) { again = true; return; }
-    saving = true;
-    var body = JSON.stringify({ action: 'save', data: state });
-    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken }, body: body })
-      .then(function (r) { return r.json().catch(function () { return { ok: false, error: '服务暂时不可用' }; }); })
-      .then(function (j) {
-        saving = false;
-        if (j && j.ok) {
-          syncInfo.ts = j.updatedAt || Date.now();
-          syncInfo.dirty = false;
-          persistLocal(false);
-          if (email) { setStatus('云端已同步 ' + hhmm(syncInfo.ts)); }
-        } else if (j && (j.code === 'unauth' || j.error === 'unauth')) {
-          setToken('');
-          syncInfo.mode = 'local';
-          renderAccount();
-          toast('登录已过期，重新收一次验证码就能接着同步。');
-        } else {
-          setStatus('同步没成功：' + ((j && j.error) || '稍后再试'), true);
-        }
-        if (again) { again = false; cloudSave(); }
-      })
-      .catch(function () {
-        saving = false; again = false;
-        setStatus('网络不通，存在本机了，联网后再同步', true);
+  function apiPostStatus(payload, tokenOverride) {
+    var tok = tokenOverride !== undefined ? tokenOverride : authToken;
+    var headers = { 'Content-Type': 'application/json' };
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    return fetch(API_URL, { method: 'POST', headers: headers, body: JSON.stringify(payload) })
+      .then(function (r) {
+        return r.json().catch(function () { return { ok: false, error: '服务暂时不可用' }; }).then(function (j) {
+          return { status: r.status, j: j || { ok: false, error: '服务暂时不可用' } };
+        });
       });
   }
-  function apiPost(payload) {
-    var headers = { 'Content-Type': 'application/json' };
-    if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
-    return fetch(API_URL, { method: 'POST', headers: headers, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().catch(function () { return { ok: false, error: '服务暂时不可用' }; }); });
+  function apiPost(payload, tokenOverride) {
+    return apiPostStatus(payload, tokenOverride).then(function (r) { return r.j; });
+  }
+  function adoptCloudState(cloudData, rev, updatedAt, persistOpts) {
+    state = cloudData ? normalizeState(cloudData) : freshState();
+    syncInfo.rev = Math.max(0, Math.floor(+rev || 0));
+    syncInfo.ts = updatedAt || 0;
+    syncInfo.dirty = false;
+    refreshCtx();
+    var sr = settle(), cr = craneTick();
+    renderAll();
+    applyBootSeed();
+    if ((sr && (sr.grew || sr.visual)) || journalAdded || (cr && cr.changed)) save(true);
+    else persistLocal();
+  }
+  function handleUnauth() {
+    setToken('');
+    bumpSession();
+    cloudReconciled = false;
+    syncInfo.mode = 'local';
+    syncInfo.dirty = true;
+    persistLocal(); /* 保留本机 email、dirty 与进度，等重新登录 */
+    renderAccount();
+    toast('登录已过期，重新收一次验证码就能继续同步；本机改动已保留。');
+  }
+  function handleSaveConflict(cap) {
+    /* 409：绝不自动拿旧内存覆盖云端，也不相加仓库。先拉最新 load 再按本地是否有新改动分流 */
+    apiPostStatus({ action: 'load' }, cap.token).then(function (res) {
+      if (cap.epoch !== sessionEpoch || cap.email !== email || cap.token !== authToken) return;
+      var j = res.j || {};
+      if (!j.ok) {
+        syncInfo.dirty = true; persistLocal();
+        setStatus('云端有新进度，暂时没核对成功（已保留本机改动，点「同步」再试）', true);
+        return;
+      }
+      if (j.code === 'unauth') { handleUnauth(); return; }
+      var cloudRev = Math.max(0, Math.floor(+j.rev || 0));
+      if (editSeq === cap.seq) {
+        /* 快照发出后本机没有新改动：直接取回云端最新 */
+        conflictState = null;
+        cloudReconciled = true;
+        syncInfo.mode = 'cloud';
+        adoptCloudState(j.found ? j.data : null, cloudRev, j.updatedAt);
+        setStatus('已从云端取回新进度');
+        toast('云端有新进度，已取回');
+      } else {
+        /* 本机在请求期间又改了：暂停自动上传，交给山居帖内确认块二选一 */
+        conflictState = {
+          email: email, epoch: sessionEpoch, rev: cloudRev,
+          cloudState: j.found ? j.data : null, cloudUpdatedAt: j.updatedAt || 0
+        };
+        syncInfo.dirty = true;
+        persistLocal();
+        setStatus('云端和本机都有新进度，请在「山居」选保留哪份', true);
+        renderAccount();
+        toast('云端和本机都有新进度，请到「山居」选保留方式');
+      }
+    }).catch(function () {
+      if (cap.epoch !== sessionEpoch) return;
+      syncInfo.dirty = true; persistLocal();
+      setStatus('云端冲突核对遇到断网，本机改动已保留（点「同步」重试）', true);
+    });
+  }
+  function cloudSave() {
+    clearTimeout(saveT); saveT = null;
+    if (saving) { again = true; return; }
+    if (!email || !authToken) return;
+    if (!cloudReconciled) {
+      syncInfo.dirty = true; persistLocal();
+      again = true;
+      return;
+    }
+    if (conflictState || resetBusy) { again = true; return; }
+    saving = true;
+    var cap = {
+      seq: editSeq, email: email, token: authToken,
+      baseRev: Math.max(0, Math.floor(syncInfo.rev || 0)), epoch: sessionEpoch,
+      payload: JSON.parse(JSON.stringify(state))
+    };
+    inFlightEpoch = cap.epoch;
+    apiPostStatus({ action: 'save', data: cap.payload, baseRev: cap.baseRev }, cap.token)
+      .then(function (res) {
+        var j = res.j || {}, status = res.status;
+        if (cap.epoch !== sessionEpoch || cap.email !== email || cap.token !== authToken) {
+          /* 旧会话的回调：不碰新会话状态；只有 saving 仍归自己时才释放 */
+          if (inFlightEpoch === cap.epoch) { saving = false; inFlightEpoch = -1; }
+          return;
+        }
+        saving = false; inFlightEpoch = -1;
+        if (j && j.ok) {
+          syncInfo.rev = Math.max(0, Math.floor(+j.rev || (cap.baseRev + 1)));
+          syncInfo.ts = j.updatedAt || Date.now();
+          syncInfo.mode = 'cloud';
+          retryDelay = 3000;
+          var hadAgain = again; again = false;
+          if (editSeq === cap.seq) {
+            syncInfo.dirty = false;
+            persistLocal();
+            setStatus('已上传到云端 ' + hhmm(syncInfo.ts));
+          } else {
+            syncInfo.dirty = true;
+            persistLocal();
+            setStatus('正在同步最新改动…');
+          }
+          renderAccount();
+          if (editSeq !== cap.seq || hadAgain) scheduleCloudSave(editSeq !== cap.seq ? 250 : 500);
+        } else if (j && j.code === 'rev_conflict' || status === 409) {
+          again = false;
+          handleSaveConflict(cap);
+        } else if (j && j.code === 'unauth') {
+          again = false;
+          handleUnauth();
+        } else {
+          /* 网络/服务端非致命报错：保持 dirty 并落盘，简单退避后重试 */
+          again = false;
+          syncInfo.dirty = true; persistLocal();
+          setStatus('同步没成功：' + ((j && j.error) || '网络不通') + '（改动已存在本机）', true);
+          scheduleRetry();
+        }
+      })
+      .catch(function () {
+        if (inFlightEpoch !== cap.epoch && cap.epoch !== sessionEpoch) return;
+        if (inFlightEpoch === cap.epoch) { saving = false; inFlightEpoch = -1; }
+        if (cap.epoch !== sessionEpoch || cap.email !== email || cap.token !== authToken) return;
+        again = false;
+        syncInfo.dirty = true; persistLocal();
+        setStatus('网络不通，存在本机了，联网后再同步', true);
+        scheduleRetry();
+      });
+  }
+  function scheduleRetry() {
+    clearTimeout(retryTimer);
+    var wait = retryDelay;
+    retryDelay = Math.min(60000, retryDelay * 2);
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      if (email && authToken && cloudReconciled && !conflictState && !saving) cloudSave();
+    }, wait);
+  }
+
+  /* 云端对账：基于本机缓存 dirty 与 rev 对齐云端 rev，不用墙钟比 updatedAt。
+     规则：found=false → 本机作新档 baseRev:0 上传；
+     本机 !dirty → 采用云端（rev 相同也干净）；
+     dirty 且 localRev===cloudRev → 仅本机改过，baseRev=cloudRev 上传本机缓存；
+     dirty 且 localRev!==cloudRev → 双方都改过，走二选一冲突块。 */
+  function reconcileCloud(opts) {
+    opts = opts || {};
+    if (!authToken) return Promise.resolve(false);
+    if (reconcileBusy && reconcileOwner && reconcileOwner.epoch === sessionEpoch && reconcileOwner.token === authToken) return reconcileOwner.p;
+    var epoch = sessionEpoch, tok = authToken;
+    var myOwner = { epoch: epoch, token: tok, p: null };
+    reconcileBusy = true;
+    reconcileOwner = myOwner;
+    again = false;
+    var rawP = apiPost({ action: 'load' }, tok).then(function (j) {
+      if (epoch !== sessionEpoch || tok !== authToken) return false;
+      if (!j || !j.ok) {
+        if (j && j.code === 'unauth') { handleUnauth(); return false; }
+        cloudReconciled = false;
+        if (opts.mode === 'enter') {
+          setOutStatus('没连上云端：' + ((j && j.error) || '稍后再试') + '（原账号进度不变）', true);
+          toast('没连上云端，仍是原来的账号进度。');
+        } else {
+          if (email) setStatus('离线中：先用本机进度，联网后再核对云端', true);
+          if (opts.mode === 'sync') toast('没连上云端，稍后再试');
+        }
+        return false;
+      }
+      var targetEmail = String(j.email || opts.emailHint || email || '').trim().toLowerCase();
+      if (!targetEmail) return false;
+      var cloudRev = Math.max(0, Math.floor(+j.rev || 0));
+      var cloudFound = !!j.found;
+      var prevEmail = email, sameContext = prevEmail === targetEmail;
+      var localWrap = readCache(cacheKey(targetEmail));
+
+      /* 切到 token 真实对应的账号上下文前，把旧上下文的本机未同步改动留在它自己的缓存 key 下 */
+      if (!sameContext && prevEmail && syncInfo.dirty) persistLocal();
+      if (!sameContext) {
+        email = targetEmail;
+        try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+        $('accEmail').value = email;
+      }
+      syncInfo.mode = 'cloud';
+      editSeq = Math.max(editSeq, localWrap ? localWrap.editSeq : 0);
+      var localDirty = localWrap ? !!localWrap.dirty : (sameContext ? !!syncInfo.dirty : false);
+      if (sameContext && localWrap) localDirty = localDirty || (!localWrap && syncInfo.dirty);
+      var localRev = localWrap ? localWrap.rev : (sameContext ? syncInfo.rev : 0);
+      cloudReconciled = true;
+
+      if (!cloudFound) {
+        var seedState = localWrap ? localWrap.state : (opts.mode === 'enter' && opts.fallbackState ? opts.fallbackState : (sameContext ? state : freshState()));
+        state = JSON.parse(JSON.stringify(seedState));
+        syncInfo.rev = 0; syncInfo.ts = 0; syncInfo.dirty = true;
+        conflictState = null;
+        refreshCtx(); settle(); craneTick(); renderAll(); applyBootSeed();
+        persistLocal(true);
+        setStatus('云端还没有存档，正在把本机进度存到云端…');
+        cloudSave();
+        return true;
+      }
+      if (!localDirty) {
+        var hadNewerCloud = (localRev !== cloudRev) || !localWrap || prevEmail !== targetEmail;
+        syncInfo.statusText = ''; syncInfo.statusErr = false;
+        adoptCloudState(j.data, cloudRev, j.updatedAt);
+        if (opts.mode === 'sync') setStatus(hadNewerCloud ? '已从云端取回新进度' : '已是最新');
+        else setStatus('云端已同步 ' + hhmm(syncInfo.ts));
+        if (opts.mode === 'sync' && hadNewerCloud) toast('已从云端取回新进度');
+        renderAccount();
+        return true;
+      }
+      if (localRev === cloudRev) {
+        state = localWrap ? localWrap.state : state;
+        syncInfo.rev = cloudRev; syncInfo.dirty = true;
+        conflictState = null;
+        refreshCtx(); settle(); craneTick(); renderAll(); applyBootSeed();
+        persistLocal();
+        setStatus('本机有未同步进度，正在上传…');
+        renderAccount();
+        cloudSave();
+        return true;
+      }
+      /* 两边都改过：本机进度留内存并展示确认块，暂停自动上传 */
+      state = localWrap ? localWrap.state : state;
+      syncInfo.rev = localRev;
+      syncInfo.dirty = true;
+      conflictState = {
+        email: targetEmail, epoch: sessionEpoch, rev: cloudRev,
+        cloudState: j.data || null, cloudUpdatedAt: j.updatedAt || 0
+      };
+      refreshCtx();
+      renderAll();
+      persistLocal();
+      applyBootSeed();
+      setStatus('云端和本机都有新进度，请在「山居」选保留方式', true);
+      renderAccount();
+      toast('云端和本机都有新进度，请到「山居」选保留哪份');
+      return true;
+    }).catch(function () {
+      if (epoch !== sessionEpoch) return false;
+      cloudReconciled = false;
+      if (opts.mode === 'enter') {
+        setOutStatus('网络不通，没能进入云端存档（原账号进度不变）', true);
+        toast('网络不通，没取到云端存档；仍是原来的进度。');
+      } else if (email) setStatus('离线中：先用本机进度，联网后自动核对', true);
+      return false;
+    });
+    myOwner.p = rawP.then(function (v) {
+      if (reconcileOwner === myOwner) { reconcileBusy = false; reconcileOwner = null; }
+      return v;
+    }, function () {
+      if (reconcileOwner === myOwner) { reconcileBusy = false; reconcileOwner = null; }
+      return false;
+    });
+    return myOwner.p;
+  }
+
+  function resolveConflict(useCloud) {
+    if (!conflictState || conflictState.email !== email || resetBusy) return;
+    var epoch = sessionEpoch, tok = authToken;
+    var box = $('syncConflict');
+    function setBtns(disabled) {
+      if (!box) return;
+      var bs = box.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) bs[i].disabled = disabled;
+    }
+    setBtns(true);
+    setStatus('正在重新核对云端最新进度…');
+    apiPostStatus({ action: 'load' }, tok).then(function (res) {
+      setBtns(false);
+      if (epoch !== sessionEpoch || tok !== authToken) return;
+      var j = res.j || {};
+      if (!j || !j.ok) {
+        if (j && j.code === 'unauth') { handleUnauth(); return; }
+        setStatus('没拉到云端最新进度，未做任何覆盖，请稍后再试', true);
+        return;
+      }
+      var cloudRev = Math.max(0, Math.floor(+j.rev || 0));
+      if (useCloud) {
+        try { exportSave(); } catch (e) {} /* 替换前先自动导出本机未上传改动备份 */
+        conflictState = null;
+        cloudReconciled = true;
+        adoptCloudState(j.found ? j.data : null, cloudRev, j.updatedAt);
+        setStatus('已从云端取回新进度（原改动已导出备份）');
+        toast('已用云端进度替换本机，原改动已自动导出备份。');
+      } else {
+        conflictState = null;
+        cloudReconciled = true;
+        syncInfo.rev = cloudRev;
+        syncInfo.dirty = true;
+        persistLocal(true);
+        renderAccount();
+        setStatus('正在以本机进度覆盖云端…');
+        cloudSave();
+      }
+    }).catch(function () {
+      setBtns(false);
+      setStatus('网络不通，未做任何覆盖，本机改动仍在', true);
+    });
   }
   function authPost(action, payload) {
     var body = { action: action };
@@ -5569,72 +6139,28 @@
     });
   }
 
-  /* 验证通过后：读云端存档，按原规则合并本机进度 */
+  /* 验证通过后：先 load 成功再决定采用哪份 state 与正式 email，失败保持原账号上下文 */
   function enterAccount(raw) {
-    /* 先保留当前匿名进度，若云端是空的就传上去 */
-    var localWas = email ? null : { state: JSON.parse(JSON.stringify(state)), ts: Date.now() };
-    var prevEmail = email;
-    if (prevEmail && prevEmail !== raw) persistLocal();
-    email = raw;
-    try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
-    syncInfo.mode = 'cloud';
-    renderAccount();
-    setStatus('正在取云端存档…');
-    apiPost({ action: 'load' }).then(function (j) {
-      if (!j || !j.ok) {
-        if (j && (j.code === 'unauth' || j.error === 'unauth')) {
-          setToken(''); syncInfo.mode = 'local'; renderAccount();
-          toast('登录已过期，重新收一次验证码');
-        } else {
-          toast('没连上存档：' + ((j && j.error) || '稍后再试'));
-        }
-        return;
+    var cleanRaw = String(raw || '').trim().toLowerCase();
+    var fallbackState = email ? null : JSON.parse(JSON.stringify(state)); /* 云端无档时可承接匿名新种进度 */
+    if (email && email !== cleanRaw) persistLocal();
+    bumpSession();
+    cloudReconciled = false;
+    setOutStatus('正在取云端存档…');
+    return reconcileCloud({ mode: 'enter', emailHint: cleanRaw, fallbackState: fallbackState }).then(function (okFlag) {
+      if (okFlag && email) {
+        setOutStatus('');
+        renderAccount();
       }
-      if (j.email) { email = String(j.email).toLowerCase(); try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {} }
-      var cloud = j.found ? normalizeState(j.data) : null;
-      var localCache = readCache(cacheKey(email));
-      if (cloud) {
-        if (localCache && localCache.dirty && localCache.ts > (j.updatedAt || 0)) {
-          /* 本机有未同步的改动：以本机为准，推上去 */
-          state = localCache.state;
-          syncInfo.ts = localCache.ts;
-          syncInfo.dirty = true;
-          refreshCtx(); settle(); craneTick(); renderAll();
-          persistLocal(true);
-          setStatus('本机有未同步的进度，正在上传…');
-          cloudSave();
-          toast('已登录：用本机进度覆盖云端。');
-        } else {
-          state = cloud;
-          syncInfo.ts = j.updatedAt || Date.now();
-          syncInfo.dirty = false;
-          refreshCtx(); settle();
-          var craneLogin = craneTick();
-          renderAll();
-          if (journalAdded || craneLogin.changed) save(true); else persistLocal(false);
-          setStatus('云端的进度已取回 ' + hhmm(syncInfo.ts));
-          toast('已登录，取回了云端的田亩和仓库。');
-        }
-      } else {
-        var seedState = localCache && hasProgress(localCache.state) ? localCache.state : (localWas && hasProgress(localWas.state) ? localWas.state : state);
-        state = seedState;
-        syncInfo.ts = 0; syncInfo.dirty = true;
-        refreshCtx(); settle(); craneTick(); renderAll();
-        persistLocal(true);
-        setStatus('首次使用这个邮箱，正在存到云端…');
-        cloudSave();
-        toast(hasProgress(state) ? '已登录，把本机进度存到这个邮箱。' : '已登录，收成会记在这个邮箱下。');
-      }
-    }).catch(function () {
-      toast('网络不通，没取到云端存档；先存本机了。');
-      setStatus('网络不通，先用本机进度', true);
+      return okFlag;
     });
   }
 
   function logout() {
     if (!email && !authToken) return;
-    persistLocal();
-    if (email && authToken && syncInfo.dirty) cloudSave();
+    if (email) persistLocal(); /* 未同步改动留在该账号自己的本地缓存 key 下 */
+    bumpSession();
+    cloudReconciled = false;
     if (authToken) {
       var oldToken = authToken;
       fetch(AUTH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + oldToken }, body: JSON.stringify({ action: 'logout' }) }).catch(function () {});
@@ -5647,18 +6173,172 @@
     setOutStatus('');
     bootState();
     syncInfo.mode = 'local';
+    syncInfo.statusText = ''; syncInfo.statusErr = false;
     refreshCtx(); settle();
-    var craneLogout = craneTick();
+    craneTick();
     renderAll();
-    if (journalAdded || craneLogout.changed) save(true); else persistLocal();
+    persistLocal();
+    applyBootSeed();
     $('accEmail').value = '';
     toast('已换人：现在是不记名的本机进度。');
   }
 
   function syncNow() {
-    if (!email || !authToken) return;
-    setStatus('正在同步…');
-    cloudSave();
+    if (!authToken) { toast('先填邮箱收验证码登录后，才能和云端同步'); return; }
+    if (conflictState) { openSheet('account'); toast('请在山居帖里选择保留云端还是本机进度'); return; }
+    setStatus('正在核对云端…');
+    if (!cloudReconciled || reconcileBusy) {
+      reconcileCloud({ mode: 'sync' });
+      return;
+    }
+    var epoch = sessionEpoch, tok = authToken;
+    apiPostStatus({ action: 'load' }, tok).then(function (res) {
+      if (epoch !== sessionEpoch || tok !== authToken) return;
+      var j = res.j || {};
+      if (!j || !j.ok) {
+        if (j && j.code === 'unauth') { handleUnauth(); return; }
+        setStatus('核对云端失败，本机改动已保留，稍后再试', true);
+        return;
+      }
+      var cloudRev = Math.max(0, Math.floor(+j.rev || 0));
+      if (!j.found) {
+        syncInfo.rev = 0; syncInfo.dirty = true; persistLocal(true);
+        setStatus('云端还没有存档，正在上传本机进度…');
+        cloudSave();
+        return;
+      }
+      if (!syncInfo.dirty) {
+        var hadNew = cloudRev !== syncInfo.rev;
+        adoptCloudState(j.data, cloudRev, j.updatedAt);
+        setStatus(hadNew ? '已从云端取回新进度' : '已是最新');
+        if (hadNew) toast('已从云端取回新进度');
+        renderAccount();
+        return;
+      }
+      if (cloudRev === syncInfo.rev) {
+        cloudSave();
+        return;
+      }
+      /* 两边都有新进度：弹站内二选一确认块 */
+      conflictState = { email: email, epoch: sessionEpoch, rev: cloudRev, cloudState: j.data, cloudUpdatedAt: j.updatedAt || 0 };
+      syncInfo.dirty = true; persistLocal();
+      setStatus('云端与本机都有新进度，请选择保留方式', true);
+      renderAccount();
+      openSheet('account');
+    }).catch(function () {
+      if (epoch !== sessionEpoch) return;
+      syncInfo.dirty = true; persistLocal();
+      setStatus('网络不通，本机改动已保留，联网后再同步', true);
+    });
+  }
+
+  /* 切回标签页 / bfcache 恢复时的轻量核对：云端新、本机不 dirty 才静默拉；都新只提示不弹窗打断 */
+  function lightCloudCheck() {
+    if (!authToken) return;
+    if (!cloudReconciled) { reconcileCloud({ mode: 'startup' }); return; }
+    if (saving || conflictState || reconcileBusy || resetBusy) return;
+    var epoch = sessionEpoch, tok = authToken;
+    apiPost({ action: 'load' }, tok).then(function (j) {
+      if (epoch !== sessionEpoch || tok !== authToken || !j || !j.ok) return;
+      var cloudRev = Math.max(0, Math.floor(+j.rev || 0));
+      if (cloudRev === syncInfo.rev) return;
+      if (!syncInfo.dirty) {
+        adoptCloudState(j.found ? j.data : null, cloudRev, j.updatedAt);
+        setStatus('已从云端取回新进度');
+        renderAccount();
+      } else {
+        var now = Date.now();
+        setStatus('云端有新进度，点「同步」核对（本机改动已保留）', true);
+        if (now - lastLightToast > 90000) { lastLightToast = now; toast('云端有新进度，点「山居 → 同步」核对处理'); }
+      }
+    }).catch(function () {});
+  }
+
+  /* 外部 storage 事件里令牌被别的标签页改掉（换号或登出） */
+  function onExternalTokenChange() {
+    var newTok = readToken();
+    if (newTok === authToken) return;
+    if (email) persistLocal(); /* 旧账号进度先落它自己的本机缓存 */
+    bumpSession();
+    cloudReconciled = false;
+    authToken = newTok;
+    if (newTok) {
+      syncInfo.mode = 'cloud';
+      if (email) setStatus('登录账号已切换，正在核对云端…');
+      renderAccount();
+      reconcileCloud({ mode: 'token' });
+    } else {
+      /* 别的标签页退出登录：切本机未登录模式，但保留当前院内画面与本地进度 */
+      syncInfo.mode = 'local';
+      syncInfo.statusText = '';
+      renderAccount();
+      persistLocal();
+      toast('云端登录已在别处退出；当前院内进度保留在本机。');
+    }
+  }
+
+  function resetLocalProgress() {
+    var keepSound = state.sound;
+    state = freshState();
+    state.sound = keepSound;
+    conflictState = null;
+    syncInfo.dirty = false;
+    syncInfo.statusText = ''; syncInfo.statusErr = false;
+    /* 不触发云端上传；只重置本机缓存。云端旧档仍在，手动「同步」可再取回 */
+    refreshCtx(); settle(); craneTick(); renderAll();
+    persistLocal();
+    toast('已重置本机进度（云端旧档未改动，也未自动上传空档）');
+    $('resetConfirm').hidden = true;
+  }
+  function resetBothProgress() {
+    if (!authToken || !email) {
+      resetLocalProgress();
+      toast('未登录，只重置了本机档');
+      return;
+    }
+    if (resetBusy) return;
+    resetBusy = true;
+    var epoch = sessionEpoch, tok = authToken, keepSound = state.sound;
+    var fresh = freshState(); fresh.sound = keepSound;
+    setStatus('正在取云端最新版本以重置…');
+    apiPostStatus({ action: 'load' }, tok).then(function (lr) {
+      var lj = lr.j || {};
+      if (epoch !== sessionEpoch || tok !== authToken) { resetBusy = false; return; }
+      if (!lj || !lj.ok) {
+        resetBusy = false;
+        if (lj && lj.code === 'unauth') { handleUnauth(); return; }
+        setStatus('没连上云端，本次未重置（本机进度不变）', true);
+        return;
+      }
+      var baseRev = lj.found ? Math.max(0, Math.floor(+lj.rev || 0)) : 0;
+      return apiPostStatus({ action: 'save', data: fresh, baseRev: baseRev }, tok).then(function (sr) {
+        resetBusy = false;
+        if (epoch !== sessionEpoch || tok !== authToken) return;
+        var sj = sr.j || {};
+        if (!sj.ok) {
+          if (sj && sj.code === 'unauth') { handleUnauth(); return; }
+          if (sr.status === 409 || sj.code === 'rev_conflict') setStatus('云端刚好有新改动，本次未覆盖；请重试重置', true);
+          else setStatus('云端重置没成功：' + (sj.error || '稍后再试'), true);
+          return;
+        }
+        state = normalizeState(fresh);
+        conflictState = null;
+        cloudReconciled = true;
+        syncInfo.mode = 'cloud';
+        syncInfo.rev = Math.max(0, Math.floor(+sj.rev || (baseRev + 1)));
+        syncInfo.ts = sj.updatedAt || Date.now();
+        syncInfo.dirty = false;
+        editSeq++;
+        refreshCtx(); settle(); craneTick(); renderAll(); applyBootSeed();
+        persistLocal();
+        $('resetConfirm').hidden = true;
+        setStatus('本机和云端已一起重置');
+        toast('本机和云端已一起重置为新院。');
+      });
+    }).catch(function () {
+      resetBusy = false;
+      setStatus('网络不通，本次未重置（本机进度不变）', true);
+    });
   }
 
   /* ───────── 存档导出 / 导入（本机 JSON 备份） ───────── */
@@ -5856,29 +6536,30 @@
   /* ───────── 装配事件 ───────── */
   function renderAll() {
     var bS = $('btnSound');
-    if (bS) bS.classList.toggle('on', state.sound);
+    if (bS) { bS.classList.toggle('on', state.sound); bS.setAttribute('aria-pressed', state.sound ? 'true' : 'false'); }
+    ensureArtDefs();
     renderScene();
     renderFx();
     renderHud();
     renderGuide();
-    renderSeeds();
     updatePlots();
-    renderWarehouse();
-    renderCellar();
-    renderRecipes();
-    renderAlmanac();
-    renderJournal();
-    renderTermNote();
-    renderJiu();
     renderTools();
     renderAccount();
+    renderActiveSheet();
   }
 
   function bind() {
     $('plotsSvg').addEventListener('click', function (e) {
+      if (isSheetOpen()) return;
       var g = e.target.closest ? e.target.closest('.plot') : null;
       if (!g) return;
       interact(+g.getAttribute('data-i'));
+    });
+    var pjBox = $('plotJumps');
+    if (pjBox) pjBox.addEventListener('click', function (e) {
+      if (isSheetOpen()) return;
+      var b = e.target.closest ? e.target.closest('.plot-jump') : null;
+      if (b) interact(+b.getAttribute('data-plot'));
     });
     /* 鼠标停在作物上：浮出成长进度、阶段与还差多久 */
     var tipEl = $('plotTip'), plotSvg = $('plotsSvg'), stageEl = $('stage');
@@ -5925,6 +6606,15 @@
       var el = $(pair[0]);
       if (el) el.addEventListener('click', function () { if (!this.disabled) pair[1](); });
     });
+    var seedOnlyEl = $('seedOnlyIn'), seedCatsEl = $('seedCats'), seedSearchEl = $('seedSearch');
+    if (seedOnlyEl) seedOnlyEl.addEventListener('change', function () { seedOnlyIn = this.checked; renderSeeds(); });
+    if (seedCatsEl) seedCatsEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-scat]') : null;
+      if (!b) return;
+      seedCat = b.getAttribute('data-scat') || 'all';
+      renderSeeds();
+    });
+    if (seedSearchEl) seedSearchEl.addEventListener('input', function () { seedQuery = this.value; renderSeeds(); });
     $('seeds').addEventListener('click', function (e) {
       var s = e.target.closest ? e.target.closest('.seed') : null;
       if (!s) return;
@@ -5949,14 +6639,17 @@
       cook(b.getAttribute('data-cook'));
     });
     $('btnSound').addEventListener('click', function () {
+      if (isSheetOpen()) return;
       state.sound = !state.sound;
       this.classList.toggle('on', state.sound);
+      this.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
       if (state.sound && ac && ac.state === 'suspended' && ac.resume) { try { ac.resume(); } catch (e) {} }
       persistLocal();
       toast(state.sound ? '声音开了' : '声音关了');
     });
     var sceneEl = $('scene');
     if (sceneEl) sceneEl.addEventListener('click', function (e) {
+      if (isSheetOpen()) return;
       var crane = e.target.closest ? e.target.closest('.crane') : null;
       if (!crane) return;
       crane.classList.add('call');
@@ -5986,7 +6679,21 @@
     if (sClose) sClose.addEventListener('click', closeSheet);
     var sMask = $('sheetMask');
     if (sMask) sMask.addEventListener('click', function (e) { if (e.target === sMask) closeSheet(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+    document.addEventListener('keydown', function (e) {
+      if (isSheetOpen()) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }
+        if (e.key === 'Tab') {
+          var fs = sheetFocusables();
+          if (!fs.length) { e.preventDefault(); return; }
+          var first = fs[0], last = fs[fs.length - 1], ae = document.activeElement, box = $('sheetBox');
+          if (box && !box.contains(ae)) { e.preventDefault(); first.focus(); return; }
+          if (e.shiftKey && ae === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && ae === last) { e.preventDefault(); first.focus(); }
+        }
+        return;
+      }
+      if (e.key === 'Escape') { var p = $('pop'); if (p) p.classList.remove('on'); }
+    });
     $('guideClose').addEventListener('click', function () {
       state.guideOff = true;
       $('guide').hidden = true;
@@ -6005,6 +6712,7 @@
       openJar(b.getAttribute('data-open'));
     });
     $('plotsSvg').addEventListener('keydown', function (e) {
+      if (isSheetOpen()) return;
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var g = e.target.closest ? e.target.closest('.plot') : null;
       if (!g || e.target !== g) return;
@@ -6026,8 +6734,30 @@
     $('accFile').addEventListener('change', function () {
       var f = this.files && this.files[0];
       this.value = '';
+      var rc = $('resetConfirm'); if (rc) rc.hidden = true;
       importFile(f);
     });
+    var accResetBtn = $('accReset');
+    if (accResetBtn) accResetBtn.addEventListener('click', function () {
+      cancelImport();
+      var rc = $('resetConfirm'); if (rc) rc.hidden = false;
+    });
+    var bindResetBtn = function (id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); };
+    bindResetBtn('resetExport', function () { exportSave(); });
+    bindResetBtn('resetLocal', resetLocalProgress);
+    bindResetBtn('resetCloud', resetBothProgress);
+    bindResetBtn('resetCancel', function () { $('resetConfirm').hidden = true; });
+    bindResetBtn('syncUseCloud', function () { resolveConflict(true); });
+    bindResetBtn('syncKeepLocal', function () { resolveConflict(false); });
+    bindResetBtn('syncExport', function () { exportSave(); });
+    bindResetBtn('popClose', function () { clearTimeout(popT); $('pop').classList.remove('on'); });
+    var popBox = $('pop');
+    if (popBox) {
+      popBox.addEventListener('mouseenter', function () { clearTimeout(popT); });
+      popBox.addEventListener('mouseleave', function () { schedulePopHide(); });
+      popBox.addEventListener('focusin', function () { clearTimeout(popT); });
+      popBox.addEventListener('focusout', function (e) { if (!popBox.contains(e.relatedTarget)) schedulePopHide(); });
+    }
     var almEl = $('almanac');
     if (almEl) almEl.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-alm]') : null;
@@ -6050,6 +6780,13 @@
             toast('复制不了，已选中文字，按 Ctrl+C 复制');
           }
         });
+      }
+    });
+    if (tnHost) tnHost.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'tnText') {
+        termDraftText = e.target.value;
+        termDraftFor = termKey();
+        termDraftDirty = true;
       }
     });
     var jiuHost = $('jiuSvg');
@@ -6079,11 +6816,20 @@
       if (sc) sc.scrollTop = 0;
     });
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) checkNewDay();
+      if (!document.hidden) { checkNewDay(); lightCloudCheck(); }
+    });
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) { checkNewDay(); lightCloudCheck(); }
+    });
+    window.addEventListener('storage', function (e) {
+      if (!e.key || e.key === TOKEN_KEY) onExternalTokenChange();
     });
     setInterval(checkNewDay, 60000);
     window.addEventListener('online', function () {
-      if (email && authToken && syncInfo.dirty) { setStatus('网络回来了，正在同步…'); cloudSave(); }
+      if (!authToken) return;
+      setStatus('网络回来了，正在核对云端…');
+      if (!cloudReconciled) reconcileCloud({ mode: 'startup' });
+      else syncNow();
     });
   }
 
@@ -6103,89 +6849,25 @@
     if (stEl && stEl.scrollIntoView) { try { stEl.scrollIntoView({ block: 'center' }); } catch (e) {} }
   }
 
-  /* 启动 */
+  /* 启动：先用本机缓存立即渲染，与云端 load 对账完成前 cloudReconciled=false，绝不抢发上传 */
   initViewFromUrl();
   bootState();
   refreshCtx();
-  var settled = settle();
-  var craneRes = craneTick();
+  settle();
+  craneTick();
+  ensureArtDefs();
   buildPlots();
   adjustViewBox();
   if (email) { $('accEmail').value = email; }
-  $('btnSound').classList.toggle('on', state.sound);
   bind();
   renderAll();
   applyBootSeed();
-  if ((settled && (settled.grew || settled.visual)) || journalAdded || craneRes.changed) {
-    persistLocal(true);
-    save();
-  }
-  /* 有登录令牌：打开时和云端对一次（本机有未同步改动则上传，否则取云端）。
-     令牌与归云驿站通用：在驿站验证过邮箱，来这儿不用再登一次。 */
+  persistLocal();
   if (authToken) {
-    if (email) setStatus('正在核对云端存档…');
-    apiPost({ action: 'load' }).then(function (j) {
-      if (j && (j.code === 'unauth' || j.error === 'unauth')) {
-        setToken(''); syncInfo.mode = 'local'; renderAccount();
-        if (email) toast('登录已过期，重新收一次验证码就能取回云端存档。');
-        maybeAiJournal();
-        return;
-      }
-      if (!j || !j.ok) {
-        if (email) setStatus('离线中：先用本机进度，联网后自动同步', true);
-        maybeAiJournal();
-        return;
-      }
-      if (j.email) {
-        var cloudEmail = String(j.email).toLowerCase();
-        if (email && email !== cloudEmail) {
-          persistLocal();
-          email = cloudEmail;
-          try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
-          bootState();
-          refreshCtx(); settle(); craneTick(); renderAll();
-        } else {
-          email = cloudEmail;
-          try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
-        }
-        $('accEmail').value = email;
-      }
-      syncInfo.mode = 'cloud';
-      if (!j.found) {
-        renderAccount();
-        if (hasProgress(state)) {
-          syncInfo.dirty = true;
-          setStatus('正在把本机进度存到云端…');
-          cloudSave();
-        }
-        maybeAiJournal();
-        return;
-      }
-      var localWrap = readCache(cacheKey(email));
-      if (localWrap && localWrap.dirty && localWrap.ts > (j.updatedAt || 0)) {
-        renderAccount();
-        setStatus('本机有改动，正在上传…');
-        cloudSave();
-        maybeAiJournal();
-        return;
-      }
-      var cloud = normalizeState(j.data);
-      state = cloud;
-      syncInfo.ts = j.updatedAt || Date.now();
-      syncInfo.dirty = false;
-      refreshCtx();
-      settle();
-      var craneResCloud = craneTick();
-      if (journalAdded || craneResCloud.changed) save(true); else persistLocal(false);
-      renderAll();
-      applyBootSeed();
-      maybeAiJournal();
-      setStatus('云端已同步 ' + hhmm(syncInfo.ts));
-    }).catch(function () {
-      if (email) setStatus('离线中：先用本机进度，联网后自动同步', true);
-      maybeAiJournal();
-    });
+    if (email) setStatus('正在核对云端…');
+    reconcileCloud({ mode: 'startup' }).then(function () { maybeAiJournal(); });
   } else {
+    cloudReconciled = false;
     renderAccount();
     maybeAiJournal();
   }

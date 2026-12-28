@@ -1,6 +1,6 @@
 {{- /* 卷四：归云驿站（首页）
        参考首页 demo 的色带 + 四张入口卡，下面接真实数据：最近 3 条驿笺、2 封架上新笺（assets/home-yizhan.js 调 /api/yizhan 的 home 动作）。
-       接口不通时显示一句邀请，不影响首页其余内容。 */ -}}
+       接口不通时显示一句邀请与重试按钮，不影响首页其余内容。 */ -}}
 <section class="yz-band" id="yizhan" aria-labelledby="yzHomeTitle">
   <div class="wrap">
     <div class="yz-band-head">
@@ -15,7 +15,7 @@
       </div>
       <div class="yz-band-links">
         <a class="yz-band-card" href="{{ "/yizhan/" | relURL }}#notes"><span class="ico">笺</span><b>驿亭 · 留言</b><small>留下今日所思，与过客相逢</small></a>
-        <a class="yz-band-card" href="{{ "/yizhan/" | relURL }}#letters"><span class="ico">书</span><b>驿书 · 书信</b><small>读一封信，也写一封信</small></a>
+        <a class="yz-band-card" href="{{ "/yizhan/" | relURL }}#shelf"><span class="ico">书</span><b>驿书 · 书信</b><small>读一封信，也写一封信</small></a>
         <a class="yz-band-card" href="{{ "/yizhan/" | relURL }}#tea"><span class="ico">茶</span><b>茶棚 · 闲谈</b><small>围炉清谈，分享生活见闻</small></a>
         <a class="yz-band-card" href="{{ "/yizhan/" | relURL }}#journal"><span class="ico">囊</span><b>行囊 · 足迹</b><small>收好一路行来留下的手记</small></a>
       </div>
@@ -24,17 +24,18 @@
     <div class="yz-band-live" data-yz-home>
       <div class="yz-band-subhead">
         <h3>今日驿笺</h3>
-        <a href="{{ "/yizhan/" | relURL }}">去驿站看看 →</a>
+        <a href="{{ "/yizhan/" | relURL }}#notes">去驿站看看 →</a>
       </div>
-      <div class="yz-home-notes" id="yzHomeNotes" aria-live="polite">
+      <p class="yz-home-status" id="yzHomeStatus" role="status">正在取今日驿笺</p>
+      <div class="yz-home-notes" id="yzHomeNotes">
         <p class="yz-home-loading">正在取今日驿笺……</p>
       </div>
 
       <div class="yz-band-subhead yz-band-subhead-second">
         <h3>架上新笺</h3>
-        <a href="{{ "/yizhan/" | relURL }}#letters">更多来信 →</a>
+        <a href="{{ "/yizhan/" | relURL }}#shelf">更多来信 →</a>
       </div>
-      <div class="yz-home-shelf" id="yzHomeShelf" aria-live="polite">
+      <div class="yz-home-shelf" id="yzHomeShelf">
         <p class="yz-home-loading">正在取架上新笺……</p>
       </div>
     </div>

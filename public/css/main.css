@@ -1117,6 +1117,15 @@ button{font:inherit;color:inherit}
 .yz-note,.yz-shelf{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:var(--radius);
   background:var(--card-hi);padding:17px 20px 14px;min-width:0;transition:.25s var(--ease)}
 .yz-note:hover,.yz-shelf:hover{border-color:var(--celadon);background:var(--paper-2);transform:translateY(-2px)}
+.yz-note-link,.yz-shelf-link{display:block;color:inherit;text-decoration:none;border-radius:var(--radius);min-width:0}
+.yz-note-link:hover,.yz-shelf-link:hover{text-decoration:none}
+.yz-note-link:focus-visible,.yz-shelf-link:focus-visible{outline:2px solid var(--celadon);outline-offset:3px}
+.yz-note-link .yz-note,.yz-shelf-link .yz-shelf{height:100%}
+.yz-home-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:0}
+.yz-home-retry{display:inline-block;margin:0 4px;padding:2px 12px;border:1px solid var(--celadon);border-radius:var(--radius-sm);
+  background:transparent;color:var(--celadon-deep);font-family:var(--serif);font-size:13px;cursor:pointer}
+.yz-home-retry:hover{background:var(--celadon);color:var(--paper)}
+.yz-home-retry:focus-visible{outline:2px solid var(--celadon);outline-offset:2px}
 .yz-note-top,.yz-shelf-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
 .yz-sign,.yz-theme{font-family:var(--serif);font-size:11px;letter-spacing:.14em;padding:1px 7px;
   border-radius:3px;line-height:1.7;flex:none}

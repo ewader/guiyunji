@@ -12,11 +12,13 @@
  *
  * 环境变量：
  *   DB（D1 绑定，必须）
- *   RESEND_API_KEY（Resend 发验证码；不配则验证码直接返回在 devCode 里，只适合本地/测试）
+ *   RESEND_API_KEY（Resend 发验证码；本地 dev 且未配 key 时验证码返回在 devCode 里）
  *   YZ_MAIL_FROM（发件人，如「归云驿站 <yizhan@guiyun.org>」，域名需在 Resend 验证）
- *   YZ_DAY_SECONDS（可选，一「日」多少秒，默认 86400；本地测试可以设 2）
- *   YZ_DEV（可选，'1' 时允许 send_letter 带 forceLose 强制丢信，便于测试）
+ *   YZ_DAY_SECONDS（可选，一「日」多少秒，默认 86400；仅 YZ_DEV='1' 时生效）
+ *   YZ_DEV（可选，'1' 时允许 localhost 返回 devCode、send_letter 带 forceLose 强制丢信，便于测试）
  */
+
+import { CROP_NAMES, DISH_NAMES, SELL_TIER2 } from "./_catalog.js";
 
 const SITE_HOSTS = new Set(["www.guiyun.org", "guiyun.org", "guiyunji.pages.dev", "localhost", "127.0.0.1"]);
 const MAX_BODY = 16 * 1024;
@@ -62,11 +64,7 @@ const ALIAS_RE = /^[\u4e00-\u9fa5A-Za-z0-9_]{2,8}$/;
 const CONTACT_RE = /(https?:\/\/|www\.|[\w.+-]+@[\w-]+\.[a-z]{2,}|\d{7,}|加我|微信|威信|薇信|vx|wx|qq)/i;
 const BANNED_RE = /(色情|约炮|嫖娼|博彩|下注|赌博|裸聊|办证|代考|加微|加V|加v|外围|反动|法轮)/;
 
-/* 归云居作物 / 熟食 id → 名称，用来读 gyj_saves 给行囊做「山居纪事」与驿市 */
-const CROP_NAMES = { baicai: "白菜", luobo: "萝卜", jiuhuang: "韭黄", suan: "蒜", jiucai: "韭菜", cha: "茶", gua: "西瓜", dao: "稻", ou: "莲", ju: "菊", dongsun: "冬笋", biqi: "荸荠", mai: "麦", dou: "豆", jiecai: "芥菜", yumi: "玉米", yu: "芋", lajiao: "辣椒", nangua: "南瓜", donggua: "冬瓜", huanggua: "黄瓜", kugua: "苦瓜", xianggua: "香瓜", qiezi: "茄子", huasheng: "花生", youcai: "油菜", sigua: "丝瓜", hulu: "葫芦", shanyao: "山药", baihe: "百合", yimi: "薏米", ganzhe: "甘蔗", cong: "葱", jiang: "姜", huajiao: "花椒", manjing: "蔓菁", dongkui: "冬葵", gailan: "芥蓝", xiancai: "苋菜", kucai: "苦菜", shu: "黍", ji: "稷", liang: "粱", lingjiao: "菱", jiaobai: "茭白", cigu: "慈姑", shuiqin: "水芹", qianshi: "芡实", chuncai: "莼菜", luwei: "芦苇", changpu: "菖蒲", shi: "柿", lizi: "栗", putao: "葡萄", juzi: "橘", tao: "桃", xing: "杏", li: "梨", zao: "枣", shiliu: "石榴", pipa: "枇杷", yangmei: "杨梅", lizhi: "荔枝", pingguo: "苹果", cheng: "橙", hetao: "核桃", mei: "梅", gui: "桂花", shuixian: "水仙", lamei: "蜡梅", yinxing: "银杏", song: "松", liu: "柳", huai: "槐", yuqian: "榆", sang: "桑", feng: "枫", mian: "棉", ma: "麻", lancao: "蓝草", ai: "艾", laliao: "辣蓼", honghua: "红花", zicao: "紫草", zhu: "竹" };
-const DISH_NAMES = { "cuoliu-baicai": "醋溜白菜", "luobo-tang": "萝卜煨汤", "yaochun-bing": "咬春饼", "jiucai-hezi": "韭菜盒子", "laba-suan": "腊八蒜", "zha-cai": "菹（冬腌菜）", "lianzi-zhou": "莲子粥", "bing-xigua": "冰镇西瓜", "xue-shui-cha": "雪水烹茶", "juhua-yin": "菊花饮", "ou-fen": "藕粉", "yanduxian": "腌笃鲜", "xin-mi-fan": "新米饭", "chun-jiu": "酿春酒", "biqi-tang": "荸荠甜汤", "nian-zhuan": "碾馔", "mo-doufu": "小磨豆腐", "xuecai-dongsun": "雪菜炒冬笋", "wei-yumi": "灶灰煨玉米", "guihua-tangyu-miao": "桂花糖芋苗", "mahuoguo": "麻辣锅底", "zheng-nangua": "蒸老南瓜", "donggua-tang": "清炖冬瓜汤", "pai-huanggua": "蒜泥拍黄瓜", "liangban-kugua": "凉拌苦瓜", "zhen-xianggua": "井水镇香瓜", "suanni-qiezi": "蒜泥蒸茄子", "yanshui-huasheng": "盐水煮花生", "qingchao-caitai": "清炒菜薹", "qingchao-sigua": "清炒丝瓜", "shanyao-zhou": "山药粥", "baihe-zhengli": "百合蒸梨", "yimi-zhou": "薏米祛湿粥", "ganzhe-biqi-shui": "甘蔗马蹄水", "hongtang-jiangcha": "红糖姜茶", "congyou-banmian": "葱油拌面", "yanshui-lingjiao": "盐水菱角", "youmen-jiaobai": "油焖茭白", "shuiqin-xianggan": "水芹拌香干", "chuncai-geng": "莼菜羹", "shi-bing": "柿饼", "tang-chao-lizi": "糖炒栗子", "jing-zhen-putao": "井镇葡萄", "tan-wei-juzi": "炭煨橘子", "yangmei-yin": "杨梅饮", "meihua-cha": "梅花茶", "zhutong-fan": "竹筒饭", "ai-qingtuan": "艾草青团", "tian-jiuniang": "甜酒酿", "huangliang-fan": "黄粱饭" };
-/* 驿市收成价：粮果茶与稀罕物 2 文，寻常菜蔬 1 文，做好的熟食 6 文 */
-const SELL_TIER2 = new Set(["dao", "mai", "yumi", "dou", "shu", "ji", "liang", "cha", "gua", "biqi", "ou", "dongsun", "lingjiao", "jiaobai", "baihe", "yimi", "ganzhe", "huasheng", "shanyao", "shi", "lizi", "putao", "juzi", "tao", "xing", "li", "zao", "shiliu", "pipa", "yangmei", "lizhi", "pingguo", "cheng", "hetao", "mei", "gui", "shuixian", "lamei"]);
+/* 归云居作物 / 熟食 id → 名称由 ./_catalog.js 提供；驿市：二文档 2 文，寻常菜蔬 1 文，熟食 6 文 */
 function cropGain(id) { return SELL_TIER2.has(id) ? 2 : 1; }
 
 /* ============ 路网 ============ */
@@ -95,6 +93,7 @@ function npcYicheng(i) { return i === 24 ? "总驿丞" : STATIONS[i].jie + "驿�
 
 /* ============ 小工具 ============ */
 function dayMs(env) {
+  if (env.YZ_DEV !== "1") return REAL_DAY;
   const v = Number(env.YZ_DAY_SECONDS || 86400);
   return Math.max(1, isFinite(v) ? v : 86400) * 1000;
 }
@@ -126,10 +125,34 @@ function corsHeaders(request) {
   return h;
 }
 function json(data, status = 200, request) {
-  const headers = Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, request ? corsHeaders(request) : {});
+  const headers = Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, request ? corsHeaders(request) : {});
   return new Response(JSON.stringify(data), { status, headers });
 }
-function fail(msg, status = 400) { const e = new Error(msg); e.user = msg; e.status = status; throw e; }
+function fail(msg, status = 400, code) { const e = new Error(msg); e.user = msg; e.status = status; if (code) e.code = code; throw e; }
+
+function clientIp(request) {
+  const cf = (request.headers.get("cf-connecting-ip") || "").trim();
+  if (cf) return cf;
+  const xf = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  return xf || "unknown";
+}
+function isLocalDev(request, env) {
+  if (env.YZ_DEV !== "1") return false;
+  const h = new URL(request.url).hostname;
+  return h === "localhost" || h === "127.0.0.1";
+}
+async function hitRate(env, bucket, windowMs, maxHits, now) {
+  const r = await env.DB.prepare(
+    "INSERT INTO yz_rate_limits(bucket,window_start,hits) VALUES(?1,?2,1) ON CONFLICT(bucket) DO UPDATE SET " +
+    "window_start=CASE WHEN yz_rate_limits.window_start <= ?3 THEN ?2 ELSE yz_rate_limits.window_start END, " +
+    "hits=CASE WHEN yz_rate_limits.window_start <= ?3 THEN 1 ELSE yz_rate_limits.hits+1 END " +
+    "WHERE yz_rate_limits.window_start <= ?3 OR yz_rate_limits.hits < ?4"
+  ).bind(bucket, now, now - windowMs, maxHits).run();
+  return !!(r && r.meta && r.meta.changes === 1);
+}
+async function settleThrottled(env, now) {
+  if (await hitRate(env, "settle_all", 20000, 1, now)) await settleAll(env, now);
+}
 
 export async function onRequestOptions({ request }) { return new Response(null, { status: 204, headers: corsHeaders(request) }); }
 export async function onRequestPost(ctx) {
@@ -167,28 +190,36 @@ async function handlePost({ request, env }) {
     await ensureSeed(env, now);
     const auth = await getAuth(env, request, now);
     if (action === "state") {
-      await settleAll(env, now);
+      if ((request.headers.get("authorization") || "").trim() && !auth) {
+        return json({ ok: false, error: "登录已过期，请重新验证邮箱", code: "unauth" }, 401, request);
+      }
+      await settleThrottled(env, now);
       return json(Object.assign({ ok: true }, await buildState(env, auth ? auth.email : null, now)), 200, request);
     }
     /* 首页「今日驿笺」：只给公开的最近几笺、几封信，不带邮箱与全量数据 */
     if (action === "home") {
-      await settleAll(env, now);
       const notesRes = await env.DB.prepare("SELECT id, sign, text, alias, station, at FROM yz_notes WHERE status = 'ok' ORDER BY at DESC LIMIT 3").all();
       const shelfRes = await env.DB.prepare("SELECT id, title, theme, body, alias, station, at FROM yz_shelf WHERE status = 'ok' ORDER BY at DESC LIMIT 2").all();
       return json({ ok: true, now, notes: notesRes.results || [], shelf: shelfRes.results || [] }, 200, request);
     }
-    if (!auth) fail("请先登录（邮箱验证码）", 401);
+    if (!auth) fail("请先登录（邮箱验证码）", 401, "unauth");
     const fn = MUTATIONS[action];
     if (!fn) fail("不支持的操作", 400);
-    if (auth.player.banned_until && auth.player.banned_until > now && action !== "report") fail("这个账号暂时被停用，过些日子再来", 403);
-    await settleAll(env, now);
+    if (auth.player.banned_until && auth.player.banned_until > now) fail("这个账号暂时被停用，过些日子再来", 403);
+    if (action !== "visit") await settleThrottled(env, now);
     const ret = await fn(env, auth, body, now);
-    await settleAll(env, now);
+    if (action === "visit") return json({ ok: true }, 200, request);
     const st = await buildState(env, auth.email, now);
     if (ret && typeof ret === "object") Object.assign(st, ret);
     return json(Object.assign({ ok: true }, st), 200, request);
   } catch (e) {
-    if (e && e.user) return json({ ok: false, error: e.user }, e.status || 400, request);
+    if (e && e.user) {
+      const status = e.status || 400;
+      const payload = { ok: false, error: e.user };
+      if (e.code) payload.code = e.code;
+      else if (status === 401) payload.code = "unauth";
+      return json(payload, status, request);
+    }
     console.error("yizhan error", action, e && e.stack || e);
     return json({ ok: false, error: "服务暂时不可用，稍后再试" }, 500, request);
   }
@@ -216,28 +247,46 @@ async function sendMail(env, to, code) {
 async function authRequest(env, body, request, now) {
   const email = String(body.email || "").trim().toLowerCase();
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) fail("邮箱格式不对");
-  await env.DB.prepare("DELETE FROM yz_codes WHERE expires_at < ?1").bind(now - HOUR).run();
-  const last = await env.DB.prepare("SELECT created_at FROM yz_codes WHERE email = ?1 ORDER BY id DESC LIMIT 1").bind(email).first();
-  if (last && now - last.created_at < 55 * 1000) {
-    /* 刚发过：不重发，也不当失败——告诉前端验证码已在邮箱里，直接露出验证码输入框 */
-    const wait = Math.max(1, Math.ceil((55 * 1000 - (now - last.created_at)) / 1000));
-    if (!env.RESEND_API_KEY) {
-      const row = await env.DB.prepare("SELECT code, expires_at FROM yz_codes WHERE email = ?1 ORDER BY id DESC LIMIT 1").bind(email).first();
-      if (row && row.expires_at > now) return json({ ok: true, sent: false, already: true, wait, devCode: row.code }, 200, request);
-    }
-    return json({ ok: true, sent: false, already: true, wait }, 200, request);
+  const ip = clientIp(request);
+  if (!(await hitRate(env, "auth_req_ip:" + ip, HOUR, 20, now))) {
+    fail("这一小时请求发得太频繁了，请稍后再试", 429, "rate_limited");
   }
-  const hourCount = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_codes WHERE email = ?1 AND created_at > ?2").bind(email, now - HOUR).first();
-  if (hourCount && hourCount.c >= 6) fail("这一小时发得太多了，歇会儿再来");
+  const dev = isLocalDev(request, env);
+  if (!env.RESEND_API_KEY && !dev) {
+    return json({ ok: false, error: "邮件服务暂未配置，稍后再试" }, 503, request);
+  }
+  await env.DB.prepare("DELETE FROM yz_auth_codes WHERE expires_at < ?1").bind(now).run();
   const code = randCode();
-  await env.DB.prepare("INSERT INTO yz_codes (email, code, expires_at, created_at) VALUES (?1, ?2, ?3, ?4)")
-    .bind(email, code, now + 10 * 60 * 1000, now).run();
+  const exp = now + 10 * 60 * 1000;
+  const res = await env.DB.prepare(
+    "INSERT INTO yz_auth_codes(email,code,expires_at,created_at,attempts) VALUES(?1,?2,?3,?4,0) " +
+    "ON CONFLICT(email) DO UPDATE SET code=excluded.code, expires_at=excluded.expires_at, created_at=excluded.created_at, attempts=0 " +
+    "WHERE yz_auth_codes.created_at <= ?5"
+  ).bind(email, code, exp, now, now - 55000).run();
+  if (!res.meta || res.meta.changes !== 1) {
+    /* 55 秒冷却中：已有并发请求发出，绝不把公网验证码泄露给响应 */
+    const row = await env.DB.prepare("SELECT code, created_at, expires_at FROM yz_auth_codes WHERE email = ?1").bind(email).first();
+    const base = row ? row.created_at : now;
+    const wait = Math.max(1, Math.ceil((55 * 1000 - Math.max(0, now - base)) / 1000));
+    const payload = { ok: true, sent: false, already: true, wait };
+    if (dev && row && row.expires_at > now) payload.devCode = row.code;
+    return json(payload, 200, request);
+  }
+  /* 只有真正占位准备发信时才计入邮箱小时发信额度；冷却中的 already 查询不扣配额 */
+  if (!(await hitRate(env, "auth_req_email:" + email, HOUR, 6, now))) {
+    await env.DB.prepare("DELETE FROM yz_auth_codes WHERE email=?1 AND code=?2 AND created_at=?3").bind(email, code, now).run();
+    fail("这一小时发得太多了，歇会儿再来", 429, "rate_limited");
+  }
   if (env.RESEND_API_KEY) {
     const ok = await sendMail(env, email, code);
-    if (!ok) fail("验证码邮件没寄出去，稍后再试", 502);
+    if (!ok) {
+      /* 只回滚自己这次占位的码，避免误删并发新码，也不留下假冷却 */
+      await env.DB.prepare("DELETE FROM yz_auth_codes WHERE email=?1 AND code=?2 AND created_at=?3").bind(email, code, now).run();
+      fail("验证码邮件没寄出去，稍后再试", 502);
+    }
     return json({ ok: true, sent: true }, 200, request);
   }
-  /* 没配邮件服务：验证码直接返回，只用于本地 / 测试环境 */
+  /* 仅本地 YZ_DEV=1 且 localhost/127.0.0.1 走到这里 */
   return json({ ok: true, sent: false, devCode: code }, 200, request);
 }
 
@@ -246,17 +295,27 @@ async function authVerify(env, body, request, now) {
   const code = String(body.code || "").trim();
   if (!EMAIL_RE.test(email)) fail("邮箱格式不对");
   if (!/^\d{6}$/.test(code)) fail("验证码是 6 位数字");
-  const row = await env.DB.prepare("SELECT * FROM yz_codes WHERE email = ?1 AND code = ?2 ORDER BY id DESC LIMIT 1").bind(email, code).first();
-  if (!row) fail("验证码不对");
-  if (row.expires_at < now) fail("验证码过期了，重新发一封");
-  await env.DB.prepare("DELETE FROM yz_codes WHERE email = ?1").bind(email).run();
-  const player = await env.DB.prepare("SELECT email FROM yz_players WHERE email = ?1").bind(email).first();
-  if (!player) {
-    await env.DB.prepare("INSERT INTO yz_players (email, joined_at, last_seen, created_at) VALUES (?1, NULL, ?2, ?2)").bind(email, now).run();
+  if (!(await hitRate(env, "auth_verify_ip:" + clientIp(request), 10 * 60 * 1000, 60, now))) {
+    fail("尝试次数太多，请十分钟后再试", 429, "rate_limited");
   }
+  const del = await env.DB.prepare("DELETE FROM yz_auth_codes WHERE email=?1 AND code=?2 AND expires_at >= ?3 AND attempts < 8")
+    .bind(email, code, now).run();
+  if (!del.meta || del.meta.changes !== 1) {
+    const row = await env.DB.prepare("SELECT attempts FROM yz_auth_codes WHERE email = ?1 AND expires_at >= ?2").bind(email, now).first();
+    if (row) {
+      await env.DB.prepare("UPDATE yz_auth_codes SET attempts = attempts + 1 WHERE email=?1 AND expires_at>=?2 AND attempts < 8").bind(email, now).run();
+    }
+    await env.DB.prepare("DELETE FROM yz_auth_codes WHERE email = ?1 AND expires_at < ?2").bind(email, now).run();
+    if (row && row.attempts + 1 >= 8) fail("错误次数太多，请重新发一封");
+    fail("验证码不对");
+  }
+  await env.DB.prepare("INSERT INTO yz_players (email, joined_at, last_seen, created_at) VALUES (?1, NULL, ?2, ?2) ON CONFLICT(email) DO NOTHING").bind(email, now).run();
+  await env.DB.prepare("SELECT email FROM yz_players WHERE email = ?1").bind(email).first();
   const token = randToken();
   await env.DB.prepare("INSERT INTO yz_sessions (token, email, expires_at, created_at) VALUES (?1, ?2, ?3, ?4)")
     .bind(token, email, now + 30 * REAL_DAY, now).run();
+  await env.DB.prepare("DELETE FROM yz_auth_codes WHERE email = ?1 AND expires_at < ?2").bind(email, now).run();
+  await env.DB.prepare("DELETE FROM yz_sessions WHERE expires_at < ?1").bind(now).run();
   return json({ ok: true, token }, 200, request);
 }
 
@@ -285,8 +344,25 @@ async function getAuth(env, request, now) {
 async function ensureSeed(env, now) {
   const seeded = await env.DB.prepare("SELECT v FROM yz_meta WHERE k = 'seed_v'").first();
   if (seeded && seeded.v === "1") return;
+  /* 原子锁防并发首访重复灌种子（30 秒未完成视为上次异常遗留，可抢占） */
+  const lockVal = String(now) + ":" + randToken().slice(0, 8);
+  const lock = await env.DB.prepare(
+    "INSERT INTO yz_meta (k, v) VALUES ('seed_lock', ?1) ON CONFLICT(k) DO UPDATE SET v = ?1 WHERE CAST(yz_meta.v AS INTEGER) < ?2"
+  ).bind(lockVal, now - 30000).run();
+  if (!lock.meta || lock.meta.changes !== 1) return;
+  try {
+    const again = await env.DB.prepare("SELECT v FROM yz_meta WHERE k = 'seed_v'").first();
+    if (again && again.v === "1") return;
+    await seedBody(env, now);
+    await env.DB.prepare("INSERT OR REPLACE INTO yz_meta (k, v) VALUES ('seed_v', '1')").run();
+  } finally {
+    await env.DB.prepare("DELETE FROM yz_meta WHERE k = 'seed_lock' AND v = ?1").bind(lockVal).run();
+  }
+}
+
+async function seedBody(env, now) {
   const runs = [];
-  const ins = (sql, ...args) => runs.push(env.DB.prepare(sql).bind(...args));
+  const ins = (sql, ...args) => runs.push(env.DB.prepare(sql.replace(/^INSERT INTO /, "INSERT OR IGNORE INTO ")).bind(...args));
   const d = REAL_DAY, h = HOUR;
   // 驿壁
   const guestLines = ["路过讨了碗茶，在墙上留个记号。", "行色匆匆，借宝地歇一夜。", "听驿丞说了段古，记在这里，改日再来。", "此处风物极好，下回还来。"];
@@ -365,14 +441,13 @@ async function ensureSeed(env, now) {
     topicIdx++;
   }
   await env.DB.batch(runs);
-  await env.DB.prepare("INSERT OR REPLACE INTO yz_meta (k, v) VALUES ('seed_v', '1')").run();
 }
 
 /* ============ 时间推进（懒结算，不用定时任务） ============ */
 async function settleAll(env, now) {
   const D = dayMs(env);
-  // 1) 在途丢信
-  const cand = await env.DB.prepare("SELECT * FROM yz_letters WHERE state = 'transit' AND lost_hop IS NOT NULL").all();
+  // 1) 在途丢信（SQL 直接筛到点行）
+  const cand = await env.DB.prepare("SELECT * FROM yz_letters WHERE state = 'transit' AND lost_hop IS NOT NULL AND sent_at + lost_hop * ?1 <= ?2").bind(D, now).all();
   for (const r of cand.results || []) {
     const lostAt = r.sent_at + r.lost_hop * D;
     if (now < lostAt) continue;
@@ -386,8 +461,8 @@ async function settleAll(env, now) {
     await env.DB.prepare("INSERT INTO yz_lost (letter_id, from_email, from_alias, from_station, to_email, to_alias, to_station, body, title, theme, lost_at, pickable_at, station, stamp_denom, extra, extra_by) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)")
       .bind(r.id, r.from_email, r.from_alias, r.from_station, r.to_email, r.to_alias, r.to_station, r.body, r.title || "", r.theme || "", lostAt, lostAt + 3 * D, lostStation, stamp, r.extra || "", r.extra_by || "").run();
   }
-  // 2) 到站
-  const trans = await env.DB.prepare("SELECT * FROM yz_letters WHERE state = 'transit'").all();
+  // 2) 到站（SQL 直接筛到点行）
+  const trans = await env.DB.prepare("SELECT * FROM yz_letters WHERE state = 'transit' AND sent_at + hops * ?1 <= ?2").bind(D, now).all();
   for (const r of trans.results || []) {
     const arriveAt = r.sent_at + r.hops * D;
     if (now < arriveAt) continue;
@@ -447,14 +522,34 @@ async function buildState(env, email, now) {
   const notesRes = await env.DB.prepare("SELECT id, email, alias, station, sign, text, at FROM yz_notes WHERE status = 'ok' ORDER BY at DESC LIMIT 120").all();
   const shelfRes = await env.DB.prepare("SELECT id, email, alias, station, title, theme, body, at FROM yz_shelf WHERE status = 'ok' ORDER BY at DESC LIMIT 120").all();
   const teaRes = await env.DB.prepare("SELECT id, email, alias, station, shed, title, body, at FROM yz_tea WHERE status = 'ok' ORDER BY at DESC LIMIT 80").all();
-  const repRes = await env.DB.prepare("SELECT r.id, r.topic_id, r.email, r.alias, r.station, r.text, r.at FROM yz_tea_replies r JOIN yz_tea t ON t.id = r.topic_id WHERE r.status = 'ok' AND t.status = 'ok' ORDER BY r.at ASC").all();
-  const wallRes = await env.DB.prepare("SELECT id, email, alias, station, text, at FROM yz_walls WHERE status = 'ok' ORDER BY at DESC LIMIT 400").all();
-  const lostRes = await env.DB.prepare("SELECT id, from_email, from_alias, from_station, to_alias, to_station, lost_at, pickable_at, station, stamp_denom, title, theme FROM yz_lost ORDER BY lost_at DESC LIMIT 120").all();
+  const teaIds = (teaRes.results || []).map(t => t.id);
+  let repResults = [];
+  if (teaIds.length) {
+    const ph = teaIds.map((_, i) => "?" + (i + 1)).join(",");
+    const repRes = await env.DB.prepare(
+      "SELECT id, topic_id, email, alias, station, text, at FROM (" +
+      "SELECT r.id AS id, r.topic_id AS topic_id, r.email AS email, r.alias AS alias, r.station AS station, r.text AS text, r.at AS at, " +
+      "ROW_NUMBER() OVER (PARTITION BY r.topic_id ORDER BY r.at DESC, r.id DESC) AS rn FROM yz_tea_replies r " +
+      "WHERE r.status = 'ok' AND r.topic_id IN (" + ph + ")) WHERE rn <= 60 ORDER BY at ASC, id ASC"
+    ).bind(...teaIds).all();
+    repResults = repRes.results || [];
+  }
+  const wallRes = await env.DB.prepare(
+    "SELECT id, email, alias, station, text, at FROM (" +
+    "SELECT id, email, alias, station, text, at, ROW_NUMBER() OVER (PARTITION BY station ORDER BY at DESC, id DESC) AS rn " +
+    "FROM yz_walls WHERE status = 'ok') WHERE rn <= 30 ORDER BY at DESC, id DESC"
+  ).all();
+  const lostRes = await env.DB.prepare(
+    "SELECT id, from_email, from_alias, from_station, to_alias, to_station, lost_at, pickable_at, station, stamp_denom, title, theme FROM (" +
+    "SELECT id, from_email, from_alias, from_station, to_alias, to_station, lost_at, pickable_at, station, stamp_denom, title, theme, " +
+    "ROW_NUMBER() OVER (PARTITION BY station ORDER BY lost_at DESC, id DESC) AS rn FROM yz_lost" +
+    ") WHERE rn <= 15 ORDER BY lost_at DESC, id DESC"
+  ).all();
 
   const notes = (notesRes.results || []).map(r => ({ id: r.id, sign: r.sign, text: r.text, alias: r.alias, station: r.station, at: r.at, mine: !!me && r.email === me }));
   const shelf = (shelfRes.results || []).map(r => ({ id: r.id, title: r.title, theme: r.theme, body: r.body, alias: r.alias, station: r.station, at: r.at, mine: !!me && r.email === me }));
   const replyMap = {};
-  (repRes.results || []).forEach(r => { (replyMap[r.topic_id] = replyMap[r.topic_id] || []).push({ id: r.id, alias: r.alias, station: r.station, at: r.at, text: r.text, mine: !!me && r.email === me }); });
+  repResults.forEach(r => { (replyMap[r.topic_id] = replyMap[r.topic_id] || []).push({ id: r.id, alias: r.alias, station: r.station, at: r.at, text: r.text, mine: !!me && r.email === me }); });
   const tea = (teaRes.results || []).map(r => ({ id: r.id, shed: r.shed, title: r.title, body: r.body, alias: r.alias, station: r.station, at: r.at, mine: !!me && r.email === me, replies: replyMap[r.id] || [] }));
   const walls = {};
   (wallRes.results || []).forEach(r => { (walls[r.station] = walls[r.station] || []).push({ id: r.id, alias: r.alias, station: r.station, text: r.text, at: r.at, mine: !!me && r.email === me }); });
@@ -462,18 +557,19 @@ async function buildState(env, email, now) {
 
   let letters = [], picked = [], journal = [];
   if (me) {
-    const lRes = await env.DB.prepare("SELECT * FROM yz_letters WHERE from_email = ?1 OR to_email = ?1 ORDER BY id DESC LIMIT 300").bind(me).all();
-    letters = (lRes.results || []).filter(r => r.state !== "rescued").map(r => {
+    const lRes = await env.DB.prepare("SELECT * FROM yz_letters WHERE (from_email = ?1 OR to_email = ?1) AND state <> 'rescued' ORDER BY id DESC LIMIT 300").bind(me).all();
+    letters = (lRes.results || []).map(r => {
       const path = safeJson(r.path, []);
       const isIn = r.to_email === me;
+      const sealed = isIn && r.state !== "delivered";
       const arriveAt = r.sent_at + r.hops * D;
       const o = {
         id: r.id, dir: isIn ? "in" : "out",
         fromAlias: r.from_alias, fromStation: r.from_station, toAlias: r.to_alias, toStation: r.to_station,
-        title: r.title || "", theme: r.theme || "", body: r.body,
+        title: sealed ? "" : (r.title || ""), theme: r.theme || "", body: sealed ? "" : r.body,
         postage: r.postage, stampDenoms: safeJson(r.stamp_denoms, []),
         sentAt: r.sent_at, arriveAt, hops: r.hops, path, state: r.state, read: !!r.read_at,
-        extra: r.extra || "", extraBy: r.extra_by || ""
+        extra: sealed ? "" : (r.extra || ""), extraBy: sealed ? "" : (r.extra_by || "")
       };
       if (r.state === "lost" || r.state === "burned" || r.state === "rescued") { o.lostAt = r.lost_at; o.lostStation = r.lost_station; o.revealAt = r.reveal_at || (arriveAt + D); }
       return o;
@@ -531,7 +627,40 @@ async function farmSummary(env, email) {
 
 /* ============ 写操作 ============ */
 function joined(auth) { if (!auth.player.alias || auth.player.station === null || auth.player.station === undefined) fail("先取个别号、择一驿落户"); return auth.player; }
-async function playerAlias(env, email) { const p = await env.DB.prepare("SELECT alias FROM yz_players WHERE email = ?1").bind(email).first(); return p && p.alias ? p.alias : "山中客"; }
+
+/* 原子占当日名额（并发不破日限）；业务失败时补偿退回本次名额 */
+async function consumeDailyQuota(env, owner, kind, limit, now, msg, onOk) {
+  const day = dayKey(now);
+  const r = await env.DB.prepare(
+    "INSERT INTO yz_daily_limits (owner, kind, day, count) VALUES (?1, ?2, ?3, 1) " +
+    "ON CONFLICT(owner, kind, day) DO UPDATE SET count = count + 1 WHERE yz_daily_limits.count < ?4"
+  ).bind(owner, kind, day, limit).run();
+  if (!r.meta || r.meta.changes !== 1) fail(msg);
+  try {
+    return await onOk();
+  } catch (e) {
+    try {
+      await env.DB.prepare("UPDATE yz_daily_limits SET count = CASE WHEN count > 0 THEN count - 1 ELSE 0 END WHERE owner = ?1 AND kind = ?2 AND day = ?3")
+        .bind(owner, kind, day).run();
+    } catch (e2) { console.error("quota refund error", kind, e2 && e2.message); }
+    throw e;
+  }
+}
+
+/* 失物认领名额：同一封信本人重复拆看不重复占名额；新认领原子限制每日最多 2 封 */
+async function ensurePickClaim(env, email, lostId, now) {
+  const own = await env.DB.prepare("SELECT lost_id FROM yz_pick_claims WHERE email = ?1 AND lost_id = ?2").bind(email, lostId).first();
+  if (own) return;
+  const ins = await env.DB.prepare(
+    "INSERT OR IGNORE INTO yz_pick_claims(email,lost_id,day,created_at) SELECT ?1,?2,?3,?4 " +
+    "WHERE (SELECT COUNT(*) FROM yz_pick_claims WHERE email=?1 AND day=?3) < 2"
+  ).bind(email, lostId, dayKey(now), now).run();
+  if (!ins.meta || ins.meta.changes !== 1) {
+    /* 并发下同一封信可能刚由本人的另一请求占好名额，复查一次 */
+    const again = await env.DB.prepare("SELECT lost_id FROM yz_pick_claims WHERE email = ?1 AND lost_id = ?2").bind(email, lostId).first();
+    if (!again) fail("今日已拾两封，明日再来");
+  }
+}
 
 const MUTATIONS = {
   async join(env, auth, body, now) {
@@ -542,25 +671,28 @@ const MUTATIONS = {
     if (!ALIAS_RE.test(alias)) fail("别号取 2–8 个字：汉字、字母或数字");
     if (!(Number.isInteger(station) && station >= 0 && station <= 24)) fail("请选一驿落户");
     if (badText(alias)) fail("这个别号不太合适，换一个吧");
-    const dup = await env.DB.prepare("SELECT email FROM yz_players WHERE station = ?1 AND alias = ?2 AND email <> ?3").bind(station, alias, auth.email).first();
-    if (dup) fail("此驿已有同名，换个别号吧");
     try {
-      await env.DB.prepare("UPDATE yz_players SET alias = ?1, station = ?2, joined_at = ?3, visited = ?4 WHERE email = ?5")
+      const upd = await env.DB.prepare("UPDATE yz_players SET alias = ?1, station = ?2, joined_at = ?3, visited = ?4 WHERE email = ?5 AND (alias IS NULL OR alias = '')")
         .bind(alias, station, now, JSON.stringify([station]), auth.email).run();
-    } catch (e) { fail("此驿已有同名，换个别号吧"); }
-    // 两封见面信
+      if (!upd.meta || upd.meta.changes !== 1) fail("已经落户了");
+    } catch (e) {
+      if (e && e.user) throw e;
+      fail("此驿已有同名，换个别号吧");
+    }
+    // 两封见面信（只在本次落户更新成功后发一次）
     const D = dayMs(env);
     const welcomes = [
       { fs: 24, fa: "总驿丞", body: "新客落户，老朽代归云洲二十四驿问一声好。\n这里的信，一日走一驿，最远不过八日。路上若有闪失，信会落到失物处，等有缘人拾起。\n不急，慢慢来。", stamps: "[2]" },
       { fs: 3, fa: "玄鸟客", body: "听说驿路新来了一位邻居，不知高姓雅号，先寄一笺问好。\n春分台上纸鸢正等着风，改日若能通信，也算一桩缘法。", stamps: "[4]" }
     ];
-    for (const w of welcomes) {
+    const stmts = welcomes.map(w => {
       const hops = hopsOf(w.fs, station);
       const path = pathBetween(w.fs, station);
       const sentAt = now - (hops + 1) * D;
-      await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, state, reply_done) VALUES (NULL, ?1, ?2, ?3, ?4, ?5, 0, 1, '', '', ?6, ?7, ?8, ?9, ?10, ?11, 'transit', 1)")
-        .bind(w.fa, w.fs, auth.email, alias, station, w.body, hops, w.stamps, sentAt, hops, JSON.stringify(path)).run();
-    }
+      return env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, state, reply_done) VALUES (NULL, ?1, ?2, ?3, ?4, ?5, 0, 1, '', '', ?6, ?7, ?8, ?9, ?10, ?11, 'transit', 1)")
+        .bind(w.fa, w.fs, auth.email, alias, station, w.body, hops, w.stamps, sentAt, hops, JSON.stringify(path));
+    });
+    await env.DB.batch(stmts);
   },
 
   async post_note(env, auth, body, now) {
@@ -570,10 +702,10 @@ const MUTATIONS = {
     if (!text) fail("先写一两句");
     if (text.length > 60) fail("驿笺限 60 字");
     if (badText(text)) fail("这里有不合驿规的字眼，换个说法吧");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_notes WHERE email = ?1 AND at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 3) fail("今日驿笺已留了三张，明日再来");
-    await env.DB.prepare("INSERT INTO yz_notes (email, alias, station, sign, text, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
-      .bind(auth.email, p.alias, p.station, sign, text, now).run();
+    await consumeDailyQuota(env, auth.email, "note", 3, now, "今日驿笺已留了三张，明日再来", () =>
+      env.DB.prepare("INSERT INTO yz_notes (email, alias, station, sign, text, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+        .bind(auth.email, p.alias, p.station, sign, text, now).run()
+    );
   },
 
   async delete_note(env, auth, body) {
@@ -590,10 +722,10 @@ const MUTATIONS = {
     if (!text) fail("正文还空着");
     if (text.length > 300) fail("一笺限 300 字");
     if (badText(title, text)) fail("信里不留外链、联系方式与不合驿规的字眼");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_shelf WHERE email = ?1 AND at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 3) fail("今日驿书已贴了三封，明日再来");
-    await env.DB.prepare("INSERT INTO yz_shelf (email, alias, station, title, theme, body, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
-      .bind(auth.email, p.alias, p.station, title, theme, text, now).run();
+    await consumeDailyQuota(env, auth.email, "shelf", 3, now, "今日驿书已贴了三封，明日再来", () =>
+      env.DB.prepare("INSERT INTO yz_shelf (email, alias, station, title, theme, body, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
+        .bind(auth.email, p.alias, p.station, title, theme, text, now).run()
+    );
   },
 
   async delete_shelf(env, auth, body) {
@@ -602,7 +734,6 @@ const MUTATIONS = {
 
   async send_letter(env, auth, body, now) {
     const p = joined(auth);
-    const D = dayMs(env);
     const title = oneLine(body.title, 21);
     const text = cleanStr(body.body, 301);
     const theme = THEMES.includes(body.theme) ? body.theme : THEMES[0];
@@ -612,19 +743,14 @@ const MUTATIONS = {
     if (badText(title, text)) fail("信里不留外链、联系方式与不合驿规的字眼");
     const toStation = Number(body.toStation);
     if (!(Number.isInteger(toStation) && toStation >= 0 && toStation <= 24)) fail("还没选投往哪一驿");
-    if (toStation === p.station && !body.replyAlias) {
-      // 同驿也可以寄，但随机 residents 会排除自己；若同驿无别人则落给驿丞
-    }
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_letters WHERE from_email = ?1 AND sent_at >= ?2 AND lost_hop IS NULL AND is_reply = 0").bind(auth.email, dayStart(now)).first();
-    // 统计今日所有寄出（含会丢的）：
-    const c2 = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_letters WHERE from_email = ?1 AND sent_at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c2 && c2.c >= 3) fail("今日已寄三封，明日再来");
 
     const hops = hopsOf(p.station, toStation);
     const path = pathBetween(p.station, toStation);
     const pick = pickStamps(safeJson(p.stamps, {}), hops);
     if (!pick) fail("邮票不够，去行囊里的邮册补票");
     const stampDenoms = pick.used;
+    const used = { "1": 0, "2": 0, "4": 0, "8": 0 };
+    stampDenoms.forEach(d => { used[String(d)]++; });
 
     // 收信人：回信指定，或同驿/所选驿的有缘人
     let toEmail = null, toAlias = "", toNpc = 1;
@@ -638,14 +764,18 @@ const MUTATIONS = {
         toAlias = replyAlias; toNpc = 1;
       }
     } else {
-      // 真人居民优先：近 14 天来过、今天收信最少
-      const since = now - 14 * REAL_DAY;
-      const residents = await env.DB.prepare("SELECT email, alias FROM yz_players WHERE station = ?1 AND alias IS NOT NULL AND email <> ?2 AND last_seen >= ?3").bind(toStation, auth.email, since).all();
-      if (residents.results && residents.results.length) {
+      // 真人居民优先：近 14 天来过、今天收信最少（一条聚合 SQL 免 N+1）
+      const res = await env.DB.prepare(
+        "SELECT r.email, r.alias, COUNT(l.id) AS c FROM yz_players r " +
+        "LEFT JOIN yz_letters l ON l.to_email = r.email AND l.sent_at >= ?2 " +
+        "WHERE r.station = ?1 AND r.alias IS NOT NULL AND r.email <> ?3 AND r.last_seen >= ?4 " +
+        "GROUP BY r.email, r.alias"
+      ).bind(toStation, dayStart(now), auth.email, now - 14 * REAL_DAY).all();
+      const list = res.results || [];
+      if (list.length) {
         let best = null, bestCount = 1e9;
-        for (const r of residents.results) {
-          const cnt = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_letters WHERE to_email = ?1 AND sent_at >= ?2").bind(r.email, dayStart(now)).first();
-          const n = cnt ? cnt.c : 0;
+        for (const r of list) {
+          const n = Number(r.c) || 0;
           if (n < bestCount || (n === bestCount && rnd(2) === 0)) { best = r; bestCount = n; }
         }
         toEmail = best.email; toAlias = best.alias; toNpc = 0;
@@ -656,31 +786,62 @@ const MUTATIONS = {
       }
     }
 
-    // 丢信：5%；开发环境可用 forceLose 保底体验
+    // 丢信：5%；forceLose 仅开发环境可用
     let lostHop = null;
     if (env.YZ_DEV === "1" && body.forceLose) lostHop = 1;
     else if (rnd(100) < 5) lostHop = 1 + rnd(hops);
 
-    // 扣邮票
-    await env.DB.prepare("UPDATE yz_players SET stamps = ?1 WHERE email = ?2").bind(JSON.stringify(pick.stock), auth.email).run();
+    // 单条原子扣邮票 + 占当日寄信额度（每日 3 封）
+    const today = dayKey(now);
+    const stampUpd = await env.DB.prepare(
+      "UPDATE yz_players SET stamps = json_set(stamps, " +
+      "'$.\"1\"', COALESCE(json_extract(stamps, '$.\"1\"'), 0) - ?1, " +
+      "'$.\"2\"', COALESCE(json_extract(stamps, '$.\"2\"'), 0) - ?2, " +
+      "'$.\"4\"', COALESCE(json_extract(stamps, '$.\"4\"'), 0) - ?3, " +
+      "'$.\"8\"', COALESCE(json_extract(stamps, '$.\"8\"'), 0) - ?4), " +
+      "sent_day = ?5, sent_count = CASE WHEN sent_day = ?5 THEN sent_count + 1 ELSE 1 END " +
+      "WHERE email = ?6 AND alias IS NOT NULL AND (sent_day <> ?5 OR sent_count < 3) " +
+      "AND COALESCE(json_extract(stamps, '$.\"1\"'), 0) >= ?1 " +
+      "AND COALESCE(json_extract(stamps, '$.\"2\"'), 0) >= ?2 " +
+      "AND COALESCE(json_extract(stamps, '$.\"4\"'), 0) >= ?3 " +
+      "AND COALESCE(json_extract(stamps, '$.\"8\"'), 0) >= ?4"
+    ).bind(used["1"], used["2"], used["4"], used["8"], today, auth.email).run();
+    if (!stampUpd.meta || stampUpd.meta.changes !== 1) {
+      const st = await env.DB.prepare("SELECT sent_day, sent_count FROM yz_players WHERE email = ?1").bind(auth.email).first();
+      if (st && st.sent_day === today && st.sent_count >= 3) fail("今日已寄三封，明日再来");
+      fail("邮票不够，去行囊里的邮册补票");
+    }
 
-    await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, lost_hop, state) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, 'transit')")
-      .bind(auth.email, p.alias, p.station, toEmail, toAlias, toStation, toNpc, title, theme, text, hops, JSON.stringify(stampDenoms), now, hops, JSON.stringify(path), lostHop).run();
+    try {
+      await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, lost_hop, state) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 'transit')")
+        .bind(auth.email, p.alias, p.station, toEmail, toAlias, toStation, toNpc, replyAlias ? 1 : 0, title, theme, text, hops, JSON.stringify(stampDenoms), now, hops, JSON.stringify(path), lostHop).run();
+    } catch (e) {
+      /* 补偿加回邮票并退回当日额度 */
+      try {
+        await env.DB.prepare(
+          "UPDATE yz_players SET stamps = json_set(stamps, " +
+          "'$.\"1\"', COALESCE(json_extract(stamps, '$.\"1\"'), 0) + ?1, " +
+          "'$.\"2\"', COALESCE(json_extract(stamps, '$.\"2\"'), 0) + ?2, " +
+          "'$.\"4\"', COALESCE(json_extract(stamps, '$.\"4\"'), 0) + ?3, " +
+          "'$.\"8\"', COALESCE(json_extract(stamps, '$.\"8\"'), 0) + ?4), " +
+          "sent_count = CASE WHEN sent_day = ?5 AND sent_count > 0 THEN sent_count - 1 ELSE sent_count END WHERE email = ?6"
+        ).bind(used["1"], used["2"], used["4"], used["8"], today, auth.email).run();
+      } catch (e2) { console.error("send_letter refund error", e2 && e2.message); }
+      throw e;
+    }
   },
 
   async read_letter(env, auth, body, now) {
-    await env.DB.prepare("UPDATE yz_letters SET read_at = COALESCE(read_at, ?1) WHERE id = ?2 AND to_email = ?3").bind(now, Number(body.id), auth.email).run();
+    await env.DB.prepare("UPDATE yz_letters SET read_at = COALESCE(read_at, ?1) WHERE id = ?2 AND to_email = ?3 AND state = 'delivered'").bind(now, Number(body.id), auth.email).run();
   },
 
   async pick_lost(env, auth, body, now) {
     joined(auth);
-    const D = dayMs(env);
     const item = await env.DB.prepare("SELECT * FROM yz_lost WHERE id = ?1").bind(Number(body.id)).first();
     if (!item) fail("这封信已被人拾走了");
     if (now < item.pickable_at) fail("封存中，三日后方可拾");
     if (item.from_email === auth.email) fail("自己丢的信，不能自己拾");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_picked WHERE email = ?1 AND picked_at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 2) fail("今日已拾两封，明日再来");
+    await ensurePickClaim(env, auth.email, item.id, now);
     return {
       item: {
         id: item.id, fromAlias: item.from_alias, fromStation: item.from_station, toAlias: item.to_alias, toStation: item.to_station,
@@ -700,8 +861,7 @@ const MUTATIONS = {
     if (!item) fail("这封信已被人拾走了");
     if (now < item.pickable_at) fail("封存中，三日后方可拾");
     if (item.from_email === auth.email) fail("自己丢的信，不能自己拾");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_picked WHERE email = ?1 AND picked_at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 2) fail("今日已拾两封，明日再来");
+    await ensurePickClaim(env, auth.email, item.id, now);
     let extra = "";
     if (mode === "forward") {
       extra = oneLine(body.extra, 31);
@@ -709,23 +869,44 @@ const MUTATIONS = {
       if (extra.length > 30) fail("续句限 30 字");
       if (badText(extra)) fail("不留外链、联系方式与不合驿规的字眼");
     }
+    /* 先原子删 yz_lost 抢占归属，再把后续写操作放进一次事务 batch */
     const del = await env.DB.prepare("DELETE FROM yz_lost WHERE id = ?1").bind(id).run();
     if (!del.meta || !del.meta.changes) fail("这封信已被人拾走了");
     const rem = hopsOf(item.station, item.to_station);
     const arriveAt = now + rem * D;
-    await env.DB.prepare("INSERT INTO yz_picked (email, lost_id, mode, extra, from_alias, from_station, to_alias, to_station, picked_at, arrive_at, done) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,0)")
-      .bind(auth.email, id, mode, extra, item.from_alias, item.from_station, item.to_alias, item.to_station, now, arriveAt).run();
+    const stmts = [];
+    stmts.push(env.DB.prepare("INSERT INTO yz_picked (email, lost_id, mode, extra, from_alias, from_station, to_alias, to_station, picked_at, arrive_at, done) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,0)")
+      .bind(auth.email, id, mode, extra, item.from_alias, item.from_station, item.to_alias, item.to_station, now, arriveAt));
     if (mode === "burn") {
-      if (item.letter_id) await env.DB.prepare("UPDATE yz_letters SET state = 'burned' WHERE id = ?1 AND state = 'lost'").bind(item.letter_id).run();
-      return;
+      if (item.letter_id) stmts.push(env.DB.prepare("UPDATE yz_letters SET state = 'burned' WHERE id = ?1 AND state = 'lost'").bind(item.letter_id));
+    } else {
+      const finalExtra = extra || item.extra || "";
+      const finalExtraBy = extra ? p.alias : (item.extra_by || "");
+      stmts.push(env.DB.prepare("UPDATE yz_players SET coins = coins + 1 WHERE email = ?1").bind(auth.email));
+      const path = pathBetween(item.station, item.to_station);
+      if (Number(item.letter_id) > 0) {
+        /* 真人互寄（或有原信行）的丢信：在原 id 上继续走完剩余路程，发件箱轨迹不消失、不重复扣寄信配额 */
+        stmts.push(env.DB.prepare(
+          "UPDATE yz_letters SET state='transit', lost_hop=NULL, lost_at=NULL, lost_station=NULL, reveal_at=NULL, " +
+          "from_station=?1, path=?2, hops=?3, sent_at=?4, postage=?3, extra=?5, extra_by=?6, extra_station=?7 WHERE id=?8 AND state='lost'"
+        ).bind(item.station, JSON.stringify(path), rem, now, finalExtra, finalExtraBy, item.station, item.letter_id));
+      } else {
+        /* 无原信的 NPC 样例信：新起一行在途信，寄件人为 NPC 不占真人配额，is_reply=1 不触发自动回信 */
+        const toNpc = item.to_email ? 0 : 1;
+        stmts.push(env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, state, extra, extra_by, extra_station, reply_done) VALUES (NULL, ?1, ?2, ?3, ?4, ?5, ?6, 1, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, 'transit', ?15, ?16, ?17, 1)")
+          .bind(item.from_alias, item.from_station, item.to_email, item.to_alias, item.to_station, toNpc, item.title || "", item.theme || "", item.body, rem, JSON.stringify([item.stamp_denom || 1]), now, rem, JSON.stringify(path), finalExtra, finalExtraBy, item.station));
+      }
     }
-    // 续笔或原样送达：把信重新托出去
-    if (item.letter_id) await env.DB.prepare("UPDATE yz_letters SET state = 'rescued' WHERE id = ?1 AND state = 'lost'").bind(item.letter_id).run();
-    await env.DB.prepare("UPDATE yz_players SET coins = coins + 1 WHERE email = ?1").bind(auth.email).run();
-    const path = pathBetween(item.station, item.to_station);
-    const toNpc = item.to_email ? 0 : 1;
-    await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, state, extra, extra_by, extra_station, reply_done) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 'transit', ?16, ?17, ?18, 0)")
-      .bind(item.from_email, item.from_alias, item.from_station, item.to_email, item.to_alias, item.to_station, toNpc, item.title || "", item.theme || "", item.body, rem, JSON.stringify([item.stamp_denom || 1]), now, rem, JSON.stringify(path), extra, p.alias, item.station).run();
+    try {
+      await env.DB.batch(stmts);
+    } catch (e) {
+      /* batch 已回滚；若环境非事务回滚，补偿恢复原 yz_lost 行 */
+      try {
+        await env.DB.prepare("INSERT OR IGNORE INTO yz_lost (id, letter_id, from_email, from_alias, from_station, to_email, to_alias, to_station, body, title, theme, lost_at, pickable_at, station, stamp_denom, extra, extra_by) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)")
+          .bind(item.id, item.letter_id, item.from_email, item.from_alias, item.from_station, item.to_email, item.to_alias, item.to_station, item.body, item.title, item.theme, item.lost_at, item.pickable_at, item.station, item.stamp_denom, item.extra || "", item.extra_by || "").run();
+      } catch (e2) { console.error("restore yz_lost error", e2 && e2.message); }
+      throw e;
+    }
   },
 
   async post_wall(env, auth, body, now) {
@@ -736,10 +917,10 @@ const MUTATIONS = {
     if (!text) fail("先写一句");
     if (text.length > 40) fail("题壁限 40 字");
     if (badText(text)) fail("题壁不留外链、联系方式与不合驿规的字眼");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_walls WHERE email = ?1 AND at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 3) fail("今日题壁已三处，明日再来");
-    await env.DB.prepare("INSERT INTO yz_walls (email, alias, station, text, at) VALUES (?1, ?2, ?3, ?4, ?5)")
-      .bind(auth.email, p.alias, station, text, now).run();
+    await consumeDailyQuota(env, auth.email, "wall", 3, now, "今日题壁已三处，明日再来", () =>
+      env.DB.prepare("INSERT INTO yz_walls (email, alias, station, text, at) VALUES (?1, ?2, ?3, ?4, ?5)")
+        .bind(auth.email, p.alias, station, text, now).run()
+    );
   },
 
   async post_tea(env, auth, body, now) {
@@ -753,10 +934,10 @@ const MUTATIONS = {
     if (!text) fail("想聊些什么，写几句");
     if (text.length > 150) fail("闲谈限 150 字");
     if (badText(title, text)) fail("茶棚里不留外链、联系方式与不合驿规的字眼");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_tea WHERE email = ?1 AND at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 2) fail("今日已发起两场闲谈，明日再来");
-    await env.DB.prepare("INSERT INTO yz_tea (email, alias, station, shed, title, body, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
-      .bind(auth.email, p.alias, p.station, shed, title, text, now).run();
+    await consumeDailyQuota(env, auth.email, "tea", 2, now, "今日已发起两场闲谈，明日再来", () =>
+      env.DB.prepare("INSERT INTO yz_tea (email, alias, station, shed, title, body, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
+        .bind(auth.email, p.alias, p.station, shed, title, text, now).run()
+    );
   },
 
   async tea_reply(env, auth, body, now) {
@@ -768,10 +949,10 @@ const MUTATIONS = {
     if (!text) fail("先写一句");
     if (text.length > 120) fail("回应限 120 字");
     if (badText(text)) fail("茶棚里不留外链、联系方式与不合驿规的字眼");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_tea_replies WHERE email = ?1 AND at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 8) fail("今日回应已八条，明日再来");
-    await env.DB.prepare("INSERT INTO yz_tea_replies (topic_id, email, alias, station, text, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
-      .bind(topicId, auth.email, p.alias, p.station, text, now).run();
+    await consumeDailyQuota(env, auth.email, "tea_reply", 8, now, "今日回应已八条，明日再来", () =>
+      env.DB.prepare("INSERT INTO yz_tea_replies (topic_id, email, alias, station, text, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+        .bind(topicId, auth.email, p.alias, p.station, text, now).run()
+    );
   },
 
   async journal_add(env, auth, body, now) {
@@ -779,10 +960,10 @@ const MUTATIONS = {
     const text = cleanStr(body.text, 201);
     if (!text) fail("先写几句");
     if (text.length > 200) fail("手记限 200 字");
-    if (badText(text)) fail("手记里不留外链、联系方式与不合驿规的字眼");
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_journal WHERE email = ?1 AND at >= ?2").bind(auth.email, dayStart(now)).first();
-    if (c && c.c >= 5) fail("今日手记已五则，明日再来");
-    await env.DB.prepare("INSERT INTO yz_journal (email, text, at) VALUES (?1, ?2, ?3)").bind(auth.email, text, now).run();
+    /* 私密手记仅本人可见，不拦外链与联系方式 */
+    await consumeDailyQuota(env, auth.email, "journal", 5, now, "今日手记已五则，明日再来", () =>
+      env.DB.prepare("INSERT INTO yz_journal (email, text, at) VALUES (?1, ?2, ?3)").bind(auth.email, text, now).run()
+    );
   },
 
   async journal_delete(env, auth, body) {
@@ -790,14 +971,17 @@ const MUTATIONS = {
   },
 
   async buy_stamp(env, auth, body, now) {
-    const p = auth.player;
     const denom = Number(body.denom);
     if (!KS.includes(denom)) fail("没有这种邮票");
-    if (!p.alias) fail("先落户");
-    if ((p.coins || 0) < denom) fail("铜钱不够，去驿市卖些收成");
-    const stamps = safeJson(p.stamps, {});
-    stamps[denom] = (stamps[denom] || 0) + 1;
-    await env.DB.prepare("UPDATE yz_players SET coins = coins - ?1, stamps = ?2 WHERE email = ?3").bind(denom, JSON.stringify(stamps), auth.email).run();
+    const jpath = '$."' + denom + '"';
+    const upd = await env.DB.prepare(
+      "UPDATE yz_players SET coins = coins - ?1, stamps = json_set(stamps, ?2, COALESCE(json_extract(stamps, ?2), 0) + 1) WHERE email = ?3 AND alias IS NOT NULL AND coins >= ?1"
+    ).bind(denom, jpath, auth.email).run();
+    if (!upd.meta || upd.meta.changes !== 1) {
+      const row = await env.DB.prepare("SELECT alias FROM yz_players WHERE email = ?1").bind(auth.email).first();
+      if (!row || !row.alias) fail("先落户");
+      fail("铜钱不够，去驿市卖些收成");
+    }
   },
 
   async sell(env, auth, body, now) {
@@ -810,15 +994,13 @@ const MUTATIONS = {
     if (kind === "dish" && !DISH_NAMES[id]) fail("没有这件收成");
     const gain = kind === "dish" ? 6 : cropGain(id);
     const today = dayKey(now);
-    let count = p.sold_day === today ? (p.sold_count || 0) : 0;
-    if (count >= 20) fail("今日驿市已收满 20 份，明日再来");
     const row = await env.DB.prepare("SELECT data FROM gyj_saves WHERE email = ?1").bind(auth.email).first();
     if (!row || !row.data) fail("还没读到这个邮箱的归云居存档，先回归云居种一季再来");
     let data;
     try { data = JSON.parse(row.data); } catch (e) { fail("归云居存档读不出来，先回归云居看一眼"); }
     const box = kind === "dish" ? (data && data.dishes) : (data && data.warehouse);
     if (!box || (Math.floor(Number(box[id]) || 0)) < 1) fail("归云居仓里已经没有这一样了");
-    /* 直接从归云居存档扣 1 份（不靠前端报数），并原子校验余额，防并发超卖 */
+    /* 1) 原子扣归云居库存（同时 rev+1），2) 原子加铜钱与当日销量计数；第二步失败补偿库存 */
     const path = "$." + (kind === "dish" ? "dishes" : "warehouse") + '."' + id + '"';
     let upd;
     try {
@@ -826,8 +1008,20 @@ const MUTATIONS = {
         .bind(path, now, auth.email).run();
     } catch (e) { fail("归云居存档读不出来，先回归云居看一眼"); }
     if (!upd.meta || !upd.meta.changes) fail("归云居仓里已经没有这一样了");
-    count += 1;
-    await env.DB.prepare("UPDATE yz_players SET coins = coins + ?1, sold_day = ?2, sold_count = ?3 WHERE email = ?4").bind(gain, today, count, auth.email).run();
+    try {
+      const coinUpd = await env.DB.prepare(
+        "UPDATE yz_players SET coins = coins + ?1, sold_day = ?2, sold_count = CASE WHEN sold_day = ?2 THEN sold_count + 1 ELSE 1 END " +
+        "WHERE email = ?3 AND (sold_day <> ?2 OR sold_count < 20)"
+      ).bind(gain, today, auth.email).run();
+      if (!coinUpd.meta || coinUpd.meta.changes !== 1) {
+        await refundSellStock(env, path, now, auth.email);
+        fail("今日驿市已收满 20 份，明日再来");
+      }
+    } catch (e) {
+      if (e && e.user) throw e;
+      await refundSellStock(env, path, now, auth.email);
+      throw e;
+    }
   },
 
   async visit(env, auth, body, now) {
@@ -840,20 +1034,28 @@ const MUTATIONS = {
   },
 
   async report(env, auth, body, now) {
+    joined(auth);
     const kind = String(body.kind || "");
     const id = Number(body.id);
-    const map = { note: ["yz_notes", "notes"], shelf: ["yz_shelf", "shelf"], wall: ["yz_walls", "wall"], tea: ["yz_tea", "tea"], tea_reply: ["yz_tea_replies", "tea_reply"] };
+    const map = { note: ["yz_notes"], shelf: ["yz_shelf"], wall: ["yz_walls"], tea: ["yz_tea"], tea_reply: ["yz_tea_replies"] };
     if (!map[kind] || !Number.isInteger(id)) fail("举报对象不对");
     const table = map[kind][0];
     const row = await env.DB.prepare(`SELECT * FROM ${table} WHERE id = ?1 AND status = 'ok'`).bind(id).first();
     if (!row) fail("这条内容已不在了");
     if (row.email === auth.email) fail("不用举报自己写的话");
-    await env.DB.prepare("INSERT OR IGNORE INTO yz_reports (kind, ref_id, reporter, reason, at) VALUES (?1, ?2, ?3, ?4, ?5)")
+    const ins = await env.DB.prepare("INSERT OR IGNORE INTO yz_reports (kind, ref_id, reporter, reason, at) VALUES (?1, ?2, ?3, ?4, ?5)")
       .bind(kind, id, auth.email, oneLine(body.reason, 40), now).run();
-    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_reports WHERE kind = ?1 AND ref_id = ?2").bind(kind, id).first();
-    if (c && c.c >= 3) await env.DB.prepare(`UPDATE ${table} SET status = 'hidden' WHERE id = ?1`).bind(id).run();
+    /* 不自动隐藏，交由站长用 scripts/yizhan-admin.py 人工审核 */
+    return { alreadyReported: !ins.meta || ins.meta.changes === 0 };
   }
 };
+
+async function refundSellStock(env, path, now, email) {
+  try {
+    await env.DB.prepare("UPDATE gyj_saves SET data = json_set(data, ?1, COALESCE(json_extract(data, ?1), 0) + 1), rev = rev + 1, updated_at = ?2 WHERE email = ?3")
+      .bind(path, now, email).run();
+  } catch (e) { console.error("sell refund error", e && e.message); }
+}
 
 /* 邮票：1/2/4/8 文，凑够邮资即可，多贴不退 */
 function pickStamps(stockIn, postage) {

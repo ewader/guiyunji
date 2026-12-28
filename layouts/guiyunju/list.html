@@ -109,7 +109,7 @@
         </div>
       </div>
       <div class="hud hud-right">
-        <button id="btnSound" class="on" type="button" title="声音：农事音效" aria-label="农事音效">♪</button>
+        <button id="btnSound" class="on" type="button" title="声音：农事音效" aria-label="农事音效" aria-pressed="true">♪</button>
       </div>
 
       <svg id="scene" class="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-label="归云居场景">
@@ -203,7 +203,8 @@
         <g id="scenery"></g>
 
         <g id="plotsSvg"></g>
-        <g id="fx"></g>
+        <g id="weatherFx" pointer-events="none"></g>
+        <g id="fx" pointer-events="none"></g>
       </svg>
       <div class="tod-light" id="todLight" aria-hidden="true"></div>
       <div class="tod-warm" id="todWarm" aria-hidden="true"></div>
@@ -224,9 +225,12 @@
           <div class="t" id="popTitle"></div>
           <div class="d" id="popDesc"></div>
         </div>
+        <button class="pop-x" id="popClose" type="button" aria-label="关闭提示">×</button>
       </div>
       <div class="plot-tip" id="plotTip" hidden></div>
     </div>
+
+    <div class="plot-jumps" id="plotJumps" role="group" aria-label="田块快捷选择（也可直接点画面中的田畦）"></div>
 
     <div class="guide" id="guide" hidden>
       <span class="guide-txt" id="guideTxt"></span>
@@ -250,25 +254,25 @@
       </div>
       <span class="dock-sep" aria-hidden="true"></span>
       <div class="dock-group" role="group" aria-label="山居物事">
-        <button class="dock-btn" data-sheet="seeds" type="button" title="种子囊：看种子，或先挑好种子再点空畦">
+        <button class="dock-btn" data-sheet="seeds" type="button" title="种子囊：看种子，或先挑好种子再点空畦" aria-controls="sheetBox" aria-expanded="false">
           <svg viewBox="0 0 24 24"><path d="M12 21 v-9"/><path d="M12 12 Q 4 12 4 5 Q 12 5 12 12 Z"/><path d="M12 12 Q 20 12 20 5 Q 12 5 12 12 Z"/></svg><span>种子</span><i class="bdge" id="bdSeed" hidden></i>
         </button>
-        <button class="dock-btn" data-sheet="store" type="button" title="仓廪与窖藏封坛">
+        <button class="dock-btn" data-sheet="store" type="button" title="仓廪与窖藏封坛" aria-controls="sheetBox" aria-expanded="false">
           <svg viewBox="0 0 24 24"><path d="M4 11 L12 5 L20 11"/><path d="M6 11 v8 h12 v-8"/><path d="M9 19 v-5 h6 v5"/><path d="M4 19 h16"/></svg><span>仓廪</span><i class="bdge" id="bdStore" hidden></i>
         </button>
-        <button class="dock-btn" data-sheet="kitchen" type="button" title="灶台：做一道吃食">
+        <button class="dock-btn" data-sheet="kitchen" type="button" title="灶台：做一道吃食" aria-controls="sheetBox" aria-expanded="false">
           <svg viewBox="0 0 24 24"><path d="M5 11 h14 v4 a7 7 0 0 1 -14 0z"/><path d="M3 11 h18"/><path d="M9 7 q-1 -2 0 -4 M14 7 q-1 -2 0 -4"/><path d="M8 21 h8"/></svg><span>灶台</span><i class="bdge" id="bdKitchen" hidden></i>
         </button>
-        <button class="dock-btn" data-sheet="book" type="button" title="农书：山居图鉴">
+        <button class="dock-btn" data-sheet="book" type="button" title="农书：山居图鉴" aria-controls="sheetBox" aria-expanded="false">
           <svg viewBox="0 0 24 24"><path d="M5 5 a2 2 0 0 1 2 -2 h12 v16 h-12 a2 2 0 0 0 -2 2z"/><path d="M5 19 a2 2 0 0 1 2 -2 h12"/><path d="M10 8 h6 M10 12 h6"/></svg><span>农书</span><i class="bdge" id="bdBook" hidden></i>
         </button>
-        <button class="dock-btn" data-sheet="journal" type="button" title="手记：节气时笺、每日小记、收成、做菜与封坛">
+        <button class="dock-btn" data-sheet="journal" type="button" title="手记：节气时笺、每日小记、收成、做菜与封坛" aria-controls="sheetBox" aria-expanded="false">
           <svg viewBox="0 0 24 24"><path d="M6 4 v16"/><circle cx="6" cy="8" r="1.7"/><circle cx="6" cy="13" r="1.7"/><circle cx="6" cy="18" r="1.7"/><path d="M11 8 h8 M11 13 h8 M11 18 h6"/></svg><span>手记</span>
         </button>
-        <button class="dock-btn" data-sheet="season" type="button" title="节气、候笺与逛逛四时">
+        <button class="dock-btn" data-sheet="season" type="button" title="节气、候笺与逛逛四时" aria-controls="sheetBox" aria-expanded="false">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2 v2.5 M12 19.5 v2.5 M2 12 h2.5 M19.5 12 h2.5 M5 5 l1.8 1.8 M17.2 17.2 L19 19 M19 5 l-1.8 1.8 M6.8 17.2 L5 19"/></svg><span>节气</span>
         </button>
-        <button class="dock-btn" data-sheet="account" type="button" title="山居帖：邮箱存取">
+        <button class="dock-btn" data-sheet="account" type="button" title="山居帖：邮箱存取" aria-controls="sheetBox" aria-expanded="false">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20 Q 5 14 12 14 Q 19 14 19 20"/></svg><span>山居</span><i class="bdge dot" id="bdAccount" hidden></i>
         </button>
       </div>
@@ -283,6 +287,19 @@
         <div class="sheet-scroll" id="sheetScroll">
           <section class="sheet-pane" data-pane="seeds">
             <div class="seed-sheet">
+              <div class="seed-tools">
+                <label class="seed-in-lbl"><input type="checkbox" id="seedOnlyIn"> 只看当令</label>
+                <div class="seed-cats" id="seedCats" role="group" aria-label="按类别筛种子">
+                  <button type="button" class="scat on" data-scat="all" aria-pressed="true">全部</button>
+                  <button type="button" class="scat" data-scat="veg" aria-pressed="false">菜蔬</button>
+                  <button type="button" class="scat" data-scat="grain" aria-pressed="false">粮食</button>
+                  <button type="button" class="scat" data-scat="fruit" aria-pressed="false">瓜果</button>
+                  <button type="button" class="scat" data-scat="aqua" aria-pressed="false">水生</button>
+                  <button type="button" class="scat" data-scat="flower" aria-pressed="false">花木</button>
+                  <button type="button" class="scat" data-scat="other" aria-pressed="false">其他</button>
+                </div>
+                <input type="search" class="seed-search" id="seedSearch" placeholder="搜种子名或别名…" aria-label="搜索种子">
+              </div>
               <div class="lbl" id="seedLbl">当 令</div>
               <div class="seeds" id="seeds"></div>
               <p class="panel-note" id="seedNote">点一块空畦会弹出种子菜单，点一样就直接种下；莲、荸荠等水生作物点荷塘水面选种（塘里分左中右三处，可同时种三样）。也可以先在这里选好种子，再点空畦下种。六畦旱地加一口荷塘；当令按小时长得快、收 2 份，非时慢一半、收 1 份；下种那一刻定当令与否，过季不改。小猫每天清早自己出门，回来时有时会衔回种子；带回来的种子排在最前面，带「猫衔」字样，种下时按当令算、收 2 份。</p>
@@ -423,6 +440,23 @@
         <span id="accConfirmTxt"></span>
         <button class="btn primary" id="accConfirmYes" type="button">确认导入</button>
         <button class="btn" id="accConfirmNo" type="button">取消</button>
+      </div>
+      <div class="acc-confirm conflict-box" id="syncConflict" hidden>
+        <span id="syncConflictTxt">云端和本机都有未对齐的新进度。不会自动相加或静默覆盖，请选一种处理方式：</span>
+        <button class="btn" id="syncExport" type="button">导出本机备份</button>
+        <button class="btn primary" id="syncUseCloud" type="button">用云端进度（先备份本机再替换）</button>
+        <button class="btn" id="syncKeepLocal" type="button">以本机为准（基于云端最新版本覆盖）</button>
+      </div>
+      <div class="acc-row acc-reset-row">
+        <span class="acc-lbl">重 开</span>
+        <button class="btn" id="accReset" type="button">重新开始</button>
+      </div>
+      <div class="acc-confirm" id="resetConfirm" hidden>
+        <span id="resetConfirmTxt">重新开始会清空院内作物与进度。「只重置本机」不动云端旧档（也不会自动把空档传上云端）；「本机和云端一起重置」会先取云端最新版本再上传新档。建议先导出备份。</span>
+        <button class="btn" id="resetExport" type="button">先导出备份</button>
+        <button class="btn" id="resetLocal" type="button">只重置本机进度</button>
+        <button class="btn primary" id="resetCloud" type="button">本机和云端一起重置</button>
+        <button class="btn" id="resetCancel" type="button">取消</button>
       </div>
       <p class="acc-note" id="accNote">邮箱收 6 位验证码后存取，不设密码；这里只放田亩、仓库和食谱进度。不填也能玩，进度只存这台设备。点「导出到本机」存一份 JSON 备份，换设备时用「从文件导入」恢复。</p>
       <p class="acc-note"><a href="{{ "/yizhan/" | relURL }}">去归云驿站寄信、留笺 →</a>　同一个邮箱、同一次验证，两边都认；驿市还能把归云居仓里的收成卖成铜钱换邮票。</p>
