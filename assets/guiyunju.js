@@ -1195,64 +1195,70 @@
     toastT = setTimeout(function () { el.classList.remove('on'); }, 2300);
   }
 
-  /* ───────── 作物图形（SVG，中式淡彩卡通，随生长阶段变） ───────── */
-  var ART_INK = '#3d4a3a';
+  /* ───────── 作物图形（SVG，绢本淡彩工笔小品，随生长阶段变） ───────── */
+  var ART_INK = '#4e4a3e';
   function _grad(id, bottom, top) {
-    return '<linearGradient id="ga-' + id + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + bottom + '"/><stop offset="1" stop-color="' + top + '"/></linearGradient>';
+    return '<linearGradient id="ga-' + id + '" x1="0" y1="1" x2="0.7" y2="0"><stop offset="0" stop-color="' + bottom + '"/><stop offset="1" stop-color="' + top + '"/></linearGradient>';
   }
   var ART_DEFS = '<defs>' +
-    _grad('leaf', '#3f7d49', '#8ec86b') +
-    _grad('leaf2', '#34703f', '#74b25b') +
-    _grad('leafL', '#69a659', '#cde890') +
-    _grad('leafD', '#235a38', '#4f9150') +
-    _grad('tea', '#285c3e', '#63a45c') +
-    _grad('teaN', '#8abf5f', '#dceea0') +
-    _grad('white', '#e2d8bc', '#fffef6') +
-    '<linearGradient id="ga-bai" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e5dabe"/><stop offset=".42" stop-color="#faf6e4"/><stop offset=".78" stop-color="#d6e5aa"/><stop offset="1" stop-color="#9cc674"/></linearGradient>' +
-    _grad('garlic', '#d3c2de', '#fffdf6') +
-    _grad('radishPink', '#c8555f', '#f3a5a0') +
-    _grad('gold', '#c88a2c', '#fae088') +
-    _grad('straw', '#b48f3c', '#f3dc90') +
-    _grad('pale', '#c9a648', '#fdf1b0') +
-    _grad('pink', '#e18a9c', '#fcd6dc') +
-    _grad('pinkD', '#c45d7a', '#f2a6b7') +
-    _grad('yellow', '#e29822', '#ffe685') +
-    _grad('yellow2', '#cf7d1c', '#ffd35a') +
-    _grad('brown', '#7a5630', '#d0a35e') +
-    _grad('brownD', '#5c3f24', '#a87c44') +
-    _grad('melon', '#2c683d', '#74b256') +
-    _grad('stripe', '#173f27', '#2a6438') +
-    _grad('pod', '#8ea84a', '#d6e591') +
-    _grad('root', '#e3cfae', '#fff8e8') +
-    _grad('biqic', '#4f2436', '#a85a72') +
-    _grad('mud', '#7d6849', '#c2ad8a') +
+    _grad('leaf', '#5f8060', '#a5bf94') +
+    _grad('leaf2', '#4e7053', '#8fad7f') +
+    _grad('leafL', '#8cab78', '#cbdcae') +
+    _grad('leafD', '#3b5e48', '#759372') +
+    _grad('tea', '#456650', '#83a17a') +
+    _grad('teaN', '#93b37c', '#d3e1ae') +
+    _grad('white', '#e2d9c0', '#faf6e8') +
+    '<linearGradient id="ga-bai" x1="0" y1="1" x2="0.7" y2="0"><stop offset="0" stop-color="#e4dac0"/><stop offset=".42" stop-color="#faf6e5"/><stop offset=".78" stop-color="#d9e3b8"/><stop offset="1" stop-color="#a8c48c"/></linearGradient>' +
+    _grad('garlic', '#d6c8dc', '#fbf7ee') +
+    _grad('radishPink', '#c47279', '#ecc0bd') +
+    _grad('gold', '#c5974e', '#e9d097') +
+    _grad('straw', '#b8995c', '#e8d5a2') +
+    _grad('pale', '#ccb06a', '#f3e5b8') +
+    _grad('pink', '#d99aa4', '#f2d4d6') +
+    _grad('pinkD', '#ba707d', '#e5abb3') +
+    _grad('yellow', '#d6a24e', '#f0d897') +
+    _grad('yellow2', '#c68a3e', '#e8c47a') +
+    _grad('brown', '#8b6849', '#c4a47b') +
+    _grad('brownD', '#694f38', '#a3825d') +
+    _grad('melon', '#688866', '#a6be95') +
+    _grad('stripe', '#3d5b49', '#6c8b6d') +
+    _grad('pod', '#94ac6e', '#cbd9a8') +
+    _grad('root', '#e0cfb0', '#f8f1df') +
+    _grad('biqic', '#6d454e', '#a8727b') +
+    _grad('mud', '#8e795b', '#c4b190') +
+    _grad('celadon', '#7d9e8f', '#bdd2c4') +
+    _grad('ochre', '#b98852', '#dfbd8e') +
+    _grad('plum', '#8e6b8c', '#bfa2bd') +
+    _grad('crimson', '#b35748', '#dd927f') +
+    _grad('silver', '#c9c8ba', '#eeebe0') +
     '</defs>';
 
   function A(n) { return Math.round(n * 10) / 10; }
   function g(name) { return 'url(#ga-' + name + ')'; }
   function artSoil(rx, ry) {
-    return '<ellipse cx="0" cy="1.5" rx="' + rx + '" ry="' + (ry || 5) + '" fill="#8a7352" opacity=".26"/>' +
-      '<ellipse cx="-1" cy="0.5" rx="' + A(rx * 0.62) + '" ry="' + A((ry || 5) * 0.5) + '" fill="#6f5c40" opacity=".22"/>';
+    ry = ry || 5;
+    return '<ellipse cx="0" cy="1.8" rx="' + rx + '" ry="' + ry + '" fill="#6e5c42" opacity=".14"/>' +
+      '<ellipse cx="-1" cy="0.8" rx="' + A(rx * 0.58) + '" ry="' + A(ry * 0.46) + '" fill="#574834" opacity=".12"/>';
   }
   function artStem(d, w, col) {
-    return '<path d="' + d + '" stroke="' + ART_INK + '" stroke-width="' + A(w + 1.3) + '" fill="none" stroke-linecap="round"/>' +
+    return '<path d="' + d + '" stroke="' + ART_INK + '" stroke-width="' + A(w + 0.7) + '" opacity=".72" fill="none" stroke-linecap="round"/>' +
       '<path d="' + d + '" stroke="' + col + '" stroke-width="' + A(w) + '" fill="none" stroke-linecap="round"/>';
   }
   function artLeaf(x, y, len, w, ang, grad, opt) {
     opt = opt || {};
-    var sw = opt.sw || 1.2, ink = opt.ink || ART_INK;
+    var sw = opt.sw || 0.85, ink = opt.ink || ART_INK;
     var d = 'M0 0 C ' + A(w * 0.95) + ' ' + A(-len * 0.16) + ' ' + A(w * 1.05) + ' ' + A(-len * 0.62) + ' ' + A(w * 0.18) + ' ' + A(-len * 0.9) +
       ' Q 0 ' + A(-len * 1.02) + ' ' + A(-w * 0.18) + ' ' + A(-len * 0.9) +
       ' C ' + A(-w * 1.05) + ' ' + A(-len * 0.62) + ' ' + A(-w * 0.95) + ' ' + A(-len * 0.16) + ' 0 0 Z';
     var s = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">' +
-      '<path d="' + d + '" fill="' + grad + '" stroke="' + ink + '" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+      '<path d="' + d + '" fill="' + grad + '" stroke="' + ink + '" stroke-width="' + sw + '" stroke-opacity=".78" stroke-linejoin="round"/>';
     if (opt.vein !== false) {
-      s += '<path d="M0 -1.5 L0 ' + A(-len * 0.84) + '" stroke="' + ink + '" stroke-width="' + (opt.vw || 0.8) + '" opacity=".42" fill="none" stroke-linecap="round"/>';
-      s += '<path d="M0 ' + A(-len * 0.34) + ' q ' + A(w * 0.45) + ' ' + A(-len * 0.14) + ' ' + A(w * 0.62) + ' ' + A(-len * 0.3) + '" stroke="' + ink + '" stroke-width="0.55" opacity=".3" fill="none"/>';
-      s += '<path d="M0 ' + A(-len * 0.34) + ' q ' + A(-w * 0.45) + ' ' + A(-len * 0.14) + ' ' + A(-w * 0.62) + ' ' + A(-len * 0.3) + '" stroke="' + ink + '" stroke-width="0.55" opacity=".3" fill="none"/>';
+      s += '<path d="M0 -1.5 L0 ' + A(-len * 0.84) + '" stroke="' + ink + '" stroke-width="' + (opt.vw || 0.55) + '" opacity=".38" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M0 ' + A(-len * 0.34) + ' q ' + A(w * 0.45) + ' ' + A(-len * 0.14) + ' ' + A(w * 0.62) + ' ' + A(-len * 0.3) + '" stroke="' + ink + '" stroke-width="0.45" opacity=".28" fill="none"/>';
+      s += '<path d="M0 ' + A(-len * 0.34) + ' q ' + A(-w * 0.45) + ' ' + A(-len * 0.14) + ' ' + A(-w * 0.62) + ' ' + A(-len * 0.3) + '" stroke="' + ink + '" stroke-width="0.45" opacity=".28" fill="none"/>';
     }
-    if (opt.shine !== false) {
-      s += '<path d="M' + A(-w * 0.42) + ' ' + A(-len * 0.3) + ' Q ' + A(-w * 0.58) + ' ' + A(-len * 0.55) + ' ' + A(-w * 0.2) + ' ' + A(-len * 0.82) + '" stroke="#ffffff" stroke-width="' + A(Math.max(0.9, w * 0.2)) + '" opacity=".32" fill="none" stroke-linecap="round"/>';
+    if (opt.wash !== false) {
+      s += '<path d="M0 -1 C ' + A(-w * 0.75) + ' ' + A(-len * 0.2) + ' ' + A(-w * 0.78) + ' ' + A(-len * 0.66) + ' ' + A(-w * 0.12) + ' ' + A(-len * 0.88) + ' C ' + A(-w * 0.28) + ' ' + A(-len * 0.5) + ' ' + A(-w * 0.24) + ' ' + A(-len * 0.2) + ' 0 -1 Z" fill="#3c5c46" opacity=".1"/>';
     }
     s += '</g>';
     return s;
@@ -1264,15 +1270,14 @@
       ' C ' + A(w * 0.78) + ' ' + A(-len * 0.84) + ' ' + A(w * 1.16) + ' ' + A(-len * 0.62) + ' ' + A(w * 0.8) + ' ' + A(-len * 0.48) +
       ' C ' + A(w * 1.18) + ' ' + A(-len * 0.34) + ' ' + A(w) + ' ' + A(-len * 0.1) + ' 0 0 Z';
     var s = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">' +
-      '<path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="1.2" stroke-linejoin="round"/>';
+      '<path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width=".85" stroke-opacity=".78" stroke-linejoin="round"/>';
     if (rib) {
       var rl = (typeof rib === 'number' ? rib : 0.7) * len;
-      s += '<path d="M0 0 L0 ' + A(-rl) + '" stroke="#f6f3e1" stroke-width="' + A(Math.max(1.6, w * 0.34)) + '" stroke-linecap="round"/>' +
-        '<path d="M0 ' + A(-rl + len * 0.1) + ' L0 ' + A(-rl - len * 0.03) + '" stroke="#f6f3e1" stroke-width="' + A(Math.max(0.8, w * 0.16)) + '" stroke-linecap="round"/>' +
-        '<path d="M0 1 L0 ' + A(-rl) + '" stroke="' + ART_INK + '" stroke-width="0.55" opacity=".26" fill="none"/>' +
-        '<path d="M0 ' + A(-len * 0.2) + ' q ' + A(-w * 0.4) + ' ' + A(-len * 0.08) + ' ' + A(-w * 0.6) + ' ' + A(-len * 0.14) + ' M0 ' + A(-len * 0.2) + ' q ' + A(w * 0.4) + ' ' + A(-len * 0.08) + ' ' + A(w * 0.6) + ' ' + A(-len * 0.14) + '" stroke="' + ART_INK + '" stroke-width="0.55" opacity=".26" fill="none"/>';
+      s += '<path d="M0 0 L0 ' + A(-rl) + '" stroke="#f6f0dc" stroke-width="' + A(Math.max(1.2, w * 0.24)) + '" stroke-linecap="round" opacity=".85"/>' +
+        '<path d="M0 ' + A(-len * 0.2) + ' q ' + A(-w * 0.4) + ' ' + A(-len * 0.08) + ' ' + A(-w * 0.6) + ' ' + A(-len * 0.14) + ' M0 ' + A(-len * 0.2) + ' q ' + A(w * 0.4) + ' ' + A(-len * 0.08) + ' ' + A(w * 0.6) + ' ' + A(-len * 0.14) + '" stroke="' + ART_INK + '" stroke-width="0.45" opacity=".26" fill="none"/>';
     } else {
-      s += '<path d="M' + A(-w * 0.45) + ' ' + A(-len * 0.22) + ' Q ' + A(-w * 0.66) + ' ' + A(-len * 0.52) + ' ' + A(-w * 0.2) + ' ' + A(-len * 0.82) + '" stroke="#ffffff" stroke-width="' + A(Math.max(0.9, w * 0.18)) + '" opacity=".3" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M0 -1 L0 ' + A(-len * 0.82) + '" stroke="' + ART_INK + '" stroke-width="0.5" opacity=".32" fill="none"/>' +
+        '<path d="M0 0 C ' + A(-w * 0.72) + ' ' + A(-len * 0.2) + ' ' + A(-w * 0.78) + ' ' + A(-len * 0.7) + ' ' + A(-w * 0.18) + ' ' + A(-len * 0.92) + ' C ' + A(-w * 0.3) + ' ' + A(-len * 0.5) + ' ' + A(-w * 0.2) + ' ' + A(-len * 0.2) + ' 0 0 Z" fill="#3c5c46" opacity=".09"/>';
     }
     s += '</g>';
     return s;
@@ -1280,7 +1285,8 @@
   function blade(x, y, len, curve, w, ang, grad, sw) {
     var d = 'M' + A(-w) + ' 0 C ' + A(-w) + ' ' + A(-len * 0.4) + ' ' + A(curve * 0.4 - w * 0.55) + ' ' + A(-len * 0.78) + ' ' + A(curve) + ' ' + A(-len) +
       ' C ' + A(curve * 0.4 + w * 0.55) + ' ' + A(-len * 0.78) + ' ' + A(w) + ' ' + A(-len * 0.4) + ' ' + A(w) + ' 0 Z';
-    return '<path d="' + d + '" transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="' + (sw || 1) + '" stroke-linejoin="round"/>';
+    return '<path d="' + d + '" transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')" fill="' + grad + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width="' + (sw || 0.8) + '" stroke-linejoin="round"/>' +
+      '<path d="M0 -1 Q ' + A(curve * 0.4) + ' ' + A(-len * 0.5) + ' ' + A(curve * 0.9) + ' ' + A(-len * 0.92) + '" transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')" fill="none" stroke="' + ART_INK + '" stroke-width=".45" opacity=".3"/>';
   }
   function melonLeaf(x, y, len, ang, grad, opt) {
     opt = opt || {};
@@ -1292,9 +1298,8 @@
       ' C ' + A(L * 0.7) + ' ' + A(-L * 0.62) + ' ' + A(L * 0.72) + ' ' + A(-L * 0.36) + ' ' + A(L * 0.5) + ' ' + A(-L * 0.4) +
       ' C ' + A(L * 0.55) + ' ' + A(-L * 0.2) + ' ' + A(L * 0.25) + ' ' + A(-L * 0.08) + ' 0 0 Z';
     var s = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">' +
-      '<path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-width="1.2" stroke-linejoin="round"/>' +
-      '<path d="M0 -1 L0 ' + A(-L * 0.8) + ' M0 ' + A(-L * 0.2) + ' L' + A(-L * 0.36) + ' ' + A(-L * 0.5) + ' M0 ' + A(-L * 0.2) + ' L' + A(L * 0.36) + ' ' + A(-L * 0.5) + ' M0 ' + A(-L * 0.34) + ' L' + A(-L * 0.28) + ' ' + A(-L * 0.68) + ' M0 ' + A(-L * 0.34) + ' L' + A(L * 0.28) + ' ' + A(-L * 0.68) + '" stroke="' + ART_INK + '" stroke-width="0.75" opacity=".4" fill="none" stroke-linecap="round"/>';
-    if (opt.shine !== false) s += '<path d="M' + A(-L * 0.34) + ' ' + A(-L * 0.26) + ' Q ' + A(-L * 0.44) + ' ' + A(-L * 0.44) + ' ' + A(-L * 0.24) + ' ' + A(-L * 0.62) + '" stroke="#ffffff" stroke-width="1.4" opacity=".3" fill="none" stroke-linecap="round"/>';
+      '<path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-opacity=".78" stroke-width=".85" stroke-linejoin="round"/>' +
+      '<path d="M0 -1 L0 ' + A(-L * 0.8) + ' M0 ' + A(-L * 0.2) + ' L' + A(-L * 0.36) + ' ' + A(-L * 0.5) + ' M0 ' + A(-L * 0.2) + ' L' + A(L * 0.36) + ' ' + A(-L * 0.5) + ' M0 ' + A(-L * 0.34) + ' L' + A(-L * 0.28) + ' ' + A(-L * 0.68) + ' M0 ' + A(-L * 0.34) + ' L' + A(L * 0.28) + ' ' + A(-L * 0.68) + '" stroke="' + ART_INK + '" stroke-width="0.5" opacity=".34" fill="none" stroke-linecap="round"/>';
     s += '</g>';
     return s;
   }
@@ -1433,36 +1438,36 @@
   /* 自动生成：新增可种植物配置（画稿类型见 newCropArt） */
   var NEW_CROP_ART = {
     mai: { k: 'grain', n: 3, leaf: 'leafL', leaf2: 'leaf', ripe: '#d8b257', seed: '#c9ae72', sub: 'wheat' },
-    dou: { k: 'leaf', n: 3, bcol: '#9bbf62', berries: true, fAt: 0.5, flower: '#b98bc9', fn: 2, h: 24, leaf: 'leaf', leaf2: 'leafL', leaves: 7, seed: '#d1b37f', shape: 'art', w: 7 },
-    jiecai: { k: 'leaf', n: 3, h: 26, leaf: 'leaf', leaf2: 'leaf2', leaves: 9, seed: '#b89a6a', shape: 'ruffle', w: 9 },
+    dou: { k: 'leaf', n: 3, form: 'bush', lf: 'trifoliate', fruit: 'pod', bcol: '#9bbf62', berries: true, fAt: 0.7, flower: '#b98bc9', fn: 2, h: 24, leaf: 'leaf', leaf2: 'leafL', leaves: 7, seed: '#d1b37f', shape: 'art', w: 7 },
+    jiecai: { k: 'leaf', n: 3, form: 'herb', lf: 'lobed', form: 'rosette', lf: 'ruffle', h: 26, leaf: 'leaf', leaf2: 'leaf2', leaves: 9, seed: '#b89a6a', shape: 'ruffle', w: 9 },
     yumi: { k: 'grain', n: 4, leaf: 'leafL', leaf2: 'leaf', seed: '#ddc57e', sub: 'corn' },
-    yu: { k: 'root', n: 3, bk: 'round', bulb: '#8a6045', h: 26, leaf: 'leaf', leaf2: 'leafL', seed: '#8a6a50', shape: 'heart' },
-    lajiao: { k: 'leaf', n: 3, bcol: '#c93a2b', berries: true, fAt: 0.45, flower: '#f2ead8', fn: 2, h: 22, leaf: 'leaf2', leaf2: 'leaf', leaves: 7, seed: '#d9c27a', shape: 'art', w: 7 },
-    nangua: { k: 'vine', n: 4, fruit: '#dd8a3a', fruit2: '#b96528', seed: '#dccb9a', sub: 'roundBig' },
-    donggua: { k: 'vine', n: 4, fruit: '#79a06b', fruit2: '#527c55', seed: '#d9cfae', sub: 'long' },
-    huanggua: { k: 'vine', n: 4, fruit: '#6f9f4f', fruit2: '#4f7d3c', seed: '#d9cfa2', sub: 'long' },
-    kugua: { k: 'vine', n: 4, fruit: '#8fa95e', fruit2: '#5f7b42', seed: '#d8cfa4', sub: 'bitter' },
-    xianggua: { k: 'vine', n: 4, fruit: '#e6cc7c', fruit2: '#c7a54e', seed: '#e2d2a2', sub: 'oval' },
-    qiezi: { k: 'leaf', n: 3, bcol: '#6d418f', berries: true, fAt: 0.5, flower: '#b28ac9', fn: 2, h: 24, leaf: 'leaf', leaf2: 'leaf2', leaves: 8, seed: '#cbb07a', shape: 'art', w: 8 },
-    huasheng: { k: 'root', n: 3, bk: 'pods', bulb: '#d8b485', h: 18, leaf: 'leaf2', leaf2: 'leafL', seed: '#c98c7a', shape: 'frond' },
-    youcai: { k: 'leaf', n: 3, fAt: 0.52, flower: '#f2cf46', fn: 4, h: 28, leaf: 'leaf', leaf2: 'leafL', leaves: 9, seed: '#b99a65', shape: 'ruffle', w: 9 },
+    yu: { k: 'root', n: 3, form: 'taro', bk: 'round', bulb: '#8a6045', h: 26, leaf: 'leaf', leaf2: 'leafL', seed: '#8a6a50', shape: 'heart' },
+    lajiao: { k: 'leaf', n: 3, form: 'bush', lf: 'ovate', fruit: 'pepper', bcol: '#c93a2b', berries: true, fAt: 0.45, flower: '#f2ead8', fn: 2, h: 22, leaf: 'leaf2', leaf2: 'leaf', leaves: 7, seed: '#d9c27a', shape: 'art', w: 7 },
+    nangua: { k: 'vine', n: 4, fruit: '#d98c45', fruit2: '#b1642e', seed: '#dccb9a', sub: 'pumpkin' },
+    donggua: { k: 'vine', n: 4, fruit: '#8ea89b', fruit2: '#688576', seed: '#d9cfae', sub: 'wax' },
+    huanggua: { k: 'vine', n: 4, fruit: '#6f9d5c', fruit2: '#4d7944', seed: '#d9cfa2', sub: 'cucumber' },
+    kugua: { k: 'vine', n: 4, fruit: '#9ab774', fruit2: '#6c8f52', seed: '#d8cfa4', sub: 'bitter' },
+    xianggua: { k: 'vine', n: 4, fruit: '#e5d08c', fruit2: '#c6ab60', seed: '#e2d2a2', sub: 'melon' },
+    qiezi: { k: 'leaf', n: 3, form: 'bush', lf: 'ovate', fruit: 'eggplant', bcol: '#6d418f', berries: true, fAt: 0.5, flower: '#b28ac9', fn: 2, h: 24, leaf: 'leaf', leaf2: 'leaf2', leaves: 8, seed: '#cbb07a', shape: 'art', w: 8 },
+    huasheng: { k: 'root', n: 3, form: 'peanut', bk: 'pods', bulb: '#d8b485', h: 18, leaf: 'leaf2', leaf2: 'leafL', seed: '#c98c7a', shape: 'frond' },
+    youcai: { k: 'leaf', n: 3, form: 'rosette', lf: 'ruffle', fAt: 0.52, flower: '#f2cf46', fn: 4, h: 28, leaf: 'leaf', leaf2: 'leafL', leaves: 9, seed: '#b99a65', shape: 'ruffle', w: 9 },
     sigua: { k: 'vine', n: 4, fruit: '#86ad63', fruit2: '#5d8349', seed: '#d9cfa8', sub: 'loofah' },
     hulu: { k: 'vine', n: 4, fruit: '#b7c47a', fruit2: '#879752', seed: '#d8caa0', sub: 'bottle' },
-    shanyao: { k: 'root', n: 3, bk: 'long', bulb: '#c7a67c', h: 22, leaf: 'tea', leaf2: 'leafL', seed: '#b59a76', shape: 'heart' },
-    baihe: { k: 'root', n: 3, bk: 'bulb', bulb: '#f3ead4', fAt: 0.5, fk: 'cup', flower: '#f7f2e6', h: 24, leaf: 'leaf', leaf2: 'leafL', seed: '#f0e8d0', shape: 'long' },
-    yimi: { k: 'grain', n: 3, leaf: 'leafL', leaf2: 'leaf', ripe: '#e8dfc6', seed: '#d8ccb0', sub: 'bead' },
+    shanyao: { k: 'root', n: 3, form: 'yam', bk: 'long', bulb: '#c7a67c', h: 22, leaf: 'tea', leaf2: 'leafL', seed: '#b59a76', shape: 'heart' },
+    baihe: { k: 'root', n: 3, form: 'lily', bk: 'bulb', bulb: '#f3ead4', fAt: 0.5, fk: 'cup', flower: '#f7f2e6', h: 24, leaf: 'leaf', leaf2: 'leafL', seed: '#f0e8d0', shape: 'long' },
+    yimi: { k: 'grain', n: 3, sub: 'coix', leaf: 'leafL', leaf2: 'leaf', ripe: '#e8dfc6', seed: '#d8ccb0', sub: 'bead' },
     ganzhe: { k: 'grain', n: 3, h: 34, leaf: 'leafL', leaf2: 'leaf', seed: '#b9966a', sub: 'cane' },
-    cong: { k: 'leaf', n: 3, cane: 14, h: 28, leaf: 'leaf', leaf2: 'leafL', leaves: 8, seed: '#d3b98a', shape: 'blade', sheath: '#f7f2de', w: 6 },
-    jiang: { k: 'root', n: 3, bk: 'ginger', bulb: '#d6b27a', h: 24, leaf: 'leaf', leaf2: 'leaf2', seed: '#c9a86e', shape: 'long' },
-    huajiao: { k: 'leaf', n: 3, bcol: '#c44a35', berries: true, h: 28, leaf: 'leaf', leaf2: 'leaf2', leaves: 8, seed: '#b68b62', shape: 'art', w: 7 },
-    manjing: { k: 'root', n: 3, bk: 'round', bulb: '#b68b6a', h: 22, leaf: 'leaf', leaf2: 'leafL', seed: '#b5996c', shape: 'frond' },
-    dongkui: { k: 'leaf', n: 3, h: 26, leaf: 'leaf', leaf2: 'leafL', leaves: 8, seed: '#b59c70', shape: 'art', w: 9 },
-    gailan: { k: 'leaf', n: 3, fAt: 0.58, flower: '#f4f0dc', fn: 2, h: 24, leaf: 'leaf2', leaf2: 'leafL', leaves: 7, seed: '#b99e74', shape: 'art', w: 7 },
-    xiancai: { k: 'leaf', n: 3, fAt: 0.62, flower: '#b85c6c', fn: 1, h: 22, leaf: 'leaf', leaf2: 'leafL', leaves: 7, seed: '#b89d72', shape: 'art', w: 8 },
-    kucai: { k: 'leaf', n: 3, fAt: 0.58, flower: '#f2e6b0', fn: 2, h: 18, leaf: 'leaf2', leaf2: 'leafL', leaves: 6, seed: '#a89068', shape: 'art', w: 6 },
-    shu: { k: 'grain', n: 3, h: 30, leaf: 'leafL', leaf2: 'leaf', ripe: '#b9813f', seed: '#b08a58', sub: 'sorghum' },
-    ji: { k: 'grain', n: 3, h: 28, leaf: 'leafL', leaf2: 'leaf', ripe: '#d9b45a', seed: '#c7b07a', sub: 'millet' },
-    liang: { k: 'grain', n: 3, h: 32, leaf: 'leafL', leaf2: 'leaf', ripe: '#a85834', seed: '#b89368', sub: 'sorghum' },
+    cong: { k: 'leaf', n: 3, form: 'tussock', lf: 'tube', cane: 14, h: 28, leaf: 'leaf', leaf2: 'leafL', leaves: 8, seed: '#d3b98a', shape: 'blade', sheath: '#f7f2de', w: 6 },
+    jiang: { k: 'root', n: 3, form: 'ginger', bk: 'ginger', bulb: '#d6b27a', h: 24, leaf: 'leaf', leaf2: 'leaf2', seed: '#c9a86e', shape: 'long' },
+    huajiao: { k: 'leaf', n: 3, form: 'bush', lf: 'pinnate', fruit: 'berryred', bcol: '#c44a35', berries: true, h: 28, leaf: 'leaf', leaf2: 'leaf2', leaves: 8, seed: '#b68b62', shape: 'art', w: 7 },
+    manjing: { k: 'root', n: 3, form: 'turnip', bk: 'round', bulb: '#b68b6a', h: 22, leaf: 'leaf', leaf2: 'leafL', seed: '#b5996c', shape: 'frond' },
+    dongkui: { k: 'leaf', n: 3, form: 'rosette', lf: 'round', leaves: 5, h: 26, leaf: 'leaf', leaf2: 'leafL', leaves: 8, seed: '#b59c70', shape: 'art', w: 9 },
+    gailan: { k: 'leaf', n: 3, form: 'herb', lf: 'ovate', fAt: 0.58, flower: '#f4f0dc', fn: 2, h: 24, leaf: 'leaf2', leaf2: 'leafL', leaves: 7, seed: '#b99e74', shape: 'art', w: 7 },
+    xiancai: { k: 'leaf', n: 3, form: 'rosette', lf: 'ovate', vein: '#a85760', fAt: 0.62, flower: '#b85c6c', fn: 1, h: 22, leaf: 'leaf', leaf2: 'leafL', leaves: 7, seed: '#b89d72', shape: 'art', w: 8 },
+    kucai: { k: 'leaf', n: 3, form: 'rosette', lf: 'lobed', fAt: 0.58, flower: '#f2e6b0', fn: 2, h: 18, leaf: 'leaf2', leaf2: 'leafL', leaves: 6, seed: '#a89068', shape: 'art', w: 6 },
+    shu: { k: 'grain', n: 3, sub: 'broomcorn', h: 30, leaf: 'leafL', leaf2: 'leaf', ripe: '#b9813f', seed: '#b08a58', sub: 'sorghum' },
+    ji: { k: 'grain', n: 3, sub: 'millet', h: 28, leaf: 'leafL', leaf2: 'leaf', ripe: '#d9b45a', seed: '#c7b07a', sub: 'millet' },
+    liang: { k: 'grain', n: 3, sub: 'sorghum', h: 32, leaf: 'leafL', leaf2: 'leaf', ripe: '#a85834', seed: '#b89368', sub: 'sorghum' },
     lingjiao: { k: 'aqua', n: 3, accent: '#a33b34', leaf: 'leaf', leaf2: 'leaf2', seed: '#7d5a3c', sub: 'diamond' },
     jiaobai: { k: 'aqua', n: 3, h: 34, leaf: 'leaf', leaf2: 'leafL', seed: '#7c623e', sub: 'jiaobai' },
     cigu: { k: 'aqua', n: 3, accent: '#d9b98a', h: 24, leaf: 'leaf2', leaf2: 'leaf', seed: '#806a4a', sub: 'arrow' },
@@ -1471,40 +1476,40 @@
     chuncai: { k: 'aqua', n: 3, leaf: 'leaf', leaf2: 'leaf2', seed: '#7d684a', sub: 'oval' },
     luwei: { k: 'aqua', n: 3, accent: '#e8dfc6', h: 40, leaf: 'leaf', leaf2: 'leafL', seed: '#8a7554', sub: 'reed' },
     changpu: { k: 'aqua', n: 3, accent: '#e2c45a', h: 30, leaf: 'leaf2', leaf2: 'leaf', seed: '#6f5a40', sub: 'sword' },
-    shi: { k: 'tree', n: 4, fk: 'persimmon', flower: '#f1ead2', fn: 6, fruit: '#e07a30', leaf: '#8f9a60', leaf2: '#a6a96a', r: 20, seed: '#7f6248', sub: 'round' },
-    lizi: { k: 'tree', n: 4, fk: 'burr', fn: 5, fruit: '#8c7a45', leaf: '#6f8f5c', leaf2: '#86a56a', r: 20, seed: '#8a6a4a', sub: 'round' },
+    shi: { k: 'tree', n: 4, sub: 'round', lf: 'elliptic', fk: 'persimmon', flower: '#f1ead2', fn: 6, fruit: '#e07a30', leaf: '#8f9a60', leaf2: '#a6a96a', r: 20, seed: '#7f6248', sub: 'round' },
+    lizi: { k: 'tree', n: 4, sub: 'spread', lf: 'lance', fk: 'burr', fn: 5, fruit: '#8c7a45', leaf: '#6f8f5c', leaf2: '#86a56a', r: 20, seed: '#8a6a4a', sub: 'round' },
     putao: { k: 'vine', n: 4, fruit: '#7b4b8e', fruit2: '#a26cb5', seed: '#7d6848', sub: 'cluster' },
-    juzi: { k: 'tree', n: 4, fk: 'citrus', flower: '#f7f2e2', fn: 6, fruit: '#e09a32', leaf: '#4f7d52', leaf2: '#6c996a', r: 19, seed: '#d9c58f', sub: 'round' },
-    tao: { k: 'tree', n: 4, fk: 'round', flower: '#eea6b4', fn: 4, fruit: '#e68a8a', leaf: '#7da26a', leaf2: '#93b57b', r: 17, seed: '#8a6a50', sub: 'bare' },
-    xing: { k: 'tree', n: 4, fk: 'round', flower: '#f2c2c8', fn: 4, fruit: '#e8b65a', leaf: '#7da26a', leaf2: '#93b57b', r: 17, seed: '#8a6a50', sub: 'bare' },
-    li: { k: 'tree', n: 4, fk: 'round', flower: '#f5f0e2', fn: 5, fruit: '#d9cf82', leaf: '#6e925f', leaf2: '#88aa74', r: 18, seed: '#7c6548', sub: 'round' },
-    zao: { k: 'tree', n: 4, fk: 'round', flower: '#e9e3b0', fn: 7, fruit: '#a63a2c', leaf: '#5f8556', leaf2: '#7a9c68', r: 17, seed: '#7f5a40', sub: 'round' },
-    shiliu: { k: 'tree', n: 4, fk: 'pomegranate', flower: '#d84a34', fn: 4, fruit: '#cf5a3a', leaf: '#5f8f56', leaf2: '#79a66c', r: 18, seed: '#8a6a50', sub: 'round' },
-    pipa: { k: 'tree', n: 4, fk: 'loquat', fn: 7, fruit: '#e3b24a', leaf: '#4f7a52', leaf2: '#6c9469', r: 18, seed: '#8a6a4a', sub: 'round' },
-    yangmei: { k: 'tree', n: 4, fk: 'cluster', fn: 5, fruit: '#a8363e', leaf: '#4f7d52', leaf2: '#6b9868', r: 19, seed: '#7c5a42', sub: 'round' },
-    lizhi: { k: 'tree', n: 4, fk: 'cluster', fn: 5, fruit: '#c84236', leaf: '#4f7a52', leaf2: '#6a9467', r: 20, seed: '#7c5a42', sub: 'round' },
-    pingguo: { k: 'tree', n: 4, fk: 'round', flower: '#f3e4e4', fn: 5, fruit: '#c14838', leaf: '#6c8f5e', leaf2: '#86a674', r: 18, seed: '#8a6a50', sub: 'round' },
-    cheng: { k: 'tree', n: 4, fk: 'citrus', fn: 6, fruit: '#e89730', leaf: '#4f7d52', leaf2: '#6c996a', r: 19, seed: '#d9c58f', sub: 'round' },
-    hetao: { k: 'tree', n: 4, fk: 'burr', fn: 4, fruit: '#9b8552', leaf: '#6c8f58', leaf2: '#83a46c', r: 19, seed: '#8a6a4a', sub: 'round' },
-    mei: { k: 'tree', n: 4, fk: 'round', flower: '#f5f1e6', fn: 3, fruit: '#d9a84a', leaf: '#6c8f5e', leaf2: '#84a674', r: 17, seed: '#8a6a50', sub: 'bare' },
-    gui: { k: 'tree', n: 4, flower: '#efc34a', fr: 2.2, leaf: '#3f6f4a', leaf2: '#58885e', r: 19, seed: '#7c6548', sub: 'round' },
-    shuixian: { k: 'root', n: 3, bk: 'bulb', bulb: '#f1ead4', fAt: 0.48, fk: 'cup', flower: '#fbf7ea', fr: 3, h: 26, leaf: 'leafL', leaf2: 'leaf', seed: '#efe6cc', shape: 'long' },
-    lamei: { k: 'tree', n: 4, flower: '#e8c04a', fruit: 'none', leaf: '#7c9b6e', leaf2: '#93ad83', r: 17, seed: '#8a6a50', sub: 'bare' },
-    yinxing: { k: 'tree', n: 4, fk: 'loquat', fn: 3, fruit: '#d9c06a', leaf: '#9fbe6b', leaf2: '#bfd187', r: 20, seed: '#8a6a50', sub: 'fan' },
-    song: { k: 'tree', n: 4, leaf: '#2f5f43', leaf2: '#3f7350', r: 18, seed: '#6f5a40', sub: 'pine' },
-    liu: { k: 'tree', n: 4, leaf: '#8fbd78', leaf2: '#a6cf88', r: 18, seed: '#7a6548', sub: 'willow' },
-    huai: { k: 'tree', n: 4, flower: '#f2eedc', leaf: '#6f955e', leaf2: '#88aa72', r: 19, seed: '#7c6548', sub: 'round' },
-    yuqian: { k: 'tree', n: 4, fk: 'cluster', fn: 5, fruit: '#c6d083', leaf: '#79a164', leaf2: '#94b579', r: 18, seed: '#7c6548', sub: 'round' },
-    sang: { k: 'tree', n: 4, fk: 'cluster', fn: 5, fruit: '#6b3f6e', leaf: '#5f8f56', leaf2: '#7aa56a', r: 19, seed: '#7c6548', sub: 'round' },
-    feng: { k: 'tree', n: 4, leaf: '#879e60', leaf2: '#a3b474', r: 19, seed: '#7c6548', sub: 'maple' },
-    mian: { k: 'leaf', n: 4, bolls: '#fffdf4', fAt: 0.42, flower: '#f0e3b0', fn: 2, h: 28, leaf: 'leaf', leaf2: 'leaf2', leaves: 8, seed: '#b59c78', shape: 'art', w: 8 },
-    ma: { k: 'leaf', n: 3, h: 34, leaf: 'leaf', leaf2: 'leafL', leaves: 10, seed: '#b59e7c', shape: 'art', w: 6 },
-    lancao: { k: 'leaf', n: 3, fAt: 0.58, flower: '#b78abb', fn: 2, h: 24, leaf: 'tea', leaf2: 'teaN', leaves: 8, seed: '#7d6a4e', shape: 'art', w: 7 },
+    juzi: { k: 'tree', n: 4, sub: 'round', lf: 'elliptic', fk: 'citrus', flower: '#f7f2e2', fn: 6, fruit: '#e09a32', leaf: '#4f7d52', leaf2: '#6c996a', r: 19, seed: '#d9c58f', sub: 'round' },
+    tao: { k: 'tree', n: 4, sub: 'bare', lf: 'lance', fk: 'peach', flower: '#eea6b4', fn: 4, fruit: '#e68a8a', leaf: '#7da26a', leaf2: '#93b57b', r: 17, seed: '#8a6a50', sub: 'bare' },
+    xing: { k: 'tree', n: 4, sub: 'bare', lf: 'elliptic', fk: 'round', flower: '#f2c2c8', fn: 4, fruit: '#e8b65a', leaf: '#7da26a', leaf2: '#93b57b', r: 17, seed: '#8a6a50', sub: 'bare' },
+    li: { k: 'tree', n: 4, sub: 'round', lf: 'elliptic', fk: 'pear', flower: '#f5f0e2', fn: 5, fruit: '#d9cf82', leaf: '#6e925f', leaf2: '#88aa74', r: 18, seed: '#7c6548', sub: 'round' },
+    zao: { k: 'tree', n: 4, sub: 'spread', lf: 'elliptic', fk: 'date', flower: '#e9e3b0', fn: 7, fruit: '#a63a2c', leaf: '#5f8556', leaf2: '#7a9c68', r: 17, seed: '#7f5a40', sub: 'round' },
+    shiliu: { k: 'tree', n: 4, sub: 'spread', lf: 'lance', fk: 'pomegranate', flower: '#d84a34', fn: 4, fruit: '#cf5a3a', leaf: '#5f8f56', leaf2: '#79a66c', r: 18, seed: '#8a6a50', sub: 'round' },
+    pipa: { k: 'tree', n: 4, sub: 'round', lf: 'lance', fk: 'loquat', fn: 7, fruit: '#e3b24a', leaf: '#4f7a52', leaf2: '#6c9469', r: 18, seed: '#8a6a4a', sub: 'round' },
+    yangmei: { k: 'tree', n: 4, sub: 'round', lf: 'lance', fk: 'berry', fn: 5, fruit: '#a8363e', leaf: '#4f7d52', leaf2: '#6b9868', r: 19, seed: '#7c5a42', sub: 'round' },
+    lizhi: { k: 'tree', n: 4, sub: 'round', lf: 'elliptic', fk: 'lychee', fn: 5, fruit: '#c84236', leaf: '#4f7a52', leaf2: '#6a9467', r: 20, seed: '#7c5a42', sub: 'round' },
+    pingguo: { k: 'tree', n: 4, sub: 'round', lf: 'elliptic', fk: 'apple', flower: '#f3e4e4', fn: 5, fruit: '#c14838', leaf: '#6c8f5e', leaf2: '#86a674', r: 18, seed: '#8a6a50', sub: 'round' },
+    cheng: { k: 'tree', n: 4, sub: 'round', lf: 'elliptic', fk: 'citrus', fn: 6, fruit: '#e89730', leaf: '#4f7d52', leaf2: '#6c996a', r: 19, seed: '#d9c58f', sub: 'round' },
+    hetao: { k: 'tree', n: 4, sub: 'spread', lf: 'compound', fk: 'walnut', fn: 4, fruit: '#9b8552', leaf: '#6c8f58', leaf2: '#83a46c', r: 19, seed: '#8a6a4a', sub: 'round' },
+    mei: { k: 'tree', n: 4, sub: 'bare', lf: 'elliptic', fk: 'round', flower: '#f5f1e6', fn: 3, fruit: '#d9a84a', leaf: '#6c8f5e', leaf2: '#84a674', r: 17, seed: '#8a6a50', sub: 'bare' },
+    gui: { k: 'tree', n: 4, sub: 'round', lf: 'elliptic', fk: 'osmanthus', flower: '#efc34a', fr: 2.2, leaf: '#3f6f4a', leaf2: '#58885e', r: 19, seed: '#7c6548', sub: 'round' },
+    shuixian: { k: 'root', n: 3, form: 'narcissus', bk: 'bulb', bulb: '#f1ead4', fAt: 0.48, fk: 'cup', flower: '#fbf7ea', fr: 3, h: 26, leaf: 'leafL', leaf2: 'leaf', seed: '#efe6cc', shape: 'long' },
+    lamei: { k: 'tree', n: 4, sub: 'bare', lf: 'lance', flower: '#e8c04a', fruit: 'none', leaf: '#7c9b6e', leaf2: '#93ad83', r: 17, seed: '#8a6a50', sub: 'bare' },
+    yinxing: { k: 'tree', n: 4, sub: 'fan', lf: 'fan', fk: 'ginkgo', fn: 3, fruit: '#d9c06a', leaf: '#9fbe6b', leaf2: '#bfd187', r: 20, seed: '#8a6a50', sub: 'fan' },
+    song: { k: 'tree', n: 4, sub: 'pine', lf: 'needle', leaf: '#2f5f43', leaf2: '#3f7350', r: 18, seed: '#6f5a40', sub: 'pine' },
+    liu: { k: 'tree', n: 4, sub: 'willow', lf: 'lance', leaf: '#8fbd78', leaf2: '#a6cf88', r: 18, seed: '#7a6548', sub: 'willow' },
+    huai: { k: 'tree', n: 4, sub: 'round', lf: 'compound', flower: '#f2eedc', leaf: '#6f955e', leaf2: '#88aa72', r: 19, seed: '#7c6548', sub: 'round' },
+    yuqian: { k: 'tree', n: 4, sub: 'spread', lf: 'elliptic', fk: 'elm', fn: 5, fruit: '#c6d083', leaf: '#79a164', leaf2: '#94b579', r: 18, seed: '#7c6548', sub: 'round' },
+    sang: { k: 'tree', n: 4, sub: 'spread', lf: 'compound', fk: 'mulberry', fn: 5, fruit: '#6b3f6e', leaf: '#5f8f56', leaf2: '#7aa56a', r: 19, seed: '#7c6548', sub: 'round' },
+    feng: { k: 'tree', n: 4, sub: 'maple', lf: 'palm', leaf: '#879e60', leaf2: '#a3b474', r: 19, seed: '#7c6548', sub: 'maple' },
+    mian: { k: 'leaf', n: 4, form: 'bush', lf: 'palmate', fruit: 'boll', bolls: '#fffdf4', fAt: 0.42, flower: '#f0e3b0', fn: 2, h: 28, leaf: 'leaf', leaf2: 'leaf2', leaves: 8, seed: '#b59c78', shape: 'art', w: 8 },
+    ma: { k: 'leaf', n: 3, form: 'herb', lf: 'heart', h: 34, leaf: 'leaf', leaf2: 'leafL', leaves: 10, seed: '#b59e7c', shape: 'art', w: 6 },
+    lancao: { k: 'leaf', n: 3, form: 'herb', lf: 'lance', fAt: 0.58, flower: '#b78abb', fn: 2, h: 24, leaf: 'tea', leaf2: 'teaN', leaves: 8, seed: '#7d6a4e', shape: 'art', w: 7 },
     ai: { k: 'leaf', n: 3, h: 28, leaf: 'leafL', leaf2: 'leaf2', leaves: 9, seed: '#8a7a5a', shape: 'frond', w: 6 },
-    laliao: { k: 'leaf', n: 3, fAt: 0.5, fk: 'spike', flower: '#dd8c9c', fn: 3, fr: 2.2, h: 24, leaf: 'leaf', leaf2: 'leafL', leaves: 7, seed: '#8a7050', shape: 'frond', w: 5 },
-    honghua: { k: 'leaf', n: 3, fAt: 0.52, fk: 'star', flower: '#e07a36', fn: 2, fr: 2.4, h: 28, leaf: 'leaf2', leaf2: 'leafL', leaves: 7, seed: '#b59c70', shape: 'art', w: 6 },
-    zicao: { k: 'leaf', n: 3, fAt: 0.55, flower: '#9b6fb0', fn: 2, h: 24, leaf: 'leaf', leaf2: 'leaf2', leaves: 7, seed: '#8a7458', shape: 'art', w: 7 },
-    zhu: { k: 'grain', n: 3, sub: 'cane', h: 40, leaf: 'leafL', leaf2: 'leaf', seed: '#b8a06a' },
+    laliao: { k: 'leaf', n: 3, form: 'herb', lf: 'lance', fAt: 0.5, fk: 'spike', flower: '#dd8c9c', fn: 3, fr: 2.2, h: 24, leaf: 'leaf', leaf2: 'leafL', leaves: 7, seed: '#8a7050', shape: 'frond', w: 5 },
+    honghua: { k: 'leaf', n: 3, form: 'herb', lf: 'spiny', fAt: 0.52, fk: 'star', flower: '#e07a36', fn: 2, fr: 2.4, h: 28, leaf: 'leaf2', leaf2: 'leafL', leaves: 7, seed: '#b59c70', shape: 'art', w: 6 },
+    zicao: { k: 'leaf', n: 3, form: 'herb', lf: 'lance', fAt: 0.55, flower: '#9b6fb0', fn: 2, h: 24, leaf: 'leaf', leaf2: 'leaf2', leaves: 7, seed: '#8a7458', shape: 'art', w: 7 },
+    zhu: { k: 'grain', n: 3, sub: 'bamboo', sub: 'cane', h: 40, leaf: 'leafL', leaf2: 'leaf', seed: '#b8a06a' },
   };
 
   /* ───────── 通用作物画稿：叶菜/根菜、禾谷、藤蔓、果树花木、水生、花草纤维 ───────── */
@@ -1555,309 +1560,598 @@
     if (c.k === 'tree') out += '<path d="M0 -9 q-2 -3 0 -6 M1 -9 q3 -2 3 -4" stroke="#7fa868" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
     return out;
   }
+  function nkLeafBlade(x, y, len, lf, grad, ang) {
+    if (lf === 'trifoliate') {
+      var o = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">';
+      o += artLeaf(0, 0, len * 0.62, len * 0.24, -42, grad, { sw: .7, vein: false, wash: false });
+      o += artLeaf(0, 0, len * 0.62, len * 0.24, 42, grad, { sw: .7, vein: false, wash: false });
+      o += artLeaf(0, -1, len * 0.72, len * 0.28, 0, grad, { sw: .7, vein: false, wash: false });
+      return o + '</g>';
+    }
+    if (lf === 'pinnate') {
+      var p = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')"><path d="M0 0 Q0 ' + A(-len * 0.45) + ' 0 ' + A(-len) + '" stroke="#5f8055" stroke-width=".85" fill="none"/>';
+      for (var j = 0; j < 3; j++) {
+        p += artLeaf(0, -len * (0.2 + j * 0.24), len * 0.3, len * 0.14, -58, grad, { sw: .55, vein: false, wash: false });
+        p += artLeaf(0, -len * (0.2 + j * 0.24), len * 0.3, len * 0.14, 58, grad, { sw: .55, vein: false, wash: false });
+      }
+      return p + artLeaf(0, -len * 0.9, len * 0.34, len * 0.15, 0, grad, { sw: .55, vein: false, wash: false }) + '</g>';
+    }
+    if (lf === 'palmate') {
+      var m = '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')">';
+      for (var k = -2; k <= 2; k++) m += blade(0, 0, len * (0.72 - Math.abs(k) * 0.1), k * 1.2, len * 0.17, k * 30, grad, .65);
+      return m + '</g>';
+    }
+    if (lf === 'heart') {
+      var hl = len * 0.62;
+      return '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')"><path d="M0 4 C-' + A(hl) + ' 1 -' + A(hl * 1.05) + ' -' + A(hl * 0.8) + ' 0 -' + A(hl * 0.95) + ' C' + A(hl * 1.05) + ' -' + A(hl * 0.8) + ' ' + A(hl) + ' 1 0 4 Z" fill="' + grad + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".8"/><path d="M0 3 L0 -' + A(hl * 0.85) + ' M0 -' + A(hl * 0.15) + ' l-' + A(hl * 0.45) + ' -' + A(hl * 0.25) + ' M0 -' + A(hl * 0.15) + ' l' + A(hl * 0.45) + ' -' + A(hl * 0.25) + '" stroke="' + ART_INK + '" stroke-width=".45" opacity=".35" fill="none"/></g>';
+    }
+    if (lf === 'round') {
+      return '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')"><path d="M0 0 C-' + A(len * 0.6) + ' -' + A(len * 0.04) + ' -' + A(len * 0.72) + ' -' + A(len * 0.42) + ' -' + A(len * 0.48) + ' -' + A(len * 0.56) + ' Q-' + A(len * 0.58) + ' -' + A(len * 0.72) + ' -' + A(len * 0.2) + ' -' + A(len * 0.72) + ' Q0 -' + A(len * 0.92) + ' ' + A(len * 0.2) + ' -' + A(len * 0.72) + ' Q' + A(len * 0.58) + ' -' + A(len * 0.72) + ' ' + A(len * 0.48) + ' -' + A(len * 0.56) + ' C' + A(len * 0.72) + ' -' + A(len * 0.42) + ' ' + A(len * 0.6) + ' -' + A(len * 0.04) + ' 0 0 Z" fill="' + grad + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".8"/><path d="M0 -1 L0 -' + A(len * 0.74) + '" stroke="' + ART_INK + '" stroke-width=".45" opacity=".32"/></g>';
+    }
+    if (lf === 'lobed' || lf === 'spiny') {
+      var d = 'M0 0 Q' + A(-len * 0.18) + ' ' + A(-len * 0.16) + ' ' + A(-len * 0.38) + ' ' + A(-len * 0.28) +
+        ' L' + A(-len * 0.22) + ' ' + A(-len * 0.4) + ' Q' + A(-len * 0.52) + ' ' + A(-len * 0.52) + ' ' + A(-len * 0.34) + ' ' + A(-len * 0.62) +
+        ' L' + A(-len * 0.14) + ' ' + A(-len * 0.66) + ' Q' + A(-len * 0.2) + ' ' + A(-len * 0.86) + ' 0 ' + A(-len) +
+        ' Q' + A(len * 0.2) + ' ' + A(-len * 0.86) + ' ' + A(len * 0.14) + ' ' + A(-len * 0.66) +
+        ' L' + A(len * 0.34) + ' ' + A(-len * 0.62) + ' Q' + A(len * 0.52) + ' ' + A(-len * 0.52) + ' ' + A(len * 0.22) + ' ' + A(-len * 0.4) +
+        ' L' + A(len * 0.38) + ' ' + A(-len * 0.28) + ' Q' + A(len * 0.18) + ' ' + A(-len * 0.16) + ' 0 0 Z';
+      return '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(' + A(ang) + ')"><path d="' + d + '" fill="' + grad + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".75" stroke-linejoin="round"/><path d="M0 -1 L0 -' + A(len * 0.9) + '" stroke="' + ART_INK + '" stroke-width=".45" opacity=".32"/></g>';
+    }
+    if (lf === 'ruffle') return ruffleLeaf(x, y, len, len * 0.34, ang, grad, false);
+    return artLeaf(x, y, len, len * (lf === 'lance' ? 0.2 : 0.34), ang, grad, { sw: .8, vein: true, wash: true });
+  }
+  function nkLeafFruit(x, y, r, kind, col) {
+    var o = '', i;
+    if (kind === 'pepper') {
+      o += '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(-12)"><path d="M-1.8 0 Q-3.4 ' + A(r * 0.7) + ' 0 ' + A(r * 1.7) + ' Q3.4 ' + A(r * 0.7) + ' 1.8 0 Z" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".78" stroke-width=".7"/><path d="M-2 0 q2 -2 4 0" stroke="#6b7d4c" stroke-width="1" fill="none"/></g>';
+    } else if (kind === 'eggplant') {
+      o += '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(14)"><path d="M-1.5 0 C-' + A(r * 0.8) + ' ' + A(r * 0.3) + ' -' + A(r * 0.95) + ' ' + A(r * 1.3) + ' 0 ' + A(r * 1.8) + ' C' + A(r * 0.95) + ' ' + A(r * 1.3) + ' ' + A(r * 0.8) + ' ' + A(r * 0.3) + ' 1.5 0 Z" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".78" stroke-width=".7"/><path d="M-3 0 q3 -2.6 6 0 l-1 2 q-2 -1 -4 0 Z" fill="#6b8a58" stroke="' + ART_INK + '" stroke-width=".5"/></g>';
+    } else if (kind === 'pod') {
+      o += '<g transform="translate(' + A(x) + ',' + A(y) + ') rotate(-24)"><path d="M0 0 Q' + A(r * 0.9) + ' ' + A(r * 0.6) + ' ' + A(r * 1.7) + ' ' + A(r * 1.5) + ' Q' + A(r * 0.8) + ' ' + A(r * 1.8) + ' 0 ' + A(r * 0.7) + ' Z" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".65"/><circle cx="' + A(r * 0.6) + '" cy="' + A(r * 0.9) + '" r=".9" fill="#8f9c64"/><circle cx="' + A(r * 1.1) + '" cy="' + A(r * 1.3) + '" r=".9" fill="#8f9c64"/></g>';
+    } else if (kind === 'boll') {
+      o += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(r * 0.85) + '" fill="#f8f4e6" stroke="' + ART_INK + '" stroke-opacity=".7" stroke-width=".6"/><path d="M' + A(x - r * 0.7) + ' ' + A(y + r * 0.5) + ' q' + A(r * 0.7) + ' -' + A(r * 0.4) + ' ' + A(r * 1.4) + ' 0 M' + A(x - r * 0.5) + ' ' + A(y - r * 0.6) + ' q' + A(r * 0.5) + ' ' + A(r * 0.5) + ' ' + A(r) + ' 0" stroke="#9a8e70" stroke-width=".5" fill="none"/><path d="M' + A(x - 2) + ' ' + A(y + r * 0.75) + ' l-2 2 M' + A(x + 2) + ' ' + A(y + r * 0.75) + ' l2 2" stroke="#7c8f58" stroke-width=".8"/>';
+    } else if (kind === 'berryred') {
+      o += nkBerryCluster(x, y, r * 1.6, col || '#b84a38', 9);
+    }
+    return o;
+  }
   function nkLeaf(c, st, pond) {
-    var f = st / c.n, out = artSoil((c.w || 9) + 7 + f * 10, 3.5 + f * 2), i;
-    var g1 = g(c.leaf || 'leaf'), g2 = g(c.leaf2 || 'leafL'), h = c.h || 28, w = c.w || 8;
-    var nL = Math.round(3 + f * (c.leaves || 9));
-    if (c.shape === 'blade') {
-      /* 葱、艾一类的窄叶/直叶 */
-      for (i = 0; i < nL; i++) {
-        var a = nL > 1 ? -28 + (56 / (nL - 1)) * i : 0;
-        out += blade(A(a * 0.22), 1, (c.cane || 12) + f * h * (0.8 + ((i * 3) % 5) / 14), a * 0.1 + (i % 2 ? 1.4 : -1.4), c.shape === 'blade' ? 2.4 : 2.2, a * 0.55, i % 2 ? g1 : g2, 1);
+    var f = st / Math.max(1, c.n - 1), out = artSoil((c.w || 9) + 7 + f * 10, 3.5 + f * 2), i;
+    var g1 = g(c.leaf || 'leaf'), g2 = g(c.leaf2 || 'leafL'), h = c.h || 26, w = c.w || 8;
+    var form = c.form || 'rosette', lf = c.lf || 'ovate', stemCol = '#5f8055';
+    if (form === 'tussock') {
+      var nT = 3 + Math.round(f * 5);
+      for (i = 0; i < nT; i++) {
+        var ta = (i - (nT - 1) / 2) * 9;
+        out += blade(A(ta * 0.2), 1, (c.cane || 12) + f * h * (0.8 + ((i * 3) % 5) / 14), ta * 0.35, 2.6, ta * 0.5, i % 2 ? g1 : g2, .85);
       }
-      if (c.flower && f >= 0.62) {
-        for (i = 0; i < 3; i++) out += '<path d="M0 0 Q' + A((i - 1) * 4) + ' ' + A(-h * 0.6) + ' ' + A((i - 1) * 7) + ' ' + A(-h - 2 - (i === 1 ? 4 : 0)) + '" stroke="' + ART_INK + '" stroke-width="1" fill="none"/><' + 'g transform="translate(' + A((i - 1) * 7) + ',' + A(-h - 2 - (i === 1 ? 4 : 0)) + ')">' + nkFlower(0, 0, 3.2, c.flower, c.fk || 'spike') + '</g>';
-      }
-      if (c.sheath && f >= 0.55) out += '<path d="M-3 2 Q0 -4 3 2 Q0 5 -3 2 Z" fill="' + (c.sheath || '#f7f2de') + '" opacity=".9"/>';
-    } else if (c.shape === 'frond') {
-      for (i = 0; i < nL; i++) {
-        var fa = nL > 1 ? -54 + (108 / (nL - 1)) * i : 0;
-        var fl = (10 + f * h) * (0.82 + ((i * 5) % 7) / 16);
-        out += artLeaf(A((fa / 54) * (2 + f * 3)), 0, fl, 4.2 + f * 2.2, fa, i % 2 ? g1 : g2, { vein: true, sw: 1 });
-        if (i % 2 === 0 && f > 0.25) out += artLeaf(A((fa / 54) * (2 + f * 3)) + 3, -fl * 0.36, fl * 0.5, 3.2, fa + (i < nL / 2 ? 24 : -24), i % 3 ? g2 : g1, { vein: false, sw: .8 });
-      }
-    } else {
-      var shape = c.shape || 'ruffle';
-      for (i = 0; i < nL; i++) {
-        var la = nL > 1 ? -66 + (132 / (nL - 1)) * i : 0;
-        var ll = (9 + f * h) * (0.8 + ((i * 5) % 7) / 15);
-        var lw = (shape === 'art' ? 5.4 : w * 0.72) + f * (shape === 'art' ? 2.2 : 2.4);
-        var lx = A((la / 66) * (1.5 + f * 3)), ly = -1;
-        if (shape === 'art') out += artLeaf(lx, ly, ll, lw, la, i % 3 === 0 ? g2 : g1, { vein: i % 2 === 0, sw: 1 });
-        else out += ruffleLeaf(lx, ly, ll, lw, la * 0.86, i % 3 === 0 ? g2 : g1, i % 2 === 0 ? 0.62 : false);
-      }
-      if (c.crown && f >= 0.6) out += '<ellipse cx="0" cy="' + A(-h * 0.22) + '" rx="' + A(5 + f * 3) + '" ry="' + A(4 + f * 2.6) + '" fill="' + c.crown + '" stroke="' + ART_INK + '" stroke-width=".9"/>';
+      out += '<path d="M-3 2 Q0 -5 3 2 Q0 5 -3 2 Z" fill="#f4eedb" stroke="' + ART_INK + '" stroke-opacity=".7" stroke-width=".8"/>';
+      return out;
     }
-    if (c.berries && f >= 0.62) {
-      var bn = c.berries === true ? 3 : 3;
-      for (i = 0; i < bn; i++) out += nkBerryCluster((i - 1) * (c.w || 9) * 0.62, -h * (0.62 + (i % 2) * 0.16), 4.2, c.bcol || '#b83b2a', 6);
-    }
-    if (c.bolls && f >= 0.7) {
-      for (i = 0; i < 4; i++) { var bx = (i - 1.5) * 4.4, by = -h * (0.68 + (i % 2) * 0.14); out += '<circle cx="' + A(bx) + '" cy="' + A(by) + '" r="3.1" fill="' + (c.bolls || '#fffdf4') + '" stroke="' + ART_INK + '" stroke-width=".6"/><path d="M' + A(bx - 3) + ' ' + A(by + 2) + ' l-2 2 M' + A(bx) + ' ' + A(by + 3) + ' l0 2.6 M' + A(bx + 3) + ' ' + A(by + 2) + ' l2 2" stroke="#7c8f58" stroke-width=".9" fill="none"/>'; }
-    }
-    if (c.flower && fee(c, f)) {
-      var fn = c.fn || 3;
-      for (i = 0; i < fn; i++) {
-        var fx = (i - (fn - 1) / 2) * 8.5, fy = -h * (0.82 + (i % 2) * 0.14);
-        out += '<path d="M0 0 Q' + A(fx * 0.4) + ' ' + A(fy * 0.5) + ' ' + A(fx) + ' ' + A(fy) + '" stroke="#6f9a58" stroke-width="1.15" fill="none"/>';
-        out += '<g transform="translate(' + A(fx) + ',' + A(fy) + ')">' + nkFlower(0, 0, c.fr || 3.6, c.flower, c.fk || 'star') + '</g>';
+    if (form === 'bush') {
+      var bh = 7 + f * h;
+      out += artStem('M0 2 Q-1 ' + A(-bh * 0.5) + ' 0 ' + A(-bh * 0.92), 1.5 + f * 0.7, stemCol);
+      var brs = [[-1, -bh * 0.42, -11, -bh * 0.66], [1, -bh * 0.46, 11, -bh * 0.7], [-1, -bh * 0.64, -8, -bh * 0.9], [1, -bh * 0.68, 8, -bh * 0.94]];
+      for (i = 0; i < brs.length; i++) {
+        if (f < 0.2 && i > 1) continue;
+        var bx = brs[i][2] * Math.min(1, f * 1.7), by = brs[i][3] * Math.min(1, f * 1.4);
+        out += '<path d="M0 ' + A(brs[i][1]) + ' Q' + A(bx * 0.5) + ' ' + A((brs[i][1] + by) / 2) + ' ' + A(bx) + ' ' + A(by) + '" stroke="' + stemCol + '" stroke-width="1" fill="none"/>';
+        out += nkLeafBlade(bx, by, 9 + f * 5, lf, i % 2 ? g1 : g2, bx < 0 ? -48 : 48);
       }
+      if (c.fruit && f >= 0.85) {
+        var fr = 2.5 + (f - 0.85) * 12;
+        out += nkLeafFruit(-9, -bh * 0.62, fr, c.fruit, c.bcol);
+        out += nkLeafFruit(9, -bh * 0.68, fr * 0.9, c.fruit, c.bcol);
+      }
+      if (c.flower && f >= 0.5 && f < 0.85) {
+        out += '<g transform="translate(-8,' + A(-bh * 0.78) + ')">' + nkFlower(0, 0, 2.6, c.flower, c.fk || 'star') + '</g>';
+        out += '<g transform="translate(8,' + A(-bh * 0.84) + ')">' + nkFlower(0, 0, 2.6, c.flower, c.fk || 'star') + '</g>';
+      }
+      return out;
+    }
+    if (form === 'herb') {
+      var eh = 9 + f * h;
+      out += artStem('M0 2 Q-1.5 ' + A(-eh * 0.5) + ' 0 ' + A(-eh), 1.3 + f * 0.5, stemCol);
+      var nH = 3 + Math.round(f * 4);
+      for (i = 0; i < nH; i++) {
+        var hy = -eh * (0.2 + i * 0.16), side = i % 2 ? 1 : -1;
+        out += nkLeafBlade(side * 1, hy, (7 + f * 6) * (1 - i * 0.07), lf, i % 3 ? g1 : g2, side * 52);
+        if (lf === 'opposite') out += nkLeafBlade(-side * 1, hy, (7 + f * 6) * (1 - i * 0.07), lf, i % 3 ? g2 : g1, -side * 52);
+      }
+      if (c.flower && f >= 0.6) {
+        var fn = c.fn || 1;
+        for (i = 0; i < fn; i++) {
+          var fx = (i - (fn - 1) / 2) * 5;
+          out += '<path d="M0 ' + A(-eh * 0.8) + ' Q' + A(fx * 0.5) + ' ' + A(-eh * 0.9) + ' ' + A(fx) + ' ' + A(-eh - 1 - i * 2) + '" stroke="' + stemCol + '" stroke-width=".9" fill="none"/>';
+          out += '<g transform="translate(' + A(fx) + ',' + A(-eh - 1 - i * 2) + ')">' + nkFlower(0, 0, c.fr || 3, c.flower, c.fk || 'spike') + '</g>';
+        }
+      }
+      return out;
+    }
+    /* rosette：塌地莲座，但按叶形/叶色/花拉开差异 */
+    var nL = 3 + Math.round(f * (c.leaves || 8));
+    var ruffle = lf === 'ruffle';
+    for (i = 0; i < nL; i++) {
+      var la = nL > 1 ? -70 + (140 / (nL - 1)) * i : 0;
+      var ll = (8 + f * h) * (0.8 + ((i * 5) % 7) / 16);
+      var lx = A((la / 70) * (1.5 + f * 3));
+      var col = i % 3 === 0 ? g2 : g1;
+      if (ruffle) out += ruffleLeaf(lx, -1, ll, (w || 9) * 0.72 + f * 2.2, la * 0.86, col, i % 2 === 0 ? 0.6 : false);
+      else out += nkLeafBlade(lx, -1, ll, lf, col, la * 0.9);
+      if (c.vein && i % 2 === 0) out += '<path d="M' + lx + ' -1 L' + A(lx + Math.sin(la * Math.PI / 180) * ll * 0.7) + ' ' + A(-Math.cos(la * Math.PI / 180) * ll * 0.7) + '" stroke="' + c.vein + '" stroke-width=".7" opacity=".6"/>';
+    }
+    if (c.flower && f >= 0.62) {
+      var nf = c.fn || 3;
+      for (i = 0; i < nf; i++) {
+        var rfx = (i - (nf - 1) / 2) * 8, rfy = -h * (0.75 + (i % 2) * 0.14);
+        out += '<path d="M' + A(rfx * 0.25) + ' 0 Q' + A(rfx * 0.6) + ' ' + A(rfy * 0.55) + ' ' + A(rfx) + ' ' + A(rfy) + '" stroke="' + stemCol + '" stroke-width="1" fill="none"/>';
+        out += '<g transform="translate(' + A(rfx) + ',' + A(rfy) + ')">' + nkFlower(0, 0, c.fr || 3.2, c.flower, c.fk || 'star') + '</g>';
+      }
+    }
+    if (c.berries && f >= 0.65) {
+      for (i = 0; i < 3; i++) out += nkBerryCluster((i - 1) * 8, -h * (0.6 + (i % 2) * 0.14), 4, c.bcol || '#b84a38', 6);
     }
     return out;
   }
   function fee(c, f) { return f >= (c.fAt || 0.6); }
   function nkRoot(c, st, pond) {
-    var f = st / c.n, i;
-    var out = artSoil(15 + f * 14, 4 + f * 2.2);
+    var f = st / Math.max(1, c.n - 1), i, out = artSoil(15 + f * 14, 4 + f * 2.2);
     var g1 = g(c.leaf || 'leaf'), g2 = g(c.leaf2 || 'leafL'), h = c.h || 27;
-    var shape = c.shape || 'heart', nL = Math.round(3 + f * 6);
-    var ground = 0, bk = c.bk || 'round';
-    /* 地下/地上球茎、块根 */
-    if (bk === 'round') {
-      out += '<ellipse cx="0" cy="' + A(2 + f * 2) + '" rx="' + A(5.5 + f * 7) + '" ry="' + A(4.4 + f * 5.6) + '" fill="' + (c.bulb || '#b98a5c') + '" stroke="' + ART_INK + '" stroke-width="1.1"/>';
-      out += '<path d="M-' + A(3 + f * 4) + ' ' + A(4 + f) + ' Q0 ' + A(7 + f * 2) + ' ' + A(3 + f * 4) + ' ' + A(4 + f) + '" stroke="#5f462d" stroke-width=".7" opacity=".45" fill="none"/>';
-    } else if (bk === 'long') {
-      out += '<path d="M-' + A(3 + f) + ' 0 Q-' + A(4 + f) + ' ' + A(8 + f * 12) + ' 0 ' + A(14 + f * 18) + ' Q' + A(4 + f) + ' ' + A(8 + f * 12) + ' ' + A(3 + f) + ' 0 Z" fill="' + (c.bulb || '#c6a87e') + '" stroke="' + ART_INK + '" stroke-width="1"/>';
-    } else if (bk === 'ginger') {
-      out += '<path d="M-' + A(7 + f * 4) + ' 3 Q-' + A(9 + f * 4) + ' -3 -' + A(3 + f) + ' -4 Q0 -7 ' + A(4 + f * 2) + ' -3 Q' + A(10 + f * 3) + ' -2 ' + A(8 + f * 3) + ' 4 Q' + A(3 + f) + ' 8 0 4 Q-' + A(4 + f) + ' 7 -' + A(7 + f * 4) + ' 3 Z" fill="' + (c.bulb || '#d6b27a') + '" stroke="' + ART_INK + '" stroke-width="1.1"/><path d="M-3 -2 q4 1 8 0 M-2 2 q4 1 7 -1" stroke="#a9844e" stroke-width=".7" fill="none" opacity=".6"/>';
-    } else if (bk === 'bulb') {
-      var br = 5 + f * 3.6;
-      out += '<ellipse cx="0" cy="' + A(1 + f) + '" rx="' + A(br) + '" ry="' + A(br * 0.95) + '" fill="' + (c.bulb || '#f2e8d0') + '" stroke="' + ART_INK + '" stroke-width="1"/>';
-      out += '<path d="M-' + A(br * 0.55) + ' ' + A(-br * 0.3) + ' Q0 ' + A(br * 0.2) + ' ' + A(br * 0.55) + ' ' + A(-br * 0.3) + '" stroke="#b9a27c" stroke-width=".8" fill="none"/>';
-      for (i = 0; i < 3; i++) out += '<path d="M0 ' + A(br * 0.8) + ' q ' + A((i - 1) * 3) + ' ' + A(3 + i * 1.5) + ' ' + A((i - 1) * 4) + ' ' + A(5 + i * 2) + '" stroke="#b9a27c" stroke-width=".7" fill="none"/>';
-    } else if (bk === 'pods') {
-      for (i = 0; i < 4; i++) {
-        var px = (i - 1.5) * (4 + f * 2), py = 2 + (i % 2) * 3 + f * 2;
-        out += '<ellipse cx="' + A(px) + '" cy="' + A(py) + '" rx="' + A(2 + f) + '" ry="' + A(3.2 + f * 1.4) + '" fill="#d8b485" stroke="' + ART_INK + '" stroke-width=".8"/><path d="M' + A(px - 1.4) + ' ' + A(py) + ' q1.4 -1.6 2.8 0" stroke="#a17b4e" stroke-width=".6" fill="none"/>';
+    var form = c.form || 'taro', bulb = c.bulb || '#b98a5c';
+    if (form === 'taro') {
+      /* 芋：盾形大叶、叶柄接叶心、球茎带鳞环 */
+      var br = 4 + f * 5;
+      out += '<ellipse cx="0" cy="' + A(2 + f) + '" rx="' + A(br) + '" ry="' + A(br * 0.82) + '" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width="1"/>';
+      for (i = 0; i < 3; i++) out += '<path d="M-' + A(br * 0.75) + ' ' + A(2 + i * 2 - 2) + ' Q0 ' + A(4 + i * 2 - 2) + ' ' + A(br * 0.75) + ' ' + A(2 + i * 2 - 2) + '" stroke="#8a6a50" stroke-width=".55" opacity=".55" fill="none"/>';
+      var nT = 2 + Math.round(f * 2);
+      for (i = 0; i < nT; i++) {
+        var tx = (i - (nT - 1) / 2) * (5 + f * 5), th = (7 + f * h * 0.68) * (0.85 + (i % 2) * 0.12);
+        out += '<path d="M' + A(tx * 0.3) + ' 0 Q' + A(tx * 0.8) + ' ' + A(-th * 0.45) + ' ' + A(tx) + ' ' + A(-th * 0.72) + '" stroke="#5f8055" stroke-width="' + A(1.4 + f * 0.6) + '" fill="none"/>';
+        out += '<g transform="translate(' + A(tx) + ',' + A(-th * 0.68) + ') rotate(' + A((i - 1) * 22) + ')"><path d="M0 0 C-' + A(th * 0.7) + ' -' + A(th * 0.1) + ' -' + A(th * 0.68) + ' -' + A(th * 0.78) + ' 0 -' + A(th * 0.86) + ' C' + A(th * 0.68) + ' -' + A(th * 0.78) + ' ' + A(th * 0.7) + ' -' + A(th * 0.1) + ' 0 0 Z" fill="' + (i % 2 ? g1 : g2) + '" stroke="' + ART_INK + '" stroke-opacity=".78" stroke-width=".9"/><path d="M0 0 L0 -' + A(th * 0.7) + ' M0 -' + A(th * 0.3) + ' l-' + A(th * 0.3) + ' -' + A(th * 0.2) + ' M0 -' + A(th * 0.3) + ' l' + A(th * 0.3) + ' -' + A(th * 0.2) + '" stroke="' + ART_INK + '" stroke-width=".5" opacity=".35" fill="none"/></g>';
       }
+      return out;
     }
-    /* 叶片 */
-    if (shape === 'heart') {
-      for (i = 0; i < nL; i++) {
-        var ha = nL > 1 ? -66 + (132 / (nL - 1)) * i : 0;
-        var hl = (9 + f * h) * (0.82 + ((i * 3) % 5) / 14);
-        var hx = A((ha / 66) * (2 + f * 3.6)), hy = A(-1 - f * 6 * Math.abs(ha / 70));
-        var stemX = hx * 0.6, stemY = hy - hl * 0.34;
-        out += '<path d="M' + A(hx * 0.18) + ' 0 Q' + A(stemX * 0.6) + ' ' + A(stemY * 0.5) + ' ' + A(stemX) + ' ' + A(stemY) + '" stroke="#5f8a56" stroke-width="' + A(1.1 + f * 0.7) + '" fill="none"/>';
-        out += '<g transform="translate(' + A(stemX) + ',' + A(stemY) + ') rotate(' + A(ha * 0.3) + ')"><path d="M0 5 C-' + A(hl * 0.5) + ' 2 -' + A(hl * 0.52) + ' -' + A(hl * 0.36) + ' 0 -' + A(hl * 0.5) + ' C' + A(hl * 0.52) + ' -' + A(hl * 0.36) + ' ' + A(hl * 0.5) + ' 2 0 5 Z" fill="' + (i % 2 ? g1 : g2) + '" stroke="' + ART_INK + '" stroke-width="1"/><path d="M0 4 L0 -' + A(hl * 0.44) + ' M0 -' + A(hl * 0.1) + ' l-' + A(hl * 0.26) + ' -' + A(hl * 0.12) + ' M0 -' + A(hl * 0.1) + ' l' + A(hl * 0.26) + ' -' + A(hl * 0.12) + '" stroke="#4e7a4a" stroke-width=".55" opacity=".55" fill="none"/></g>';
-      }
-    } else if (shape === 'long') {
-      for (i = 0; i < nL; i++) {
-        var la2 = nL > 1 ? -40 + (80 / (nL - 1)) * i : 0;
-        out += blade(A((la2 / 40) * 2 * f), 0, (9 + f * h) * (0.8 + ((i * 3) % 5) / 16), la2 * 0.12 + (i % 2 ? 1.5 : -1.5), 2.3 + f * 0.5, la2 * 0.42, i % 2 ? g1 : g2, 1);
-      }
-    } else if (shape === 'frond') {
-      for (i = 0; i < nL; i++) {
-        var ra = nL > 1 ? -50 + (100 / (nL - 1)) * i : 0;
-        out += ruffleLeaf(A((ra / 50) * (1 + f * 2.5)), -1, (8 + f * h) * (0.8 + ((i * 3) % 5) / 16), 4.6 + f * 2.2, ra * 0.82, i % 2 ? g1 : g2, i % 3 === 0 ? 0.55 : false);
-      }
-    } else {
-      for (i = 0; i < nL; i++) {
-        var oa = nL > 1 ? -58 + (116 / (nL - 1)) * i : 0;
-        out += artLeaf(A((oa / 58) * (1.4 + f * 3)), -1, (8 + f * h) * (0.8 + ((i * 3) % 5) / 16), 4.6 + f * 2, oa, i % 2 ? g1 : g2, { vein: true, sw: 1 });
-      }
-    }
-    if (c.flower && fee(c, f)) {
+    if (form === 'peanut') {
+      /* 花生：羽状复叶、小黄花、地下荚果 */
+      var ph = 7 + f * h;
+      out += artStem('M0 2 Q-2 ' + A(-ph * 0.5) + ' 0 ' + A(-ph), 1.4 + f * 0.5, '#6b8a55');
       for (i = 0; i < 3; i++) {
-        var fx = (i - 1) * 7.5, fy = -h * (0.8 + (i % 2) * 0.2);
-        out += '<path d="M0 0 Q' + A(fx * 0.4) + ' ' + A(fy * 0.55) + ' ' + A(fx) + ' ' + A(fy) + '" stroke="#6f9a58" stroke-width=".9" fill="none"/><g transform="translate(' + A(fx) + ',' + A(fy) + ')">' + nkFlower(0, 0, c.fr || 3.2, c.flower, c.fk || 'star') + '</g>';
+        var py = -ph * (0.4 + i * 0.22), side = i % 2 ? 1 : -1;
+        out += nkLeafBlade(side * 1, py, 9 + f * 4, 'pinnate', i % 2 ? g1 : g2, side * 48);
       }
+      if (f >= 0.55) out += '<g transform="translate(-6,' + A(-ph * 0.7) + ')">' + nkFlower(0, 0, 2.4, '#e6c65c', 'star') + '</g>';
+      if (f >= 0.65) {
+        for (i = 0; i < 4; i++) {
+          var px = (i - 1.5) * (3 + f * 1.5), py2 = 3 + (i % 2) * 2 + f * 1.5;
+          out += '<ellipse cx="' + A(px) + '" cy="' + A(py2) + '" rx="' + A(2 + f) + '" ry="' + A(3 + f * 1.2) + '" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".7"/><path d="M' + A(px - 1.2) + ' ' + A(py2) + ' q1.2 -1.4 2.4 0" stroke="#a17b4e" stroke-width=".55" fill="none"/>';
+        }
+      }
+      return out;
     }
+    if (form === 'yam') {
+      /* 山药：心形叶、缠绕细藤、零余子、长条块根 */
+      var yl = 11 + f * 22;
+      out += '<path d="M-1 2 Q-' + A(4 + f) + ' ' + A(yl * 0.5) + ' 0 ' + A(yl + 12 * f) + ' Q' + A(4 + f) + ' ' + A(yl * 0.5) + ' 1 2 Z" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width="1"/>';
+      for (i = 0; i < 4; i++) out += '<path d="M-' + A(2 + i * 0.4) + ' ' + A(6 + i * 5 * f) + ' q' + A(2 + i * 0.4) + ' 1 ' + A(4 + i * 0.8) + ' 0" stroke="#a38768" stroke-width=".5" opacity=".6" fill="none"/>';
+      var vh = 9 + f * h;
+      out += '<path d="M0 0 Q-4 ' + A(-vh * 0.3) + ' 3 ' + A(-vh * 0.65) + ' Q6 ' + A(-vh * 0.85) + ' 0 ' + A(-vh) + '" stroke="#6b8a55" stroke-width="1.3" fill="none"/>';
+      for (i = 0; i < 3; i++) {
+        var vy = -vh * (0.35 + i * 0.24), vx = (i % 2 ? 4 : -4);
+        out += nkLeafBlade(vx, vy, 9 + f * 4, 'heart', i % 2 ? g1 : g2, vx < 0 ? -40 : 40);
+        if (f >= 0.6 && i < 2) out += '<circle cx="' + A(vx * 1.6) + '" cy="' + A(vy - 4) + '" r="1.8" fill="#8f7d52" stroke="' + ART_INK + '" stroke-width=".45"/>';
+      }
+      return out;
+    }
+    if (form === 'ginger') {
+      /* 姜：不规则根茎带芽 + 线状叶丛 */
+      var gw = 6 + f * 6;
+      out += '<path d="M-' + A(gw) + ' 3 Q-' + A(gw * 1.3) + ' -3 -' + A(gw * 0.4) + ' -4 Q0 -8 ' + A(gw * 0.5) + ' -3 Q' + A(gw * 1.3) + ' -2 ' + A(gw) + ' 4 Q' + A(gw * 0.4) + ' 8 0 4 Q-' + A(gw * 0.4) + ' 8 -' + A(gw) + ' 3 Z" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width="1"/>';
+      out += '<path d="M-' + A(gw * 0.4) + ' -2 q4 1 8 0 M-' + A(gw * 0.2) + ' 2 q4 1 7 -1" stroke="#a9844e" stroke-width=".6" opacity=".6" fill="none"/>';
+      var nG = 3 + Math.round(f * 5);
+      for (i = 0; i < nG; i++) {
+        var ga = (i - (nG - 1) / 2) * 10;
+        out += blade(A(ga * 0.2), -2, 8 + f * h * (0.8 + ((i * 3) % 5) / 16), ga * 0.15, 2.2, ga * 0.6, i % 2 ? g1 : g2, .8);
+      }
+      return out;
+    }
+    if (form === 'turnip') {
+      /* 蔓菁：大头羽裂叶 + 扁圆紫顶根 */
+      var tr = 4 + f * 7;
+      out += '<path d="M-' + A(tr) + ' 1 Q-' + A(tr * 1.1) + ' ' + A(tr * 1.1) + ' 0 ' + A(tr * 1.25) + ' Q' + A(tr * 1.1) + ' ' + A(tr * 1.1) + ' ' + A(tr) + ' 1 Q0 -2 -' + A(tr) + ' 1 Z" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width="1"/>';
+      out += '<path d="M-' + A(tr * 0.9) + ' 1 Q0 ' + A(tr * 0.45) + ' ' + A(tr * 0.9) + ' 1 Q0 -1 -' + A(tr * 0.9) + ' 1 Z" fill="#b57c84" opacity=".65"/>';
+      out += '<path d="M0 ' + A(tr * 1.25) + ' q-1 3 -2 4.5" stroke="#a89a7c" stroke-width=".8" fill="none"/>';
+      var nTu = 3 + Math.round(f * 4);
+      for (i = 0; i < nTu; i++) {
+        var ta = nTu > 1 ? -64 + (128 / (nTu - 1)) * i : 0;
+        out += nkLeafBlade(A((ta / 64) * (1.5 + f * 2)), -1, 9 + f * h * 0.85, 'lobed', i % 2 ? g1 : g2, ta * 0.88);
+      }
+      return out;
+    }
+    if (form === 'narcissus') {
+      /* 水仙：鳞茎 + 带状叶 + 六瓣白花黄副冠 */
+      var sr = 5 + f * 2.5;
+      out += '<ellipse cx="0" cy="1" rx="' + A(sr) + '" ry="' + A(sr * 0.85) + '" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width="1"/>';
+      for (i = 0; i < 3; i++) out += '<path d="M' + A((i - 1) * 3) + ' ' + A(sr * 0.8) + ' q' + A((i - 1) * 2) + ' 3 ' + A((i - 1) * 3) + ' 5" stroke="#b9a27c" stroke-width=".6" fill="none"/>';
+      var nN = 4 + Math.round(f * 4);
+      for (i = 0; i < nN; i++) {
+        var na = (i - (nN - 1) / 2) * 9;
+        out += blade(A(na * 0.2), -1, 10 + f * h, na * 0.2, 2, na * 0.45, i % 2 ? g('leafL') : g('leaf'), .75);
+      }
+      if (f >= 0.7) {
+        out += '<path d="M0 0 Q1 ' + A(-h * 0.6) + ' 3 ' + A(-h - 3) + '" stroke="#6f9a58" stroke-width="1.1" fill="none"/>';
+        out += nkFlower(3, -h - 3, 4.5, '#fbf7ea', 'cup');
+      }
+      return out;
+    }
+    if (form === 'lily') {
+      /* 百合：鳞茎 + 披针叶互生 + 喇叭花 */
+      var lr = 4 + f * 3;
+      out += '<ellipse cx="0" cy="1" rx="' + A(lr) + '" ry="' + A(lr * 0.9) + '" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width="1"/>';
+      for (i = 0; i < 4; i++) out += '<path d="M' + A((i - 1.5) * lr * 0.4) + ' -' + A(lr * 0.5) + ' Q0 ' + A(lr * 0.1) + ' ' + A((i - 1.5) * lr * 0.4) + ' ' + A(lr * 0.6) + '" stroke="#c4b28c" stroke-width=".5" opacity=".6" fill="none"/>';
+      var lh = 9 + f * h;
+      out += artStem('M0 0 Q-1 ' + A(-lh * 0.5) + ' 0 ' + A(-lh * 0.9), 1.2 + f * 0.4, '#6b8a55');
+      for (i = 0; i < 5; i++) {
+        var side = i % 2 ? 1 : -1;
+        out += nkLeafBlade(side * 0.8, -lh * (0.2 + i * 0.14), 8 + f * 4, 'lance', i % 2 ? g1 : g2, side * 55);
+      }
+      if (f >= 0.65) {
+        out += '<path d="M0 ' + A(-lh * 0.85) + ' Q-3 ' + A(-lh - 1) + ' -5 ' + A(-lh - 2) + '" stroke="#6b8a55" stroke-width=".9" fill="none"/>';
+        out += '<g transform="translate(-5,' + A(-lh - 2) + ') rotate(-32)">' + nkFlower(0, 0, 4, '#f7f2e6', 'cup') + '</g>';
+      }
+      return out;
+    }
+    /* 兜底球根 */
+    var br = 5 + f * 4;
+    out += '<ellipse cx="0" cy="1" rx="' + A(br) + '" ry="' + A(br * 0.9) + '" fill="' + bulb + '" stroke="' + ART_INK + '" stroke-width="1"/>';
+    for (i = 0; i < 4; i++) out += blade(A((i - 1.5) * 2), -1, 9 + f * h, (i - 1.5) * 2, 2, (i - 1.5) * 12, i % 2 ? g1 : g2, .8);
     return out;
   }
   function nkGrain(c, st) {
-    var f = st / c.n, out = artSoil(15 + f * 9, 4 + f * 1.8), i;
+    var f = st / Math.max(1, c.n - 1), out = artSoil(15 + f * 9, 4 + f * 1.8), i;
     var g1 = g(c.leaf || 'leafL'), g2 = g(c.leaf2 || 'leaf'), h = c.h || 30, sub = c.sub || 'wheat';
     if (sub === 'corn') {
-      var ch = 11 + f * 42;
-      out += '<path d="M0 2 Q-1 ' + A(-ch * 0.5) + ' 0 ' + A(-ch) + '" stroke="#5d8d4c" stroke-width="' + A(2.4 + f * 1.8) + '" fill="none" stroke-linecap="round"/>';
-      for (i = 0; i < 5; i++) { var cy = -ch * (0.16 + i * 0.16); out += blade(0, cy, 13 + f * 9 + (i % 2) * 3, i % 2 ? 5 : -5, 2.6, i % 2 ? 48 : -48, i % 2 ? g1 : g2, 1); }
-      if (f >= 0.7) out += '<path d="M0 ' + A(-ch) + ' q-5 -6 -8 -9 M0 ' + A(-ch) + ' q1 -7 3 -10 M0 ' + A(-ch) + ' q5 -4 8 -7" stroke="#cdb46a" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+      var ch = 11 + f * 40;
+      out += '<path d="M0 2 Q-1 ' + A(-ch * 0.5) + ' 0 ' + A(-ch) + '" stroke="#5d8d4c" stroke-width="' + A(2.2 + f * 1.6) + '" fill="none" stroke-linecap="round"/>';
+      for (i = 0; i < 5; i++) { var cy = -ch * (0.16 + i * 0.16); out += blade(0, cy, 13 + f * 9 + (i % 2) * 3, i % 2 ? 5 : -5, 2.6, i % 2 ? 48 : -48, i % 2 ? g1 : g2, .85); }
+      if (f >= 0.7) out += '<path d="M0 ' + A(-ch) + ' q-5 -6 -8 -9 M0 ' + A(-ch) + ' q1 -7 3 -10 M0 ' + A(-ch) + ' q5 -4 8 -7" stroke="#cdb46a" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
       if (f >= 0.55) {
-        var cobY = -ch * 0.56, cobL = 5 + (f - 0.55) * 16;
-        out += '<path d="M2 ' + A(cobY) + ' Q10 ' + A(cobY + 2) + ' 8 ' + A(cobY - cobL) + ' Q5 ' + A(cobY - cobL - 3) + ' 2 ' + A(cobY - cobL + 2) + ' Z" fill="' + (f > 0.8 ? g('yellow') : '#a9c575') + '" stroke="' + ART_INK + '" stroke-width=".9"/><path d="M4 ' + A(cobY - 1) + ' Q7 ' + A(cobY - cobL * 0.4) + ' 5 ' + A(cobY - cobL) + '" stroke="#fff0ba" stroke-width=".9" opacity=".7" fill="none"/>';
+        var cobY = -ch * 0.54, cobL = 5 + (f - 0.55) * 18;
+        out += '<path d="M2 ' + A(cobY) + ' Q10 ' + A(cobY + 2) + ' 8 ' + A(cobY - cobL) + ' Q5 ' + A(cobY - cobL - 3) + ' 2 ' + A(cobY - cobL + 2) + ' Z" fill="' + (f > 0.8 ? g('yellow') : '#a9c575') + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".85"/><path d="M4 ' + A(cobY - 1) + ' Q7 ' + A(cobY - cobL * 0.4) + ' 5 ' + A(cobY - cobL) + '" stroke="#fff0ba" stroke-width=".8" opacity=".55" fill="none"/><path d="M0 ' + A(cobY + 2) + ' Q-3 ' + A(cobY - cobL * 0.5) + ' 1 ' + A(cobY - cobL) + '" stroke="#7fa868" stroke-width="1.2" fill="none"/>';
       }
       return out;
     }
     if (sub === 'cane') {
-      var sh = 12 + f * 40;
-      for (i = 0; i < 3; i++) {
-        var sx = (i - 1) * 4.2, lean = (i - 1) * 3;
-        out += '<path d="M' + A(sx) + ' 2 Q' + A(sx + lean * 0.4) + ' ' + A(-sh * 0.5) + ' ' + A(sx + lean) + ' ' + A(-sh) + '" stroke="#86a557" stroke-width="' + A(2.4 + f * 1.4) + '" fill="none" stroke-linecap="round"/>';
-        for (var j = 1; j < 5; j++) { var jy = -sh * j / 5; out += '<path d="M' + A(sx + lean * j / 5 - 2.2) + ' ' + A(jy) + ' h4.4" stroke="#4f6f3c" stroke-width=".9" opacity=".7"/>'; }
-        out += blade(A(sx + lean), A(-sh * 0.8), 12 + f * 8, lean + (i % 2 ? 5 : -5), 2, i % 2 ? 44 : -44, i % 2 ? g1 : g2, 1);
+      /* 甘蔗：粗壮竹节秆 + 顶生大长叶 */
+      var sh = 12 + f * 40, sw = 2.6 + f * 1.6;
+      out += '<path d="M0 2 Q-1 ' + A(-sh * 0.5) + ' 0 ' + A(-sh) + '" stroke="' + ART_INK + '" stroke-opacity=".65" stroke-width="' + A(sw + 0.6) + '" fill="none" stroke-linecap="round"/><path d="M0 2 Q-1 ' + A(-sh * 0.5) + ' 0 ' + A(-sh) + '" stroke="#a9b574" stroke-width="' + A(sw) + '" fill="none" stroke-linecap="round"/>';
+      for (var j = 1; j < 6; j++) { var jy = -sh * j / 6; out += '<path d="M-' + A(sw * 0.9) + ' ' + A(jy) + ' h' + A(sw * 1.8) + '" stroke="#6f834e" stroke-width="1" opacity=".75"/>' + (j % 2 ? blade(-1, jy, 12 + f * 7, -5, 2.1, -46, g1, .8) : blade(1, jy, 12 + f * 7, 5, 2.1, 46, g2, .8)); }
+      for (i = 0; i < 4; i++) out += blade(0, A(-sh * 0.9), 11 + f * 8, (i - 1.5) * 3, 2, (i - 1.5) * 26, i % 2 ? g1 : g2, .85);
+      return out;
+    }
+    if (sub === 'bamboo') {
+      /* 竹：细竹节竿 + 分枝 + 披针竹叶簇 */
+      var bh2 = 12 + f * 40;
+      out += '<path d="M0 2 Q-1 ' + A(-bh2 * 0.5) + ' 1 ' + A(-bh2) + '" stroke="' + ART_INK + '" stroke-opacity=".6" stroke-width="' + A(2.2 + f * 0.8) + '" fill="none" stroke-linecap="round"/><path d="M0 2 Q-1 ' + A(-bh2 * 0.5) + ' 1 ' + A(-bh2) + '" stroke="#8bab72" stroke-width="' + A(1.6 + f * 0.6) + '" fill="none" stroke-linecap="round"/>';
+      for (var bj = 1; bj < 5; bj++) {
+        var by = -bh2 * bj / 5, bx = bj * 0.25;
+        out += '<path d="M' + A(bx - 1.8) + ' ' + A(by) + ' h3.6" stroke="#4f6f45" stroke-width="1.1"/>';
+        if (bj >= 2) {
+          var dir = bj % 2 ? 1 : -1;
+          out += '<path d="M' + A(bx) + ' ' + A(by) + ' Q' + A(bx + dir * 5) + ' ' + A(by - 2) + ' ' + A(bx + dir * 9) + ' ' + A(by - 5) + '" stroke="#6f925c" stroke-width=".8" fill="none"/>';
+          for (var bl = 0; bl < 3; bl++) out += blade(A(bx + dir * (5 + bl * 2)), A(by - 2 - bl), 7 + f * 4, dir * 1.5, 1.4, dir * (38 + bl * 22), bl % 2 ? g1 : g2, .6);
+        }
       }
       return out;
     }
     var n = 6 + Math.round(f * 4), maxL = 12 + f * h;
     for (i = 0; i < n; i++) {
       var a = -26 + (52 / (n - 1)) * i;
-      out += blade(0, 0, maxL * (0.8 + ((i * 3) % 5) / 14), a * 0.24, 2.0, a * 0.75, i % 2 ? g1 : g2, 1);
+      out += blade(0, 0, maxL * (0.8 + ((i * 3) % 5) / 14), a * 0.24, 2.0, a * 0.75, i % 2 ? g1 : g2, .85);
     }
     if (f >= 0.42) {
       var ripe = f >= 0.82, col = ripe ? (c.ripe || '#d9b25a') : (c.young || '#9fbd65');
       if (sub === 'wheat') {
         for (i = 0; i < 3; i++) {
           var wx = (i - 1) * 6, wt = maxL * (0.94 + (i === 1 ? 0.08 : 0)); var lean = (i - 1) * 2;
-          out += '<path d="M' + A(wx * 0.3) + ' ' + A(-maxL * 0.55) + ' Q' + A(wx) + ' ' + A(-wt * 0.8) + ' ' + A(wx + lean) + ' ' + A(-wt) + '" stroke="' + ART_INK + '" stroke-width="1.25" fill="none"/><path d="M' + A(wx * 0.3) + ' ' + A(-maxL * 0.55) + ' Q' + A(wx) + ' ' + A(-wt * 0.8) + ' ' + A(wx + lean) + ' ' + A(-wt) + '" stroke="' + (ripe ? '#b78637' : '#6f9a58') + '" stroke-width=".8" fill="none"/>';
-          for (var k = 0; k < 5; k++) out += '<ellipse cx="' + A(wx + lean + (k % 2 ? 1.6 : -1.6)) + '" cy="' + A(-wt + 2 + k * 2.8) + '" rx="1.5" ry="2.1" fill="' + col + '" stroke="' + ART_INK + '" stroke-width=".4"/>';
+          out += '<path d="M' + A(wx * 0.3) + ' ' + A(-maxL * 0.55) + ' Q' + A(wx) + ' ' + A(-wt * 0.8) + ' ' + A(wx + lean) + ' ' + A(-wt) + '" stroke="' + ART_INK + '" stroke-opacity=".7" stroke-width="1.1" fill="none"/>';
+          for (var k = 0; k < 5; k++) out += '<ellipse cx="' + A(wx + lean + (k % 2 ? 1.6 : -1.6)) + '" cy="' + A(-wt + 2 + k * 2.8) + '" rx="1.5" ry="2.1" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".65" stroke-width=".4"/>';
           if (ripe) out += '<path d="M' + A(wx + lean) + ' ' + A(-wt - 1) + ' l-1.5 -5 M' + A(wx + lean) + ' ' + A(-wt - 1) + ' l0.8 -5.5 M' + A(wx + lean) + ' ' + A(-wt - 1) + ' l2.6 -4.4" stroke="#c8a04a" stroke-width=".5" fill="none"/>';
         }
-      } else if (sub === 'bead') {
+      } else if (sub === 'coix') {
         for (i = 0; i < 3; i++) {
-          var bx = (i - 1) * 5.2, bt = maxL * (0.9 + (i === 1 ? 0.07 : 0));
-          out += '<path d="M' + A(bx * 0.25) + ' ' + A(-maxL * 0.5) + ' Q' + A(bx + 3) + ' ' + A(-bt * 0.8) + ' ' + A(bx) + ' ' + A(-bt) + '" stroke="#6f9a58" stroke-width="1.2" fill="none"/>';
-          for (var b2 = 0; b2 < 6; b2++) out += '<circle cx="' + A(bx + (b2 % 2 ? 2.2 : -1.2)) + '" cy="' + A(-bt + 2 + b2 * 2.4) + '" r="1.7" fill="' + (ripe ? '#e6dcc0' : '#c7d196') + '" stroke="' + ART_INK + '" stroke-width=".4"/>';
+          var bx = (i - 1) * 4.5, bt = maxL * (0.92 + (i === 1 ? 0.08 : 0));
+          out += '<path d="M' + A(bx * 0.25) + ' ' + A(-maxL * 0.45) + ' Q' + A(bx + 3) + ' ' + A(-bt * 0.8) + ' ' + A(bx) + ' ' + A(-bt) + '" stroke="#6f9a58" stroke-width="1" fill="none"/>';
+          for (var b2 = 0; b2 < 5; b2++) out += '<ellipse cx="' + A(bx + (b2 % 2 ? 2.4 : -1.6)) + '" cy="' + A(-bt + 2 + b2 * 2.4) + '" rx="1.9" ry="1.5" fill="' + (ripe ? '#e6dcc0' : '#c7d196') + '" stroke="' + ART_INK + '" stroke-opacity=".65" stroke-width=".4"/>';
         }
-      } else if (sub === 'sorghum') {
-        for (i = 0; i < 3; i++) {
-          var sx2 = (i - 1) * 5.5, stop = maxL * (1.0 + (i === 1 ? 0.05 : 0));
-          out += '<path d="M0 ' + A(-maxL * 0.45) + ' Q' + A(sx2) + ' ' + A(-stop * 0.8) + ' ' + A(sx2 + (i - 1) * 2) + ' ' + A(-stop) + '" stroke="' + ART_INK + '" stroke-width="1.3" fill="none"/><ellipse cx="' + A(sx2 + (i - 1) * 2) + '" cy="' + A(-stop + 1) + '" rx="3.2" ry="6.4" fill="' + col + '" stroke="' + ART_INK + '" stroke-width=".6" transform="rotate(' + A((i - 1) * 9) + ' ' + A(sx2) + ' ' + A(-stop) + ')"/>';
-          for (var s3 = 0; s3 < 4; s3++) out += '<circle cx="' + A(sx2 + (i - 1) * 2 + (s3 % 2 ? 1.6 : -1.2)) + '" cy="' + A(-stop - 3 + s3 * 2.3) + '" r="1.2" fill="#8d5a36" opacity=".55"/>';
+      } else if (sub === 'broomcorn') {
+        /* 黍：散开圆锥花序，细枝四散 */
+        for (i = 0; i < 7; i++) {
+          var sa = -40 + i * 13.3, sl = maxL * (0.9 + (i % 3) * 0.05);
+          var ex = Math.sin(sa * Math.PI / 180) * 12, ey = -sl;
+          out += '<path d="M0 ' + A(-maxL * 0.5) + ' Q' + A(ex * 0.45) + ' ' + A(ey * 0.78) + ' ' + A(ex) + ' ' + A(ey) + '" stroke="#8fa466" stroke-width=".75" fill="none"/>';
+          for (var s4 = 0; s4 < 3; s4++) out += '<circle cx="' + A(ex * (0.55 + s4 * 0.2)) + '" cy="' + A(ey * (0.78 + s4 * 0.09) - s4 * 1.2) + '" r="1.2" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".5" stroke-width=".35"/>';
         }
       } else if (sub === 'millet') {
-        for (i = 0; i < 4; i++) {
-          var mx = (i - 1.5) * 3.6, mt = maxL * (1.02 + (i % 2) * 0.08);
-          out += '<path d="M0 ' + A(-maxL * 0.45) + ' Q' + A(mx) + ' ' + A(-mt * 0.8) + ' ' + A(mx) + ' ' + A(-mt) + '" stroke="#6f9a58" stroke-width="1.1" fill="none"/><ellipse cx="' + A(mx) + '" cy="' + A(-mt + 1) + '" rx="2.3" ry="5.4" fill="' + col + '" stroke="' + ART_INK + '" stroke-width=".55"/>';
+        /* 稷：紧密圆柱状穗，略弯垂 */
+        out += '<path d="M0 ' + A(-maxL * 0.45) + ' Q3 ' + A(-maxL * 0.8) + ' 5 ' + A(-maxL * 1.06) + '" stroke="#6f9a58" stroke-width="1.2" fill="none"/>';
+        out += '<ellipse cx="5" cy="' + A(-maxL * 0.94) + '" rx="3.2" ry="' + A(6 + f * 3) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".7" stroke-width=".6" transform="rotate(14 5 ' + A(-maxL * 0.94) + ')"/>';
+        for (var m2 = 0; m2 < 6; m2++) out += '<circle cx="' + A(4 + (m2 % 2 ? 1.4 : -1.4)) + '" cy="' + A(-maxL * 0.82 - m2 * 1.9) + '" r=".9" fill="#b98f45" opacity=".5"/>';
+      } else if (sub === 'sorghum') {
+        /* 高粱：红褐紧凑大穗，宽叶 */
+        for (i = 0; i < 3; i++) {
+          var sx2 = (i - 1) * 5, stop = maxL * (1.0 + (i === 1 ? 0.06 : 0));
+          out += '<path d="M0 ' + A(-maxL * 0.45) + ' Q' + A(sx2) + ' ' + A(-stop * 0.8) + ' ' + A(sx2 + (i - 1) * 2) + ' ' + A(-stop) + '" stroke="' + ART_INK + '" stroke-opacity=".65" stroke-width="1.15" fill="none"/><ellipse cx="' + A(sx2 + (i - 1) * 2) + '" cy="' + A(-stop + 1) + '" rx="3.4" ry="7.2" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".7" stroke-width=".55" transform="rotate(' + A((i - 1) * 9) + ' ' + A(sx2) + ' ' + A(-stop) + ')"/>';
+          for (var s3 = 0; s3 < 4; s3++) out += '<circle cx="' + A(sx2 + (i - 1) * 2 + (s3 % 2 ? 1.6 : -1.2)) + '" cy="' + A(-stop - 3 + s3 * 2.3) + '" r="1.2" fill="#8d5a36" opacity=".55"/>';
         }
       }
     }
     return out;
   }
+  function nkTendril(x, y, dir) {
+    return '<path d="M' + A(x) + ' ' + A(y) + ' q ' + A(dir * 3) + ' -2 ' + A(dir * 4) + ' -4 q ' + A(dir * 2.2) + ' -3 ' + A(dir * -0.8) + ' -3" stroke="#5f7d55" stroke-width=".7" fill="none" stroke-linecap="round"/>';
+  }
   function nkVine(c, st, pond) {
-    var f = st / c.n, out = artSoil(18 + f * 11, 4 + f * 1.8), i;
-    var g1 = g(c.leaf || 'leaf'), g2 = g(c.leaf2 || 'leafL'), sub = c.sub || 'round', fc = c.fruit || '#e58b3c', fc2 = c.fruit2 || '#c56f2a';
-    var isGrape = sub === 'cluster';
-    if (isGrape) {
-      /* 葡萄架：木桩与横梁 */
-      out += '<path d="M-22 2 Q-10 -4 0 -2 Q10 0 22 -3" stroke="#8a6a44" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-18 2 L-18 -5 M18 2 L18 -6" stroke="#7a5c38" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    var f = st / Math.max(1, c.n - 1), out = artSoil(19 + f * 10, 4 + f * 1.4), i;
+    var g1 = g(c.leaf || 'leaf'), g2 = g(c.leaf2 || 'leafL');
+    var sub = c.sub || 'pumpkin', fc = c.fruit || '#d98c45', fc2 = c.fruit2 || '#b1642e';
+    var fr = 0, fx = 2, fy = -12;
+    /* 藤蔓骨架：瓜类匍匐，葡萄上架 */
+    if (sub === 'cluster') {
+      out += '<path d="M-22 2 Q-10 -5 0 -3 Q11 -1 22 -4" stroke="#84694b" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M-17 2 L-17 -8 M17 2 L17 -9" stroke="#746047" stroke-width="2.1" fill="none" stroke-linecap="round"/>' +
+        '<path d="M-13 -4 Q0 -13 13 -5" stroke="#6f8f58" stroke-width="1.3" fill="none"/>';
+    } else if (sub === 'pumpkin') {
+      out += '<path d="M-21 1 Q-10 -6 0 -3 Q10 -1 20 -5" stroke="#5f8050" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
     } else {
-      out += artStem('M-14 1 Q-6 ' + A(-4 - f * 5) + ' 4 ' + A(-2 - f * 3) + ' Q14 ' + A(-1 - f * 2) + ' 18 ' + A(-3 - f * 2), 1.8, '#7b9d5b');
+      out += '<path d="M-19 1 Q-9 -5 1 -2 Q11 0 19 -4" stroke="#688a58" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
     }
-    var nLeaf = 2 + Math.round(f * 4);
+    var nLeaf = 2 + Math.round(f * 3);
     for (i = 0; i < nLeaf; i++) {
-      var lx = -18 + (36 / Math.max(1, nLeaf - 1)) * i + (isGrape ? (i % 2 ? 3 : -2) : 0);
-      var ly = isGrape ? -(10 + f * 10 + (i % 2) * 5) : -(1 + (i % 3) * 3 + f * 2);
-      var la = (i % 2 ? 1 : -1) * (36 + (i % 3) * 12);
-      if (c.roundLeaf) out += artLeaf(lx, ly, 12 + f * 7, 5.4 + f * 1.8, la, i % 2 ? g1 : g2, { vein: true, sw: .9 });
-      else out += melonLeaf(lx, ly, 13 + f * 9, la, i % 3 ? g1 : g2);
-    }
-    if (f >= 0.42 && f < 0.95) {
-      var showFlower = c.flower || (isGrape ? '#d9d08a' : '#f2cc4a');
-      for (i = 0; i < 2; i++) out += '<g transform="translate(' + A((i - 0.5) * 11) + ',' + A(-(isGrape ? 16 : 12) - f * 4) + ')">' + nkFlower(0, 0, 3.2, showFlower, c.fk || 'star') + '</g>';
-    }
-    if (f >= 0.66) {
-      var fr = 3 + (f - 0.66) * 14, fy = isGrape ? -(15 + f * 8) : -fr * 0.55;
-      if (sub === 'long' || sub === 'bitter' || sub === 'loofah') {
-        var fxl = 3, flen = 8 + f * 15;
-        out += '<g transform="translate(' + fxl + ',' + A(fy) + ') rotate(' + (sub === 'loofah' ? 74 : 18) + ')"><path d="M' + (-3.2 - f) + ' 0 Q' + (-4.4 - f) + ' ' + A(-flen * 0.5) + ' 0 ' + A(-flen) + ' Q' + (4.4 + f) + ' ' + A(-flen * 0.5) + ' ' + (3.2 + f) + ' 0 Z" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width="1"/><path d="M' + (-1.2 - f * 0.3) + ' -2 Q' + (-1.8 - f * 0.3) + ' ' + A(-flen * 0.55) + ' 0 ' + A(-flen * 0.86) + '" stroke="#ffffff" stroke-width=".9" opacity=".4" fill="none"/>';
-        if (sub === 'bitter') for (var w = 0; w < 5; w++) out += '<circle cx="' + A((w % 2 ? 1.4 : -1.4)) + '" cy="' + A(-3 - w * flen * 0.17) + '" r=".8" fill="#3f6a3e" opacity=".6"/>' + '<circle cx="' + A((w % 2 ? -1.6 : 1.6)) + '" cy="' + A(-5 - w * flen * 0.16) + '" r=".7" fill="#3f6a3e" opacity=".55"/>';
-        if (sub === 'loofah') out += '<path d="M0 ' + A(-flen) + ' q1 -3 4 -4" stroke="#6f8f4f" stroke-width="1" fill="none"/>';
-        out += '</g>';
-      } else if (sub === 'bottle') {
-        out += '<path d="M0 ' + A(-fr * 2.4) + ' C-' + A(fr * 0.7) + ' -' + A(fr * 2.3) + ' -' + A(fr * 0.8) + ' -' + A(fr * 1.1) + ' -' + A(fr * 1.1) + ' -' + A(fr * 0.9) + ' C-' + A(fr * 0.5) + ' -' + A(fr * 0.7) + ' -' + A(fr * 0.2) + ' -' + A(fr * 0.45) + ' 0 ' + A(-fr * 0.42) + ' C' + A(fr * 0.2) + ' -' + A(fr * 0.45) + ' ' + A(fr * 0.5) + ' -' + A(fr * 0.7) + ' ' + A(fr * 1.1) + ' -' + A(fr * 0.9) + ' C' + A(fr * 0.8) + ' -' + A(fr * 1.1) + ' ' + A(fr * 0.7) + ' -' + A(fr * 2.3) + ' 0 ' + A(-fr * 2.4) + ' Z" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width="1"/><path d="M0 ' + A(-fr * 0.42) + ' v ' + A(fr * 2) + '" stroke="#e8dfb7" stroke-width=".8" opacity=".55" fill="none"/>';
-      } else if (isGrape) {
-        out += '<path d="M0 ' + A(-fr * 2.2) + ' q -1 1.5 0 3" stroke="#7a5c38" stroke-width="1" fill="none"/>';
-        for (var gb = 0; gb < 9; gb++) out += '<circle cx="' + A(((gb % 3) - 1) * fr * 0.62 + (gb > 5 ? fr * 0.3 : 0)) + '" cy="' + A(-fr * 3 + Math.floor(gb / 3) * fr * 0.62) + '" r="' + A(fr * 0.4) + '" fill="' + (gb % 3 ? fc : fc2) + '" stroke="' + ART_INK + '" stroke-width=".45"/><circle cx="' + A(((gb % 3) - 1) * fr * 0.62 - fr * 0.12) + '" cy="' + A(-fr * 3 + Math.floor(gb / 3) * fr * 0.62 - fr * 0.12) + '" r="' + A(fr * 0.1) + '" fill="#ffffff" opacity=".5"/>';
-        out += '<path d="M0 ' + A(-fr * 2.2) + ' q -1 1.5 0 3" stroke="#7a5c38" stroke-width="1" fill="none"/>';
-      } else if (sub === 'oval') {
-        out += '<ellipse cx="0" cy="' + A(fy) + '" rx="' + A(fr * 1.5) + '" ry="' + A(fr * 1.25) + '" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width="1.05" transform="rotate(-12)"/><path d="M-' + A(fr * 0.9) + ' ' + A(fy - fr * 0.5) + ' q ' + A(fr * 0.8) + ' -' + A(fr * 0.5) + ' ' + A(fr * 1.6) + ' 0" stroke="#fff5d8" stroke-width=".85" opacity=".7" fill="none"/><path d="M0 ' + A(fy - fr * 1.2) + ' q1 -3 3 -3" stroke="#6f8f4f" stroke-width="1" fill="none"/>';
+      var lx = -18 + (36 / Math.max(1, nLeaf - 1)) * i;
+      var ly = sub === 'cluster' ? -(10 + f * 9 + (i % 2) * 4) : -(2 + (i % 2) * 3 + f * 2);
+      var la = (i % 2 ? 1 : -1) * (40 + (i % 3) * 10);
+      var ll = (sub === 'pumpkin' ? 16 : 12) + f * (sub === 'pumpkin' ? 8 : 7);
+      if (sub === 'bottle') {
+        out += '<g transform="translate(' + A(lx) + ',' + A(ly) + ') rotate(' + A(la * 0.55) + ')"><path d="M0 0 C -9 -3 -11 -13 -3 -18 Q0 -20 0 -20 Q0 -20 3 -18 C 11 -13 9 -3 0 0 Z" fill="' + (i % 2 ? g1 : g2) + '" stroke="' + ART_INK + '" stroke-opacity=".78" stroke-width=".85"/><path d="M0 -1 L0 -16 M0 -8 l-4 -3 M0 -8 l4 -3" stroke="' + ART_INK + '" stroke-width=".5" opacity=".35" fill="none"/></g>';
       } else {
-        out += '<ellipse cx="0" cy="' + A(fy) + '" rx="' + A(fr * 1.25) + '" ry="' + A(fr) + '" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width="1.1"/>';
-        for (var rb = -2; rb <= 2; rb++) out += '<path d="M' + A(rb * fr * 0.42) + ' ' + A(fy - fr * 0.88) + ' Q' + A(rb * fr * 0.58) + ' ' + A(fy) + ' ' + A(rb * fr * 0.42) + ' ' + A(fy + fr * 0.88) + '" stroke="' + fc2 + '" stroke-width=".8" fill="none" opacity=".65"/>';
-        out += '<path d="M' + A(-fr * 0.5) + ' ' + A(fy - fr * 0.5) + ' Q' + A(-fr * 0.2) + ' ' + A(fy - fr * 0.8) + ' ' + A(fr * 0.2) + ' ' + A(fy - fr * 0.55) + '" stroke="#ffffff" stroke-width="1.3" opacity=".35" fill="none" stroke-linecap="round"/><path d="M0 ' + A(fy - fr) + ' q1 -3 4 -3" stroke="#6f8f4f" stroke-width="1.1" fill="none"/>';
-        if (sub === 'roundBig') for (var rl = 0; rl < 16; rl++) out += '<ellipse cx="' + A(((rl % 4) - 1.5) * 2.4) + '" cy="' + A(fy - 3 + Math.floor(rl / 4) * 2.5) + '" rx="1.1" ry="2.2" fill="#f3e3a7" opacity=".45"/>';
+        out += melonLeaf(lx, ly, ll, la, i % 3 ? g1 : g2);
+      }
+      if (i === 0 || i === nLeaf - 1) out += nkTendril(lx, ly + 2, i % 2 ? 1 : -1);
+    }
+    /* 花：先花后实，瓜类黄花带五裂 */
+    if (f >= 0.4 && f < 0.8) {
+      var flx = sub === 'cluster' ? 0 : -7, fly = sub === 'cluster' ? -(15 + f * 6) : -(10 + f * 4);
+      out += '<g transform="translate(' + flx + ',' + A(fly) + ')">' + nkFlower(0, 0, 3.4, c.flower || '#e8c25a', 'cup') + '</g>';
+    }
+    if (f < 0.6) return out;
+    fr = 3 + (f - 0.6) * 14;
+    /* 果实：每种瓜独立造型，置于前景不被叶遮 */
+    if (sub === 'pumpkin') {
+      /* 南瓜：扁圆八棱、赭橙、粗蒂 */
+      var pw = fr * 1.5, ph = fr * 1.05, py = -ph * 0.72;
+      out += '<ellipse cx="2" cy="' + A(py) + '" rx="' + A(pw) + '" ry="' + A(ph) + '" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width="1" stroke-opacity=".82"/>';
+      for (i = -3; i <= 3; i++) out += '<path d="M' + A(2 + i * pw * 0.26) + ' ' + A(py - ph * 0.94 + Math.abs(i) * 0.6) + ' Q' + A(2 + i * pw * 0.36) + ' ' + A(py) + ' ' + A(2 + i * pw * 0.26) + ' ' + A(py + ph * 0.94 - Math.abs(i) * 0.6) + '" stroke="' + fc2 + '" stroke-width=".75" opacity=".65" fill="none"/>';
+      out += '<path d="M2 ' + A(py - ph) + ' l0 -3.5 q2 -1 3 -3" stroke="#6b7d4c" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+      out += '<path d="M' + A(2 - pw * 0.55) + ' ' + A(py - ph * 0.5) + ' Q' + A(2 - pw * 0.2) + ' ' + A(py - ph * 0.85) + ' ' + A(2 + pw * 0.25) + ' ' + A(py - ph * 0.75) + '" stroke="#f5e3b8" stroke-width="1" opacity=".35" fill="none"/>';
+    } else if (sub === 'wax') {
+      /* 冬瓜：长圆筒、青灰带白霜 */
+      var dw = 4.5 + fr * 0.55, dh = fr * 2.1, dy = -dh * 0.6;
+      out += '<path d="M' + A(-dw) + ' ' + A(dy + dh) + ' Q' + A(-dw * 1.15) + ' ' + A(dy + dh * 0.5) + ' ' + A(-dw) + ' ' + A(dy) + ' Q0 ' + A(dy - 3) + ' ' + A(dw) + ' ' + A(dy) + ' Q' + A(dw * 1.15) + ' ' + A(dy + dh * 0.5) + ' ' + A(dw) + ' ' + A(dy + dh) + ' Q0 ' + A(dy + dh + 3) + ' ' + A(-dw) + ' ' + A(dy + dh) + ' Z" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width="1" stroke-opacity=".82"/>';
+      out += '<ellipse cx="0" cy="' + A(dy + dh * 0.96) + '" rx="' + A(dw * 0.96) + '" ry="2.2" fill="' + fc2 + '" opacity=".5"/>';
+      for (i = 0; i < 16; i++) out += '<circle cx="' + A(((i * 7) % 13 - 6) * dw * 0.14) + '" cy="' + A(dy + 2 + ((i * 11) % 17) * dh * 0.05) + '" r=".7" fill="#f4f1e4" opacity=".65"/>';
+      out += '<path d="M0 ' + A(dy) + ' q1 -3 3 -4" stroke="#6b7d4c" stroke-width="1.2" fill="none"/>';
+    } else if (sub === 'cucumber') {
+      /* 黄瓜：细长微弯、瘤刺、顶花 */
+      var cw = 2.8 + fr * 0.28, cl = fr * 2.5;
+      out += '<g transform="translate(3,-2) rotate(-18)"><path d="M0 0 Q' + A(-cw * 1.3) + ' ' + A(-cl * 0.5) + ' 0 ' + A(-cl) + ' Q' + A(cw * 1.3) + ' ' + A(-cl * 0.5) + ' 0 0 Z" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width=".95" stroke-opacity=".82"/>';
+      for (i = 0; i < 9; i++) out += '<circle cx="' + A((i % 2 ? 1 : -1) * cw * 0.5) + '" cy="' + A(-3 - i * cl * 0.1) + '" r=".8" fill="' + fc2 + '" opacity=".55"/><path d="M' + A((i % 2 ? 1 : -1) * cw * 0.5) + ' ' + A(-3 - i * cl * 0.1) + ' l' + A((i % 2 ? 1.5 : -1.5)) + ' -0.7" stroke="#f2e9c8" stroke-width=".5" opacity=".7"/>';
+      if (f >= 0.85) out += '<circle cx="0" cy="' + A(-cl) + '" r="2.2" fill="#e8c25a" stroke="' + ART_INK + '" stroke-width=".5"/>';
+      out += '</g>';
+    } else if (sub === 'bitter') {
+      /* 苦瓜：纺锤形、密集瘤粒 */
+      var bw = 3.4 + fr * 0.42, bl = fr * 1.85;
+      out += '<g transform="translate(2,-2) rotate(16)"><path d="M0 0 Q' + A(-bw * 1.25) + ' ' + A(-bl * 0.45) + ' 0 ' + A(-bl) + ' Q' + A(bw * 1.25) + ' ' + A(-bl * 0.45) + ' 0 0 Z" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width=".95" stroke-opacity=".82"/>';
+      for (i = 0; i < 22; i++) {
+        var by = -2 - Math.floor(i / 2) * bl * 0.085, bx = (i % 2 ? 1 : -1) * bw * (0.3 + ((i * 3) % 4) * 0.16);
+        out += '<ellipse cx="' + A(bx) + '" cy="' + A(by) + '" rx="1.1" ry="1.6" fill="' + fc2 + '" opacity=".5"/>';
+      }
+      out += '</g>';
+    } else if (sub === 'melon') {
+      /* 香瓜：圆扁、浅黄网纹 */
+      var mw = fr * 1.25, mh = fr * 1.05, my = -mh * 0.75;
+      out += '<ellipse cx="0" cy="' + A(my) + '" rx="' + A(mw) + '" ry="' + A(mh) + '" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width=".95" stroke-opacity=".82"/>';
+      for (i = -2; i <= 2; i++) out += '<path d="M' + A(i * mw * 0.38) + ' ' + A(my - mh * 0.88) + ' Q' + A(i * mw * 0.48) + ' ' + A(my) + ' ' + A(i * mw * 0.38) + ' ' + A(my + mh * 0.88) + '" stroke="' + fc2 + '" stroke-width=".55" opacity=".55" fill="none"/>';
+      out += '<path d="M-' + A(mw * 0.7) + ' ' + A(my - mh * 0.35) + ' Q0 ' + A(my - mh * 0.15) + ' ' + A(mw * 0.7) + ' ' + A(my - mh * 0.35) + '" stroke="' + fc2 + '" stroke-width=".55" opacity=".45" fill="none"/>';
+      out += '<path d="M0 ' + A(my - mh) + ' q1 -3 3 -3" stroke="#6b7d4c" stroke-width="1.2" fill="none"/>';
+    } else if (sub === 'loofah') {
+      /* 丝瓜：细长下垂、纵棱 */
+      var lw = 3 + fr * 0.34, ll2 = fr * 2.6;
+      out += '<g transform="translate(2,0) rotate(8)"><path d="M0 0 Q' + A(-lw * 1.1) + ' ' + A(-ll2 * 0.5) + ' 0 ' + A(-ll2) + ' Q' + A(lw * 1.1) + ' ' + A(-ll2 * 0.5) + ' 0 0 Z" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width=".95" stroke-opacity=".82"/>';
+      for (i = -1; i <= 1; i++) out += '<path d="M' + A(i * lw * 0.45) + ' -1 Q' + A(i * lw * 0.55) + ' ' + A(-ll2 * 0.5) + ' ' + A(i * lw * 0.3) + ' ' + A(-ll2 * 0.95) + '" stroke="' + fc2 + '" stroke-width=".55" opacity=".6" fill="none"/>';
+      out += '<path d="M0 ' + A(-ll2) + ' q1 -3 3 -4" stroke="#6b7d4c" stroke-width="1.1" fill="none"/></g>';
+    } else if (sub === 'bottle') {
+      /* 葫芦：上小下大 8 字 */
+      var br = fr * 0.85, by = -br * 2.4;
+      out += '<path d="M0 ' + A(by - br * 1.5) + ' C-' + A(br * 0.85) + ' ' + A(by - br * 1.4) + ' -' + A(br * 0.9) + ' ' + A(by - br * 0.5) + ' -' + A(br * 0.55) + ' ' + A(by) +
+        ' C-' + A(br * 1.35) + ' ' + A(by + br * 0.4) + ' -' + A(br * 1.4) + ' ' + A(by + br * 1.7) + ' 0 ' + A(by + br * 1.8) +
+        ' C' + A(br * 1.4) + ' ' + A(by + br * 1.7) + ' ' + A(br * 1.35) + ' ' + A(by + br * 0.4) + ' ' + A(br * 0.55) + ' ' + A(by) +
+        ' C' + A(br * 0.9) + ' ' + A(by - br * 0.5) + ' ' + A(br * 0.85) + ' ' + A(by - br * 1.4) + ' 0 ' + A(by - br * 1.5) + ' Z" fill="' + fc + '" stroke="' + ART_INK + '" stroke-width="1" stroke-opacity=".82"/>';
+      out += '<path d="M0 ' + A(by - br * 1.5) + ' q1 -3 3 -3.5" stroke="#6b7d4c" stroke-width="1.2" fill="none"/>';
+      out += '<path d="M-' + A(br * 0.8) + ' ' + A(by + br * 0.9) + ' Q-' + A(br * 0.4) + ' ' + A(by + br * 0.5) + ' 0 ' + A(by + br * 0.9) + '" stroke="#f5e7b8" stroke-width=".9" opacity=".4" fill="none"/>';
+    } else if (sub === 'cluster') {
+      /* 葡萄：一串垂挂紫果 */
+      out += '<path d="M0 ' + A(-fr * 1.8) + ' q2 2 0 4" stroke="#7a5c38" stroke-width="1" fill="none"/>';
+      for (i = 0; i < 12; i++) {
+        var row = Math.floor(i / 3), col = i % 3 - 1;
+        var gx = col * fr * 0.55 + (row % 2 ? fr * 0.25 : 0), gy = -fr * 2.9 + row * fr * 0.58 + (row === 3 ? fr * 0.2 : 0);
+        out += '<circle cx="' + A(gx) + '" cy="' + A(gy) + '" r="' + A(fr * 0.38) + '" fill="' + (i % 3 ? fc : fc2) + '" stroke="' + ART_INK + '" stroke-opacity=".7" stroke-width=".45"/><circle cx="' + A(gx - fr * 0.1) + '" cy="' + A(gy - fr * 0.1) + '" r="' + A(fr * 0.09) + '" fill="#f9f2e4" opacity=".5"/>';
       }
     }
     return out;
   }
+  function nkTreeSpray(x, y, r, lf, c1, c2, n) {
+    var o = '', i, a, sz = r * 0.72;
+    if (lf === 'fan') {
+      for (i = 0; i < (n || 4); i++) {
+        a = (i - 1.5) * 22;
+        o += '<g transform="translate(' + A(x + (i - 1.5) * r * 0.25) + ',' + A(y + (i % 2) * 2) + ') rotate(' + A(a) + ')"><path d="M0 0 L' + A(-sz * 0.85) + ' ' + A(-sz) + ' Q0 ' + A(-sz * 1.55) + ' ' + A(sz * 0.85) + ' ' + A(-sz) + ' Z" fill="' + (i % 2 ? c1 : c2) + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".7"/><path d="M0 -1 L0 ' + A(-sz * 1.3) + '" stroke="' + ART_INK + '" stroke-width=".4" opacity=".35"/></g>';
+      }
+      return o;
+    }
+    if (lf === 'palm') {
+      for (i = 0; i < (n || 3); i++) {
+        a = (i - 1) * 34;
+        o += '<g transform="translate(' + A(x + (i - 1) * r * 0.3) + ',' + A(y + (i % 2) * 2) + ') rotate(' + A(a) + ')"><path d="M0 0 L' + A(-sz * 0.7) + ' ' + A(-sz * 0.5) + ' L' + A(-sz * 0.95) + ' ' + A(-sz * 1.15) + ' L' + A(-sz * 0.35) + ' ' + A(-sz * 1.05) + ' L0 ' + A(-sz * 1.6) + ' L' + A(sz * 0.35) + ' ' + A(-sz * 1.05) + ' L' + A(sz * 0.95) + ' ' + A(-sz * 1.15) + ' L' + A(sz * 0.7) + ' ' + A(-sz * 0.5) + ' Z" fill="' + (i % 2 ? c1 : c2) + '" stroke="' + ART_INK + '" stroke-opacity=".72" stroke-width=".65"/><path d="M0 -1 L0 ' + A(-sz * 1.4) + '" stroke="' + ART_INK + '" stroke-width=".4" opacity=".35"/></g>';
+      }
+      return o;
+    }
+    if (lf === 'compound') {
+      o += '<path d="M' + A(x) + ' ' + A(y) + ' Q' + A(x + r * 0.35) + ' ' + A(y - r * 0.5) + ' ' + A(x + r * 0.5) + ' ' + A(y - r * 0.95) + '" stroke="#6b7d55" stroke-width=".7" fill="none"/>';
+      for (i = 0; i < 4; i++) {
+        var px = x + r * 0.1 + i * r * 0.11, py = y - r * (0.2 + i * 0.2);
+        o += artLeaf(px, py, sz * 0.72, sz * 0.3, -52, i % 2 ? c1 : c2, { sw: .6, vein: false, wash: false });
+        o += artLeaf(px, py, sz * 0.72, sz * 0.3, 52, i % 2 ? c1 : c2, { sw: .6, vein: false, wash: false });
+      }
+      o += artLeaf(x + r * 0.5, y - r * 0.95, sz * 0.8, sz * 0.34, 10, c1, { sw: .6, vein: false, wash: false });
+      return o;
+    }
+    if (lf === 'lance') {
+      for (i = 0; i < (n || 5); i++) {
+        a = (i - 2) * 22;
+        o += blade(A(x + (i - 2) * r * 0.18), A(y + (i % 2) * 2), sz * 1.5, (i - 2) * 0.7, sz * 0.28, a, i % 2 ? c1 : c2, .65);
+      }
+      return o;
+    }
+    for (i = 0; i < (n || 5); i++) {
+      a = (i - 2) * 24;
+      o += artLeaf(A(x + (i - 2) * r * 0.2), A(y + (i % 2) * 1.5), sz * 1.35, sz * 0.52, a, i % 2 ? c1 : c2, { sw: .65, vein: false, wash: false });
+    }
+    return o;
+  }
+  function nkTreeFruit(x, y, r, c) {
+    var fk = c.fk || 'round', col = c.fruit, o = '';
+    if (!col || col === 'none') return '';
+    if (fk === 'persimmon') {
+      o += '<ellipse cx="' + A(x) + '" cy="' + A(y) + '" rx="' + A(r) + '" ry="' + A(r * 0.8) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".65"/><path d="M' + A(x - r * 0.65) + ' ' + A(y - r * 0.6) + ' q' + A(r * 0.65) + ' -' + A(r * 0.55) + ' ' + A(r * 1.3) + ' 0 l-' + A(r * 0.3) + ' ' + A(r * 0.3) + ' l-' + A(r * 0.35) + ' -' + A(r * 0.25) + ' l-' + A(r * 0.35) + ' ' + A(r * 0.25) + ' Z" fill="#6f8a58" stroke="' + ART_INK + '" stroke-width=".45"/>';
+    } else if (fk === 'citrus' || fk === 'apple') {
+      o += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(r * 0.92) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".65"/><path d="M' + A(x) + ' ' + A(y - r * 0.9) + ' q1 -3 3 -3.5" stroke="#6b7d4c" stroke-width=".9" fill="none"/>';
+      if (fk === 'citrus') o += artLeaf(x + r * 0.9, y - r * 0.4, r * 1.1, r * 0.45, -32, g('leaf2'), { sw: .5, vein: false, wash: false });
+      else o += '<path d="M' + A(x - r * 0.4) + ' ' + A(y - r * 0.5) + ' q' + A(r * 0.4) + ' -' + A(r * 0.3) + ' ' + A(r * 0.8) + ' 0" stroke="#f8ecd2" stroke-width=".65" opacity=".45" fill="none"/>';
+    } else if (fk === 'pear') {
+      o += '<path d="M' + A(x) + ' ' + A(y - r * 1.3) + ' C-' + A(r * 0.6) + ' ' + A(y - r * 1.2) + ' -' + A(r * 0.5) + ' ' + A(y - r * 0.3) + ' -' + A(r) + ' ' + A(y + r * 0.3) + ' Q' + A(x) + ' ' + A(y + r * 1.5) + ' ' + A(r) + ' ' + A(y + r * 0.3) + ' C' + A(r * 0.5) + ' ' + A(y - r * 0.3) + ' ' + A(r * 0.6) + ' ' + A(y - r * 1.2) + ' ' + A(x) + ' ' + A(y - r * 1.3) + ' Z" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".65"/>';
+    } else if (fk === 'peach') {
+      o += '<path d="M' + A(x) + ' ' + A(y + r) + ' C-' + A(r * 1.15) + ' ' + A(y + r * 0.4) + ' -' + A(r * 0.95) + ' ' + A(y - r * 1.1) + ' ' + A(x) + ' ' + A(y - r * 0.85) + ' C' + A(r * 0.95) + ' ' + A(y - r * 1.1) + ' ' + A(r * 1.15) + ' ' + A(y + r * 0.4) + ' ' + A(x) + ' ' + A(y + r) + ' Z" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".65"/><path d="M' + A(x) + ' ' + A(y - r * 0.85) + ' Q' + A(x + r * 0.2) + ' ' + A(y) + ' ' + A(x) + ' ' + A(y + r * 0.8) + '" stroke="#b65f5f" stroke-width=".5" opacity=".55" fill="none"/>';
+    } else if (fk === 'date') {
+      o += '<ellipse cx="' + A(x) + '" cy="' + A(y) + '" rx="' + A(r * 0.65) + '" ry="' + A(r * 1.15) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".6"/><path d="M' + A(x) + ' ' + A(y - r * 1.1) + ' l0 -2" stroke="#6b7d4c" stroke-width=".8"/>';
+    } else if (fk === 'pomegranate') {
+      o += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(r * 0.95) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".65"/><path d="M' + A(x - r * 0.45) + ' ' + A(y - r * 0.85) + ' l' + A(r * 0.2) + ' -' + A(r * 0.55) + ' l' + A(r * 0.25) + ' ' + A(r * 0.3) + ' l' + A(r * 0.25) + ' -' + A(r * 0.3) + ' l' + A(r * 0.2) + ' ' + A(r * 0.55) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-width=".45"/>';
+    } else if (fk === 'loquat') {
+      for (var q = 0; q < 3; q++) o += '<ellipse cx="' + A(x + (q - 1) * r * 0.75) + '" cy="' + A(y + (q % 2) * r * 0.4) + '" rx="' + A(r * 0.55) + '" ry="' + A(r * 0.72) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".5"/>';
+    } else if (fk === 'burr' || fk === 'walnut') {
+      o += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(r * 0.95) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".65"/>';
+      if (fk === 'walnut') o += '<path d="M' + A(x) + ' ' + A(y - r * 0.9) + ' Q' + A(x + r * 0.25) + ' ' + A(y) + ' ' + A(x) + ' ' + A(y + r * 0.9) + ' M' + A(x - r * 0.4) + ' ' + A(y - r * 0.6) + ' q' + A(r * 0.2) + ' ' + A(r * 0.6) + ' 0 ' + A(r * 1.2) + '" stroke="#6e553c" stroke-width=".55" opacity=".65" fill="none"/>';
+      else for (var s = 0; s < 8; s++) { var sa = s * Math.PI / 4; o += '<path d="M' + A(x + Math.cos(sa) * r * 0.85) + ' ' + A(y + Math.sin(sa) * r * 0.85) + ' l' + A(Math.cos(sa) * 1.8) + ' ' + A(Math.sin(sa) * 1.8) + '" stroke="' + ART_INK + '" stroke-width=".55" opacity=".7"/>'; }
+    } else if (fk === 'berry' || fk === 'lychee' || fk === 'mulberry' || fk === 'cluster') {
+      o += nkBerryCluster(x, y, r * 1.5, col, 8);
+      if (fk === 'lychee') for (var k2 = 0; k2 < 5; k2++) o += '<circle cx="' + A(x + (k2 - 2) * r * 0.35) + '" cy="' + A(y + ((k2 % 2) - 0.5) * r * 0.4) + '" r="' + A(r * 0.08) + '" fill="#f5e6c8" opacity=".6"/>';
+    } else if (fk === 'osmanthus') {
+      o += nkBerryCluster(x, y, r * 1.15, col, 7);
+    } else if (fk === 'elm') {
+      o += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(r * 0.8) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".7" stroke-width=".5"/><circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(r * 0.35) + '" fill="#f5efd8" opacity=".7"/>';
+    } else if (fk === 'ginkgo') {
+      o += '<ellipse cx="' + A(x) + '" cy="' + A(y) + '" rx="' + A(r * 0.7) + '" ry="' + A(r * 0.9) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".55"/>';
+    } else {
+      o += '<circle cx="' + A(x) + '" cy="' + A(y) + '" r="' + A(r * 0.9) + '" fill="' + col + '" stroke="' + ART_INK + '" stroke-opacity=".8" stroke-width=".65"/>';
+    }
+    return o;
+  }
   function nkTree(c, st) {
-    var f = st / c.n, i;
-    var out = artSoil(14 + f * 8, 4 + f * 1.6);
-    var h = 10 + f * (c.h || 48), tw = 1.5 + f * (c.tw || 3.6);
-    var sub = c.sub || 'round', g1 = c.leaf || '#6f9165', g2 = c.leaf2 || '#8aac78';
-    var r = 6 + f * (c.r || 19);
+    var f = st / Math.max(1, c.n - 1), i, out = artSoil(14 + f * 8, 4 + f * 1.6);
+    var h = 9 + f * Math.min(34, (c.h || 48) * 0.72), tw = 1.4 + f * (c.tw || 2.8);
+    var sub = c.sub || 'round', g1 = c.leaf || '#6f9165', g2 = c.leaf2 || '#8fac7b';
+    var lf = c.lf || 'elliptic', r = 5 + f * Math.min(15, (c.r || 19) * 0.8), bark = '#6b5846';
     if (sub === 'pine') {
-      out += artStem('M0 2 Q-1 ' + A(-h * 0.5) + ' 0 ' + A(-h), tw, '#6e5b42');
+      out += artStem('M0 2 Q-1 ' + A(-h * 0.5) + ' 0 ' + A(-h), tw, bark);
       for (i = 0; i < 4; i++) {
         var py = -h * (0.28 + i * 0.2), pw = r * (1 - i * 0.16);
-        out += '<path d="M' + A(-pw) + ' ' + A(py + 3) + ' Q' + A(-pw * 0.5) + ' ' + A(py - 4) + ' 0 ' + A(py - 6) + ' Q' + A(pw * 0.5) + ' ' + A(py - 4) + ' ' + A(pw) + ' ' + A(py + 3) + ' Q0 ' + A(py + 7) + ' ' + A(-pw) + ' ' + A(py + 3) + ' Z" fill="' + (i % 2 ? g1 : g2) + '" stroke="' + ART_INK + '" stroke-width="1"/><path d="M' + A(-pw * 0.7) + ' ' + A(py + 2) + ' l' + A(pw * 0.4) + ' -4 M0 ' + A(py + 4) + ' l0 -6 M' + A(pw * 0.7) + ' ' + A(py + 2) + ' l-' + A(pw * 0.4) + ' -4" stroke="#2f5a3a" stroke-width=".65" opacity=".45" fill="none"/>';
+        out += '<path d="M' + A(-pw) + ' ' + A(py + 3) + ' Q' + A(-pw * 0.5) + ' ' + A(py - 4) + ' 0 ' + A(py - 6) + ' Q' + A(pw * 0.5) + ' ' + A(py - 4) + ' ' + A(pw) + ' ' + A(py + 3) + ' Q0 ' + A(py + 7) + ' ' + A(-pw) + ' ' + A(py + 3) + ' Z" fill="' + (i % 2 ? g1 : g2) + '" stroke="' + ART_INK + '" stroke-opacity=".75" stroke-width=".8"/><path d="M' + A(-pw * 0.7) + ' ' + A(py + 2) + ' l' + A(pw * 0.4) + ' -4 M0 ' + A(py + 4) + ' l0 -6 M' + A(pw * 0.7) + ' ' + A(py + 2) + ' l-' + A(pw * 0.4) + ' -4" stroke="#2f5a3a" stroke-width=".55" opacity=".4" fill="none"/>';
       }
       if (f >= 0.8) for (i = 0; i < 3; i++) out += '<ellipse cx="' + A((i - 1) * 5) + '" cy="' + A(-h * (0.5 + i * 0.12)) + '" rx="2" ry="3" fill="#a97a45" stroke="' + ART_INK + '" stroke-width=".5"/>';
       return out;
     }
     if (sub === 'willow') {
-      out += artStem('M0 2 Q-2 ' + A(-h * 0.5) + ' 0 ' + A(-h * 0.82), tw, '#7d6a4f');
-      for (i = 0; i < 4; i++) out += '<path d="M0 ' + A(-h * (0.55 + i * 0.07)) + ' Q' + A((i - 1.5) * 6) + ' ' + A(-h * 0.75) + ' ' + A((i - 1.5) * 10) + ' ' + A(-h * 0.92) + '" stroke="#7d6a4f" stroke-width="' + A(tw * 0.55) + '" fill="none" stroke-linecap="round"/>';
+      out += artStem('M0 2 Q-2 ' + A(-h * 0.5) + ' 0 ' + A(-h * 0.82), tw, bark);
+      for (i = 0; i < 4; i++) out += '<path d="M0 ' + A(-h * (0.55 + i * 0.07)) + ' Q' + A((i - 1.5) * 6) + ' ' + A(-h * 0.75) + ' ' + A((i - 1.5) * 10) + ' ' + A(-h * 0.92) + '" stroke="' + bark + '" stroke-width="' + A(tw * 0.55) + '" fill="none" stroke-linecap="round"/>';
       for (i = 0; i < 9; i++) {
         var wx = (i - 4) * 4.1, wy = -h * (0.74 + (i % 3) * 0.07);
-        out += '<path d="M' + A(wx) + ' ' + A(wy) + ' Q' + A(wx + (i % 2 ? 2 : -2)) + ' ' + A(wy + 14) + ' ' + A(wx + (i % 2 ? -1 : 1)) + ' ' + A(wy + 28 + f * 5) + '" stroke="#7fa868" stroke-width="1.1" fill="none"/>';
-        for (var k = 0; k < 4; k++) out += '<ellipse cx="' + A(wx + (k % 2 ? 1.5 : -1.5)) + '" cy="' + A(wy + 7 + k * 6) + '" rx="2.2" ry="1" fill="' + (k % 2 ? '#8fbd78' : '#a6cf88') + '" transform="rotate(' + (k % 2 ? -30 : 30) + ' ' + A(wx) + ' ' + A(wy + 7 + k * 6) + ')"/>';
+        out += '<path d="M' + A(wx) + ' ' + A(wy) + ' Q' + A(wx + (i % 2 ? 2 : -2)) + ' ' + A(wy + 14) + ' ' + A(wx + (i % 2 ? -1 : 1)) + ' ' + A(wy + 28 + f * 5) + '" stroke="#7fa868" stroke-width=".95" fill="none"/>';
+        for (var k = 0; k < 4; k++) out += '<ellipse cx="' + A(wx + (k % 2 ? 1.5 : -1.5)) + '" cy="' + A(wy + 7 + k * 6) + '" rx="2.1" ry=".9" fill="' + (k % 2 ? '#8fbd78' : '#a6cf88') + '" transform="rotate(' + (k % 2 ? -30 : 30) + ' ' + A(wx) + ' ' + A(wy + 7 + k * 6) + ')"/>';
       }
       return out;
     }
     if (sub === 'fan') {
-      out += artStem('M0 2 Q-2 ' + A(-h * 0.5) + ' 1 ' + A(-h * 0.82), tw + 0.6, '#806a4d');
-      for (i = 0; i < 4; i++) out += '<path d="M0 ' + A(-h * 0.5) + ' Q' + A((i - 1.5) * 8) + ' ' + A(-h * 0.72) + ' ' + A((i - 1.5) * 13) + ' ' + A(-h * 0.92) + '" stroke="#806a4d" stroke-width="' + A(tw * 0.5) + '" fill="none"/>';
-      var fanC = f >= 0.66 ? '#dfbd4e' : '#9fbe6b';
-      for (i = 0; i < 9; i++) {
-        var fx = (i - 4) * 4.6, fy = -h * (0.82 + (i % 3) * 0.06);
-        out += '<path d="M' + A(fx) + ' ' + A(fy) + ' L' + A(fx - 5 + (i % 2)) + ' ' + A(fy - 8 - (i % 3) * 2) + ' Q' + A(fx) + ' ' + A(fy - 13) + ' ' + A(fx + 5 - (i % 2)) + ' ' + A(fy - 8 - (i % 3) * 2) + ' Z" fill="' + (i % 3 ? fanC : '#e8cb63') + '" stroke="' + ART_INK + '" stroke-width=".7"/>';
-      }
-      if (f >= 0.9) for (i = 0; i < 3; i++) out += '<ellipse cx="' + A((i - 1) * 6) + '" cy="' + A(-h * 0.7) + '" rx="2.2" ry="2.8" fill="#e3c05c" stroke="' + ART_INK + '" stroke-width=".55"/>';
+      out += artStem('M0 2 Q-2 ' + A(-h * 0.5) + ' 1 ' + A(-h * 0.82), tw + 0.5, bark);
+      for (i = 0; i < 4; i++) out += '<path d="M0 ' + A(-h * 0.5) + ' Q' + A((i - 1.5) * 8) + ' ' + A(-h * 0.72) + ' ' + A((i - 1.5) * 13) + ' ' + A(-h * 0.92) + '" stroke="' + bark + '" stroke-width="' + A(tw * 0.48) + '" fill="none"/>';
+      if (f >= 0.35) for (i = 0; i < 5; i++) out += nkTreeSpray((i - 2) * r * 0.36, -h * (0.84 + (i % 2) * 0.06), r * 0.45, 'fan', g1, g2, 3);
+      else out += artLeaf(-3, -h * 0.5, 8, 3.8, -46, g1) + artLeaf(3, -h * 0.5, 8, 3.8, 42, g2);
+      if (f >= 0.9) for (i = 0; i < 3; i++) out += nkTreeFruit((i - 1) * 6, -h * 0.72, 2.2, c);
+      return out;
+    }
+    if (sub === 'maple') {
+      out += artStem('M0 2 Q-2 ' + A(-h * 0.45) + ' 0 ' + A(-h * 0.8), tw, bark);
+      out += '<path d="M0 ' + A(-h * 0.55) + ' Q-' + A(r * 0.7) + ' ' + A(-h * 0.75) + ' -' + A(r * 0.8) + ' ' + A(-h * 0.86) + ' M0 ' + A(-h * 0.55) + ' Q' + A(r * 0.7) + ' ' + A(-h * 0.75) + ' ' + A(r * 0.8) + ' ' + A(-h * 0.86) + '" stroke="' + bark + '" stroke-width="' + A(tw * 0.55) + '" fill="none"/>';
+      if (f >= 0.35) for (i = 0; i < 5; i++) out += nkTreeSpray((i - 2) * r * 0.36, -h * (0.84 + (i % 2) * 0.06), r * 0.5, 'palm', g1, g2, 3);
       return out;
     }
     if (sub === 'bare') {
-      /* 梅、蜡梅、桃、杏：先花后叶的小乔木 */
-      out += artStem('M0 2 Q-2 ' + A(-h * 0.45) + ' 0 ' + A(-h * 0.8), tw, '#6b5846');
-      var brs = [[0, -h * 0.5, -r * 0.9, -h * 0.82], [0, -h * 0.55, r * 0.9, -h * 0.86], [0, -h * 0.7, -r * 0.45, -h * 0.98], [0, -h * 0.74, r * 0.42, -h * 1.0]];
-      for (i = 0; i < brs.length; i++) out += '<path d="M0 ' + A(brs[i][1]) + ' Q' + A(brs[i][2] * 0.5) + ' ' + A((brs[i][1] + brs[i][3]) / 2 - 2) + ' ' + A(brs[i][2]) + ' ' + A(brs[i][3]) + '" stroke="#6b5846" stroke-width="' + A(tw * 0.55) + '" fill="none" stroke-linecap="round"/>';
-      if (f >= 0.72) {
+      out += artStem('M0 2 Q-2 ' + A(-h * 0.42) + ' 0 ' + A(-h * 0.72), tw, bark);
+      var brs = [[0, -h * 0.44, -r * 0.95, -h * 0.72], [0, -h * 0.48, r * 0.95, -h * 0.75], [0, -h * 0.62, -r * 0.5, -h * 0.9], [0, -h * 0.66, r * 0.48, -h * 0.92], [0, -h * 0.7, -r * 0.2, -h * 0.98]];
+      for (i = 0; i < brs.length; i++) out += '<path d="M0 ' + A(brs[i][1]) + ' Q' + A(brs[i][2] * 0.5) + ' ' + A((brs[i][1] + brs[i][3]) / 2 - 2) + ' ' + A(brs[i][2]) + ' ' + A(brs[i][3]) + '" stroke="' + bark + '" stroke-width="' + A(tw * 0.5) + '" fill="none" stroke-linecap="round"/>';
+      if (f >= 0.45 && f < 0.9) {
         var fc = c.flower || '#e8a1ad';
-        for (i = 0; i < 9; i++) { var bxx = ((i * 37) % 19 - 9) * r * 0.09, byy = -h * (0.82 + ((i * 13) % 17) * 0.012); out += '<g transform="translate(' + A(bxx) + ',' + A(byy) + ')">' + nkFlower(0, 0, 2.5 + (i % 2) * .5, fc, 'star') + '</g>'; }
+        for (i = 0; i < 9; i++) { var bxx = ((i * 37) % 19 - 9) * r * 0.09, byy = -h * (0.66 + ((i * 13) % 17) * 0.017); out += '<g transform="translate(' + A(bxx) + ',' + A(byy) + ')">' + nkFlower(0, 0, 3 + (i % 2) * .6, fc, 'star') + '</g>'; }
       }
-      if (f >= 0.95 && c.fruit && c.fruit !== 'none' && c.fk !== 'none') {
-        for (i = 0; i < 4; i++) out += '<circle cx="' + A(((i * 7) % 15 - 7) * r * 0.1) + '" cy="' + A(-h * (0.8 + (i % 3) * 0.05)) + '" r="' + A(3.4 + (i % 2)) + '" fill="' + c.fruit + '" stroke="' + ART_INK + '" stroke-width=".6"/>';
+      if (f >= 0.92 && c.fruit && c.fruit !== 'none' && c.fk !== 'none') {
+        for (i = 0; i < 4; i++) out += nkTreeFruit(((i * 7) % 15 - 7) * r * 0.1, -h * (0.84 + (i % 3) * 0.05), 3.2 + (i % 2), c);
       }
       return out;
     }
-    /* 圆冠乔木/灌木 */
-    if (sub === 'maple') {
-      out += artStem('M0 2 Q-2 ' + A(-h * 0.45) + ' 0 ' + A(-h * 0.8), tw, '#6b5846');
-      out += '<path d="M0 ' + A(-h * 0.55) + ' Q-' + A(r * 0.7) + ' ' + A(-h * 0.75) + ' -' + A(r * 0.8) + ' ' + A(-h * 0.86) + ' M0 ' + A(-h * 0.55) + ' Q' + A(r * 0.7) + ' ' + A(-h * 0.75) + ' ' + A(r * 0.8) + ' ' + A(-h * 0.86) + '" stroke="#6b5846" stroke-width="' + A(tw * 0.55) + '" fill="none"/>';
-      var mc = f >= 0.62 ? '#c9583a' : '#879e60';
-      for (i = 0; i < 6; i++) out += '<ellipse cx="' + A(((i % 3) - 1) * r * 0.64) + '" cy="' + A(-h * 0.84 - (i > 2 ? r * 0.4 : 0)) + '" rx="' + A(r * 0.62) + '" ry="' + A(r * 0.48) + '" fill="' + (i % 2 ? mc : '#d47b42') + '" opacity=".95"/>';
-      return out;
+    /* 圆冠 / 开张 / 直立乔木：画枝干+叶簇，透出骨力 */
+    var spread = sub === 'spread', column = sub === 'column';
+    out += artStem('M0 2 Q-2 ' + A(-h * 0.45) + ' 0 ' + A(-h * 0.76), tw, bark);
+    var tips;
+    if (spread) {
+      tips = [[-r * 1.05, -h * 0.68], [r * 1.05, -h * 0.7], [-r * 0.45, -h * 0.84], [r * 0.48, -h * 0.86], [0, -h * 0.62]];
+      for (i = 0; i < 4; i++) out += '<path d="M0 ' + A(-h * 0.46) + ' Q' + A(tips[i][0] * 0.5) + ' ' + A(-h * 0.58) + ' ' + A(tips[i][0]) + ' ' + A(tips[i][1]) + '" stroke="' + bark + '" stroke-width="' + A(tw * 0.5) + '" fill="none" stroke-linecap="round"/>';
+    } else if (column) {
+      tips = [[-r * 0.4, -h * 0.7], [r * 0.4, -h * 0.74], [-r * 0.32, -h * 0.88], [r * 0.3, -h * 0.9], [0, -h * 0.98]];
+      for (i = 0; i < 4; i++) out += '<path d="M0 ' + A(-h * (0.6 + i * 0.08)) + ' Q' + A(tips[i][0] * 0.5) + ' ' + A(-h * 0.8) + ' ' + A(tips[i][0]) + ' ' + A(tips[i][1]) + '" stroke="' + bark + '" stroke-width="' + A(tw * 0.45) + '" fill="none" stroke-linecap="round"/>';
+    } else {
+      tips = [[-r * 0.72, -h * 0.68], [r * 0.72, -h * 0.7], [-r * 0.36, -h * 0.84], [r * 0.38, -h * 0.85], [0, -h * 0.9]];
+      for (i = 0; i < 4; i++) out += '<path d="M0 ' + A(-h * 0.48) + ' Q' + A(tips[i][0] * 0.5) + ' ' + A(-h * 0.62) + ' ' + A(tips[i][0]) + ' ' + A(tips[i][1]) + '" stroke="' + bark + '" stroke-width="' + A(tw * 0.48) + '" fill="none" stroke-linecap="round"/>';
     }
-    out += artStem('M0 2 Q-2 ' + A(-h * 0.5) + ' 0 ' + A(-h * 0.76), tw, '#6b5846');
-    if (f >= 0.35) {
-      for (i = 0; i < 5; i++) {
-        var ang = i * 2.1 + 0.4, cx = Math.cos(ang) * r * 0.46, cy = -h * 0.82 + Math.sin(ang) * r * 0.32;
-        out += '<ellipse cx="' + A(cx) + '" cy="' + A(cy) + '" rx="' + A(r * 0.62) + '" ry="' + A(r * 0.5) + '" fill="' + (i % 2 ? g1 : g2) + '" stroke="' + ART_INK + '" stroke-width=".7" opacity=".96"/>';
-      }
+    if (f >= 0.3) {
+      for (i = 0; i < tips.length; i++) out += nkTreeSpray(tips[i][0], tips[i][1], r * 0.56, lf, g1, g2, 6);
+      out += nkTreeSpray(-r * 0.35, -h * 0.5, r * 0.48, lf, g2, g1, 5);
+      out += nkTreeSpray(r * 0.35, -h * 0.52, r * 0.48, lf, g1, g2, 5);
     } else if (f > 0) {
-      out += artLeaf(-3, -h * 0.5, 9, 4.4, -46, g1) + artLeaf(3, -h * 0.5, 9, 4.4, 42, g2);
+      out += artLeaf(-3, -h * 0.5, 9, 4.2, -46, g1) + artLeaf(3, -h * 0.5, 9, 4.2, 42, g2);
     }
     var noFruit = !c.fruit || c.fruit === 'none';
-    var fStage = st === c.n, bloomStage = st === c.n - 1;
+    var fStage = st >= c.n - 1, bloomStage = st === c.n - 2;
     if (c.flower && (bloomStage || (fStage && noFruit))) {
-      for (i = 0; i < 6; i++) out += '<g transform="translate(' + A(((i * 5) % 13 - 6) * r * 0.1) + ',' + A(-h * 0.84 + ((i * 7) % 11 - 5) * r * 0.07) + ')">' + nkFlower(0, 0, c.fr || 2.6, c.flower, c.fk || 'star') + '</g>';
+      for (i = 0; i < 6; i++) out += '<g transform="translate(' + A(tips[i % tips.length][0] + ((i * 5) % 7 - 3)) + ',' + A(tips[i % tips.length][1] + ((i * 7) % 9 - 4)) + ')">' + nkFlower(0, 0, c.fr || 2.4, c.flower, c.fk === 'osmanthus' ? 'cluster' : 'star') + '</g>';
     }
     if (fStage && !noFruit && c.fk !== 'none') {
       for (i = 0; i < (c.fn || 5); i++) {
-        var fx2 = ((i * 5) % 13 - 6) * r * 0.13, fy2 = -h * 0.82 + ((i * 7) % 11 - 5) * r * 0.11;
-        if (c.fk === 'burr') out += '<circle cx="' + A(fx2) + '" cy="' + A(fy2) + '" r="' + A(3.2 + (i % 2) * .7) + '" fill="' + c.fruit + '" stroke="' + ART_INK + '" stroke-width=".6"/><path d="M' + A(fx2 - 3) + ' ' + A(fy2) + ' l-1.4 -1 M' + A(fx2) + ' ' + A(fy2 - 3) + ' l0 -1.5 M' + A(fx2 + 3) + ' ' + A(fy2) + ' l1.4 -1" stroke="' + ART_INK + '" stroke-width=".5"/>';
-        else if (c.fk === 'cluster') out += nkBerryCluster(fx2, fy2, 4.6, c.fruit, 6);
-        else if (c.fk === 'persimmon') out += '<ellipse cx="' + A(fx2) + '" cy="' + A(fy2) + '" rx="' + A(3.8) + '" ry="' + A(3.1) + '" fill="' + c.fruit + '" stroke="' + ART_INK + '" stroke-width=".6"/><path d="M' + A(fx2 - 2.4) + ' ' + A(fy2 - 2.4) + ' q2.4 -1.6 4.8 0" stroke="#5f7a43" stroke-width="1.1" fill="none"/>';
-        else if (c.fk === 'pomegranate') out += '<circle cx="' + A(fx2) + '" cy="' + A(fy2) + '" r="' + A(3.4) + '" fill="' + c.fruit + '" stroke="' + ART_INK + '" stroke-width=".6"/><path d="M' + A(fx2 - 1.6) + ' ' + A(fy2 - 3) + ' l.6 -1.8 l1 .9 l1 -.9 l.6 1.8" fill="' + c.fruit + '" stroke="' + ART_INK + '" stroke-width=".4"/>';
-        else if (c.fk === 'loquat') out += '<ellipse cx="' + A(fx2) + '" cy="' + A(fy2) + '" rx="' + A(2.4) + '" ry="' + A(3.2) + '" fill="' + c.fruit + '" stroke="' + ART_INK + '" stroke-width=".55"/>';
-        else out += '<circle cx="' + A(fx2) + '" cy="' + A(fy2) + '" r="' + A(c.fk === 'citrus' ? 3.2 : 3.8) + '" fill="' + c.fruit + '" stroke="' + ART_INK + '" stroke-width=".6"/><path d="M' + A(fx2 - 1) + ' ' + A(fy2 - 1.6) + ' q1.6 -1 2.6 0" stroke="#ffffff" stroke-width=".7" fill="none" opacity=".5"/>';
+        var t = tips[i % tips.length];
+        out += nkTreeFruit(t[0] + ((i * 5) % 7 - 3) * 0.8, t[1] + 3 + (i % 2) * 3, 3 + (i % 2) * 0.4, c);
       }
     }
     return out;
   }
   function nkAqua(c, st, pond) {
-    var f = st / c.n, out = '', i;
+    var f = st / Math.max(1, c.n - 1), out = '', i;
     var g1 = g(c.leaf || 'leaf'), g2 = g(c.leaf2 || 'leafL'), sub = c.sub || 'diamond', h = c.h || 22;
     if (sub === 'diamond') {
       var nr = 3 + Math.round(f * 3);
@@ -2500,7 +2794,7 @@
   function seedIcon(id) {
     if (!CROPS[id]) return '';
     if (!seedIconCache[id]) {
-      seedIconCache[id] = '<svg viewBox="-36 -58 72 66" aria-hidden="true">' + cropSVG(CROPS[id].art || id, cropStageDef(CROPS[id].art || id).names.length - 1) + '</svg>';
+      seedIconCache[id] = '<svg viewBox="-36 -58 72 78" aria-hidden="true">' + cropSVG(CROPS[id].art || id, cropStageDef(CROPS[id].art || id).names.length - 1) + '</svg>';
     }
     return seedIconCache[id];
   }
