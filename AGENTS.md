@@ -8,7 +8,7 @@
 - 两端构建都用 **Hugo 0.170.1**（Cloudflare Pages 项目环境变量 `HUGO_VERSION=0.170.1`），本机固定用 `~/bin/hugo` **v0.170.1**（模板兼容范围 0.147–0.170.1）—— **禁用 `hugo.Data`**（本地能过、旧线上环境静默失败），`data/` 统一写 `site.Data`
 - **不要用系统 `/usr/bin/hugo`**（v0.172+ 已移除 `.Site.Data`，会直接构建报错）
 - `public/` 是入库的构建产物，必须跟着提交；`~/bin/hugo --cleanDestinationDir` 会删孤儿文件，提交前先看 `git status`
-- **跨域接口**：`www.guiyun.org` 上的前端请求 `https://guiyunji.pages.dev/api/*`（CORS 白名单在 `functions/api/` 里维护）。EdgeOne 的 `www.guiyun.org/api/*` 没绑 D1，不可把正式域接口改回相对路径
+- **跨域接口**：`www.guiyun.org` 上的前端请求 `https://guiyunji.pages.dev/api/*`（CORS 白名单与响应头在 `functions/api/_cors.js` 维护；`metrics.js` 为公开源不接它）。EdgeOne 的 `www.guiyun.org/api/*` 没绑 D1，不可把正式域接口改回相对路径
 - **响应头**：EdgeOne 读根目录 `edgeone.json` 的 `headers`（不读 `static/_headers`）；`edgeone.json` 里不要写 `buildCommand`，让它继续用控制台的 Hugo 构建。Cloudflare 侧 `_headers` 同步维护
 - push 的密钥：`GIT_SSH_COMMAND='ssh -F /dev/null -o StrictHostKeyChecking=no -o UserKnownHostsFile=/home/liu/.ssh/known_hosts -i /home/liu/.ssh/id_rsa'`
 
@@ -36,7 +36,11 @@ content/posts/     文章
 static/images/posts/<slug>/cover.jpg   每篇封面
 layouts/           模板（改动要格外小心 0.147 兼容）
 functions/api/     Cloudflare Pages Functions（yizhan.js、guiyunju.js、guiyun-event.js、metrics.js）
-functions/api/_catalog.js   驿站作物/菜谱白名单（由脚本生成，勿手改）
+functions/api/_catalog.js   驿站作物/菜谱与雅物信纸白名单（由 gen-yizhan-catalog.py 生成，勿手改）
+functions/api/_world.js     24 驿站与交节窗口后端数据（由 gen-yizhan-catalog.py 生成，勿手改）
+data/shijie.yaml            世界设定单一来源：24 节气×驿站名/驿丞/brief×首选作物×当令活动文案（改后重跑生成脚本）
+data/shijie_windows.yaml    交节精确时间窗（脚本生成，Hugo 读整数秒，勿手改）
+data/yaji.yaml              雅物与信纸目录（铜钱外观价/驿印解锁季，改后重跑生成脚本）
 migrations/        D1 基线与增量 SQL
 edgeone.json       EdgeOne Makers 响应头配置
 public/            构建产物，入库
@@ -50,7 +54,9 @@ public/            构建产物，入库
   - 执行：`python3 scripts/apply-d1-migrations.py --apply`
 - **先执行增量数据库迁移，再 push 依赖新表/新列的函数代码**；新增列用 `ALTER TABLE ADD COLUMN` 或新表，别做破坏性重建。
 - 云存档 `gyj_saves` 按 `rev` 做 CAS（`baseRev` 条件写，冲突 409），不要写无条件整档覆盖逻辑。
-- 改了 `data/guiyunju.yaml` 的作物或食谱后，重跑 `python3 scripts/gen-yizhan-catalog.py` 更新 `_catalog.js`（驿市只认这里面的 id）。
+- 改了 `data/guiyunju.yaml` 的作物或食谱、`data/shijie.yaml`、`data/yaji.yaml` 后，重跑 `python3 scripts/gen-yizhan-catalog.py` 更新 `_catalog.js`、`_world.js`、`data/shijie_windows.yaml`（驿市/礼物/雅物只认 `_catalog.js` 白名单，且必须用 `hasCatalogName` 自有属性判断，防 `constructor` 原型键绕过），再跑 `python3 scripts/guiyunju-sync.py`。
+- 世界三层：一书（文章与 24 节气小站 `content/jieqi/*.md` → URL `/shiling/<slug>/`，`layouts/jieqi/single.html`）、一院（归云居 `gyj_saves` 存档）、一路（驿站 `yz_*` 表）。服务端只改小院存档的 `warehouse`/`dishes` 计数且必须 `rev+1`（写物品用 `addFarmItem`），雅物/驿印/信纸存关系表 `yz_props`/`yz_seals`/`yz_letters.paper` 绝不塞进小院整档 JSON。随信礼物在 `yz_letters.gift/gift_state`（密封期对收信人不可见）。
+- SQLite 编号参数坑：`?N` 是固定槽位号（复用 `?3` 指同一个值，不是第 3 次出现）。多表条件购买用单次 `env.DB.batch` 单事务（`UPDATE` 条件扣款 + `INSERT ... SELECT ... WHERE changes()=1`），不要跨请求手工两段补偿。
 - 验证码安全：`devCode` 只在 `YZ_DEV=1` 且请求主机为 localhost 时返回，公网绝不回传；不要把 `RESEND_API_KEY` 去掉试线上登录。
 - 驿站举报改为人工审核，用本机脚本操作（凭证读本机 `~/项目/凭证/cf/pingzheng.txt`）：
   `python3 scripts/yizhan-admin.py`（列举报）/ `--hide <kind> <id>` / `--restore <kind> <id>` / `--ban <email> <days>` / `--unban <email>`。
