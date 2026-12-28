@@ -43,15 +43,6 @@
 {{- $js := resources.Get "yizhan.js" | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 <div class="yz" id="yz">
-  <div class="yz-topbar">
-    <div class="in">
-      <div class="crumb"><a href="{{ "/" | relURL }}">归云集</a><span>/</span>归云驿站</div>
-      <div class="top-links">
-        <span>行至山水间，且在此歇脚</span>
-        <a href="{{ "/guiyunju/" | relURL }}">去归云居种一畦 →</a>
-      </div>
-    </div>
-  </div>
   <div id="app"></div>
   <div id="toasts" aria-live="polite"></div>
   <script>window.__YZ_EMBEDDED__ = true;</script>

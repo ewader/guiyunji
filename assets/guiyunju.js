@@ -5995,7 +5995,8 @@
       if (vfest) line += ' · 今日<b>' + vfest.name + '</b>';
       if (ctx.daysToNext > 0 && ctx.next) line += ' · 距' + ctx.next.name + ' ' + ctx.daysToNext + ' 日';
     }
-    $('nowLine').innerHTML = line;
+    var nowLineEl = $('nowLine');
+    if (nowLineEl) nowLineEl.innerHTML = line;
     var ft = $('festTag');
     if (ft) {
       if (vfest) { ft.hidden = false; ft.textContent = vfest.name + ' · ' + vfest.lunar; }

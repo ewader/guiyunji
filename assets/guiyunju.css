@@ -13,13 +13,6 @@
 .gyj *{box-sizing:border-box}
 .gyj .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
 
-.gyj-topbar{border-bottom:1px solid var(--rule);background:rgba(239,236,225,.55)}
-.gyj-topbar .in{max-width:1060px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:13px;color:var(--muted);flex-wrap:wrap}
-.gyj-topbar a{color:var(--ink-soft);text-decoration:none}
-.gyj-topbar .crumb span{margin:0 8px;color:var(--rule)}
-.gyj-topbar .now b{color:var(--cinnabar);font-weight:600}
-.gyj-topbar .top-links{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
-.gyj-topbar .top-link{white-space:nowrap;color:var(--celadon);border-bottom:1px dotted rgba(91,122,114,.5)}
 
 .gyj .head{padding:26px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 .gyj .eyebrow{font-family:var(--kai);font-size:12px;letter-spacing:.34em;color:var(--celadon);margin:0 0 6px}
@@ -617,7 +610,6 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .tn-status{flex:1 1 100%;margin-left:0}
   .gyj .pop{padding:10px 12px;gap:10px}
   .gyj .wrap{padding:0 14px}
-  .gyj-topbar .in{padding:0 14px}
 }
 @media (max-width:600px){
   .gyj .dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;width:100%;max-width:100%;gap:3px;padding:6px;border-radius:16px;overflow:visible;box-sizing:border-box}

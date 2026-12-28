@@ -420,13 +420,6 @@
 .yz .who .link-btn:hover{color:var(--green-d)}
 
 /* ============ 与归云集站内框架衔接 ============ */
-.yz .yz-topbar{border-bottom:1px solid var(--rule);background:var(--nav-bg)}
-.yz .yz-topbar .in{max-width:var(--content);margin:0 auto;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:13px;color:var(--muted);flex-wrap:wrap}
-.yz .yz-topbar a{color:var(--ink-soft);text-decoration:none}
-.yz .yz-topbar a:hover{color:var(--cinnabar)}
-.yz .yz-topbar .crumb span{margin:0 8px;color:var(--rule)}
-.yz .yz-topbar .top-links{display:flex;gap:16px;flex-wrap:wrap}
-@media (max-width:720px){.yz .yz-topbar .in{padding:0 14px}}
 .yz .shell.embedded{max-width:var(--content);padding-top:0}
 .yz .shell.embedded .top{justify-content:flex-end;padding:14px 2px 10px;border-bottom:0}
 .yz .page-intro h1,.yz .gate-title,.yz .hero h1{font-weight:500}
