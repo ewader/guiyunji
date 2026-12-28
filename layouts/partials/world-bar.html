@@ -8,7 +8,7 @@
     <div class="wb-me" id="wbMe">
       {{- $curRel := .RelPermalink -}}
       {{- if hasPrefix $curRel "/guiyunju" -}}
-        <a href="{{ "/yizhan/" | relURL }}">去驿站寄信 →</a>
+        {{- /* 左侧已有「当值驿站 →」，小院页未登录时右侧不再重复放去驿站入口；登录后由 JS 填入荷包与未读信 */ -}}
       {{- else if hasPrefix $curRel "/yizhan" -}}
         <a href="{{ "/guiyunju/" | relURL }}">入小院种一畦 →</a>
       {{- else -}}
