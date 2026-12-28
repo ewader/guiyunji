@@ -5,7 +5,8 @@
 ## 事实
 
 - 仓库：`git@github.com:ewader/guiyunji.git`，分支 `main`
-- 线上构建用 **Hugo 0.147**，本机是 0.169 —— 模板只能用 0.147 就有的函数，**禁用 `hugo.Data`**（本地能过、线上静默失败，站点停在旧版）
+- 线上构建用 **Hugo 0.147**，本机请固定用 `~/bin/hugo` **v0.170.1**（兼容范围 0.147–0.170.1）—— 模板只能用 0.147 就有的函数，**禁用 `hugo.Data`**（本地能过、线上静默失败，站点停在旧版）
+- **不要用系统 `/usr/bin/hugo`**（v0.172+ 已移除 `.Site.Data`，会直接构建报错）；固定版本是为了避免误改坏线上 0.147 兼容
 - `public/` 是入库的构建产物，必须跟着提交
 - 线上不返回 `Last-Modified`／`ETag`，判断生效看新路径 404→200，再核对正文
 - push 的密钥：`GIT_SSH_COMMAND='ssh -F /dev/null -o StrictHostKeyChecking=no -o UserKnownHostsFile=/home/liu/.ssh/known_hosts -i /home/liu/.ssh/id_rsa'`
@@ -13,7 +14,7 @@
 ## 命令
 
 ```bash
-hugo --cleanDestinationDir     # 构建（cleanDestinationDir 会删一批孤儿文件，diff 里成批删除属正常）
+~/bin/hugo --cleanDestinationDir     # 构建（必须用 ~/bin/hugo v0.170.1；cleanDestinationDir 会删一批孤儿文件，diff 里成批删除属正常）
 cd public && python3 -m http.server 8099   # 本地看效果
 ```
 

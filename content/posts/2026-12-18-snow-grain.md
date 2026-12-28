@@ -2,7 +2,7 @@
 title = '一场雪能换多少粮'
 date = '2026-12-18T08:00:00+08:00'
 draft = false
-categories = ['传统文化']
+categories = ['岁时节令']
 tags = ['瑞雪', '冬小麦', '释名', '农谚', '雪']
 image = '/images/posts/snow-grain/cover.jpg'
 images = ['/images/posts/snow-grain/cover.jpg']

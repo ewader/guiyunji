@@ -90,3 +90,22 @@
 /categories/传统文化/*    /categories/    301
 /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96    /categories/    301
 /categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/*    /categories/    301
+
+# 带尾斜杠的精确规则（Hugo aliases 也会生成同样的静态跳转页，双保险）
+/categories/%E5%B2%81%E6%97%B6%E8%8A%82%E4%BB%A4/    /categories/suishi-jieling/    301
+/categories/%E8%8D%89%E6%9C%A8%E8%99%AB%E9%B1%BC/    /categories/caomu-chongyu/    301
+/categories/%E9%A5%AE%E9%A3%9F/    /categories/yinshi/    301
+/categories/%E5%99%A8%E7%89%A9/    /categories/qiwu/    301
+/categories/%E8%89%BA%E6%9C%AF/    /categories/yishu/    301
+/categories/%E5%B7%A5%E8%89%BA/    /categories/gongyi/    301
+/categories/%E5%BB%BA%E7%AD%91/    /categories/jianzhu/    301
+/categories/%E5%8E%86%E5%8F%B2/    /categories/lishi/    301
+/categories/%E4%BC%A0%E7%BB%9F%E8%8A%82%E6%97%A5/    /categories/suishi-jieling/    301
+/categories/%E8%8A%82%E6%B0%94%E6%B0%91%E4%BF%97/    /categories/suishi-jieling/    301
+/categories/%E6%B0%91%E4%BF%97/    /categories/suishi-jieling/    301
+/categories/%E8%AF%B8%E5%AD%90%E7%99%BE%E5%AE%B6/    /categories/lishi/    301
+/categories/%E8%8C%B6%E9%81%93/    /categories/yinshi/    301
+/categories/%E6%B1%89%E6%9C%8D/    /categories/qiwu/    301
+/categories/%E8%AF%97%E8%AF%8D/    /categories/yishu/    301
+/categories/%E4%B9%A6%E7%94%BB/    /categories/yishu/    301
+/categories/%E4%BC%A0%E7%BB%9F%E6%96%87%E5%8C%96/    /categories/    301

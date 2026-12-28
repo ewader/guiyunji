@@ -7,10 +7,13 @@
     {{- if lt (len .Pages) 3 }}{{ $skip = true }}{{ end }}
   {{- end }}
   {{- if not $skip }}
+  {{- $now := now }}
+  {{- $lm := .Lastmod }}
+  {{- if gt $lm.Unix $now.Unix }}{{ $lm = $now }}{{ end }}
   <url>
     <loc>{{ .Permalink }}</loc>
-    {{- if not .Lastmod.IsZero }}
-    <lastmod>{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" | safeHTML }}</lastmod>
+    {{- if not $lm.IsZero }}
+    <lastmod>{{ $lm.Format "2006-01-02T15:04:05-07:00" | safeHTML }}</lastmod>
     {{- end }}
   </url>
   {{- end }}
