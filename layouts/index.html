@@ -56,8 +56,9 @@
       </div>
     </div>
 
-    <div class="posts">
-      {{ range first 6 $essays }}
+    {{/* 2026-12-28 改版：头篇横排 + 五篇近期目录（参考首页 demo 的杂志式排法），仍用真实文章数据 */}}
+    <div class="ed-grid">
+      {{ with $lead }}
         {{ $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
         {{ $chars := div (len .Plain) 3 }}
         {{ $min := math.Ceil (div (float $chars) 500.0) }}
@@ -65,17 +66,17 @@
         {{ $img := .Params.image | default ((index (slice "images/theme/thumb-plum.jpg" "images/theme/thumb-guqin.jpg" "images/theme/thumb-porcelain.jpg") (mod (len .Title) 3))) }}
         {{ $imgSmall := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" $img) }}
         {{ $imgHasSmall := and (hasSuffix $img ".jpg") (os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $imgSmall))) }}
-        <a class="post" href="{{ .RelPermalink }}">
-          <div class="post-fig">
-            <img src="{{ $img | relURL }}"{{ if $imgHasSmall }} srcset="{{ $imgSmall | relURL }} 700w, {{ $img | relURL }} 1400w" sizes="(max-width:720px) calc(100vw - 40px), (max-width:1120px) 45vw, 360px"{{ end }} alt="" loading="lazy" width="360" height="240">
+        <a class="ed-feature" href="{{ .RelPermalink }}">
+          <div class="ed-feature-pic">
+            <img src="{{ $img | relURL }}"{{ if $imgHasSmall }} srcset="{{ $imgSmall | relURL }} 700w, {{ $img | relURL }} 1400w" sizes="(max-width:900px) calc(100vw - 40px), 380px"{{ end }} alt="" width="380" height="285">
           </div>
-          <div class="post-body">
+          <div class="ed-feature-copy">
             <div class="post-meta">
               {{ with $cat }}<span class="post-cat">{{ . }}</span>{{ end }}
               <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
             </div>
-            <h3 class="post-title">{{ .Title }}</h3>
-            <p class="post-excerpt">{{ .Summary | plainify | truncate 66 }}</p>
+            <h3 class="ed-feature-title">{{ .Title }}</h3>
+            <p class="ed-feature-excerpt">{{ .Summary | plainify | truncate 72 }}</p>
             <div class="post-foot">
               <span>阅读约 {{ $min }} 分钟</span>
               <span class="more">展卷细读 →</span>
@@ -83,6 +84,19 @@
           </div>
         </a>
       {{ end }}
+      <div class="ed-list">
+        {{ range first 5 (after 1 $essays) }}
+          {{ $cat := "" }}{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+          <a class="ed-row" href="{{ .RelPermalink }}">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+            <span class="ed-row-main">
+              <b class="ed-row-title">{{ .Title }}</b>
+              {{ with $cat }}<small class="ed-row-sub">{{ . }}</small>{{ end }}
+            </span>
+            <span class="ed-row-arrow" aria-hidden="true">→</span>
+          </a>
+        {{ end }}
+      </div>
     </div>
   </div>
 </section>
@@ -140,4 +154,7 @@
   </div>
 </section>
 {{ end }}
+
+{{/* ── 页脚前：驿站告示 + 归云居 ─────────────────────────────────────── */}}
+{{ partial "home-bottom.html" . }}
 {{ end }}

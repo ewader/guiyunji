@@ -1,0 +1,32 @@
+{{- /* 首页页脚前：驿站告示 + 归云居（参考首页 demo 的底部双栏；告示文字与驿站「告示栏」一致，改时同步 assets/yizhan.js 的 viewNotice） */ -}}
+<section class="sec home-bottom" aria-label="驿站告示与归云居">
+  <div class="wrap hb-grid">
+    <div class="hb-notice">
+      <div class="hb-notice-head">
+        <h3>驿站告示 · 近期活动</h3>
+        <a href="{{ "/yizhan/" | relURL }}#notice">全部告示 →</a>
+      </div>
+      <a class="hb-notice-row" href="{{ "/yizhan/" | relURL }}#notes">
+        <span class="hb-tag">节气活动</span>
+        <span class="hb-title">冬日围炉 · 留一段暖意</span>
+        <span class="hb-meta">征集至腊月廿三</span>
+      </a>
+      <a class="hb-notice-row" href="{{ "/yizhan/" | relURL }}#tea">
+        <span class="hb-tag">每月共读</span>
+        <span class="hb-title">读一本关于自然的书</span>
+        <span class="hb-meta">长期开放</span>
+      </a>
+      <a class="hb-notice-row" href="{{ "/yizhan/" | relURL }}#letters">
+        <span class="hb-tag">四时来信</span>
+        <span class="hb-title">你那里，下雪了吗？</span>
+        <span class="hb-meta">驿书 · 四时来信</span>
+      </a>
+    </div>
+    <a class="hb-gyj" href="{{ "/guiyunju/" | relURL }}">
+      <span class="hb-gyj-k">归云居 · 过日子</span>
+      <h3>归云居</h3>
+      <p>择一方小院，种几畦草木。<br>看四时流转，过寻常日子。</p>
+      <span class="hb-gyj-link">入居种一畦 →</span>
+    </a>
+  </div>
+</section>

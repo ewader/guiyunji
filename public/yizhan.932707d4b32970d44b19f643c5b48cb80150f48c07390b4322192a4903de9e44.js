@@ -108,6 +108,17 @@ window.__yzStore = store;
 let state = null;   // 服务端返回的整包 state
 let token = '';
 let browsing = false;
+/* 首页入口卡可带 #notes / #letters / #tea / #journal 等，登录或落户后落到对应去处 */
+const HASH_VIEWS = { home: 'home', notes: 'notes', letters: 'letters', shelf: 'letters', tea: 'tea', journal: 'journal', map: 'map', notice: 'notice' };
+let pendingView = '';
+function requestedView() {
+  try {
+    const h = String(location.hash || '').replace(/^#/, '').toLowerCase();
+    if (HASH_VIEWS[h]) return HASH_VIEWS[h];
+  } catch (e) {}
+  return '';
+}
+function takePendingView() { const v = pendingView; pendingView = ''; return v || 'home'; }
 
 function apiURL() {
   const h = location.hostname;
@@ -1136,11 +1147,13 @@ function onClick(e) {
         await api('auth_verify', { email, code });
         await refreshState();
         ui.auth = freshAuth();
-        browsing = false; ui.view = 'home';
+        browsing = false;
+        /* 还没落户的先留着首页带来的去处（#notes 等），等落户后再落过去 */
+        ui.view = hasProfile() ? takePendingView() : (pendingView || 'home');
         toast('邮箱认下了，进驿站吧');
       } finally { ui.auth.verifying = false; }
     }); break;
-    case 'browse-guest': simple(async () => { browsing = true; token = ''; await store.del(TOKEN_KEY); await refreshState(); ui.view = 'home'; }); break;
+    case 'browse-guest': simple(async () => { browsing = true; token = ''; await store.del(TOKEN_KEY); await refreshState(); ui.view = takePendingView(); }); break;
     case 'go-login': browsing = false; render(); break;
     case 'logout': ui.modal = { type: 'logout' }; render(); break;
     case 'confirm-logout': simple(async () => {
@@ -1155,7 +1168,7 @@ function onClick(e) {
       const chip = document.querySelector('.st-chip.on');
       const station = chip ? Number(chip.dataset.station) : 3;
       await api('join', { alias, station });
-      ui.view = 'home'; ui.sel = station;
+      ui.view = takePendingView(); ui.sel = station;
       toast(`已落户 ${stShort(station)} · ${alias}`);
     }); break;
     case 'start-note':
@@ -1319,11 +1332,12 @@ function onInput(e) {
 }
 
 async function boot() {
+  pendingView = requestedView();
   try { const t = await store.get(TOKEN_KEY); if (typeof t === 'string' && t) token = t; } catch (e) {}
   if (token) { const ok = await refreshState(); if (!ok) { token = ''; await store.del(TOKEN_KEY); } }
   if (!state) await refreshState();
-  if (state && state.profile && state.profile.alias) { ui.sel = state.profile.station; ui.view = 'home'; }
-  else if (token && state && state.profile) { ui.view = 'home'; }
+  if (state && state.profile && state.profile.alias) { ui.sel = state.profile.station; ui.view = takePendingView(); }
+  else if (token && state && state.profile) { ui.view = pendingView || 'home'; }
   render();
 }
 
