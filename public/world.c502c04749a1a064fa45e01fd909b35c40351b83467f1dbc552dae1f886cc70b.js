@@ -107,9 +107,16 @@
     el.appendChild(c);
     el.appendChild(document.createTextNode(' · '));
     var u = document.createElement('a');
-    u.href = '/yizhan/#letters/box';
-    u.textContent = me.unread > 0 ? ('未读信 ' + me.unread + ' 封 →') : '去驿站 →';
-    if (me.unread > 0) u.className = 'wb-unread-on';
+    var onYizhan = false;
+    try { onYizhan = (location.pathname || '').indexOf('/yizhan') === 0; } catch (e) {}
+    if (onYizhan && !(me.unread > 0)) {
+      u.href = '/guiyunju/';
+      u.textContent = '回小院看看 →';
+    } else {
+      u.href = '/yizhan/#letters/box';
+      u.textContent = me.unread > 0 ? ('未读信 ' + me.unread + ' 封 →') : '去驿站 →';
+      if (me.unread > 0) u.className = 'wb-unread-on';
+    }
     el.appendChild(u);
   }
 

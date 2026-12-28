@@ -6,7 +6,14 @@
       <a class="wb-st" id="wbStation" href="{{ "/yizhan/" | relURL }}">去驿站坐坐</a>
     </div>
     <div class="wb-me" id="wbMe">
-      <a href="{{ "/guiyunju/" | relURL }}">入小院种一畦</a> · <a href="{{ "/yizhan/" | relURL }}">去驿站寄信</a>
+      {{- $curRel := .RelPermalink -}}
+      {{- if hasPrefix $curRel "/guiyunju" -}}
+        <a href="{{ "/yizhan/" | relURL }}">去驿站寄信 →</a>
+      {{- else if hasPrefix $curRel "/yizhan" -}}
+        <a href="{{ "/guiyunju/" | relURL }}">入小院种一畦 →</a>
+      {{- else -}}
+        <a href="{{ "/guiyunju/" | relURL }}">入小院种一畦</a> · <a href="{{ "/yizhan/" | relURL }}">去驿站寄信</a>
+      {{- end -}}
     </div>
   </div>
 </div>
