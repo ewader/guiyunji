@@ -5569,31 +5569,106 @@
       '</g></g>';
   }
   function skyDragonSvg() {
-    var spine = 'M340 100 C 390 68 430 126 480 96 C 530 66 570 124 620 96 C 660 74 690 100 714 88';
+    /* 云龙：起伏矫健的躯干、背鳍鳞甲腹节、四只利爪、分叉鹿角与昂首长须 */
+    var segs = [
+      [[270,126],[300,146],[330,60],[388,72]],
+      [[388,72],[446,84],[452,152],[514,130]],
+      [[514,130],[570,108],[578,42],[634,62]],
+      [[634,62],[672,76],[686,44],[714,54]]
+    ];
+    function cb(p0,p1,p2,p3,t) {
+      var m = 1 - t;
+      return [m*m*m*p0[0] + 3*m*m*t*p1[0] + 3*m*t*t*p2[0] + t*t*t*p3[0],
+              m*m*m*p0[1] + 3*m*m*t*p1[1] + 3*m*t*t*p2[1] + t*t*t*p3[1]];
+    }
+    var pts = [], i, j;
+    for (i = 0; i < segs.length; i++) {
+      var sr = segs[i], steps = 24;
+      for (j = (i === 0 ? 0 : 1); j <= steps; j++) pts.push(cb(sr[0], sr[1], sr[2], sr[3], j / steps));
+    }
+    var N = pts.length, fr = [];
+    function P(f, along, down) {
+      return [A(f.x + f.tx * along + f.nx * down), A(f.y + f.ty * along + f.ny * down)];
+    }
+    for (i = 0; i < N; i++) {
+      var p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(N - 1, i + 1)];
+      var dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.sqrt(dx * dx + dy * dy) || 1;
+      var t = i / (N - 1);
+      fr.push({
+        x: pts[i][0], y: pts[i][1],
+        tx: dx / L, ty: dy / L,
+        nx: -dy / L, ny: dx / L,
+        w: (1.3 + 9.4 * Math.pow(t, 0.68)) * (1 - 0.08 * Math.pow(t, 8))
+      });
+    }
     var s = '<g class="sky-dragon">';
     /* 勾云留白 */
-    s += '<g fill="none" stroke="' + ART_INK + '" stroke-width=".85" stroke-opacity=".4" stroke-linecap="round">' +
-      '<path d="M236 76 q 14 -10 30 -6 q 10 -13 26 -8 q 14 -7 26 3 q 12 -1 15 8 q -16 5 -32 1 q -14 5 -30 0 q -16 4 -35 -2"/>' +
-      '<path d="M700 132 q 16 -9 32 -5 q 12 -11 28 -6 q 14 -6 24 4 q 14 -1 16 8 q -18 4 -34 1 q -14 5 -30 0"/>' +
+    s += '<g fill="none" stroke="' + ART_INK + '" stroke-width=".85" stroke-opacity=".38" stroke-linecap="round">' +
+      '<path d="M198 122 q 14 -10 30 -6 q 10 -13 26 -8 q 14 -7 26 3 q 12 -1 15 8 q -16 5 -32 1 q -14 5 -30 0 q -16 4 -35 -2"/>' +
+      '<path d="M772 42 q 14 -9 30 -5 q 12 -11 28 -6 q 14 -6 24 4 q 14 -1 16 8 q -18 4 -34 1 q -14 5 -30 0"/>' +
+      '<path d="M748 116 q 14 -8 28 -4 q 12 -9 24 -4 q 12 -5 20 3 q 12 0 14 7 q -16 3 -30 0 q -14 4 -28 0"/>' +
       '</g>';
-    /* 龙身：一条蜿蜒淡彩长带、细墨双勾，不画圆球串 */
-    s += '<path d="' + spine + '" stroke="' + ART_INK + '" stroke-width="9" stroke-opacity=".18" fill="none" stroke-linecap="round"/>';
-    s += '<path d="' + spine + '" stroke="#d9c18c" stroke-width="7.2" fill="none" stroke-linecap="round"/>';
-    s += '<path d="' + spine + '" stroke="' + ART_INK + '" stroke-width=".7" stroke-opacity=".55" fill="none" stroke-linecap="round"/>';
-    for (var i = 0; i < 20; i++) {
-      var t = i / 20, x = 342 + t * 370, y = 98 + Math.sin(t * Math.PI * 4) * 14;
-      s += '<path d="M' + A(x) + ' ' + A(y - 5) + ' l -3 -6 l 6 2 z" fill="#c4956a" opacity=".62"/>';
-      s += '<path d="M' + A(x) + ' ' + A(y - 2) + ' q 3 3 6 0" stroke="' + ART_INK + '" stroke-width=".4" opacity=".3" fill="none"/>';
+    /* 龙身：上下轮廓闭合，尾细颈粗 */
+    var up = [], dn = [], q;
+    for (i = 0; i < N; i++) { up.push(P(fr[i], 0, -fr[i].w)); dn.push(P(fr[i], 0, fr[i].w)); }
+    var body = 'M' + up[0][0] + ' ' + up[0][1];
+    for (i = 1; i < N; i++) body += ' L' + up[i][0] + ' ' + up[i][1];
+    for (i = N - 1; i >= 0; i--) body += ' L' + dn[i][0] + ' ' + dn[i][1];
+    s += '<path d="' + body + ' Z" fill="#dcc79b" stroke="' + ART_INK + '" stroke-width=".8" stroke-opacity=".58" stroke-linejoin="round"/>';
+    /* 背鳍：沿上缘连绵的火焰状脊鳍 */
+    for (i = 7; i < N - 9; i += 4) {
+      var f = fr[i];
+      var a = P(f, -5, -f.w), c = P(f, 5, -f.w), tip = P(f, -4, -f.w - 4.4 - f.w * 0.34);
+      s += '<path d="M' + a[0] + ' ' + a[1] + ' Q ' + tip[0] + ' ' + tip[1] + ' ' + c[0] + ' ' + c[1] + ' Z" fill="#c4956a" opacity=".68" stroke="' + ART_INK + '" stroke-width=".55" stroke-opacity=".5"/>';
     }
-    /* 龙首 */
-    s += '<g transform="translate(716,88)">' +
-      '<path d="M-6 -6 q 12 -10 24 -2 q 6 6 0 12 q -12 6 -24 -2 z" fill="#d9c18c" stroke="' + ART_INK + '" stroke-width=".75" stroke-opacity=".6"/>' +
-      '<path d="M-4 -7 q -3 -12 4 -16 q 0 8 6 10 M6 -9 q 4 -11 11 -12 q -3 8 -2 12" stroke="#a88b52" stroke-width="1.07" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="10" cy="-3" r="2" fill="#f7f4eb" stroke="' + ART_INK + '" stroke-width=".5"/><circle cx="10.5" cy="-3" r=".9" fill="' + ART_INK + '"/>' +
-      '<path d="M16 2 q 10 4 16 12 M14 4 q 8 8 10 16" stroke="#a88b52" stroke-width="1" fill="none" stroke-linecap="round"/>' +
-      '<path d="M-6 2 q -12 4 -18 12" stroke="#c4956a" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+    /* 鳞甲：两行叠瓦细弧 */
+    for (i = 6; i < N - 6; i += 3) {
+      var g = fr[i], sc = Math.max(0.48, Math.min(1.2, g.w / 5.6));
+      for (var row = -1; row <= 1; row += 2) {
+        var off = row * g.w * 0.4, span = Math.min(3.0 * sc, g.w * 0.32);
+        var p1 = P(g, -3.6 * sc, off - span), p2 = P(g, 3.8 * sc, off), p3 = P(g, -3.6 * sc, off + span);
+        s += '<path d="M' + p1[0] + ' ' + p1[1] + ' Q ' + p2[0] + ' ' + p2[1] + ' ' + p3[0] + ' ' + p3[1] + '" fill="none" stroke="' + ART_INK + '" stroke-width=".52" stroke-opacity=".45"/>';
+      }
+    }
+    /* 腹甲：下缘节线 */
+    var belly = '';
+    for (i = 5; i < N - 4; i++) { q = P(fr[i], 0, fr[i].w * 0.66); belly += (i === 5 ? 'M' : ' L') + q[0] + ' ' + q[1]; }
+    s += '<path d="' + belly + '" fill="none" stroke="' + ART_INK + '" stroke-width=".55" stroke-opacity=".42"/>';
+    for (i = 10; i < N - 8; i += 8) {
+      var h = fr[i], h1 = P(h, 0, h.w * 0.66), h2 = P(h, 0, h.w);
+      s += '<path d="M' + h1[0] + ' ' + h1[1] + ' L' + h2[0] + ' ' + h2[1] + '" stroke="' + ART_INK + '" stroke-width=".45" stroke-opacity=".36"/>';
+    }
+    /* 四爪：粗臂、掌、三枚弯钩利爪与肘毛，前后各一对 */
+    function dragonClaw(idx, ang, mir) {
+      var f = fr[idx], o = P(f, 0, 0);
+      return '<g transform="translate(' + o[0] + ',' + o[1] + ') rotate(' + ang + ') scale(' + mir + ',1)">' +
+        '<path d="M-2 -3 Q 7 3 11 11 Q 15 17 16 20 L10 22 Q 8 16 4 10 Q 0 5 -4 3 Z" fill="#dcc79b" stroke="' + ART_INK + '" stroke-width=".65" stroke-opacity=".55" stroke-linejoin="round"/>' +
+        '<path d="M7 5 Q 2 0 -4 -2 Q 2 3 -2 6 M10 10 Q 4 7 0 9" fill="none" stroke="#c4956a" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<path d="M12 18 Q 19 16 23 20 Q 25 25 19 27 Q 14 27 11 22 Z" fill="#dcc79b" stroke="' + ART_INK + '" stroke-width=".65" stroke-opacity=".55"/>' +
+        '<path d="M22 19 Q 30 15 35 18 Q 30 18 27 22 Z" fill="#a88b52" stroke="' + ART_INK + '" stroke-width=".5" stroke-opacity=".5"/>' +
+        '<path d="M23 22 Q 31 22 35 27 Q 30 25 25 25 Z" fill="#a88b52" stroke="' + ART_INK + '" stroke-width=".5" stroke-opacity=".5"/>' +
+        '<path d="M19 26 Q 24 31 25 36 Q 21 33 17 29 Z" fill="#a88b52" stroke="' + ART_INK + '" stroke-width=".5" stroke-opacity=".5"/>' +
+        '</g>';
+    }
+    s += dragonClaw(24, 34, 1) + dragonClaw(38, 148, -1) + dragonClaw(70, 42, 1) + dragonClaw(82, 202, -1);
+    /* 龙首：昂起、长吻张口、獠牙、分叉鹿角、长须与飘鬃 */
+    s += '<g transform="translate(712,58) rotate(-10) scale(1.15)">' +
+      '<path d="M-2 -7 Q -12 -13 -20 -11 M-4 -2 Q -14 -5 -23 -1 M-3 3 Q -13 4 -20 9" fill="none" stroke="#c4956a" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M0 -9 Q -8 -17 -16 -18 M-2 0 Q -10 0 -17 4" fill="none" stroke="#a88b52" stroke-width=".9" opacity=".7" stroke-linecap="round"/>' +
+      '<path d="M6 -9 Q 0 -22 -10 -27 M-2 -19 Q -8 -28 -16 -29 M0 -21 Q 5 -29 3 -34" fill="none" stroke="#a88b52" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M12 -9 Q 11 -23 4 -30 M9 -20 Q 15 -27 13 -33" fill="none" stroke="#a88b52" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<path d="M-2 -8 Q 10 -14 22 -9 Q 28 -7 30 -4 Q 38 -5 44 -2 Q 48 0 45 4 Q 42 6 36 4 L22 4 Q 16 9 6 8 Q -2 6 -2 -8 Z" fill="#dcc79b" stroke="' + ART_INK + '" stroke-width=".75" stroke-opacity=".6" stroke-linejoin="round"/>' +
+      '<path d="M22 4 Q 30 8 40 8 Q 43 10 39 12 Q 28 13 20 8 Z" fill="#dcc79b" stroke="' + ART_INK + '" stroke-width=".7" stroke-opacity=".55"/>' +
+      '<path d="M24 5 Q 32 7 39 6" stroke="#b57a68" stroke-width="1" fill="none" opacity=".7"/>' +
+      '<path d="M34 4 l2 5 l2 -5 M27 4 l1.5 4 l1.5 -4" fill="#fbf8f0" stroke="' + ART_INK + '" stroke-width=".4"/>' +
+      '<path d="M12 -9 Q 18 -15 24 -10" fill="none" stroke="#a88b52" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<ellipse cx="19" cy="-6" rx="3.2" ry="2.1" fill="#fbf8f0" stroke="' + ART_INK + '" stroke-width=".5"/>' +
+      '<circle cx="20" cy="-6" r="1" fill="' + ART_INK + '"/>' +
+      '<circle cx="42" cy="-1" r=".9" fill="' + ART_INK + '"/>' +
+      '<path d="M43 3 Q 54 12 66 8 M40 4 Q 52 18 62 20" fill="none" stroke="#a88b52" stroke-width="1" stroke-linecap="round"/>' +
+      '<path d="M36 1 Q 26 -2 16 2" fill="none" stroke="#a88b52" stroke-width=".85" opacity=".7"/>' +
+      '<path d="M18 10 Q 14 18 8 20 M22 11 Q 20 19 15 22" fill="none" stroke="#c4956a" stroke-width="1" stroke-linecap="round"/>' +
       '</g>';
-    s += '<path d="M732 132 q 14 -8 28 -4 q 12 -9 24 -4" stroke="' + ART_INK + '" stroke-width=".65" stroke-opacity=".35" fill="none"/>';
     return s + '</g>';
   }
   function snowmanSvg(x, y) {
