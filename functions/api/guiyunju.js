@@ -1,3 +1,4 @@
+import { corsHeaders, SITE_HOSTS } from "./_cors.js";
 /**
  * 归云集 · 归云居存档接口（Cloudflare Pages Functions + D1）
  *
@@ -11,13 +12,6 @@
  * 库里只放田亩、仓库、食谱进度，不放任何私人信息。
  */
 
-const SITE_HOSTS = new Set([
-  "www.guiyun.org",
-  "guiyun.org",
-  "guiyunji.pages.dev",
-  "localhost",
-  "127.0.0.1",
-]);
 
 /* D1 一行一条 JSON 存档；单行上限 2MB，这里放到 512KB，手记记几年也够 */
 const MAX_SAVE_BYTES = 512 * 1024;
@@ -68,17 +62,6 @@ function cleanEmail(raw) {
   return e;
 }
 
-function corsHeaders(request) {
-  const h = { "Vary": "Origin" };
-  const origin = request.headers.get("origin");
-  if (origin && originAllowed(request)) {
-    h["Access-Control-Allow-Origin"] = origin;
-    h["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-    h["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
-    h["Access-Control-Max-Age"] = "86400";
-  }
-  return h;
-}
 
 export async function onRequestOptions({ request }) {
   return new Response(null, { status: 204, headers: corsHeaders(request) });

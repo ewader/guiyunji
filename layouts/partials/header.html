@@ -19,6 +19,9 @@
       {{ range .Site.Menus.main }}
         {{ $u := .URL }}
         {{ $active := or (eq $currentURL $u) (and (ne $u "/") (hasPrefix $currentURL $u)) }}
+        {{ if eq $u "/bowu/" }}
+          {{ $active = or $active (hasPrefix $currentURL "/lexicon/") (hasPrefix $currentURL "/yinshu/") (hasPrefix $currentURL "/renpu/") (hasPrefix $currentURL "/categories/") }}
+        {{ end }}
         <a href="{{ $u | relURL }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Name }}</a>
       {{ end }}
       <a class="nav-search" href="{{ "/search/" | relURL }}">搜索</a>

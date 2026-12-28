@@ -19,40 +19,12 @@
  */
 
 import { CROP_NAMES, DISH_NAMES, SELL_TIER2 } from "./_catalog.js";
-
-const SITE_HOSTS = new Set(["www.guiyun.org", "guiyun.org", "guiyunji.pages.dev", "localhost", "127.0.0.1"]);
+import { STATIONS, HUB, TERM_WINDOWS } from "./_world.js";
+import { SITE_HOSTS, corsHeaders } from "./_cors.js";
 const MAX_BODY = 16 * 1024;
 const HOUR = 3600000;
 const REAL_DAY = 86400000;
 
-const DOMAINS = ["春台", "荷浦", "秋陵", "雪原"];
-const STATIONS = [
-  { jie: "立春", name: "柳眼渡", brief: "河柳初黄，风里已有咬春盘的香气", resident: "柳烟客" },
-  { jie: "雨水", name: "烟雨津", brief: "獭祭鱼，鸿雁北来，渡口一片烟雨", resident: "听雨生" },
-  { jie: "惊蛰", name: "闻雷坡", brief: "一声春雷，桃花始华，仓庚初鸣", resident: "闻雷子" },
-  { jie: "春分", name: "玄鸟台", brief: "燕子归梁，台上有人竖蛋，纸鸢试风", resident: "玄鸟客" },
-  { jie: "清明", name: "纸鸢坪", brief: "插柳踏青，坪上纸鸢比云高", resident: "纸鸢客" },
-  { jie: "谷雨", name: "牡丹坡", brief: "牡丹吐蕊，坡下新煎谷雨茶", resident: "牡丹客" },
-  { jie: "立夏", name: "新绿坞", brief: "称人斗蛋，坞里尝三新", resident: "新绿客" },
-  { jie: "小满", name: "苦菜陂", brief: "苦菜秀，麦穗渐黄，陂上风暖", resident: "苦菜翁" },
-  { jie: "芒种", name: "煮梅渡", brief: "送花神，煮青梅，渡口梅香", resident: "煮梅客" },
-  { jie: "夏至", name: "荷风渡", brief: "昼最长，荷风送扇，一碗夏至面", resident: "荷风客" },
-  { jie: "小暑", name: "晒书台", brief: "晒书晒衣，台头一壶伏茶", resident: "晒书客" },
-  { jie: "大暑", name: "流萤浦", brief: "腐草为萤，浦上星火点点", resident: "流萤客" },
-  { jie: "立秋", name: "梧桐阶", brief: "一叶梧桐报秋，阶前凉风初至", resident: "梧桐客" },
-  { jie: "处暑", name: "雁回原", brief: "鹰乃祭鸟，原上放灯，暑气渐收", resident: "放灯客" },
-  { jie: "白露", name: "蒹葭渚", brief: "蒹葭苍苍，渚边收露煮茶", resident: "蒹葭客" },
-  { jie: "秋分", name: "桂影台", brief: "桂子月中落，台前祭月竖蛋", resident: "桂影客" },
-  { jie: "寒露", name: "菊华篱", brief: "菊有黄华，篱下有人登高携酒", resident: "菊华客" },
-  { jie: "霜降", name: "枫叶渡", brief: "霜叶红透，渡口柿子正甜", resident: "枫叶客" },
-  { jie: "立冬", name: "藏冬坞", brief: "水始冰，坞里酿酒补冬", resident: "藏冬客" },
-  { jie: "小雪", name: "腌菜坊", brief: "虹藏不见，坊间腌菜挂腊味", resident: "腌菜翁" },
-  { jie: "大雪", name: "围炉轩", brief: "雪落无声，轩中炉火正暖", resident: "围炉客" },
-  { jie: "冬至", name: "数九台", brief: "一阳初生，台上画消寒图，数九待春", resident: "数九客" },
-  { jie: "小寒", name: "探梅坳", brief: "鹊始巢，坳里腊梅初放", resident: "探梅客" },
-  { jie: "大寒", name: "守岁台", brief: "岁除将至，台上扫尘备年货", resident: "守岁客" }
-];
-const HUB = { jie: "归云", name: "归云驿", brief: "云京总驿，钱庄与邮册总社所在", resident: "总驿丞" };
 const THEMES = ["山中来信", "四时来信", "读书札记", "闲谈杂记"];
 const SIGNS = ["留笺", "投宿", "过客"];
 const SHED_COUNT = 5;
@@ -108,22 +80,6 @@ function cleanStr(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\
 function oneLine(v, max) { return cleanStr(v, max).replace(/\s+/g, " "); }
 function badText(...parts) { return parts.some(t => CONTACT_RE.test(t) || BANNED_RE.test(t)); }
 
-function corsHeaders(request) {
-  const h = { Vary: "Origin" };
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      const host = new URL(origin).hostname.toLowerCase();
-      if (SITE_HOSTS.has(host) || host.endsWith(".guiyunji.pages.dev")) {
-        h["Access-Control-Allow-Origin"] = origin;
-        h["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-        h["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
-        h["Access-Control-Max-Age"] = "86400";
-      }
-    } catch {}
-  }
-  return h;
-}
 function json(data, status = 200, request) {
   const headers = Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, request ? corsHeaders(request) : {});
   return new Response(JSON.stringify(data), { status, headers });
@@ -189,6 +145,12 @@ async function handlePost({ request, env }) {
     if (action === "logout") return await logout(env, request, request, now);
     await ensureSeed(env, now);
     const auth = await getAuth(env, request, now);
+    if (action === "summary") {
+      if ((request.headers.get("authorization") || "").trim() && !auth) {
+        return json({ ok: false, error: "登录已过期，请重新验证邮箱", code: "unauth" }, 401, request);
+      }
+      return json(Object.assign({ ok: true }, await buildSummary(env, auth ? auth.email : null, now)), 200, request);
+    }
     if (action === "state") {
       if ((request.headers.get("authorization") || "").trim() && !auth) {
         return json({ ok: false, error: "登录已过期，请重新验证邮箱", code: "unauth" }, 401, request);
@@ -1070,4 +1032,59 @@ function pickStamps(stockIn, postage) {
     stock[cands[0]]--; used.push(cands[0]);
   }
   return { used: used.sort((a, b) => b - a), stock };
+}
+
+/* ============ 世界顶栏轻量汇总（固定 ≤3 条小 SQL，不拉全量列表） ============ */
+function currentTermWindow(nowMs) {
+  const sec = Math.floor(nowMs / 1000);
+  for (const w of TERM_WINDOWS) {
+    if (w.startUnix <= sec && sec < w.endUnix) return w;
+  }
+  return null;
+}
+
+function normStamps(raw) {
+  const st = safeJson(raw, { "1": 0, "2": 0, "4": 0, "8": 0 });
+  const out = { "1": 0, "2": 0, "4": 0, "8": 0 };
+  for (const k of KS) out[String(k)] = Math.max(0, Math.floor(Number(st[k]) || 0));
+  return out;
+}
+
+async function buildSummary(env, email, now) {
+  const win = currentTermWindow(now);
+  const base = {
+    now,
+    term: win ? win.term : "",
+    termIndex: win ? win.termIndex : -1,
+    stationIndex: win ? win.stationIndex : -1,
+    me: null,
+  };
+  if (!email) return base;
+  const p = await env.DB.prepare("SELECT alias, station, coins, stamps FROM yz_players WHERE email = ?1").bind(email).first();
+  const unreadRow = await env.DB.prepare("SELECT COUNT(*) AS c FROM yz_letters WHERE to_email = ?1 AND state = 'delivered' AND read_at IS NULL").bind(email).first();
+  const saveRow = await env.DB.prepare("SELECT data FROM gyj_saves WHERE email = ?1").bind(email).first();
+  let stockCount = 0;
+  if (saveRow && saveRow.data) {
+    try {
+      const d = JSON.parse(saveRow.data);
+      for (const box of [d && d.warehouse, d && d.dishes]) {
+        if (box && typeof box === "object") {
+          for (const k of Object.keys(box)) {
+            const n = Math.floor(Number(box[k]) || 0);
+            if (n > 0) stockCount += n;
+          }
+        }
+      }
+    } catch {}
+  }
+  base.me = {
+    alias: p ? (p.alias || null) : null,
+    station: p && p.station !== null && p.station !== undefined ? Number(p.station) : null,
+    joined: !!(p && p.alias),
+    coins: p ? (Number(p.coins) || 0) : 0,
+    stamps: normStamps(p ? p.stamps : null),
+    unread: unreadRow ? (Number(unreadRow.c) || 0) : 0,
+    stockCount,
+  };
+  return base;
 }

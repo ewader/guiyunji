@@ -1,0 +1,18 @@
+{{- /* 全站世界顶栏：左为当前节气小站与当值驿站（JS 按精确交节时刻校正），右为小院/驿站入口或同一邮箱荷包。 */ -}}
+<div class="world-bar" id="worldBar">
+  <div class="wrap wb-in">
+    <div class="wb-left">
+      <a class="wb-term" id="wbTerm" href="{{ "/shiling/" | relURL }}">二十四节气</a>
+      <a class="wb-st" id="wbStation" href="{{ "/yizhan/" | relURL }}">去驿站坐坐</a>
+    </div>
+    <div class="wb-me" id="wbMe">
+      <a href="{{ "/guiyunju/" | relURL }}">入小院种一畦</a> · <a href="{{ "/yizhan/" | relURL }}">去驿站寄信</a>
+    </div>
+  </div>
+</div>
+{{- $wList := slice -}}
+{{- range site.Data.shijie_windows.windows -}}
+  {{- $tInfo := index site.Data.shijie.terms .stationIndex -}}
+  {{- $wList = $wList | append (dict "t" .term "s" .startUnix "e" .endUnix "slug" $tInfo.slug "si" .stationIndex "sn" $tInfo.name) -}}
+{{- end -}}
+<script>window.GY_WORLD_TERMS = {{ $wList | jsonify | safeJS }};</script>

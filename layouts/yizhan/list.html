@@ -11,10 +11,17 @@
 {{- range site.Data.guiyunju.crops -}}
   {{- $crops = $crops | append (dict "id" .id "name" .name "at" .at) -}}
 {{- end -}}
+{{- $wStations := slice -}}
+{{- range $i, $t := site.Data.shijie.terms -}}
+  {{- $wStations = $wStations | append (dict "i" $i "jie" $t.jie "slug" $t.slug "name" $t.name "brief" $t.brief "resident" $t.resident "domain" $t.domain) -}}
+{{- end -}}
+{{- $wh := site.Data.shijie.hub -}}
+{{- $wHub := dict "i" 24 "jie" $wh.jie "slug" "" "name" $wh.name "brief" $wh.brief "resident" $wh.resident "domain" -1 -}}
 {{- $info := dict
   "activities" (index (index site.Data "yizhan-events") "activities")
   "years" $years
-  "crops" $crops -}}
+  "crops" $crops
+  "world" (dict "stations" $wStations "domains" site.Data.shijie.domains "hub" $wHub "order" site.Data.shijie.order) -}}
 {{- $css := resources.Get "yizhan.css" | fingerprint -}}
 {{- $js := resources.Get "yizhan.js" | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">

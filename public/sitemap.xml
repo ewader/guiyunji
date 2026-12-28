@@ -1,7 +1,35 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://www.guiyun.org/shiling/bailu/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.guiyun.org/tags/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/chushu/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/chunfen/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/dahan/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/dashu/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/daxue/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/dongzhi/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -13,6 +41,10 @@
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
+    <loc>https://www.guiyun.org/shiling/guyu/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.guiyun.org/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
@@ -21,11 +53,79 @@
     <lastmod>2026-12-28T00:00:00+00:00</lastmod>
   </url>
   <url>
+    <loc>https://www.guiyun.org/shiling/hanlu/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/jingzhe/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.guiyun.org/categories/lishi/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
+    <loc>https://www.guiyun.org/shiling/lichun/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/lidong/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/liqiu/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/lixia/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/mangzhong/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/qingming/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/qiufen/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.guiyun.org/posts/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/shuangjiang/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/xiazhi/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/xiaohan/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/xiaoman/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/xiaoshu/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/xiaoxue/</loc>
+    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/shiling/yushui/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -909,6 +1009,9 @@
     <lastmod>2026-02-04T08:00:00+08:00</lastmod>
   </url>
   <url>
+    <loc>https://www.guiyun.org/bowu/</loc>
+  </url>
+  <url>
     <loc>https://www.guiyun.org/lexicon/</loc>
   </url>
   <url>
@@ -916,9 +1019,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/renpu/</loc>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/shiling/</loc>
   </url>
   <url>
     <loc>https://www.guiyun.org/yinshu/</loc>

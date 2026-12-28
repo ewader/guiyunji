@@ -55,4 +55,14 @@
         "cat" "索引" "tags" (slice "节气" "时令" "索引")
         "text" (printf "%s 交节时刻 当前节气 二十四节气 %s" (.Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) (delimit $solar "　"))) -}}
 {{- end -}}
+{{- $sm := partial "solar-index.html" . -}}
+{{- $cropNameByID := dict -}}
+{{- range site.Data.guiyunju.crops }}{{ $cropNameByID = merge $cropNameByID (dict .id .name) }}{{ end -}}
+{{- range site.Data.shijie.terms -}}
+  {{- $d := "" -}}
+  {{- with index $sm .jie }}{{ $d = .Date.Format "2006.01.02" }}{{ end -}}
+  {{- $cn := slice -}}
+  {{- range .crops }}{{ $cid := . }}{{ with index $cropNameByID $cid }}{{ $cn = $cn | append . }}{{ end }}{{ end -}}
+  {{- $entries = $entries | append (dict "title" (printf "%s · %s（节气小站）" .jie .name) "url" (printf "/shiling/%s/" .slug) "date" $d "cat" "岁时节令" "tags" (slice .jie .name) "text" (printf "%s %s %s 当值驿站 种植作物 %s" .jie .name .resident (delimit $cn " "))) -}}
+{{- end -}}
 {{- $entries | jsonify -}}

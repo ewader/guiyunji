@@ -88,7 +88,7 @@
 
 
   {{/* main.css 改动后把下面这串版本号改掉，否则老访客吃缓存还是旧样式 */}}
-  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261228c">
+  <link rel="stylesheet" href="{{ "css/main.css" | relURL }}?v=20261228d">
   {{/* 岁时节庆层：13 个岁时节日由 assets/festive.js 按北京时间打开 */}}
   <link rel="stylesheet" href="{{ "css/festive.css" | relURL }}?v=20261226c">
 
@@ -132,7 +132,7 @@
           "url" .Site.BaseURL "description" $desc "inLanguage" "zh-CN" }}
     <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
   {{ else if .IsPage }}
-    {{ if .Section }}
+    {{ if and .Section (ne .Type "jieqi") }}
       {{ $author := .Site.Params.author | default .Site.Title }}
       {{ $org := dict "@type" "Organization" "name" .Site.Title
              "logo" (dict "@type" "ImageObject" "url" ("images/og-default.jpg" | absURL)) }}
@@ -167,6 +167,7 @@
 </head>
 <body class="has-tabbar{{ if .IsHome }} home{{ end }}">
   {{ partial "header.html" . }}
+  {{ partial "world-bar.html" . }}
 
   <main>
     {{ block "main" . }}{{ end }}
@@ -194,6 +195,10 @@
       {{ $metrics := . | fingerprint }}
       <script src="{{ $metrics.RelPermalink }}" defer></script>
     {{ end }}
+  {{ end }}
+  {{ with resources.Get "world.js" }}
+    {{ $wjs := . | fingerprint }}
+    <script src="{{ $wjs.RelPermalink }}" defer></script>
   {{ end }}
   <script src="{{ "js/main.js" | relURL }}" defer></script>
   {{/* 岁时节庆层：节日日期（源头 data/lunarfests.yaml）与脚本 */}}

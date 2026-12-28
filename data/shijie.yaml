@@ -1,0 +1,387 @@
+# 归云世界设定单一来源：节气 × 驿站 × 四域 × 首选作物 × 当令活动文案
+# 改动后运行 python3 scripts/gen-yizhan-catalog.py，并 git add 生成的 functions/api/_world.js 与 data/shijie_windows.yaml
+
+order:
+- 立春
+- 雨水
+- 惊蛰
+- 春分
+- 清明
+- 谷雨
+- 立夏
+- 小满
+- 芒种
+- 夏至
+- 小暑
+- 大暑
+- 立秋
+- 处暑
+- 白露
+- 秋分
+- 寒露
+- 霜降
+- 立冬
+- 小雪
+- 大雪
+- 冬至
+- 小寒
+- 大寒
+domains:
+- name: 春台
+  motto: 东风解冻，草木萌动
+  color: '#4f7a52'
+  tint: '#dfe9d5'
+- name: 荷浦
+  motto: 南风送荷，万物繁茂
+  color: '#b65c3e'
+  tint: '#f3dfcf'
+- name: 秋陵
+  motto: 西风起处，禾黍登场
+  color: '#a07a24'
+  tint: '#efe3c2'
+- name: 雪原
+  motto: 北陆凝寒，围炉待春
+  color: '#4a6b85'
+  tint: '#d9e2e8'
+hub:
+  jie: 归云
+  name: 归云驿
+  brief: 云京总驿，钱庄与邮册总社所在
+  resident: 总驿丞
+  domain: -1
+terms:
+- jie: 立春
+  slug: lichun
+  name: 柳眼渡
+  resident: 柳烟客
+  domain: 0
+  brief: 河柳初黄，风里已有咬春盘的香气
+  crops:
+  - baicai
+  - luobo
+  - jiuhuang
+  - jiucai
+  activity:
+    title: 东风解冻，去柳眼渡报春
+    body: 柳条刚泛青，来柳眼渡留一句你那里的春意，或读一篇立春风物。
+- jie: 雨水
+  slug: yushui
+  name: 烟雨津
+  resident: 听雨生
+  domain: 0
+  brief: 獭祭鱼，鸿雁北来，渡口一片烟雨
+  crops:
+  - luobo
+  - jiucai
+  - youcai
+  - liu
+  activity:
+    title: 獭祭鱼时，问一声春雨
+    body: 雨丝细起来，到烟雨津坐坐，说说窗外这场雨。
+- jie: 惊蛰
+  slug: jingzhe
+  name: 闻雷坡
+  resident: 闻雷子
+  domain: 0
+  brief: 一声春雷，桃花始华，仓庚初鸣
+  crops:
+  - luobo
+  - jiucai
+  - liu
+  activity:
+    title: 春雷一动，闻雷坡见
+    body: 第一声雷响过没有？来闻雷坡留个信，再去院里撒下春天第一畦。
+- jie: 春分
+  slug: chunfen
+  name: 玄鸟台
+  resident: 玄鸟客
+  domain: 0
+  brief: 燕子归梁，台上有人竖蛋，纸鸢试风
+  crops:
+  - jiucai
+  - cha
+  - yuqian
+  - zhu
+  activity:
+    title: 玄鸟归来，台上话昼夜
+    body: 昼夜均分的一日，到玄鸟台看纸鸢、留一句话。
+- jie: 清明
+  slug: qingming
+  name: 纸鸢坪
+  resident: 纸鸢客
+  domain: 0
+  brief: 插柳踏青，坪上纸鸢比云高
+  crops:
+  - chuncai
+  - mai
+  - dou
+  - ai
+  activity:
+    title: 纸鸢坪上，踏青读春
+    body: 风清景明，去纸鸢坪坐坐，读几篇春天的文章。
+- jie: 谷雨
+  slug: guyu
+  name: 牡丹坡
+  resident: 牡丹客
+  domain: 0
+  brief: 牡丹吐蕊，坡下新煎谷雨茶
+  crops:
+  - cha
+  - chuncai
+  - yuqian
+  - zicao
+  activity:
+    title: 牡丹坡下，煎一盏谷雨茶
+    body: 雨生百谷，牡丹正开，来牡丹坡喝口茶、说件小事。
+- jie: 立夏
+  slug: lixia
+  name: 新绿坞
+  resident: 新绿客
+  domain: 1
+  brief: 称人斗蛋，坞里尝三新
+  crops:
+  - lajiao
+  - huanggua
+  - tao
+  - sang
+  activity:
+    title: 新绿坞里，称人尝三新
+    body: 绿荫初浓，到新绿坞报个到，院里也正忙着种这一季的苗。
+- jie: 小满
+  slug: xiaoman
+  name: 苦菜陂
+  resident: 苦菜翁
+  domain: 1
+  brief: 苦菜秀，麦穗渐黄，陂上风暖
+  crops:
+  - kugua
+  - yumi
+  - jiang
+  - kucai
+  activity:
+    title: 苦菜陂头，小得盈满
+    body: 麦穗渐满未满，来苦菜陂留一句刚刚好的心事。
+- jie: 芒种
+  slug: mangzhong
+  name: 煮梅渡
+  resident: 煮梅客
+  domain: 1
+  brief: 送花神，煮青梅，渡口梅香
+  crops:
+  - dao
+  - mai
+  - ou
+  - jiang
+  activity:
+    title: 煮梅渡口，忙里偷闲
+    body: 北方麦黄、江南梅熟，煮梅渡上歇一歇脚。
+- jie: 夏至
+  slug: xiazhi
+  name: 荷风渡
+  resident: 荷风客
+  domain: 1
+  brief: 昼最长，荷风送扇，一碗夏至面
+  crops:
+  - gua
+  - qiezi
+  - ou
+  - lajiao
+  activity:
+    title: 荷风渡头，昼长闲话
+    body: 一年里白昼最长的一天，荷风渡有风，来聊聊长夏。
+- jie: 小暑
+  slug: xiaoshu
+  name: 晒书台
+  resident: 晒书客
+  domain: 1
+  brief: 晒书晒衣，台头一壶伏茶
+  crops:
+  - gua
+  - donggua
+  - nangua
+  - sigua
+  activity:
+    title: 晒书台上，读几页清凉
+    body: 温风至，去晒书台坐一坐，读一篇夏日文章。
+- jie: 大暑
+  slug: dashu
+  name: 流萤浦
+  resident: 流萤客
+  domain: 1
+  brief: 腐草为萤，浦上星火点点
+  crops:
+  - gua
+  - kugua
+  - donggua
+  - ou
+  activity:
+    title: 流萤浦边，纳凉说夜话
+    body: 腐草为萤，暑气正盛，流萤浦边留一盏灯、一句话。
+- jie: 立秋
+  slug: liqiu
+  name: 梧桐阶
+  resident: 梧桐客
+  domain: 2
+  brief: 一叶梧桐报秋，阶前凉风初至
+  crops:
+  - yu
+  - qiezi
+  - huasheng
+  - baihe
+  activity:
+    title: 梧桐阶前，一叶报秋
+    body: 梧桐一叶落下，来梧桐阶记下秋天的第一声消息。
+- jie: 处暑
+  slug: chushu
+  name: 雁回原
+  resident: 放灯客
+  domain: 2
+  brief: 鹰乃祭鸟，原上放灯，暑气渐收
+  crops:
+  - dao
+  - huasheng
+  - lingjiao
+  - liang
+  activity:
+    title: 雁回原上，暑气渐收
+    body: 鹰祭鸟、天地肃，雁回原的风凉下来了，来坐坐。
+- jie: 白露
+  slug: bailu
+  name: 蒹葭渚
+  resident: 蒹葭客
+  domain: 2
+  brief: 蒹葭苍苍，渚边收露煮茶
+  crops:
+  - lizi
+  - putao
+  - zao
+  - baihe
+  activity:
+    title: 蒹葭渚边，收露煮茶
+    body: 露从今夜白，蒹葭渚头煮茶待客，也来写封信。
+- jie: 秋分
+  slug: qiufen
+  name: 桂影台
+  resident: 桂影客
+  domain: 2
+  brief: 桂子月中落，台前祭月竖蛋
+  crops:
+  - ju
+  - suan
+  - cong
+  - gailan
+  activity:
+    title: 桂影台前，平分秋色
+    body: 桂子飘香时，去桂影台留一缕香、读一篇秋文。
+- jie: 寒露
+  slug: hanlu
+  name: 菊华篱
+  resident: 菊华客
+  domain: 2
+  brief: 菊有黄华，篱下有人登高携酒
+  crops:
+  - ju
+  - jiecai
+  - shi
+  - suan
+  activity:
+    title: 菊华篱下，登高小坐
+    body: 菊有黄华，菊华篱下摆好酒茶，等你来题一句。
+- jie: 霜降
+  slug: shuangjiang
+  name: 枫叶渡
+  resident: 枫叶客
+  domain: 2
+  brief: 霜叶红透，渡口柿子正甜
+  crops:
+  - shanyao
+  - manjing
+  - shi
+  - jiecai
+  activity:
+    title: 枫叶渡口，红透山色
+    body: 气肃而凝，枫叶渡的红叶正好，来留一段秋色。
+- jie: 立冬
+  slug: lidong
+  name: 藏冬坞
+  resident: 藏冬客
+  domain: 3
+  brief: 水始冰，坞里酿酒补冬
+  crops:
+  - baicai
+  - cong
+  - dongsun
+  - shanyao
+  activity:
+    title: 藏冬坞里，腌菜补冬
+    body: 朔风起、万物藏，藏冬坞里正忙，回小院窖上一坛菜。
+- jie: 小雪
+  slug: xiaoxue
+  name: 腌菜坊
+  resident: 腌菜翁
+  domain: 3
+  brief: 虹藏不见，坊间腌菜挂腊味
+  crops:
+  - baicai
+  - juzi
+  - dongsun
+  - cong
+  activity:
+    title: 腌菜坊前，初雪将至
+    body: 虹藏不见，腌菜坊挂起了腊味，来驿站添一句暖意。
+- jie: 大雪
+  slug: daxue
+  name: 围炉轩
+  resident: 围炉客
+  domain: 3
+  brief: 雪落无声，轩中炉火正暖
+  crops:
+  - baicai
+  - jiuhuang
+  - cheng
+  - shuixian
+  activity:
+    title: 围炉轩中，煮茶听雪
+    body: 大雪封河，围炉轩炉火正旺，进来喝杯热茶。
+- jie: 冬至
+  slug: dongzhi
+  name: 数九台
+  resident: 数九客
+  domain: 3
+  brief: 一阳初生，台上画消寒图，数九待春
+  crops:
+  - baicai
+  - luobo
+  - dongsun
+  - mei
+  activity:
+    title: 数九台上，画一瓣消寒梅
+    body: 一阳初生，去数九台画消寒图、写一封消寒信。
+- jie: 小寒
+  slug: xiaohan
+  name: 探梅坳
+  resident: 探梅客
+  domain: 3
+  brief: 鹊始巢，坳里腊梅初放
+  crops:
+  - mei
+  - shuixian
+  - lamei
+  - baicai
+  activity:
+    title: 探梅坳外，暗香先动
+    body: 鹊始巢，梅梢春信到，探梅坳里有人等着和你说话。
+- jie: 大寒
+  slug: dahan
+  name: 守岁台
+  resident: 守岁客
+  domain: 3
+  brief: 岁除将至，台上扫尘备年货
+  crops:
+  - baicai
+  - dongsun
+  - lamei
+  - song
+  activity:
+    title: 守岁台上，辞旧迎新
+    body: 一年走到最后一驿，在守岁台留个脚印，开春再见。

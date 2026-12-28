@@ -1,3 +1,4 @@
+import { corsHeaders as corsHeadersBase, SITE_HOSTS } from "./_cors.js";
 /**
  * 归云集 · 归云居「山居手记」AI 小记接口（Cloudflare Pages Functions + D1）
  *
@@ -10,13 +11,6 @@
  * 生成锁 ai_gen:<day> 5 分钟最多 1 次；IP 每天 10 次、全局每天 30 次触发上限；DB 读异常直接 503 不调模型。
  */
 
-const SITE_HOSTS = new Set([
-  "www.guiyun.org",
-  "guiyun.org",
-  "guiyunji.pages.dev",
-  "localhost",
-  "127.0.0.1",
-]);
 
 const ORDER = [
   "立春", "雨水", "惊蛰", "春分", "清明", "谷雨",
@@ -81,20 +75,7 @@ const TERM_META = {"立春":["spring",[3,4,3,0]],"雨水":["spring",[2,4,4,0]],"
 const TERM_LIST = TERM_RAW.map((r) => ({ ts: TERM_T0 + r[0] * 60000, idx: r[1], day: r[2] }));
 
 function corsHeaders(request) {
-  const h = { Vary: "Origin" };
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      const host = new URL(origin).hostname.toLowerCase();
-      if (SITE_HOSTS.has(host) || host.endsWith(".guiyunji.pages.dev")) {
-        h["Access-Control-Allow-Origin"] = origin;
-        h["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-        h["Access-Control-Allow-Headers"] = "Content-Type";
-        h["Access-Control-Max-Age"] = "86400";
-      }
-    } catch {}
-  }
-  return h;
+  return corsHeadersBase(request, "Content-Type");
 }
 
 function json(data, status, request) {

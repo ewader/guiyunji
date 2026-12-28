@@ -144,6 +144,22 @@
         <a class="gyj-hook-a" href="{{ "/guiyunju/" | relURL }}?seed={{ (index . 0).id }}">去种一畦 →</a>
       </div>
       {{- end -}}
+      {{/* 当令小站：24 节气专文，或 tags 带节气名的文章 */}}
+      {{- $jqIdx := -1 -}}
+      {{- if $term }}{{ $jqIdx = $termIdx }}{{ else -}}
+        {{- range .Params.tags -}}
+          {{- $tg := string . -}}
+          {{- range $i, $tn := $solar -}}{{- if and (lt $jqIdx 0) (eq $tn $tg) }}{{ $jqIdx = $i }}{{ end }}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if ge $jqIdx 0 -}}
+        {{- $jqInfo := index site.Data.shijie.terms $jqIdx -}}
+      <div class="gyj-hook jq-hook">
+        <span class="gyj-hook-k">当 令 小 站</span>
+        <span class="gyj-hook-t">{{ $jqInfo.jie }} · {{ $jqInfo.name }}，读风物、种一畦、去驿站</span>
+        <a class="gyj-hook-a" href="{{ "/shiling/" | relURL }}{{ $jqInfo.slug }}/">进小站看看 →</a>
+      </div>
+      {{- end -}}
 {{/* 阅读量 · 点赞：数据由 /api/metrics 异步拉取，脚本没跑起来就整块不显示 */}}
     <div class="article-metrics" id="articleMetrics" data-path="{{ .RelPermalink }}">
       <span class="metric">

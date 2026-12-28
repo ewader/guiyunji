@@ -141,7 +141,7 @@ button{font:inherit;color:inherit}
 .nav a[aria-current="page"]:hover{background:var(--ink);color:var(--paper)}
 .nav-search{display:none}
 
-/* 主导航加了「归云居」「驿站」后 9 项，中等桌面宽度收紧一点，避免换行 */
+/* 主导航收口为 6 项，中等桌面宽度仍适度收紧内边距避免换行 */
 @media (min-width:1021px) and (max-width:1380px){
   .nav a{padding:5px 9px;letter-spacing:.05em}
   .site-head .search{width:190px;max-width:190px}
@@ -1200,4 +1200,115 @@ button{font:inherit;color:inherit}
   .hb-notice-row{grid-template-columns:auto minmax(0,1fr);gap:5px 10px}
   .hb-meta{grid-column:2}
   .hb-gyj{padding:20px 22px}
+}
+
+/* ── 世界顶栏：全站共用一条轻带 ─────────────────────────────────────── */
+.world-bar{background:var(--paper-3);border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-body);position:relative;z-index:20}
+.world-bar .wb-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:34px;flex-wrap:wrap;padding-top:3px;padding-bottom:3px}
+.world-bar .wb-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.world-bar a{color:var(--ink-soft);text-decoration:none}
+.world-bar a:hover{color:var(--cinnabar)}
+.world-bar .wb-term{color:var(--ink);font-weight:500;letter-spacing:.06em}
+.world-bar .wb-term::before{content:"";display:inline-block;width:6px;height:6px;background:var(--cinnabar);margin-right:7px;vertical-align:1px}
+.world-bar .wb-me b{color:var(--ink);font-weight:500}
+.world-bar .wb-unread-on{color:var(--cinnabar)!important;font-weight:500}
+@media (max-width:640px){
+  .world-bar{font-size:11.5px}
+  .world-bar .wb-in{gap:6px 10px}
+  .world-bar .wb-left{gap:10px}
+}
+
+/* ── 博物聚合页 ────────────────────────────────────────────────────── */
+.bowu-sec{padding-top:8px}
+.bowu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.bowu-card{background:var(--paper-3);border:1px solid var(--rule);padding:24px 26px;display:flex;flex-direction:column}
+.bowu-k{font-size:11px;letter-spacing:.18em;color:var(--celadon-deep);margin-bottom:8px}
+.bowu-title{margin:0 0 10px;font-size:22px;font-weight:500;color:var(--ink)}
+.bowu-title a{color:inherit;text-decoration:none}
+.bowu-title small{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+.bowu-desc{margin:0 0 14px;font-size:13.5px;color:var(--ink-soft);line-height:1.7}
+.bowu-list{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--rule);flex:1}
+.bowu-list li{padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink)}
+.bowu-list li a{color:inherit;text-decoration:none}
+.bowu-list li a:hover{color:var(--cinnabar)}
+.bowu-muted{font-size:12px;color:var(--muted);margin-left:6px}
+.bowu-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 16px;flex:1}
+.bowu-cats a{display:flex;justify-content:space-between;padding:8px 10px;border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-size:13px;background:var(--paper-2)}
+.bowu-cats a:hover{border-color:var(--celadon);color:var(--celadon-deep)}
+.bowu-cats small{color:var(--muted);margin-left:8px}
+.bowu-more{font-size:13px;color:var(--celadon-deep);text-decoration:none}
+.bowu-more:hover{color:var(--cinnabar)}
+.bowu-solar-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--celadon-wash);border:1px solid var(--rule);padding:22px 26px;color:var(--ink);text-decoration:none}
+.bowu-solar-banner:hover{border-color:var(--celadon)}
+.bowu-solar-k{font-size:12px;color:var(--cinnabar);letter-spacing:.2em}
+.bowu-solar-banner b{font-size:17px;font-weight:500}
+.bowu-solar-go{font-size:13.5px;color:var(--celadon-deep)}
+@media (max-width:860px){.bowu-grid{grid-template-columns:1fr}}
+
+/* ── 二十四节气小站总页 ───────────────────────────────────────────── */
+.jq-hero-row{align-items:flex-start;gap:28px}
+.jq-title{font-size:52px;letter-spacing:.08em}
+.jq-time-card{background:var(--paper-3);border:1px solid var(--rule);padding:18px 22px;min-width:230px;flex:none}
+.jq-time-k{font-size:11px;letter-spacing:.24em;color:var(--cinnabar);margin-bottom:8px}
+.jq-time-v{font-size:15px;color:var(--ink);font-weight:500}
+.jq-hou{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.jq-sec{padding-top:8px}
+.jq-note-text{font-family:var(--serif);font-size:17px;color:var(--ink);line-height:1.9;margin:0 0 16px}
+.jq-hou-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.jq-hou-item{background:var(--paper-3);border:1px solid var(--rule);padding:14px 16px}
+.jq-hou-item b{color:var(--celadon-deep);font-weight:500}
+.jq-hou-item p{margin:6px 0 0;font-size:13px;color:var(--ink-soft);line-height:1.65}
+.jq-essay-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px}
+.jq-main-post{display:flex;flex-direction:column;background:var(--paper-3);border:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.jq-main-post:hover{border-color:var(--celadon)}
+.jq-main-pic img{display:block;width:100%;height:auto}
+.jq-main-copy{padding:18px 20px 20px}
+.jq-tag{font-size:11.5px;color:var(--cinnabar);letter-spacing:.14em}
+.jq-main-copy h3{margin:8px 0 10px;font-size:20px;font-weight:500;line-height:1.4}
+.jq-main-copy p{margin:0 0 14px;font-size:13.5px;color:var(--ink-soft);line-height:1.7}
+.jq-main-copy .more{font-size:13px;color:var(--celadon-deep)}
+.jq-rel-list{background:var(--paper-2);border:1px solid var(--rule);padding:16px 20px}
+.jq-rel-head{font-size:12px;letter-spacing:.16em;color:var(--celadon-deep);padding-bottom:10px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.jq-rel-row{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.jq-rel-row:last-child{border-bottom:0}
+.jq-rel-row:hover b{color:var(--cinnabar)}
+.jq-rel-d{font-size:12px;color:var(--muted)}
+.jq-rel-row b{font-size:14px;font-weight:500;line-height:1.5}
+.jq-rel-arrow{color:var(--muted)}
+.jq-crop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.jq-crop-card{background:var(--paper-3);border:1px solid var(--rule);padding:18px 18px 16px;display:flex;flex-direction:column}
+.jq-crop-name{font-size:20px;color:var(--ink);font-weight:500;margin-bottom:8px}
+.jq-crop-quote{font-size:13px;color:var(--ink-soft);line-height:1.65;margin:0 0 12px;flex:1}
+.jq-crop-src{font-size:12px;color:var(--muted);text-decoration:none;margin-bottom:12px}
+.jq-crop-src:hover{color:var(--cinnabar)}
+.jq-crop-go{display:block;text-align:center;padding:8px 10px;background:var(--ink);color:var(--paper);font-size:13px;text-decoration:none}
+.jq-crop-go:hover{background:var(--celadon-deep)}
+.jq-crop-tip{font-size:12.5px;color:var(--muted);margin-top:14px}
+.jq-station-card{background:var(--celadon-wash);border:1px solid var(--rule);padding:26px 28px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.jq-station-brief{font-size:14px;color:var(--ink-soft);line-height:1.85;margin:0}
+.jq-station-acts{display:flex;gap:10px;flex-wrap:wrap}
+.jq-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 16px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px}
+.jq-pager a{text-decoration:none;color:var(--ink)}
+.jq-pager a:hover{color:var(--cinnabar)}
+.jq-pager-all{color:var(--celadon-deep)!important;font-size:13px}
+.jq-term-strip{display:flex;flex-wrap:wrap;gap:6px}
+.jq-term-strip a{font-size:12.5px;padding:4px 9px;border:1px solid var(--rule);color:var(--ink-soft);text-decoration:none;background:var(--paper-2)}
+.jq-term-strip a:hover{border-color:var(--celadon)}
+.jq-term-strip a.is-on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.shiling-guide{font-size:13px;color:var(--celadon-deep);margin:6px 0 0}
+.archive-jq-link{margin:-6px 0 10px;font-size:12.5px;text-align:right}
+.archive-jq-link a{color:var(--celadon-deep);text-decoration:none}
+.archive-jq-link a:hover{color:var(--cinnabar)}
+@media (max-width:960px){
+  .jq-essay-grid{grid-template-columns:1fr}
+  .jq-crop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .jq-title{font-size:40px}
+  .jq-hero-row{flex-direction:column}
+  .jq-time-card{width:100%;min-width:0}
+  .jq-hou-grid{grid-template-columns:1fr}
+  .jq-crop-grid{grid-template-columns:1fr}
+  .jq-rel-row{grid-template-columns:minmax(0,1fr) auto}
+  .jq-rel-d{display:none}
 }

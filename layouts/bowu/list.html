@@ -1,0 +1,98 @@
+{{ define "main" }}
+{{- $lex := where (where site.RegularPages "Section" "posts") "Params.lexicon" true -}}
+{{- $lexRecent := first 6 (sort $lex "Date" "desc") -}}
+{{- $src := partial "sources-index.html" . -}}
+{{- $srcTop := first 6 (sort $src.rows "n" "desc") -}}
+{{- $rp := site.Data.renpu -}}
+{{- $nPeople := 0 -}}
+{{- $rpNames := slice -}}
+{{- range $rp.eras -}}
+  {{- $nPeople = add $nPeople (len .people) -}}
+  {{- range first 2 .people -}}{{ $rpNames = $rpNames | append .name }}{{- end -}}
+{{- end -}}
+{{- $catOrder := site.Params.categoryOrder | default slice -}}
+<div class="page-head container">
+  <nav class="breadcrumb" aria-label="路径">
+    <a href="{{ "/" | relURL }}">首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>博物</span>
+  </nav>
+  <div class="page-head-row">
+    <div>
+      <p class="sec-label">名 物 有 据　·　出 处 可 考</p>
+      <h1 class="page-title">博物</h1>
+      <p class="page-desc">{{ .Params.description | default "词条、引书、人谱与主题卷目。" }}</p>
+    </div>
+    <div class="page-meta">
+      <span>词条 {{ len $lex }} 条</span>
+      <span>引书 {{ $src.nBooks }} 种</span>
+    </div>
+  </div>
+</div>
+
+<section class="sec bowu-sec">
+  <div class="wrap">
+    <div class="bowu-grid">
+      <div class="bowu-card">
+        <div class="bowu-k">一物一条 · Lexicon</div>
+        <h2 class="bowu-title"><a href="{{ "/lexicon/" | relURL }}">词条 <small>{{ len $lex }} 条</small></a></h2>
+        <p class="bowu-desc">条目式整理器物与风物，不写个人感受，每条标明参考来源。</p>
+        <ul class="bowu-list">
+          {{- range $lexRecent -}}
+            <li><a href="{{ .RelPermalink }}">{{ .Params.name | default .Title }}</a></li>
+          {{- end -}}
+        </ul>
+        <a class="bowu-more" href="{{ "/lexicon/" | relURL }}">全部词条 →</a>
+      </div>
+
+      <div class="bowu-card">
+        <div class="bowu-k">书目出处 · Sources</div>
+        <h2 class="bowu-title"><a href="{{ "/yinshu/" | relURL }}">引书总目 <small>{{ $src.nBooks }} 种</small></a></h2>
+        <p class="bowu-desc">全站文章引据的古籍书目，按卷归拢、按被引次数可查。</p>
+        <ul class="bowu-list">
+          {{- range $srcTop -}}
+            <li>《{{ .title }}》 <span class="bowu-muted">被引 {{ .n }} 篇</span></li>
+          {{- end -}}
+        </ul>
+        <a class="bowu-more" href="{{ "/yinshu/" | relURL }}">查引书出处 →</a>
+      </div>
+
+      <div class="bowu-card">
+        <div class="bowu-k">人物索引 · Persons</div>
+        <h2 class="bowu-title"><a href="{{ "/renpu/" | relURL }}">人谱 <small>{{ $nPeople }} 人</small></a></h2>
+        <p class="bowu-desc">文章里写到的人物，按时代排次，附字号、身份与相关篇目。</p>
+        <ul class="bowu-list">
+          {{- range first 6 $rpNames -}}
+            <li>{{ . }}</li>
+          {{- end -}}
+        </ul>
+        <a class="bowu-more" href="{{ "/renpu/" | relURL }}">按时代寻访 →</a>
+      </div>
+
+      <div class="bowu-card">
+        <div class="bowu-k">八卷风物 · Topics</div>
+        <h2 class="bowu-title"><a href="{{ "/categories/" | relURL }}">主题卷目</a></h2>
+        <p class="bowu-desc">传统文化、岁时节令、艺术、工艺、历史、建筑，按卷读风物。</p>
+        <div class="bowu-cats">
+          {{- range $catOrder -}}
+            {{- with site.GetPage (printf "/categories/%s" .) -}}
+              <a href="{{ .RelPermalink }}">{{ .LinkTitle }}<small>{{ len .Pages }}</small></a>
+            {{- end -}}
+          {{- end -}}
+        </div>
+        <a class="bowu-more" href="{{ "/categories/" | relURL }}">分类总览 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <a class="bowu-solar-banner" href="{{ "/shiling/" | relURL }}">
+      <span class="bowu-solar-k">二十四节气小站</span>
+      <b>读当令文章 · 种院里一畦 · 去当值的驿站</b>
+      <span class="bowu-solar-go">入四时小站 →</span>
+    </a>
+  </div>
+</section>
+{{ end }}

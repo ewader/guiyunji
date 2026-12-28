@@ -8,13 +8,13 @@ const TOKEN_KEY = 'guiyun-yizhan-token-v1';
 const PREVIEW = typeof window !== 'undefined' && !!window.__YZ_PREVIEW__;
 const EMBEDDED = typeof window !== 'undefined' && !!window.__YZ_EMBEDDED__;
 
-const DOMAINS = [
+const FALLBACK_DOMAINS = [
   { name: '春台', motto: '东风解冻，草木萌动', color: '#4f7a52', tint: '#dfe9d5' },
   { name: '荷浦', motto: '南风送荷，万物繁茂', color: '#b65c3e', tint: '#f3dfcf' },
   { name: '秋陵', motto: '西风起处，禾黍登场', color: '#a07a24', tint: '#efe3c2' },
   { name: '雪原', motto: '北陆凝寒，围炉待春', color: '#4a6b85', tint: '#d9e2e8' }
 ];
-const STATIONS = [
+const FALLBACK_STATIONS = [
   { i: 0, jie: '立春', name: '柳眼渡', domain: 0, brief: '河柳初黄，风里已有咬春盘的香气', resident: '柳烟客' },
   { i: 1, jie: '雨水', name: '烟雨津', domain: 0, brief: '獭祭鱼，鸿雁北来，渡口一片烟雨', resident: '听雨生' },
   { i: 2, jie: '惊蛰', name: '闻雷坡', domain: 0, brief: '一声春雷，桃花始华，仓庚初鸣', resident: '闻雷子' },
@@ -40,7 +40,18 @@ const STATIONS = [
   { i: 22, jie: '小寒', name: '探梅坳', domain: 3, brief: '鹊始巢，坳里腊梅初放', resident: '探梅客' },
   { i: 23, jie: '大寒', name: '守岁台', domain: 3, brief: '岁除将至，台上扫尘备年货', resident: '守岁客' }
 ];
-const HUB = { i: 24, jie: '归云', name: '归云驿', domain: -1, brief: '云京总驿，钱庄与邮册总社所在', resident: '总驿丞' };
+const FALLBACK_HUB = { i: 24, jie: '归云', name: '归云驿', domain: -1, brief: '云京总驿，钱庄与邮册总社所在', resident: '总驿丞' };
+const JIE_ORDER = ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑',
+  '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒'];
+const SLUG_BY_JIE = { 立春: 'lichun', 雨水: 'yushui', 惊蛰: 'jingzhe', 春分: 'chunfen', 清明: 'qingming', 谷雨: 'guyu', 立夏: 'lixia', 小满: 'xiaoman', 芒种: 'mangzhong', 夏至: 'xiazhi', 小暑: 'xiaoshu', 大暑: 'dashu', 立秋: 'liqiu', 处暑: 'chushu', 白露: 'bailu', 秋分: 'qiufen', 寒露: 'hanlu', 霜降: 'shuangjiang', 立冬: 'lidong', 小雪: 'xiaoxue', 大雪: 'daxue', 冬至: 'dongzhi', 小寒: 'xiaohan', 大寒: 'dahan' };
+const injectedWorld = (typeof window !== 'undefined' && window.YZ_SITE_INFO && window.YZ_SITE_INFO.world) || null;
+const worldOk = !!(injectedWorld && Array.isArray(injectedWorld.stations) && injectedWorld.stations.length === 24 && Array.isArray(injectedWorld.domains) && injectedWorld.domains.length === 4 && injectedWorld.hub && injectedWorld.hub.name);
+const DOMAINS = worldOk ? injectedWorld.domains : FALLBACK_DOMAINS;
+const STATIONS = (worldOk ? injectedWorld.stations : FALLBACK_STATIONS).map(function (s, idx) {
+  const base = FALLBACK_STATIONS[idx] || {};
+  return Object.assign({}, base, s, { i: idx, slug: (s && s.slug) || SLUG_BY_JIE[s && s.jie] || '' });
+});
+const HUB = worldOk ? Object.assign({}, FALLBACK_HUB, injectedWorld.hub, { i: 24 }) : FALLBACK_HUB;
 const ALL = [...STATIONS, HUB];
 const HUBS = [3, 9, 15, 21];
 const THEMES = ['山中来信', '四时来信', '读书札记', '闲谈杂记'];
@@ -143,10 +154,25 @@ function parseHashRoute() {
     route.teaSel = null;
     if (parts[1] === 'all') route.teaShed = 'all';
     else if (parts[1]) { const n = Number(parts[1]); if (isFinite(n) && n >= 0 && n <= 4) route.teaShed = Math.floor(n); }
+  } else if (head === 'map' && parts[1] !== undefined) {
+    const n = Number(parts[1]);
+    if (parts[1] !== '' && isFinite(n) && n === Math.floor(n) && n >= 0 && n <= 24) route.sel = n;
+  } else if (head === 'letters' && parts[1] === 'box') {
+    route.lettersTab = 'box';
+    route.lettersFilter = 'all';
+    route.boxTab = 'in';
+  } else if (head === 'letters' && parts[1] === 'write') {
+    route.view = 'write';
+    route.writeMode = 'send';
+    if (parts[2] !== undefined && parts[2] !== '') {
+      const n = Number(parts[2]);
+      if (isFinite(n) && n === Math.floor(n) && n >= 0 && n <= 24) route.writeStation = n;
+    }
   }
   return route;
 }
 function routeHashForUI() {
+  if (ui.view === 'map' && typeof ui.sel === 'number' && ui.sel === Math.floor(ui.sel) && ui.sel >= 0 && ui.sel <= 24) return 'map/' + ui.sel;
   if (ui.view === 'tea' && ui.teaSel === null && typeof ui.teaShed === 'number' && ui.teaShed >= 0 && ui.teaShed <= 4) return 'tea/' + ui.teaShed;
   if (ui.view === 'letters' && ui.lettersTab === 'shelf' && ui.lettersFilter && ui.lettersFilter !== 'all') {
     return 'letters/theme/' + encodeURIComponent(ui.lettersFilter);
@@ -168,6 +194,13 @@ function applyRouteToUI(route) {
   if (!route) return;
   ui.modal = null;
   ui.view = route.view;
+  if (typeof route.sel === 'number') ui.sel = route.sel;
+  if (route.boxTab) ui.boxTab = route.boxTab;
+  if (route.view === 'write') {
+    ui.draft = freshDraft();
+    ui.draft.mode = 'send';
+    if (typeof route.writeStation === 'number') ui.draft.toStation = route.writeStation;
+  }
   if (route.lettersTab) ui.lettersTab = route.lettersTab;
   if (route.lettersFilter !== undefined) ui.lettersFilter = route.lettersFilter;
   if (route.teaShed !== undefined) ui.teaShed = route.teaShed;
@@ -292,8 +325,6 @@ function ensureProfile() {
 }
 
 /* ================= 动态节气与干支 ================= */
-const JIE_ORDER = ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑',
-  '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒'];
 const SEASON_WORDS = ['春', '夏', '秋', '冬'];
 let _solarTermsCache = null;
 function allSolarTerms() {
@@ -727,6 +758,7 @@ function stationCard(i) {
       <button class="btn" data-action="compose-from" data-station="${i}">从此驿寄信</button>
     </div>
     <p class="flavor">「${s.brief}。」</p>
+    <p class="station-jq-link small muted" style="margin:0 0 12px"><a href="${EMBEDDED ? '' : 'https://www.guiyun.org'}/shiling/${i < 24 && s.slug ? s.slug + '/' : ''}" style="color:inherit">${i < 24 ? `${esc(s.jie)}小站：读当令文章 · 去院里种这一节 →` : '二十四节气小站总览：读风物 · 种一畦 · 去驿站 →'}</a></p>
     ${shelfHTML}
     <div class="station-cols">
       <section>
@@ -1451,6 +1483,7 @@ function scheduleSyncRetry(attempt) {
 function selectStation(i) {
   ui.sel = Number(i);
   render();
+  syncHash(false);
   const sc = document.querySelector('.station-card');
   if (sc && sc.getBoundingClientRect) {
     const r = sc.getBoundingClientRect();

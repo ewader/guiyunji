@@ -1,0 +1,212 @@
+{{ define "main" }}
+{{- /* 二十四节气小站总页：一节气一页，汇合物候、专文与同节随笔、院里当种作物、当值驿站。 */ -}}
+{{- $terms := site.Data.shijie.terms -}}
+{{- $order := site.Data.shijie.order -}}
+{{- $term := .Params.term -}}
+{{- $idx := 0 -}}
+{{- range $i, $t := $terms -}}{{ if eq $t.jie $term }}{{ $idx = $i }}{{ end }}{{- end -}}
+{{- $info := index $terms $idx -}}
+{{- $prevInfo := index $terms (mod (add $idx 23) 24) -}}
+{{- $nextInfo := index $terms (mod (add $idx 1) 24) -}}
+{{- $domainInfo := index site.Data.shijie.domains $info.domain -}}
+{{- $sm := partial "solar-index.html" . -}}
+{{- $mainPost := index $sm $term -}}
+{{- $mainUrl := "" -}}{{- with $mainPost }}{{ $mainUrl = .RelPermalink }}{{ end -}}
+{{- $note := dict -}}
+{{- range site.Data.solarnotes.notes -}}{{ if eq .term $term }}{{ $note = . }}{{ end }}{{- end -}}
+
+{{- $atStr := "" -}}
+{{- $bestYear := 0 -}}
+{{- range site.Data.solartimes.years -}}
+  {{- if eq .year now.Year }}{{ $bestYear = .year }}{{ end -}}
+{{- end -}}
+{{- if eq $bestYear 0 }}{{ $bestYear = (index site.Data.solartimes.years (sub (len site.Data.solartimes.years) 1)).year }}{{ end -}}
+{{- range site.Data.solartimes.years -}}
+  {{- if eq .year $bestYear -}}
+    {{- range .terms -}}{{ if eq .name $term }}{{ $atStr = .at }}{{ end }}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $atShow := $atStr -}}
+{{- if $atStr -}}
+  {{- $sp := strings.Split $atStr " " -}}
+  {{- $md := strings.Split (index $sp 0) "-" -}}
+  {{- $tm := index $sp 1 -}}
+  {{- $mTxt := strings.TrimLeft "0" (index $md 0) -}}
+  {{- $dTxt := strings.TrimLeft "0" (index $md 1) -}}
+  {{- $atShow = printf "%d 年 %s 月 %s 日 %s" $bestYear $mTxt $dTxt $tm -}}
+{{- end -}}
+
+{{- $cropById := dict -}}
+{{- range site.Data.guiyunju.crops -}}{{ $cropById = merge $cropById (dict .id .) }}{{ end -}}
+
+<div class="page-head container jq-head">
+  <nav class="breadcrumb" aria-label="路径">
+    <a href="{{ "/" | relURL }}">首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="{{ "/shiling/" | relURL }}">时令</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>{{ $term }}</span>
+  </nav>
+  <div class="page-head-row jq-hero-row">
+    <div>
+      <p class="sec-label">第 {{ add $idx 1 }} 节　·　{{ $domainInfo.name }}　·　当值 {{ $info.name }}</p>
+      <h1 class="page-title jq-title">{{ $term }}</h1>
+      <p class="page-desc">{{ $info.brief }}。这一节，读当令的文章，种院里的一畦，去当值的驿站坐坐。</p>
+    </div>
+    <div class="jq-time-card">
+      <div class="jq-time-k">交 节 时 刻</div>
+      <div class="jq-time-v">{{ $atShow }}</div>
+      <div class="jq-hou">
+        {{- with $note.hou }}{{ range $i, $h := . }}{{ if $i }} · {{ end }}{{ $h }}{{ end }}{{ else }}二十四节气物候{{ end -}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="sec jq-sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-label">物 候 与 文 章</p>
+        <h2 class="sec-title">{{ $term }}的风物</h2>
+      </div>
+      {{ with $mainPost }}<a class="sec-more" href="{{ .RelPermalink }}">展卷读 {{ $term }} 专文 →</a>{{ end }}
+    </div>
+
+    {{- with $note.text -}}
+    <p class="jq-note-text">{{ . }}</p>
+    {{- end -}}
+    {{- with $note.hou -}}
+      {{- $notes := $note.hounotes -}}
+      <div class="jq-hou-grid">
+        {{- range $i, $h := . -}}
+          <div class="jq-hou-item">
+            <b>{{ $h }}</b>
+            <p>{{ with index $notes $i }}{{ . }}{{ else }}{{ $term }}物候{{ end }}</p>
+          </div>
+        {{- end -}}
+      </div>
+    {{- end -}}
+
+    <div class="jq-essay-grid">
+      {{- with $mainPost -}}
+        <a class="jq-main-post" href="{{ .RelPermalink }}">
+          {{- with .Params.image -}}
+            {{- $imgSm := printf "%s-700.jpg" (strings.TrimSuffix ".jpg" .) -}}
+            {{- if os.FileExists (printf "static/%s" (strings.TrimPrefix "/" $imgSm)) -}}
+              <div class="jq-main-pic"><img src="{{ . | relURL }}" srcset="{{ $imgSm | relURL }} 700w, {{ . | relURL }} 1400w" sizes="(max-width:960px) 92vw, 420px" alt="{{ $term }}" loading="lazy" width="380" height="285"></div>
+            {{- else -}}
+              <div class="jq-main-pic"><img src="{{ . | relURL }}" alt="{{ $term }}" loading="lazy" width="380" height="285"></div>
+            {{- end -}}
+          {{- end -}}
+          <div class="jq-main-copy">
+            <span class="jq-tag">{{ $term }} 专文</span>
+            <h3>{{ .Title }}</h3>
+            <p>{{ .Summary | plainify | truncate 110 }}</p>
+            <span class="more">展卷细读 →</span>
+          </div>
+        </a>
+      {{- end -}}
+      {{- $pool := where (where site.RegularPages "Section" "posts") "Params.lexicon" "ne" true -}}
+      {{- $hits := slice -}}{{- $rest := slice -}}
+      {{- range $pool -}}
+        {{- $isMain := and (ne $mainUrl "") (eq .RelPermalink $mainUrl) -}}
+        {{- if not $isMain -}}
+          {{- $inTag := false -}}
+          {{- range .Params.tags -}}{{ if eq (string .) $term }}{{ $inTag = true }}{{ end }}{{- end -}}
+          {{- if or $inTag (strings.Contains .Title $term) -}}
+            {{- $hits = $hits | append . -}}
+          {{- else if strings.Contains .Content $term -}}
+            {{- $rest = $rest | append . -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $relList := slice -}}
+      {{- range $hits -}}{{ if lt (len $relList) 6 }}{{ $relList = $relList | append . }}{{ end }}{{ end -}}
+      {{- range $rest -}}{{ if lt (len $relList) 6 }}{{ $relList = $relList | append . }}{{ end }}{{ end -}}
+      {{- if not $mainPost -}}
+      <div class="jq-main-post jq-pending-card">
+        <div class="jq-main-copy">
+          <span class="jq-tag">节气专文待刊</span>
+          <h3>{{ $term }}专文将在交节当日更新</h3>
+          <p>右侧是已刊出的相关风物文章；小站已备好当值驿站与院里当种作物，交节时刻一到即可对照来看。</p>
+        </div>
+      </div>
+      {{- end -}}
+      <div class="jq-rel-list">
+        <div class="jq-rel-head">同节风物随笔</div>
+        {{- range $relList -}}
+          <a class="jq-rel-row" href="{{ .RelPermalink }}">
+            <span class="jq-rel-d">{{ .Date.Format "2006.01.02" }}</span>
+            <b>{{ .Title }}</b>
+            <span class="jq-rel-arrow">→</span>
+          </a>
+        {{- else -}}
+          <p class="muted">同节随笔整理中。</p>
+        {{- end -}}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec jq-sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-label">归 云 居　·　当 令 种 植</p>
+        <h2 class="sec-title">{{ $term }}院里种这一畦</h2>
+      </div>
+      <a class="sec-more" href="{{ "/guiyunju/" | relURL }}?term={{ $term }}">去归云居看看这一节的院子 →</a>
+    </div>
+    <div class="jq-crop-grid">
+      {{- range $info.crops -}}
+        {{- $cid := . -}}
+        {{- with index $cropById $cid -}}
+          {{- $crop := . -}}
+          <div class="jq-crop-card">
+            <div class="jq-crop-name">{{ $crop.name }}</div>
+            <p class="jq-crop-quote">「{{ $crop.quote }}」</p>
+            {{- with $crop.link -}}
+              {{- $cropPage := "" -}}
+              {{- range where site.RegularPages "Section" "posts" -}}
+                {{- if eq (strings.TrimSuffix "/" .RelPermalink) (strings.TrimSuffix "/" $crop.link) }}{{ $cropPage = .RelPermalink }}{{ end -}}
+              {{- end -}}
+              {{- if $cropPage }}<a class="jq-crop-src" href="{{ $cropPage | relURL }}">读原典文章 →</a>{{ end -}}
+            {{- end -}}
+            <a class="jq-crop-go" href="{{ "/guiyunju/" | relURL }}?seed={{ $crop.id }}">去种{{ $crop.name }} →</a>
+          </div>
+        {{- end -}}
+      {{- end -}}
+    </div>
+    <p class="jq-crop-tip">收进仓廪的物产，能送去驿站驿市换铜钱买邮票，也能随信带给远方的朋友。</p>
+  </div>
+</section>
+
+<section class="sec jq-sec">
+  <div class="wrap">
+    <div class="jq-station-card">
+      <div class="jq-station-main">
+        <p class="sec-label">当 值 驿 站　·　{{ $domainInfo.name }}（{{ $domainInfo.motto }}）</p>
+        <h2 class="sec-title">{{ $term }}驿 · {{ $info.name }}</h2>
+        <p class="jq-station-brief">「{{ $info.brief }}。」<br>驿中住着 {{ $info.resident }} 与 {{ $term }}驿丞。在这里留一句壁语、读一封往来的信，或者在驿亭歇歇脚。</p>
+      </div>
+      <div class="jq-station-acts">
+        <a class="hero-cta" href="{{ "/yizhan/" | relURL }}#map/{{ $idx }}">进{{ $info.name }}坐坐 →</a>
+        <a class="hero-cta ghost" href="{{ "/yizhan/" | relURL }}#letters/write/{{ $idx }}">给{{ $info.name }}寄封信</a>
+      </div>
+    </div>
+
+    <nav class="jq-pager" aria-label="前后节气">
+      <a class="jq-pager-a" href="{{ "/shiling/" | relURL }}{{ $prevInfo.slug }}/">← {{ $prevInfo.jie }} · {{ $prevInfo.name }}</a>
+      <a class="jq-pager-all" href="{{ "/shiling/" | relURL }}">二十四节气总览</a>
+      <a class="jq-pager-a" href="{{ "/shiling/" | relURL }}{{ $nextInfo.slug }}/">{{ $nextInfo.jie }} · {{ $nextInfo.name }} →</a>
+    </nav>
+
+    <div class="jq-term-strip">
+      {{- range $i, $t := $terms -}}
+        <a class="{{ if eq $i $idx }}is-on{{ end }}" href="{{ "/shiling/" | relURL }}{{ $t.slug }}/">{{ $t.jie }}</a>
+      {{- end -}}
+    </div>
+  </div>
+</section>
+{{ end }}

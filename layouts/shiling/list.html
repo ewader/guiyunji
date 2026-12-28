@@ -20,6 +20,7 @@
       <p class="sec-label">岁 时　·　节 令</p>
       <h1 class="page-title">时令</h1>
       <p class="page-desc">{{ .Params.description }}</p>
+      <p class="shiling-guide">每一节都有一方小站：读当令文章，种院里一畦，去当值的驿站坐坐。</p>
     </div>
     <div class="page-meta">
       <span>二十四节气</span>
@@ -66,6 +67,8 @@
             <h2 class="archive-title">尚无文章</h2>
           </div>
         {{ end }}
+        {{ $tInfo := index site.Data.shijie.terms $i }}
+        <div class="archive-jq-link"><a href="{{ "/shiling/" | relURL }}{{ $tInfo.slug }}/">{{ $n }}小站（读·种·驿）→</a></div>
       {{ end }}
     </div>
   </div>

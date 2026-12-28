@@ -31,41 +31,28 @@ path = "page"
   [[menu.main]]
     name = "随笔"
     url = "/posts/"
-    weight = 1
-  [[menu.main]]
-    name = "词条"
-    url = "/lexicon/"
-    weight = 2
+    weight = 10
   [[menu.main]]
     name = "时令"
     url = "/shiling/"
-    weight = 3
+    weight = 20
   [[menu.main]]
-    name = "引书"
-    url = "/yinshu/"
-    weight = 4
-  [[menu.main]]
-    name = "人谱"
-    url = "/renpu/"
-    weight = 5
-  [[menu.main]]
-    name = "主题"
-    url = "/categories/"
-    weight = 6
+    name = "博物"
+    url = "/bowu/"
+    weight = 30
   [[menu.main]]
     name = "归云居"
     url = "/guiyunju/"
-    weight = 7
+    weight = 40
   [[menu.main]]
     name = "驿站"
     url = "/yizhan/"
-    weight = 8
+    weight = 50
   [[menu.main]]
     name = "关于"
     url = "/about/"
-    weight = 9
+    weight = 60
 
-# 参数配置
 [params]
   # 作者（模板读 .Site.Params.author；顶层 author 不会进 Params，别挪回去）
   author = "归云"

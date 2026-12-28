@@ -516,6 +516,65 @@ def check_reverse_coverage(info, articles):
 PANTRY_IDS = set()
 
 
+def check_shijie_world(gyj_data):
+    """校验 data/shijie.yaml 与生成的 data/shijie_windows.yaml（不含第三期 yaji）。"""
+    import importlib.util
+    shijie_path = os.path.join(ROOT, "data", "shijie.yaml")
+    win_path = os.path.join(ROOT, "data", "shijie_windows.yaml")
+    if not os.path.exists(shijie_path):
+        err("缺少 data/shijie.yaml（世界设定单一来源）")
+        return
+    crop_at = {c.get("id"): (c.get("at") or []) for c in gyj_data.get("crops") or []}
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "gen_yizhan_catalog", os.path.join(ROOT, "scripts", "gen-yizhan-catalog.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        shijie = mod.validate_shijie(yaml.safe_load(open(shijie_path, encoding="utf-8")) or {}, crop_at)
+    except Exception as e:
+        err("data/shijie.yaml 校验失败：%s" % e)
+        return
+    if not os.path.exists(win_path):
+        err("缺少 data/shijie_windows.yaml（跑 python3 scripts/gen-yizhan-catalog.py 生成）")
+        return
+    wins = (yaml.safe_load(open(win_path, encoding="utf-8")) or {}).get("windows") or []
+    if len(wins) != 287:
+        err("shijie_windows.yaml 窗口数应为 287，实际 %d（勿手改）" % len(wins))
+        return
+    tset = set(w.get("term") for w in wins)
+    if tset != set(TERMS):
+        err("shijie_windows.yaml 去重节气集合不是完整 24 节气")
+    bad_before = len(errors)
+    for i, w in enumerate(wins):
+        for k in ("startUnix", "endUnix"):
+            v = w.get(k)
+            if not isinstance(v, int) or isinstance(v, bool):
+                err("窗口 %s 非整数秒 idx=%d" % (k, i))
+        if w.get("startUnix", 0) >= w.get("endUnix", 0):
+            err("窗口时间非递增 idx=%d" % i)
+        if i + 1 < len(wins) and w.get("endUnix") != wins[i + 1].get("startUnix"):
+            err("相邻窗口未首尾相接 idx=%d" % i)
+    if len(errors) == bad_before:
+        ok("世界设定 shijie.yaml（24 驿站）与交节窗口表一致")
+
+
+def check_yaji_world():
+    """第三期：data/yaji.yaml 存在时做目录合法性校验。"""
+    import importlib.util
+    yaji_path = os.path.join(ROOT, "data", "yaji.yaml")
+    if not os.path.exists(yaji_path):
+        return
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "gen_yizhan_catalog", os.path.join(ROOT, "scripts", "gen-yizhan-catalog.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.validate_yaji(yaml.safe_load(open(yaji_path, encoding="utf-8")) or {})
+        ok("雅物与信纸目录 data/yaji.yaml 合法")
+    except Exception as e:
+        err("data/yaji.yaml 校验失败：%s" % e)
+
+
 def main():
     try:
         data = yaml.safe_load(open(DATA, encoding="utf-8")) or {}
@@ -535,6 +594,8 @@ def main():
     check_js(info)
     check_articles(info)
     covered_n = check_reverse_coverage(info, articles)
+    check_shijie_world(data)
+    check_yaji_world()
 
     print("反向入口覆盖 %d/%d 作物" % (covered_n, len(info["crop_ids"])))
     if oks:
