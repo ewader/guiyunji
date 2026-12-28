@@ -644,3 +644,11 @@ body.gyj-sheet-open{overflow:hidden}
 .gyj .acc-yz-line b{color:var(--ink,#222);font-weight:600}
 .gyj .acc-yz-line a{color:var(--celadon-deep,#46615a)}
 .gyj #accYzActions a{margin-right:12px}
+
+/* 院中雅物：只展示关系表内已购陈设，不写入本地/云端存档 */
+.gyj .gyj-props-wrap{margin:14px 0 6px;padding:12px 16px;border:1px solid var(--rule);background:var(--paper-2);border-radius:12px}
+.gyj .gyj-props-title{font-size:13.5px;color:var(--ink);margin-bottom:10px;font-weight:600}
+.gyj .gyj-props-title small{font-weight:400;font-size:12px;color:var(--ink-soft);margin-left:8px}
+.gyj .gyj-props-strip{display:flex;gap:14px;overflow-x:auto;padding-bottom:2px}
+.gyj .gyj-prop-item{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper-3);color:var(--ink);font-size:12.5px;white-space:nowrap}
+.gyj .gyj-prop-ico{display:inline-flex;color:var(--celadon-deep,#46615a)}

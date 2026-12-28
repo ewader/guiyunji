@@ -311,6 +311,15 @@ const ui = {
   journalText: '', pickLine: '', gateAlias: '', gateStation: 3
 };
 let giftFarmHintLetterId = 0;
+const YAJI = (typeof window !== 'undefined' && window.YZ_SITE_INFO && window.YZ_SITE_INFO.yaji) || { papers: [], props: [] };
+const YAJI_PAPERS = Array.isArray(YAJI.papers) ? YAJI.papers : [];
+const YAJI_PROPS = Array.isArray(YAJI.props) ? YAJI.props : [];
+const PAPER_CSS_MAP = (function () {
+  const m = {};
+  YAJI_PAPERS.forEach(p => { if (p && typeof p.css === 'string' && /^paper-[a-z-]+$/.test(p.css)) m[p.id] = p.css; });
+  return m;
+})();
+function paperCssClass(id) { return (id && Object.prototype.hasOwnProperty.call(PAPER_CSS_MAP, id)) ? PAPER_CSS_MAP[id] : ''; }
 function freshAuth() { return { email: '', code: '', sent: false, devCode: '', sending: false, verifying: false, already: false, wait: 0, cooldownUntil: 0 }; }
 function resetUI() {
   Object.assign(ui, { view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all', teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft() });
@@ -776,11 +785,43 @@ function stationCard(i) {
         ${wallHTML}
       </section>
     </div>
+    ${i === 24 ? shopHTML() : ''}
+  </section>`;
+}
+
+function sealsPanelHTML() {
+  const sealMap = {};
+  (Array.isArray(state.seals) ? state.seals : []).forEach(s => { if (s && s.term) sealMap[s.term] = s.via || ''; });
+  const viaChar = { wall: '题', letter: '书', read: '展' };
+  let total = 0;
+  const groups = DOMAINS.map((dm, di) => {
+    const items = STATIONS.filter(st => st.domain === di);
+    const cells = items.map(st => {
+      const via = sealMap[st.jie];
+      if (via) total++;
+      const viaName = via === 'wall' ? '题壁' : (via === 'letter' ? '寄信' : (via === 'read' ? '拆信' : '已落印'));
+      return `<div class="seal-cell ${via ? 'on' : ''}" title="${via ? ('已落印（' + viaName + '）') : ('当值节气到' + esc(st.name) + '坐坐可得')}">
+        <span class="seal-txt">${esc(st.jie)}</span>
+        ${via ? `<small>${viaChar[via] || '印'}</small>` : ''}
+      </div>`;
+    }).join('');
+    const cnt = items.filter(st => sealMap[st.jie]).length;
+    const seasonPaper = YAJI_PAPERS.find(p => Number(p.seasonSeal) === di);
+    return `<div class="seal-season">
+      <div class="seal-season-head"><b>${esc(dm.name)}</b><span class="small muted">${cnt}/6</span></div>
+      <div class="seal-grid6">${cells}</div>
+      <div class="small muted" style="margin-top:6px">${cnt >= 6 && seasonPaper ? `已解锁「${esc(seasonPaper.name)}」，写信时可用` : (seasonPaper ? `集满解锁「${esc(seasonPaper.name)}」` : '')}</div>
+    </div>`;
+  }).join('');
+  return `<section class="panel seals-panel" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin-bottom:0">岁时驿程 · 二十四印 <span class="small muted">（已落 ${total}/24）</span></h3></div>
+    <p class="small muted" style="margin:6px 0 12px;line-height:1.7">眼下是哪一节，就去哪一驿坐坐：在当值驿站题一句壁、寄一封信到该驿、或拆一封来自该驿的信，都能落一枚当节印。一季集齐六枚，邮册里多一款当季信笺。错过不补，明年再来。</p>
+    <div class="seal-seasons">${groups}</div>
   </section>`;
 }
 
 function viewMap() {
-  return `<div class="map-layout">
+  return `${sealsPanelHTML()}<div class="map-layout">
     <section class="card map-wrap">
       <div class="map-scroll">${mapSVG()}</div>
       <p class="map-hint">小屏可左右滑动地图放大看站，或直接点下方驿站名单选站。</p>
@@ -829,6 +870,51 @@ function previewStampPlan(hops) {
   for (const d of [8, 4, 2, 1]) while (rem >= d && stock[d] > 0) { stock[d]--; rem -= d; used.push(d); }
   if (rem > 0) { const cands = KS.filter(d => stock[d] > 0 && d >= rem).sort((a, b) => a - b); if (!cands.length) return null; used.push(cands[0]); }
   return used.sort((a, b) => b - a);
+}
+
+function shopHTML() {
+  const prof = state.profile || {};
+  const propsMap = prof.props || {};
+  const myCoins = Number(prof.coins || 0);
+  const buyablePapers = YAJI_PAPERS.filter(p => (p.seasonSeal ?? -1) < 0);
+  const paperRows = buyablePapers.map(p => {
+    const owned = Number(propsMap[p.id] || 0) > 0;
+    const poor = myCoins < Number(p.price);
+    return `<div class="shop-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
+      <div><b>${esc(p.name)}</b><div class="small muted">${esc(p.desc || '')}</div></div>
+      ${owned ? '<span class="tag">已收入邮册</span>' : `<button class="btn tiny" data-action="buy-prop" data-id="${esc(p.id)}" ${poor ? 'disabled' : ''}>${Number(p.price)} 文</button>`}
+    </div>`;
+  }).join('');
+  const propRows = YAJI_PROPS.map(p => {
+    const have = Number(propsMap[p.id] || 0);
+    const owned = have >= Number(p.limit || 1);
+    const poor = myCoins < Number(p.price);
+    return `<div class="shop-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
+      <div><b>${esc(p.name)}</b><div class="small muted">${esc(p.desc || '')}</div></div>
+      ${owned ? '<span class="tag">已置办</span>' : `<button class="btn tiny" data-action="buy-prop" data-id="${esc(p.id)}" ${poor ? 'disabled' : ''}>${Number(p.price)} 文</button>`}
+    </div>`;
+  }).join('');
+  return `<section class="shop-section" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+    <h3>钱庄与邮册总社 · 雅物铺 <span class="small muted" style="font-weight:400">（铜钱 ${myCoins} 文）</span></h3>
+    <p class="small muted" style="line-height:1.7">铜钱在行囊驿市卖小院收成换得；这里置办的信笺与小院雅物都是永久物件，不卖普通种子，也不改种田收成。集齐一季六枚驿印，还能解锁当季信笺。</p>
+    <div class="small" style="margin-top:8px;color:var(--ink-2)">信笺花色</div>
+    ${paperRows || '<p class="small muted">信纸准备中。</p>'}
+    <div class="small" style="margin-top:12px;color:var(--ink-2)">小院陈设</div>
+    ${propRows || '<p class="small muted">陈设准备中。</p>'}
+  </section>`;
+}
+
+function paperSelectHTML(d) {
+  const ownedPapers = (state.profile && Array.isArray(state.profile.papers)) ? state.profile.papers : [];
+  const opts = ownedPapers.map(pid => {
+    const p = YAJI_PAPERS.find(x => x.id === pid);
+    if (!p) return '';
+    return `<option value="${esc(pid)}" ${d.paper === pid ? 'selected' : ''}>${esc(p.name)}</option>`;
+  }).join('');
+  return `<div class="field" style="margin-top:10px;text-align:left">
+    <label for="draft-paper">信纸花色${ownedPapers.length ? '' : '（去归云驿雅物铺置办）'}</label>
+    <select id="draft-paper"><option value="" ${!d.paper ? 'selected' : ''}>素笺（宣纸本色）</option>${opts}</select>
+  </div>`;
 }
 
 function giftSelectHTML(d) {
@@ -885,6 +971,7 @@ function viewWrite() {
       ${fareHTML}
       ${loseBox}
       ${giftSelectHTML(d)}
+      ${paperSelectHTML(d)}
       <div style="margin-top:14px"><button class="btn" style="width:100%" data-action="send">交与信使</button></div>`;
   }
   return `<div class="compose-grid">
@@ -1061,6 +1148,7 @@ function viewJournal() {
         ${KS.map(d => `<button class="btn tiny ghost" data-action="buy" data-denom="${d}">${d === 8 ? ti.name + '节气票' : '素票'} · ${d} 文</button>`).join('')}
       </div>
       <p class="small muted" style="margin-top:8px">每交一节换一枚节气票，过季下架，只进邮册。当前节气：${ti.name}。</p>
+      <p class="small" style="margin-top:8px"><a href="#map/24" style="color:inherit">去归云驿「钱庄与邮册总社」逛雅物铺（信笺与小院陈设） →</a></p>
     </section>`;
 }
 
@@ -1075,6 +1163,13 @@ function viewNotice() {
     if (isFinite(e) && nowMs >= e * 1000) return false;
     return true;
   });
+  const wins = Array.isArray(info.termWindows) ? info.termWindows : [];
+  const tActs = Array.isArray(info.termActivities) ? info.termActivities : [];
+  let curWin = null;
+  const nowSec = Math.floor(nowMs / 1000);
+  for (const w of wins) { if (Number(w.startUnix) <= nowSec && nowSec < Number(w.endUnix)) { curWin = w; break; } }
+  const curTermAct = curWin ? (tActs.find(a => a.term === curWin.term) || null) : null;
+  const listActs = (curTermAct ? [curTermAct] : []).concat(acts);
   const crops = (Array.isArray(info.crops) ? info.crops : []).filter(c => Array.isArray(c.at) && c.at.indexOf(ti.name) !== -1);
   const cropNames = crops.slice(0, 4).map(c => c.name).filter(Boolean).join('、') || '当季青菜';
   const firstCrop = crops.length && crops[0].id ? String(crops[0].id) : '';
@@ -1082,7 +1177,7 @@ function viewNotice() {
   const gyjUrl = firstCrop ? `${gyjBase}?seed=${encodeURIComponent(firstCrop)}` : gyjBase;
   return `<div class="page-intro"><div><h1>告示栏 · 山中近讯</h1><p>节气有序，四时有信。看看驿站最近的邀约。</p></div></div>
     <div class="letter-grid two">
-      ${acts.map(a => `<article class="letter-card" style="cursor:default">
+      ${listActs.map(a => `<article class="letter-card" style="cursor:default">
         <div class="row"><span class="tag">${esc(a.tag || '活动')}</span></div>
         <h3>${esc(a.title)}</h3>
         <p class="excerpt" style="display:block;-webkit-line-clamp:unset">${esc(a.body)}</p>
@@ -1247,7 +1342,7 @@ function modalHTML() {
           <div class="letter-title" id="yz-modal-title">${l.dir === 'in' ? '来　信' : '寄　出'}</div>
           <div class="letter-rule"></div>
           ${l.title ? `<div class="letter-h">${esc(l.title)}</div>` : ''}
-          <div class="letter-body">${esc(l.body)}</div>
+          <div class="letter-body ${paperCssClass(l.paper)}">${esc(l.body)}</div>
           ${l.extra ? `<div class="letter-extra"><small>途中拾遗 · ${esc(l.extraBy || '过客')}</small>${esc(l.extra)}</div>` : ''}
           ${giftHTML(l)}
           <div class="letter-sign">${stShort(l.fromStation)} · ${esc(l.fromAlias)}<br><span class="muted small">致 ${stShort(l.toStation)} · ${esc(l.toAlias)}</span></div>
@@ -1688,6 +1783,7 @@ function onClick(e) {
     case 'set-mode': if (ui.draft.mode !== el.dataset.mode) { ui.draft.mode = el.dataset.mode; render(); } break;
     case 'clear-reply': ui.draft.replyTo = null; if ((ui.draft.title || '').startsWith('答：')) ui.draft.title = ''; render(); break;
     case 'buy': simple(async () => { await api('buy_stamp', { denom: Number(el.dataset.denom) }); toast('邮票入了邮册'); }); break;
+    case 'buy-prop': simple(async () => { await api('buy_prop', { propId: String(el.dataset.id || '') }); toast('置办好了'); }); break;
     case 'sell': simple(async () => { await api('sell', { kind: el.dataset.kind || 'crop', id: el.dataset.id || '' }); toast('卖出，铜钱入袋'); }); break;
     case 'go-write-gift':
       if (!ensureProfile()) break;
@@ -1711,7 +1807,7 @@ function onClick(e) {
       break;
     case 'send': simple(async () => {
       const d = ui.draft;
-      const payload = { title: d.title || '', theme: d.theme || '山中来信', body: d.body || '', toStation: d.toStation };
+      const payload = { title: d.title || '', theme: d.theme || '山中来信', body: d.body || '', toStation: d.toStation, paper: d.paper || '' };
       if (d.replyTo) payload.replyAlias = d.replyTo.alias;
       if ((PREVIEW || state.mode === 'preview') && d.forcedLose) payload.forceLose = true;
       if (d.giftKey) {
@@ -1832,7 +1928,11 @@ function onClick(e) {
     case 'advance': simple(async () => { await api('debug_advance', { days: Number(el.dataset.days) || 1 }); }); break;
     case 'notice-go': {
       const kind = el.dataset.kind, val = el.dataset.value;
-      if (kind === 'view') {
+      if (kind === 'goto-station') {
+        const stNum = Number(val);
+        ui.sel = (isFinite(stNum) && stNum >= 0 && stNum <= 24) ? Math.floor(stNum) : 3;
+        ui.view = 'map'; ui.modal = null; render(); syncHash(); scrollTop();
+      } else if (kind === 'view') {
         ui.view = val; ui.modal = null; render(); syncHash(); scrollTop();
       } else if (kind === 'tea') {
         ui.view = 'tea'; ui.teaSel = null;
@@ -1856,6 +1956,7 @@ function onChange(e) {
   if (e.target.id === 'forced-lose') ui.draft.forcedLose = e.target.checked;
   if (e.target.id === 'letter-theme') ui.draft.theme = e.target.value;
   if (e.target.id === 'draft-gift') ui.draft.giftKey = e.target.value;
+  if (e.target.id === 'draft-paper') ui.draft.paper = e.target.value;
   if (e.target.id === 'note-sign') ui.noteSign = e.target.value;
   if (e.target.id === 'tea-shed') ui.teaShedSel = Number(e.target.value);
 }

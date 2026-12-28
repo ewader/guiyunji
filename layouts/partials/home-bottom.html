@@ -8,6 +8,21 @@
       </div>
       {{- $nowSec := now.Unix -}}
       {{- $shown := 0 -}}
+      {{- $curWin := "" -}}
+      {{- range site.Data.shijie_windows.windows -}}
+        {{- if and (le .startUnix $nowSec) (lt $nowSec .endUnix) }}{{ $curWin = . }}{{ end -}}
+      {{- end -}}
+      {{- if $curWin -}}
+        {{- $ci := 0 -}}
+        {{- range $i, $t := site.Data.shijie.terms -}}{{ if eq $t.jie $curWin.term }}{{ $ci = $i }}{{ end }}{{ end -}}
+        {{- $ct := index site.Data.shijie.terms $ci -}}
+        <a class="hb-notice-row" data-term-notice href="{{ "/yizhan/" | relURL }}#map/{{ $ci }}">
+          <span class="hb-tag">{{ $curWin.term }} · 当令</span>
+          <span class="hb-title">{{ $ct.activity.title }}</span>
+          <span class="hb-meta">当值驿站 · {{ $ct.name }}</span>
+        </a>
+        {{- $shown = 1 -}}
+      {{- end -}}
       {{- range index (index site.Data "yizhan-events") "activities" -}}
         {{- if and (ge $nowSec .startUnix) (lt $nowSec .endUnix) (lt $shown 3) -}}
           <a class="hb-notice-row" href="{{ printf "/yizhan/#%s" .hash }}">

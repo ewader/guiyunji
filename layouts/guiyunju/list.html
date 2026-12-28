@@ -70,7 +70,8 @@
   "recipes" site.Data.guiyunju.recipes
   "lunarMonths" site.Data.lunarnewmoons.months
   "palette" $palette
-  "world" $worldBrief -}}
+  "world" $worldBrief
+  "yaji" (dict "props" site.Data.yaji.props) -}}
 {{- $css := resources.Get "guiyunju.css" | fingerprint -}}
 {{- $js := resources.Get "guiyunju.js" | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
@@ -482,6 +483,10 @@
       </div>
     </div>
 
+    <div class="gyj-props-wrap" id="gyjPropsWrap" hidden>
+      <div class="gyj-props-title">院中雅物 <small>在归云驿 · 钱庄与邮册总社置办</small></div>
+      <div class="gyj-props-strip" id="gyjPropsStrip"></div>
+    </div>
     <p class="rule-note">
       一候五日；院里六畦旱地，荷塘分左中右三处，可同时种三样水生作物。作物按小时长：当令 24–120 小时可收（时鲜一两天，粮果三五天），非时慢一半。浇一次水保一天墒，松过土保两天；雨雪天算浇过。土干或长草时停住不长，不倒退；锄掉草还能保墒。
       下种时以当日节气定当令与否：当令长得快、收 2 份；非时慢一半、收 1 份，中途过季也不改。熟了不会烂，放着等你来收；想换别的，用「铲」铲掉即可。

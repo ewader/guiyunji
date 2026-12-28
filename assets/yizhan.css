@@ -456,3 +456,24 @@
 .yz button:focus-visible,.yz a:focus-visible,.yz input:focus-visible,.yz select:focus-visible,.yz textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .yz a.btn{color:#f8f3e6}
 .yz a.btn.ghost{color:var(--green)}
+
+/* 信纸花色：以 --paper-2 为主色混入淡彩，夜读下随全局纸色自动变暗 */
+.yz .letter-body.paper-taohua{background:color-mix(in srgb, var(--paper-2) 90%, #e58c8c);border:1px solid color-mix(in srgb, var(--paper-2) 45%, #d66);padding:14px 18px;border-radius:4px}
+.yz .letter-body.paper-songyan{background:color-mix(in srgb, var(--paper-2) 89%, #8e9aa8);border:1px solid color-mix(in srgb, var(--paper-2) 50%, #67788a);padding:14px 18px;border-radius:4px}
+.yz .letter-body.paper-ouyi{background:color-mix(in srgb, var(--paper-2) 90%, #c79eb3);border:1px solid color-mix(in srgb, var(--paper-2) 55%, #a67491);padding:14px 18px;border-radius:4px}
+.yz .letter-body.paper-chuntai{background:color-mix(in srgb, var(--paper-2) 88%, #7db389);border:1px solid color-mix(in srgb, var(--paper-2) 45%, #4f7a52);padding:14px 18px;border-radius:4px}
+.yz .letter-body.paper-hepu{background:color-mix(in srgb, var(--paper-2) 90%, #e3977a);border:1px solid color-mix(in srgb, var(--paper-2) 45%, #b65c3e);padding:14px 18px;border-radius:4px}
+.yz .letter-body.paper-qiuling{background:color-mix(in srgb, var(--paper-2) 88%, #dfb864);border:1px solid color-mix(in srgb, var(--paper-2) 45%, #a07a24);padding:14px 18px;border-radius:4px}
+.yz .letter-body.paper-xueyuan{background:color-mix(in srgb, var(--paper-2) 88%, #9bb7d4);border:1px solid color-mix(in srgb, var(--paper-2) 45%, #4a6b85);padding:14px 18px;border-radius:4px}
+.yz .letter-body[class*="paper-"]{color:var(--ink)}
+
+/* 岁时驿程 · 二十四印 */
+.yz .seal-seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.yz .seal-season{background:var(--paper-2);border:1px solid var(--line);padding:10px 11px;border-radius:6px}
+.yz .seal-season-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--ink)}
+.yz .seal-grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.yz .seal-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--paper);padding:3px}
+.yz .seal-cell .seal-txt{font-size:13px;letter-spacing:.05em}
+.yz .seal-cell small{font-size:10px;line-height:1.2}
+.yz .seal-cell.on{border-color:var(--cinnabar);color:var(--cinnabar);background:color-mix(in srgb, var(--paper) 88%, var(--cinnabar));font-weight:500}
+@media (max-width:860px){.yz .seal-seasons{grid-template-columns:repeat(2,minmax(0,1fr))}}

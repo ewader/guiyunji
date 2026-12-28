@@ -184,6 +184,14 @@
   {{ end }}
   {{/* 首页「卷四 · 归云驿站 · 今日驿笺」：现取最近几条驿笺与架上新笺 */}}
   {{ if .IsHome }}
+    {{- $hInfo := dict -}}
+    {{- range site.Data.shijie.terms -}}{{ $hInfo = merge $hInfo (dict .jie .) }}{{ end -}}
+    {{- $hNotices := slice -}}
+    {{- range site.Data.shijie_windows.windows -}}
+      {{- $ht := index $hInfo .term -}}
+      {{- $hNotices = $hNotices | append (dict "t" .term "s" .startUnix "e" .endUnix "title" $ht.activity.title "url" (printf "/yizhan/#map/%d" .stationIndex) "meta" (printf "当值驿站 · %s" $ht.name)) -}}
+    {{- end -}}
+    <script>window.GY_HOME_TERM_NOTICES = {{ $hNotices | jsonify | safeJS }};</script>
     {{ with resources.Get "home-yizhan.js" }}
       {{ $yzHome := . | fingerprint }}
       <script src="{{ $yzHome.RelPermalink }}" defer></script>

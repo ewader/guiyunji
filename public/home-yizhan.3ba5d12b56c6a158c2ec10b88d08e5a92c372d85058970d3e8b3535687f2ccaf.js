@@ -112,4 +112,33 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();
+
+  function updateTermNotice() {
+    try {
+      var list = window.GY_HOME_TERM_NOTICES;
+      if (!Array.isArray(list)) return;
+      var nowSec = Date.now() / 1000, w = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].s <= nowSec && nowSec < list[i].e) { w = list[i]; break; }
+      }
+      if (!w) return;
+      var host = document.querySelector('.hb-notice');
+      if (!host) return;
+      var row = host.querySelector('[data-term-notice]');
+      if (!row) {
+        row = document.createElement('a');
+        row.className = 'hb-notice-row';
+        row.setAttribute('data-term-notice', '1');
+        row.innerHTML = '<span class="hb-tag"></span><span class="hb-title"></span><span class="hb-meta"></span>';
+        var head = host.querySelector('.hb-notice-head');
+        if (head && head.nextSibling) host.insertBefore(row, head.nextSibling); else host.appendChild(row);
+      }
+      row.setAttribute('href', w.url);
+      row.querySelector('.hb-tag').textContent = w.t + ' · 当令';
+      row.querySelector('.hb-title').textContent = w.title;
+      row.querySelector('.hb-meta').textContent = w.meta;
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateTermNotice);
+  else updateTermNotice();
 })();

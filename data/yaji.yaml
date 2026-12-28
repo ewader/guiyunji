@@ -1,0 +1,16 @@
+# 雅物与信纸目录（铜钱购买外观、集驿印解锁信纸；不卖普通种子、不改种田数值、不做盲盒）
+# 改动后运行 python3 scripts/gen-yizhan-catalog.py 并 git add functions/api/_catalog.js
+papers:
+  - { id: taohua, name: 桃花笺, price: 12, css: paper-taohua, desc: 淡桃色纸边，写给春风与故人 }
+  - { id: songyan, name: 松烟墨笺, price: 16, css: paper-songyan, desc: 墨色压角，字画一般沉静 }
+  - { id: ouyi, name: 藕丝笺, price: 20, css: paper-ouyi, desc: 浅藕色细纹，宜写秋日心事 }
+  - { id: chun-tai, name: 春台信笺, price: 0, seasonSeal: 0, css: paper-chuntai, desc: 集齐春台六节驿印解锁 }
+  - { id: he-pu, name: 荷浦信笺, price: 0, seasonSeal: 1, css: paper-hepu, desc: 集齐荷浦六节驿印解锁 }
+  - { id: qiu-ling, name: 秋陵信笺, price: 0, seasonSeal: 2, css: paper-qiuling, desc: 集齐秋陵六节驿印解锁 }
+  - { id: xue-yuan, name: 雪原信笺, price: 0, seasonSeal: 3, css: paper-xueyuan, desc: 集齐雪原六节驿印解锁 }
+
+props:
+  - { id: lanpen, name: 陶盆兰草, price: 24, limit: 1, art: orchid, desc: 院里一角清幽 }
+  - { id: shideng, name: 石灯笼, price: 36, limit: 1, art: lantern, desc: 暮色里一点暖 }
+  - { id: zhuli, name: 竹篱疏影, price: 40, limit: 1, art: fence, desc: 竹影扫阶尘不动 }
+  - { id: wamao, name: 瓦猫镇宅, price: 50, limit: 1, art: cat, desc: 蹲在檐角，替小院看风 }

@@ -18,7 +18,7 @@
  *   YZ_DEV（可选，'1' 时允许 localhost 返回 devCode、send_letter 带 forceLose 强制丢信，便于测试）
  */
 
-import { CROP_NAMES, DISH_NAMES, SELL_TIER2 } from "./_catalog.js";
+import { CROP_NAMES, DISH_NAMES, SELL_TIER2, PAPER_CATALOG, PROP_CATALOG } from "./_catalog.js";
 import { STATIONS, HUB, TERM_WINDOWS } from "./_world.js";
 import { SITE_HOSTS, corsHeaders } from "./_cors.js";
 const MAX_BODY = 16 * 1024;
@@ -478,6 +478,8 @@ async function buildState(env, email, now) {
       visited: safeJson(profileRow.visited, []),
       soldToday: profileRow.sold_day === today ? (profileRow.sold_count || 0) : 0
     };
+    try { const owned = await ownedAssets(env, profileRow.email); profile.props = owned.props; profile.papers = owned.papers; }
+    catch (e) { console.error("profile assets read error", e && e.message); profile.props = {}; profile.papers = []; }
     farm = await farmSummary(env, me);
   }
 
@@ -533,7 +535,8 @@ async function buildState(env, email, now) {
         sentAt: r.sent_at, arriveAt, hops: r.hops, path, state: r.state, read: !!r.read_at,
         extra: sealed ? "" : (r.extra || ""), extraBy: sealed ? "" : (r.extra_by || ""),
         gift: sealed ? null : (r.gift ? safeJson(r.gift, null) : null),
-        giftState: r.gift_state || ""
+        giftState: r.gift_state || "",
+        paper: r.paper || ""
       };
       if (r.state === "lost" || r.state === "burned" || r.state === "rescued") { o.lostAt = r.lost_at; o.lostStation = r.lost_station; o.revealAt = r.reveal_at || (arriveAt + D); }
       return o;
@@ -544,9 +547,14 @@ async function buildState(env, email, now) {
     journal = (jRes.results || []).map(r => ({ id: r.id, text: r.text, at: r.at }));
   }
 
+  let seals = [];
+  if (me) {
+    try { const sRes = await env.DB.prepare("SELECT term, via, at FROM yz_seals WHERE email = ?1").bind(me).all(); seals = sRes.results || []; }
+    catch (e) { console.error("seals read error", e && e.message); seals = []; }
+  }
   return {
     now, daySeconds: D / 1000, mode: "cloud",
-    profile, notes, shelf, tea, walls, lost, letters, picked, journal, farm
+    profile, notes, shelf, tea, walls, lost, letters, picked, journal, farm, seals
   };
 }
 function safeJson(s, fallback) { try { const v = JSON.parse(s); return v == null ? fallback : v; } catch { return fallback; } }
@@ -779,6 +787,16 @@ const MUTATIONS = {
     if (env.YZ_DEV === "1" && body.forceLose) lostHop = 1;
     else if (rnd(100) < 5) lostHop = 1 + rnd(hops);
 
+    // 信纸归属只读预检（放在扣邮票/扣仓之前，查询异常降级为素笺，绝不因查不到纸而阻断寄信）
+    let paperVal = "";
+    const paperIn = typeof body.paper === "string" ? body.paper.slice(0, 25) : "";
+    if (paperIn && hasCatalogName(PAPER_CATALOG, paperIn)) {
+      try {
+        const ownedP = await ownedAssets(env, auth.email);
+        if (ownedP.papers.indexOf(paperIn) >= 0) paperVal = paperIn;
+      } catch (e) { console.error("send_letter paper check error", e && e.message); paperVal = ""; }
+    }
+
     // 单条原子扣邮票 + 占当日寄信额度（每日 3 封）
     const today = dayKey(now);
     const stampUpd = await env.DB.prepare(
@@ -811,8 +829,8 @@ const MUTATIONS = {
 
     let newLetterId = 0;
     try {
-      const insRes = await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, lost_hop, state, gift, gift_state) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 'transit', ?18, ?19)")
-        .bind(auth.email, p.alias, p.station, toEmail, toAlias, toStation, toNpc, replyAlias ? 1 : 0, title, theme, text, hops, JSON.stringify(stampDenoms), now, hops, JSON.stringify(path), lostHop, gift ? JSON.stringify(gift) : null, gift ? "pending" : "").run();
+      const insRes = await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, lost_hop, state, gift, gift_state, paper) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 'transit', ?18, ?19, ?20)")
+        .bind(auth.email, p.alias, p.station, toEmail, toAlias, toStation, toNpc, replyAlias ? 1 : 0, title, theme, text, hops, JSON.stringify(stampDenoms), now, hops, JSON.stringify(path), lostHop, gift ? JSON.stringify(gift) : null, gift ? "pending" : "", paperVal).run();
       if (insRes && insRes.meta && insRes.meta.last_row_id) newLetterId = Number(insRes.meta.last_row_id) || 0;
     } catch (e) {
       /* INSERT 失败：若已扣仓先补回仓，再退邮票与当日额度 */
@@ -826,11 +844,18 @@ const MUTATIONS = {
     if (gift) {
       await logLedger(env, auth.email, "gift_out", gift.kind + ":" + gift.id, -1, newLetterId, now);
     }
+    await tryAwardSeal(env, auth.email, toStation, "letter", now);
     return { giftSent: !!gift, giftNotice };
   },
 
   async read_letter(env, auth, body, now) {
     await env.DB.prepare("UPDATE yz_letters SET read_at = COALESCE(read_at, ?1) WHERE id = ?2 AND to_email = ?3 AND state = 'delivered'").bind(now, Number(body.id), auth.email).run();
+    try {
+      const r = await env.DB.prepare("SELECT from_station, state FROM yz_letters WHERE id = ?1 AND to_email = ?2").bind(Number(body.id), auth.email).first();
+      if (r && r.state === "delivered" && Number(r.from_station) >= 0 && Number(r.from_station) <= 23) {
+        await tryAwardSeal(env, auth.email, Number(r.from_station), "read", now);
+      }
+    } catch (e) { console.error("read_letter seal error", e && e.message); }
   },
 
   async pick_lost(env, auth, body, now) {
@@ -924,6 +949,7 @@ const MUTATIONS = {
       env.DB.prepare("INSERT INTO yz_walls (email, alias, station, text, at) VALUES (?1, ?2, ?3, ?4, ?5)")
         .bind(auth.email, p.alias, station, text, now).run()
     );
+    await tryAwardSeal(env, auth.email, station, "wall", now);
   },
 
   async post_tea(env, auth, body, now) {
@@ -985,6 +1011,37 @@ const MUTATIONS = {
       if (!row || !row.alias) fail("先落户");
       fail("铜钱不够，去驿市卖些收成");
     }
+  },
+
+  async buy_prop(env, auth, body, now) {
+    const propId = String(body.propId || "");
+    const isPaper = hasCatalogName(PAPER_CATALOG, propId);
+    const isProp = !isPaper && hasCatalogName(PROP_CATALOG, propId);
+    if (!isPaper && !isProp) fail("没有这件雅物");
+    if (isPaper && (PAPER_CATALOG[propId].seasonSeal ?? -1) >= 0) fail("这款信笺要集齐当季驿印解锁，不用铜钱买");
+    const price = Number(isPaper ? PAPER_CATALOG[propId].price : PROP_CATALOG[propId].price) || 0;
+    const limit = isPaper ? 1 : (Number(PROP_CATALOG[propId].limit) || 1);
+
+    /* 单事务 batch：只有「铜钱够且持有未达上限」才扣钱，第二条靠 changes()=1 决定是否写入雅物表，全成或全回滚 */
+    const results = await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE yz_players SET coins = coins - ?1 " +
+        "WHERE email = ?2 AND alias IS NOT NULL AND coins >= ?1 " +
+        "AND COALESCE((SELECT qty FROM yz_props WHERE email = ?2 AND prop_id = ?3), 0) < ?4"
+      ).bind(price, auth.email, propId, limit),
+      env.DB.prepare(
+        "INSERT INTO yz_props (email, prop_id, qty, acquired_at) SELECT ?2, ?3, 1, ?5 FROM (SELECT 1) WHERE changes() = 1 " +
+        "ON CONFLICT(email, prop_id) DO UPDATE SET qty = yz_props.qty + 1, acquired_at = ?5"
+      ).bind(price, auth.email, propId, limit, now)
+    ]);
+    if (!results[0] || !results[0].meta || results[0].meta.changes !== 1 || !results[1] || !results[1].meta || results[1].meta.changes !== 1) {
+      const pr = await env.DB.prepare("SELECT coins FROM yz_players WHERE email = ?1").bind(auth.email).first();
+      if (pr && Number(pr.coins) < price) fail("铜钱不够，去驿市卖些收成");
+      fail(isPaper ? "这款信笺已经在你的邮册里了" : "这件雅物已经摆进小院了");
+    }
+
+    await logLedger(env, auth.email, "buy_prop", propId, -price, 0, now);
+    return { boughtProp: propId };
   },
 
   async sell(env, auth, body, now) {
@@ -1150,6 +1207,40 @@ async function refundSendStamps(env, email, used, today) {
   } catch (e) { console.error("send_letter refund error", e && e.message); }
 }
 
+async function ownedAssets(env, email) {
+  const props = {};
+  const pRows = await env.DB.prepare("SELECT prop_id, qty FROM yz_props WHERE email = ?1 AND qty > 0").bind(email).all();
+  for (const r of (pRows.results || [])) {
+    const pid = String(r.prop_id || "");
+    if (pid && (Object.prototype.hasOwnProperty.call(PROP_CATALOG, pid) || hasCatalogName(PAPER_CATALOG, pid))) {
+      props[pid] = Number(r.qty) || 0;
+    }
+  }
+  const sRows = await env.DB.prepare("SELECT term FROM yz_seals WHERE email = ?1").bind(email).all();
+  const termSet = new Set((sRows.results || []).map(r => r.term));
+  const papers = [];
+  for (const pid of Object.keys(PAPER_CATALOG)) {
+    const item = PAPER_CATALOG[pid];
+    const ss = item.seasonSeal ?? -1;
+    if (ss < 0) {
+      if (Object.prototype.hasOwnProperty.call(props, pid) && props[pid] > 0) papers.push(pid);
+    } else {
+      const termNames = STATIONS.filter(s => s.domain === ss).map(s => s.jie);
+      if (termNames.length === 6 && termNames.every(t => termSet.has(t))) papers.push(pid);
+    }
+  }
+  return { props, papers };
+}
+
+async function tryAwardSeal(env, email, termIndex, via, now) {
+  try {
+    const win = currentTermWindow(now);
+    if (!win || win.termIndex !== termIndex) return;
+    await env.DB.prepare("INSERT OR IGNORE INTO yz_seals (email, term, via, at) VALUES (?1, ?2, ?3, ?4)")
+      .bind(email, win.term, via, now).run();
+  } catch (e) { console.error("seal award error", e && e.message); }
+}
+
 async function logLedger(env, email, kind, item, delta, refId, now) {
   try {
     await env.DB.prepare("INSERT INTO gyj_ledger (email, kind, item, delta, ref_id, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
@@ -1172,7 +1263,7 @@ function pickStamps(stockIn, postage) {
   return { used: used.sort((a, b) => b - a), stock };
 }
 
-/* ============ 世界顶栏轻量汇总（固定 ≤3 条小 SQL，不拉全量列表） ============ */
+/* ============ 世界顶栏轻量汇总（少量主键/索引小查询，不拉全量列表） ============ */
 function currentTermWindow(nowMs) {
   const sec = Math.floor(nowMs / 1000);
   for (const w of TERM_WINDOWS) {
@@ -1224,5 +1315,8 @@ async function buildSummary(env, email, now) {
     unread: unreadRow ? (Number(unreadRow.c) || 0) : 0,
     stockCount,
   };
+  if (typeof ownedAssets === "function") {
+    try { const oa = await ownedAssets(env, email); base.me.props = oa.props; base.me.papers = oa.papers; } catch {}
+  }
   return base;
 }

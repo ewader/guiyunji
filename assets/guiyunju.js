@@ -6365,6 +6365,7 @@
   }
 
   var worldSummary = null, worldSummaryEmail = '', giftReturnLetterId = 0, wsInflight = null, wsInflightKey = '';
+  var worldExtras = { props: {} }, lastPropsHtml = '';
 
   function refreshWorldSummary(force) {
     var reqEmail = email, reqToken = authToken, key = reqToken + '|' + reqEmail;
@@ -6373,11 +6374,33 @@
     var p = window.GYWorld.refresh(!!force).then(function (s) {
       if (reqEmail !== email || reqToken !== authToken) return null;
       worldSummary = s; worldSummaryEmail = s ? reqEmail : '';
+      worldExtras.props = (s && s.me && s.me.props) || {};
+      renderWorldProps();
       renderAccount();
       return s;
     }).then(function (v) { if (wsInflight === p) { wsInflight = null; wsInflightKey = ''; } return v; }, function () { if (wsInflight === p) { wsInflight = null; wsInflightKey = ''; } return null; });
     wsInflight = p; wsInflightKey = key;
     return p;
+  }
+
+  function renderWorldProps() {
+    var wrap = $('gyjPropsWrap'), strip = $('gyjPropsStrip');
+    if (!wrap || !strip) return;
+    var list = (DATA.yaji && DATA.yaji.props) || [];
+    var icons = {
+      orchid: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7 23h18l-2 5H9z"/><path d="M16 23C13 15 8 12 5 11c4 1 8 4 11 12M16 23c1-9 5-13 10-15-3 4-6 9-10 15M16 23c0-8 1-13 2-17"/></svg>',
+      lantern: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l8-5 8 5z"/><path d="M11 9v9h10V9M13 12h6M10 18h12M13 18v9h6v-9M9 27h14"/></svg>',
+      fence: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7 27V8l2-3 2 3v19M14 27V7l2-3 2 3v20M21 27V8l2-3 2 3v19M4 12h24M4 21h24"/></svg>',
+      cat: '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13l2-6 4 3h4l4-3 2 6v8a8 8 0 0 1-16 0z"/><path d="M12 16v1M20 16v1M14 20h4"/></svg>'
+    };
+    var html = '';
+    list.forEach(function (p) {
+      if (worldExtras.props && Number(worldExtras.props[p.id] || 0) > 0 && icons[p.art]) {
+        html += '<div class="gyj-prop-item" title="' + escHtml(p.desc || p.name) + '（在归云驿置办）"><span class="gyj-prop-ico">' + icons[p.art] + '</span><span>' + escHtml(p.name) + '</span></div>';
+      }
+    });
+    wrap.hidden = !html;
+    if (html !== lastPropsHtml) { strip.innerHTML = html; lastPropsHtml = html; }
   }
 
   function renderAccount() {
@@ -6398,7 +6421,7 @@
     }
     var yzBox = $('accYz');
     if (yzBox) {
-      if (!isIn) { worldSummary = null; worldSummaryEmail = ''; wsInflight = null; wsInflightKey = ''; }
+      if (!isIn) { worldSummary = null; worldSummaryEmail = ''; wsInflight = null; wsInflightKey = ''; worldExtras.props = {}; renderWorldProps(); }
       var meInfo = (isIn && worldSummary && worldSummaryEmail === email) ? worldSummary.me : null;
       if (!meInfo) {
         yzBox.hidden = true;

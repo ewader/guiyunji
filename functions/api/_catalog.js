@@ -163,3 +163,75 @@ export const DISH_NAMES = {
 };
 
 export const SELL_TIER2 = new Set(["dao", "mai", "yumi", "dou", "shu", "ji", "liang", "cha", "gua", "biqi", "ou", "dongsun", "lingjiao", "jiaobai", "baihe", "yimi", "ganzhe", "huasheng", "shanyao", "shi", "lizi", "putao", "juzi", "tao", "xing", "li", "zao", "shiliu", "pipa", "yangmei", "lizhi", "pingguo", "cheng", "hetao", "mei", "gui", "shuixian", "lamei"]);
+
+export const PAPER_CATALOG = {
+  "taohua": {
+    "name": "桃花笺",
+    "price": 12,
+    "css": "paper-taohua",
+    "seasonSeal": -1
+  },
+  "songyan": {
+    "name": "松烟墨笺",
+    "price": 16,
+    "css": "paper-songyan",
+    "seasonSeal": -1
+  },
+  "ouyi": {
+    "name": "藕丝笺",
+    "price": 20,
+    "css": "paper-ouyi",
+    "seasonSeal": -1
+  },
+  "chun-tai": {
+    "name": "春台信笺",
+    "price": 0,
+    "css": "paper-chuntai",
+    "seasonSeal": 0
+  },
+  "he-pu": {
+    "name": "荷浦信笺",
+    "price": 0,
+    "css": "paper-hepu",
+    "seasonSeal": 1
+  },
+  "qiu-ling": {
+    "name": "秋陵信笺",
+    "price": 0,
+    "css": "paper-qiuling",
+    "seasonSeal": 2
+  },
+  "xue-yuan": {
+    "name": "雪原信笺",
+    "price": 0,
+    "css": "paper-xueyuan",
+    "seasonSeal": 3
+  }
+};
+
+export const PROP_CATALOG = {
+  "lanpen": {
+    "name": "陶盆兰草",
+    "price": 24,
+    "limit": 1,
+    "art": "orchid"
+  },
+  "shideng": {
+    "name": "石灯笼",
+    "price": 36,
+    "limit": 1,
+    "art": "lantern"
+  },
+  "zhuli": {
+    "name": "竹篱疏影",
+    "price": 40,
+    "limit": 1,
+    "art": "fence"
+  },
+  "wamao": {
+    "name": "瓦猫镇宅",
+    "price": 50,
+    "limit": 1,
+    "art": "cat"
+  }
+};

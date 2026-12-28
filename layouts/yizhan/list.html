@@ -17,11 +17,28 @@
 {{- end -}}
 {{- $wh := site.Data.shijie.hub -}}
 {{- $wHub := dict "i" 24 "jie" $wh.jie "slug" "" "name" $wh.name "brief" $wh.brief "resident" $wh.resident "domain" -1 -}}
+{{- $frontPapers := slice -}}
+{{- range site.Data.yaji.papers -}}
+  {{- $ss := -1 -}}
+  {{- if isset . "seasonSeal" }}{{ $ss = .seasonSeal }}{{ end -}}
+  {{- $frontPapers = $frontPapers | append (dict "id" .id "name" .name "price" .price "css" .css "desc" .desc "seasonSeal" $ss) -}}
+{{- end -}}
+{{- $tActs := slice -}}
+{{- range $i, $t := site.Data.shijie.terms -}}
+  {{- $tActs = $tActs | append (dict
+    "term" $t.jie "stationIndex" $i "tag" (printf "%s · 当令" $t.jie)
+    "title" $t.activity.title "body" $t.activity.body
+    "meta" (printf "当值驿站 · %s" $t.name) "btn" (printf "去%s坐坐" $t.name)
+    "actionKind" "goto-station" "actionValue" (printf "%d" $i) "hash" (printf "map/%d" $i)) -}}
+{{- end -}}
 {{- $info := dict
   "activities" (index (index site.Data "yizhan-events") "activities")
   "years" $years
   "crops" $crops
-  "world" (dict "stations" $wStations "domains" site.Data.shijie.domains "hub" $wHub "order" site.Data.shijie.order) -}}
+  "world" (dict "stations" $wStations "domains" site.Data.shijie.domains "hub" $wHub "order" site.Data.shijie.order)
+  "yaji" (dict "papers" $frontPapers "props" site.Data.yaji.props)
+  "termWindows" site.Data.shijie_windows.windows
+  "termActivities" $tActs -}}
 {{- $css := resources.Get "yizhan.css" | fingerprint -}}
 {{- $js := resources.Get "yizhan.js" | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
