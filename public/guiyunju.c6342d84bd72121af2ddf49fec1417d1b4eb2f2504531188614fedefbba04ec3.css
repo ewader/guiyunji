@@ -43,9 +43,9 @@
 /* 场景 */
 .gyj .gyj-stage{position:relative;border:1px solid var(--rule);border-radius:14px;overflow:hidden;
   background:var(--paper-2);box-shadow:0 18px 40px -26px rgba(31,36,33,.35);
-  --sky-a:#9cc9e4;--sky-b:#edf3f1;--ground:#f2ecdd;--ground-2:#e9e2cf;
-  --cloud-a:#c2cbd0;--cloud-b:#a8b4bb;
-  --mtn-1:#b3c0ba;--mtn-2:#c9d3cc;--pond-a:#d3e0dd;--pond-b:#b9ccc8}
+  --sky-a:#e7e6dc;--sky-b:#f4f1e5;--ground:#efe9d8;--ground-2:#e6dfcb;
+  --cloud-a:#c9c5b8;--cloud-b:#b5b3a8;
+  --mtn-1:#9da79e;--mtn-2:#bac1b7;--pond-a:#d4ded7;--pond-b:#bccbc4}
 .gyj .scene{display:block;width:100%;height:auto;touch-action:manipulation}
 .gyj .hud{position:absolute;display:flex;align-items:center;gap:10px;z-index:4}
 .gyj .hud-left{left:18px;top:16px;flex-direction:column;align-items:flex-start;gap:8px}
@@ -111,11 +111,11 @@
 .gyj .gyj-stage.s-spring .bamboo{opacity:1}
 .gyj .gyj-stage .bamboo{transition:opacity .6s}
 .gyj .gyj-stage.wx-sunny #cloudCover{opacity:0}
-.gyj .gyj-stage.wx-cloudy #cloudCover{opacity:1;--cloud-a:#b7c0c5;--cloud-b:#9ca8b0}
+.gyj .gyj-stage.wx-cloudy #cloudCover{opacity:1;--cloud-a:#c2beb1;--cloud-b:#aaa89d}
 .gyj .gyj-stage.wx-cloudy #sunWrap{opacity:.14}
-.gyj .gyj-stage.wx-rain #cloudCover{opacity:1;--cloud-a:#8b9aa5;--cloud-b:#71818c}
+.gyj .gyj-stage.wx-rain #cloudCover{opacity:1;--cloud-a:#a7aaa3;--cloud-b:#90958e}
 .gyj .gyj-stage.wx-rain #sunWrap{opacity:.04}
-.gyj .gyj-stage.wx-snow #cloudCover{opacity:.95;--cloud-a:#cfd6dc;--cloud-b:#b3bec7}
+.gyj .gyj-stage.wx-snow #cloudCover{opacity:.95;--cloud-a:#d6d5cc;--cloud-b:#c2c2b8}
 .gyj .gyj-stage.wx-snow #sunWrap{opacity:.18}
 .gyj .gyj-stage #cloudCover,.gyj .gyj-stage #sunWrap{transition:opacity .6s}
 .gyj .gyj-stage .moon-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:block}
@@ -125,9 +125,9 @@
   transition:opacity .9s ease,background .9s ease}
 .gyj .gyj-stage .tod-warm{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s ease;
   background:radial-gradient(ellipse 13% 20% at 84.5% 48.5%,rgba(255,205,112,.78),rgba(255,196,96,.3) 42%,rgba(255,190,90,0) 72%)}
-.gyj .gyj-stage.p-dawn .tod-light{opacity:1;background:linear-gradient(180deg,rgba(255,206,160,.26) 0%,rgba(255,232,200,.12) 46%,rgba(255,255,255,0) 100%)}
-.gyj .gyj-stage.p-dusk .tod-light{opacity:1;background:linear-gradient(180deg,rgba(226,132,82,.30) 0%,rgba(247,184,124,.20) 40%,rgba(255,220,170,.06) 82%)}
-.gyj .gyj-stage.p-night .tod-light{opacity:1;background:linear-gradient(180deg,rgba(20,32,54,.62) 0%,rgba(31,44,68,.48) 46%,rgba(26,36,56,.38) 100%)}
+.gyj .gyj-stage.p-dawn .tod-light{opacity:1;background:linear-gradient(180deg,rgba(235,199,158,.20) 0%,rgba(247,232,204,.09) 46%,rgba(255,255,255,0) 100%)}
+.gyj .gyj-stage.p-dusk .tod-light{opacity:1;background:linear-gradient(180deg,rgba(210,148,108,.22) 0%,rgba(232,190,146,.14) 40%,rgba(247,228,196,.04) 82%)}
+.gyj .gyj-stage.p-night .tod-light{opacity:1;background:linear-gradient(180deg,rgba(38,43,40,.52) 0%,rgba(46,52,48,.40) 46%,rgba(42,46,42,.32) 100%)}
 .gyj .gyj-stage.p-dusk .tod-warm{opacity:.55}
 .gyj .gyj-stage.p-night .tod-warm{opacity:1}
 .gyj .gyj-stage.p-night #sunWrap{opacity:0}
@@ -193,8 +193,7 @@
 @keyframes gyjCall{0%,100%{transform:translate(0,0) rotate(0)}35%{transform:translate(-4px,-9px) rotate(-14deg)}}
 
 /* 四畦地 */
-.gyj .tree{filter:drop-shadow(0 7px 5px rgba(22,34,14,.28))}
-.gyj .hut{filter:drop-shadow(0 8px 6px rgba(22,34,14,.28))}
+.gyj .tree,.gyj .hut{filter:none}
 .gyj #fx,.gyj #weatherFx{pointer-events:none}
 .gyj .plot{cursor:pointer}
 .gyj .plot .hit{pointer-events:all}
