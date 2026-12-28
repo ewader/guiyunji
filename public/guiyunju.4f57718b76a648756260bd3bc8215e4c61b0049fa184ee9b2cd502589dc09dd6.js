@@ -657,6 +657,16 @@
         }
       } catch (e) {}
     }
+    var fromM = /[?&]from=([^&]+)/.exec(location.search);
+    var lidM = /[?&]letterId=([^&]+)/.exec(location.search);
+    if (fromM && lidM) {
+      try {
+        if (decodeURIComponent(fromM[1]) === 'gift') {
+          var lidNum = parseInt(decodeURIComponent(lidM[1]), 10);
+          if (isFinite(lidNum) && lidNum > 0) giftReturnLetterId = lidNum;
+        }
+      } catch (e) {}
+    }
   }
   function viewTerm() { return VIEW.term || ctx.term; }
   function viewPal() { var t = viewTerm(); return (t === ctx.term ? ctx.palette : PALETTE[t]) || ctx.palette || {}; }
@@ -6191,7 +6201,7 @@
     if (bd) bd.hidden = !!email;
   }
 
-  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '手记'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
+  var SHEET_TITLES = { seeds: ['种 子 囊', '种子'], store: ['仓 廪', '收成与封坛'], kitchen: ['灶 台', '做一道吃食'], book: ['农 书', '山居图鉴'], journal: ['山 居 手 记', '山居手记'], season: ['节 气', '候笺与四时'], account: ['山 居 帖', '邮箱存档'] };
   var openSheetName = '';
   /* 点了哪块地再选种：>=0 时种子菜单只列这块地能种的，点一样直接种下 */
   var seedPickPlot = -1;
@@ -6354,6 +6364,22 @@
     $('dishCount').textContent = cooked ? kinds + ' 样 · 共做了 ' + cooked + ' 次' : '还没开火';
   }
 
+  var worldSummary = null, worldSummaryEmail = '', giftReturnLetterId = 0, wsInflight = null, wsInflightKey = '';
+
+  function refreshWorldSummary(force) {
+    var reqEmail = email, reqToken = authToken, key = reqToken + '|' + reqEmail;
+    if (!reqEmail || !reqToken || !window.GYWorld) return Promise.resolve(null);
+    if (wsInflight && !force && wsInflightKey === key) return wsInflight;
+    var p = window.GYWorld.refresh(!!force).then(function (s) {
+      if (reqEmail !== email || reqToken !== authToken) return null;
+      worldSummary = s; worldSummaryEmail = s ? reqEmail : '';
+      renderAccount();
+      return s;
+    }).then(function (v) { if (wsInflight === p) { wsInflight = null; wsInflightKey = ''; } return v; }, function () { if (wsInflight === p) { wsInflight = null; wsInflightKey = ''; } return null; });
+    wsInflight = p; wsInflightKey = key;
+    return p;
+  }
+
   function renderAccount() {
     var isIn = !!(email && authToken);
     $('accOut').hidden = isIn;
@@ -6369,6 +6395,55 @@
       var msg = syncInfo.statusText || (conflictState ? '云端与本机都有新进度，请选保留方式' : (syncInfo.dirty ? '有改动待同步' : (syncInfo.ts ? '云端已同步 ' + hhmm(syncInfo.ts) : '已连接')));
       st.textContent = msg;
       st.className = 'acc-status' + (syncInfo.statusErr ? ' err' : '');
+    }
+    var yzBox = $('accYz');
+    if (yzBox) {
+      if (!isIn) { worldSummary = null; worldSummaryEmail = ''; wsInflight = null; wsInflightKey = ''; }
+      var meInfo = (isIn && worldSummary && worldSummaryEmail === email) ? worldSummary.me : null;
+      if (!meInfo) {
+        yzBox.hidden = true;
+      } else {
+        yzBox.hidden = false;
+        var aliasEl = $('accYzAlias'), stLink = $('accYzStation'), walletEl = $('accYzWallet'), actEl = $('accYzActions');
+        if (!meInfo.joined || !meInfo.alias) {
+          $('accYzPre').textContent = '同一邮箱已认小院存档';
+          aliasEl.textContent = '';
+          $('accYzSep').hidden = true;
+          stLink.hidden = true;
+          walletEl.textContent = '';
+          actEl.textContent = '';
+          var goJoin = document.createElement('a');
+          goJoin.href = '/yizhan/'; goJoin.target = '_blank'; goJoin.rel = 'noopener';
+          goJoin.textContent = '去驿站取个别号落户（收信、卖收成） →';
+          actEl.appendChild(goJoin);
+        } else {
+          $('accYzPre').textContent = '驿籍：';
+          aliasEl.textContent = meInfo.alias;
+          $('accYzSep').hidden = false;
+          stLink.hidden = false;
+          var stName = '所选驿';
+          var wArr = DATA.world || [];
+          var stIdx = Math.floor(Number(meInfo.station));
+          if (isFinite(stIdx) && stIdx === 24) stName = '归云驿 · 云京总驿';
+          else if (isFinite(stIdx) && stIdx >= 0 && stIdx <= 23 && wArr[stIdx]) stName = wArr[stIdx].jie + '驿 · ' + wArr[stIdx].stationName;
+          stLink.textContent = stName;
+          if (isFinite(stIdx) && stIdx >= 0 && stIdx <= 24) stLink.setAttribute('href', '/yizhan/#map/' + stIdx);
+          var stObj = meInfo.stamps || {};
+          walletEl.textContent = '铜钱 ' + meInfo.coins + ' 文 · 邮票 1×' + (stObj['1'] || 0) + ' 2×' + (stObj['2'] || 0) + ' 4×' + (stObj['4'] || 0) + ' 8×' + (stObj['8'] || 0) + ' · 仓里 ' + meInfo.stockCount + ' 件';
+          actEl.textContent = '';
+          var goBox = document.createElement('a');
+          goBox.href = '/yizhan/#letters/box'; goBox.target = '_blank'; goBox.rel = 'noopener';
+          goBox.textContent = meInfo.unread > 0 ? ('去驿站看未读信（' + meInfo.unread + '） →') : '去驿站看看 →';
+          actEl.appendChild(goBox);
+          actEl.appendChild(document.createTextNode('　'));
+          var goSell = document.createElement('a');
+          goSell.href = '/yizhan/#journal'; goSell.target = '_blank'; goSell.rel = 'noopener';
+          goSell.textContent = '驿市卖收成 / 补票 →';
+          actEl.appendChild(goSell);
+        }
+        var gb = $('accGiftBack');
+        if (gb) gb.hidden = !(giftReturnLetterId > 0 && email && authToken && !conflictState && (syncInfo.rev || 0) > 0);
+      }
     }
     var scBox = $('syncConflict');
     if (scBox) {
@@ -7832,6 +7907,7 @@
             setStatus('正在同步最新改动…');
           }
           renderAccount();
+          refreshWorldSummary(false);
           if (editSeq !== cap.seq || hadAgain) scheduleCloudSave(editSeq !== cap.seq ? 250 : 500);
         } else if (j && j.code === 'rev_conflict' || status === 409) {
           again = false;
@@ -7975,6 +8051,7 @@
     });
     myOwner.p = rawP.then(function (v) {
       if (reconcileOwner === myOwner) { reconcileBusy = false; reconcileOwner = null; }
+      if (v) refreshWorldSummary(false);
       return v;
     }, function () {
       if (reconcileOwner === myOwner) { reconcileBusy = false; reconcileOwner = null; }
@@ -8186,6 +8263,7 @@
         setStatus(hadNew ? '已从云端取回新进度' : '已是最新');
         if (hadNew) toast('已从云端取回新进度');
         renderAccount();
+        refreshWorldSummary(true);
         return;
       }
       if (cloudRev === syncInfo.rev) {

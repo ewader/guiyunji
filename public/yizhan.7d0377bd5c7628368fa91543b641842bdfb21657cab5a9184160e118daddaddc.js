@@ -302,7 +302,7 @@ async function api(action, payload, opts) {
 }
 
 /* ================= 界面状态 ================= */
-function freshDraft() { return { title: '', theme: '山中来信', body: '', mode: 'shelf', toStation: null, replyTo: null, forcedLose: false }; }
+function freshDraft() { return { title: '', theme: '山中来信', body: '', mode: 'shelf', toStation: null, replyTo: null, forcedLose: false, giftKey: '', paper: '' }; }
 const ui = {
   view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all',
   teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft(),
@@ -310,6 +310,7 @@ const ui = {
   noteText: '', noteSign: '留笺', wallText: '', teaTitle: '', teaBody: '', teaReply: '', teaShedSel: 0,
   journalText: '', pickLine: '', gateAlias: '', gateStation: 3
 };
+let giftFarmHintLetterId = 0;
 function freshAuth() { return { email: '', code: '', sent: false, devCode: '', sending: false, verifying: false, already: false, wait: 0, cooldownUntil: 0 }; }
 function resetUI() {
   Object.assign(ui, { view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all', teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft() });
@@ -670,7 +671,7 @@ function viewBox() {
     list = arr.length ? arr.map(l => {
       const snip = (l.body || '').replace(/\s+/g, ' ').slice(0, 26);
       return `<button type="button" class="letter-row ${l.read ? '' : 'unread'}" data-action="open-letter" data-id="${l.id}">
-        <span class="lr-main"><span class="from">${esc(l.fromAlias)} <span class="tag grey" style="margin-left:4px;font-weight:400">${stShort(l.fromStation)}</span></span><span class="snippet">${esc(snip)}…</span></span>
+        <span class="lr-main"><span class="from">${esc(l.fromAlias)} <span class="tag grey" style="margin-left:4px;font-weight:400">${stShort(l.fromStation)}</span></span><span class="snippet">${esc(snip)}…</span>${l.gift && l.giftState === 'pending' ? '<span class="tag" style="margin-left:6px;font-weight:400">附心意</span>' : ''}</span>
         <span class="when">${fmtDate(l.arriveAt)} 到</span>
       </button>`;
     }).join('') : `<div class="empty">还没有信来。先去写一封，或者等回音。</div>`;
@@ -830,6 +831,21 @@ function previewStampPlan(hops) {
   return used.sort((a, b) => b - a);
 }
 
+function giftSelectHTML(d) {
+  const gyjUrl = EMBEDDED ? '/guiyunju/' : 'https://www.guiyun.org/guiyunju/';
+  const giftMarket = (state.farm && Array.isArray(state.farm.market)) ? state.farm.market : [];
+  const opts = giftMarket.map(m => `<option value="${esc(m.kind + ':' + m.id)}" ${d.giftKey === m.kind + ':' + m.id ? 'selected' : ''}>${esc(m.name)}（仓存 ${m.n}）</option>`).join('');
+  const emptyHint = !giftMarket.length
+    ? `<p class="small muted" style="margin:6px 0 0;line-height:1.6">仓里还没有可寄的物产（或未读到小院云存档）。<a href="${gyjUrl}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">去小院收一茬并同步 →</a></p>`
+    : '';
+  return `<div class="field gift-field" style="margin-top:12px;text-align:left">
+    <label for="draft-gift">随信附一份山居心意</label>
+    <select id="draft-gift"><option value="" ${!d.giftKey ? 'selected' : ''}>不附物产 · 只寄一封信</option>${opts}</select>
+    ${emptyHint}
+    <p class="small muted" style="margin:6px 0 0;line-height:1.6">每封信限附 1 份，不加邮资。若该驿暂无真人过客可托付，心意会原样留在仓里。</p>
+  </div>`;
+}
+
 function viewWrite() {
   if (!state.profile) {
     return `<div class="panel" style="text-align:center;padding:44px 20px">
@@ -868,6 +884,7 @@ function viewWrite() {
       <p class="small muted" style="margin-top:6px">托信使投给该驿一位有缘人：有真人居民就投给真人，没有就请驿丞或旧住民代收代回。</p>
       ${fareHTML}
       ${loseBox}
+      ${giftSelectHTML(d)}
       <div style="margin-top:14px"><button class="btn" style="width:100%" data-action="send">交与信使</button></div>`;
   }
   return `<div class="compose-grid">
@@ -982,7 +999,7 @@ function viewJournal() {
     farmHTML = `<div class="sample-grid">
         <div class="sample-item"><small>种过 / 收过</small><span>${esc(cropsTxt)}</span></div>
         <div class="sample-item"><small>最近收成</small><span>${esc(harvestTxt)}</span></div>
-        <div class="sample-item"><small>山居图鉴</small><span>图鉴 ${farm.cropsCount + farm.dishesCount + farm.termsCount + farm.housCount} 项 · 手记 ${farm.notesCount} 则${farm.planted && farm.planted.length ? ` · 田里正长着：${esc(farm.planted.join('、'))}` : ''}</span></div>
+        <div class="sample-item"><small>山居图鉴</small><span>图鉴 ${farm.cropsCount + farm.dishesCount + farm.termsCount + farm.housCount} 项 · 山居手记 ${farm.notesCount} 则${farm.planted && farm.planted.length ? ` · 田里正长着：${esc(farm.planted.join('、'))}` : ''}</span></div>
       </div>
       <div class="market-block">
         <div class="spread" style="align-items:baseline">
@@ -997,7 +1014,7 @@ function viewJournal() {
     farmHTML = `<p class="small muted" style="line-height:1.8">${p ? '还没读到这个邮箱的归云居存档。用同一个邮箱在归云居收一次验证码并存过档，这里就会自动出现你的种植、收获、图鉴与可卖的收成。' : '登录后，这里会读出你归云居的种植、收获与图鉴。'}</p>
       <div class="row" style="margin-top:8px"><a class="btn tiny ghost" href="${gyjHref}">去归云居 →</a></div>`;
   }
-  return `<div class="page-intro"><div><h1>行囊 · 过客手记</h1><p>每个人都是行路人，收好沿途的风景与心情。</p></div></div>
+  return `<div class="page-intro"><div><h1>行囊 · 行路手札</h1><p>每个人都是行路人，收好沿途的风景与心情。</p></div></div>
     <div class="journal-cols">
       <section class="panel">
         <h3>我的行囊</h3>
@@ -1012,13 +1029,13 @@ function viewJournal() {
         <div class="seal-grid">${seals}</div>
       </section>
       <section class="panel journal-box">
-        <h3>山居手记</h3>
+        <h3>行路手札</h3>
         <textarea id="journal-input" maxlength="200" placeholder="写下今日一件小事、一段心境，或一畦新绿的菜。（200 字以内）">${esc(ui.journalText || '')}</textarea>
         <div class="spread" style="margin:8px 0 14px"><span class="muted small"><span id="journal-count">${(ui.journalText || '').length}</span> / 200</span><button class="btn tiny" data-action="journal-post">记下</button></div>
         ${p && state.journal.length ? state.journal.map(j => `<div class="journal-entry">
           <div class="jtext">${esc(j.text)}</div>
           <div class="jmeta"><span>${fmtDate(j.at)} · ${p.alias ? stShort(p.station) : ''}</span><button class="link-btn danger" data-action="journal-delete" data-id="${j.id}">收起</button></div>
-        </div>`).join('') : `<div class="empty">${p ? '行囊里还没有手记。旅行见闻、读书感悟、一件小确幸，都可以收进来。' : '登录并落户后可以写手记。'}</div>`}
+        </div>`).join('') : `<div class="empty">${p ? '行囊里还没有手札。旅行见闻、读书感悟、一件小确幸，都可以收进来。' : '登录并落户后可以写手札。'}</div>`}
       </section>
     </div>
     <section class="panel sample-panel">
@@ -1083,11 +1100,11 @@ function viewNotice() {
         </div>
       </article>
       <article class="letter-card" style="cursor:default">
-        <div class="row"><span class="tag grey">归云居联动 · 下一步</span></div>
+        <div class="row"><span class="tag">归云居联动</span></div>
         <h3>寄一份山居小礼</h3>
-        <p class="excerpt" style="display:block;-webkit-line-clamp:unset">在归云居收获一份作物，包成数字小礼，托信使寄给驿站的另一位访客。不涉及真实交易，只是数字世界里的一点心意。</p>
-        <div class="byline"><span>规划中</span></div>
-        <div class="actions"><button class="btn tiny ghost" disabled>仍在规划</button></div>
+        <p class="excerpt" style="display:block;-webkit-line-clamp:unset">从仓里挑一份新收的物产随信带去。对方收到可以入仓做菜，也可以心领留念；只是数字世界里的一点心意。</p>
+        <div class="byline"><span>写信时可附 1 份</span></div>
+        <div class="actions"><button class="btn tiny" data-action="go-write-gift">去写一封带礼的信 →</button></div>
       </article>
     </div>`;
 }
@@ -1167,6 +1184,29 @@ function renderJoin() {
 }
 
 /* ================= 弹层 ================= */
+function giftHTML(l) {
+  if (!l || !l.gift) return '';
+  const gyjUrl = EMBEDDED ? '/guiyunju/' : 'https://www.guiyun.org/guiyunju/';
+  const gname = esc(l.gift.name || l.gift.id || '山居物产');
+  let body = `<div>随信心意：<b>${gname}</b> ×1</div>`;
+  if (l.dir === 'in' && l.state === 'delivered') {
+    if (l.giftState === 'pending') {
+      if (giftFarmHintLetterId === l.id) {
+        body = `<div class="gift-farm-hint" style="margin-bottom:8px">这份心意已经替你留在信里。先去归云居开一方田、同步一次云端，再回来点「收入仓廪」即可。<a href="${gyjUrl}?from=gift&letterId=${l.id}" style="color:inherit;text-decoration:underline">去小院准备 →</a></div>` + body;
+      }
+      body += `<div class="row" style="margin-top:8px;gap:8px"><button class="btn tiny" data-action="claim-gift" data-id="${l.id}">收入仓廪</button><button class="btn tiny ghost" data-action="keep-gift" data-id="${l.id}">心领留念</button></div>`;
+    } else if (l.giftState === 'claimed') {
+      body += `<div class="small muted" style="margin-top:6px">已收入你的小院仓廪 · <a href="${gyjUrl}" style="color:inherit;text-decoration:underline">去小院看看 →</a></div>`;
+    } else if (l.giftState === 'kept') {
+      body += `<div class="small muted" style="margin-top:6px">已心领这份情谊</div>`;
+    }
+  } else if (l.dir === 'out') {
+    const stTxt = l.giftState === 'claimed' ? '对方已收入仓廪' : (l.giftState === 'kept' ? '对方已心领' : '随信同行中');
+    body += `<div class="small muted" style="margin-top:6px">${stTxt}</div>`;
+  }
+  return `<div class="letter-gift card" style="margin-top:14px;padding:12px 14px">${body}</div>`;
+}
+
 function modalHTML() {
   const m = ui.modal;
   if (!m) return '';
@@ -1209,6 +1249,7 @@ function modalHTML() {
           ${l.title ? `<div class="letter-h">${esc(l.title)}</div>` : ''}
           <div class="letter-body">${esc(l.body)}</div>
           ${l.extra ? `<div class="letter-extra"><small>途中拾遗 · ${esc(l.extraBy || '过客')}</small>${esc(l.extra)}</div>` : ''}
+          ${giftHTML(l)}
           <div class="letter-sign">${stShort(l.fromStation)} · ${esc(l.fromAlias)}<br><span class="muted small">致 ${stShort(l.toStation)} · ${esc(l.toAlias)}</span></div>
           ${l.dir === 'in' ? `<div class="trail">${seals}</div>` : ''}
           <div class="sheet-actions">
@@ -1648,14 +1689,38 @@ function onClick(e) {
     case 'clear-reply': ui.draft.replyTo = null; if ((ui.draft.title || '').startsWith('答：')) ui.draft.title = ''; render(); break;
     case 'buy': simple(async () => { await api('buy_stamp', { denom: Number(el.dataset.denom) }); toast('邮票入了邮册'); }); break;
     case 'sell': simple(async () => { await api('sell', { kind: el.dataset.kind || 'crop', id: el.dataset.id || '' }); toast('卖出，铜钱入袋'); }); break;
+    case 'go-write-gift':
+      if (!ensureProfile()) break;
+      ui.draft = freshDraft(); ui.draft.mode = 'send';
+      ui.view = 'write'; render(); scrollTop();
+      break;
+    case 'claim-gift':
+      simple(async () => {
+        const id = Number(el.dataset.id);
+        const r = await api('claim_gift', { letterId: id });
+        giftFarmHintLetterId = (r && r.giftNeedFarm) ? id : 0;
+        toast(giftFarmHintLetterId ? '先去小院开一方田并同步一次，再回来收下这份心意' : '心意已收进你的小院仓廪');
+      });
+      break;
+    case 'keep-gift':
+      simple(async () => {
+        await api('keep_gift', { letterId: Number(el.dataset.id) });
+        giftFarmHintLetterId = 0;
+        toast('已心领这份情谊');
+      });
+      break;
     case 'send': simple(async () => {
       const d = ui.draft;
       const payload = { title: d.title || '', theme: d.theme || '山中来信', body: d.body || '', toStation: d.toStation };
       if (d.replyTo) payload.replyAlias = d.replyTo.alias;
       if ((PREVIEW || state.mode === 'preview') && d.forcedLose) payload.forceLose = true;
-      await api('send_letter', payload);
+      if (d.giftKey) {
+        const parts = String(d.giftKey).split(':');
+        if (parts.length === 2 && parts[0] && parts[1]) payload.gift = { kind: parts[0], id: parts[1] };
+      }
+      const j = await api('send_letter', payload);
       ui.draft = freshDraft(); ui.view = 'letters'; ui.lettersTab = 'box'; ui.boxTab = 'transit';
-      toast('信已交给信使'); syncHash(true);
+      toast(j && j.giftSent ? '信与心意已交给信使' : ((j && j.giftNotice) || '信已交给信使')); syncHash(true);
     }); break;
     case 'publish-shelf': simple(async () => {
       const d = ui.draft;
@@ -1790,6 +1855,7 @@ function onChange(e) {
   if (e.target.id === 'to-station') { const v = e.target.value; ui.draft.toStation = v === '' ? null : Number(v); ui.draft.replyTo = null; render(); }
   if (e.target.id === 'forced-lose') ui.draft.forcedLose = e.target.checked;
   if (e.target.id === 'letter-theme') ui.draft.theme = e.target.value;
+  if (e.target.id === 'draft-gift') ui.draft.giftKey = e.target.value;
   if (e.target.id === 'note-sign') ui.noteSign = e.target.value;
   if (e.target.id === 'tea-shed') ui.teaShedSel = Number(e.target.value);
 }

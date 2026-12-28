@@ -23,7 +23,7 @@
     return '/api/yizhan';
   }
 
-  var inflight = null;
+  var inflight = null, inflightToken = '';
 
   function fetchSummary(force) {
     var tok = getToken();
@@ -34,7 +34,9 @@
         if (c && c.token === tok && c.at && (Date.now() - c.at < TTL) && c.data) { renderMe(c.data); return Promise.resolve(c.data); }
       } catch (e) {}
     }
-    if (inflight) return inflight;
+    if (inflight && inflightToken === tok) return inflight;
+    inflightToken = tok;
+    var myToken = tok;
     inflight = fetch(apiUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
@@ -44,14 +46,14 @@
       if (!r.ok) return null;
       return r.json().catch(function () { return null; });
     }).then(function (j) {
-      inflight = null;
+      if (inflightToken === myToken) { inflight = null; inflightToken = ''; }
       var data = (j && j.ok && j.me) ? j : null;
-      if (data) {
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), token: tok, data: data })); } catch (e) {}
-      }
+      if (!data) return null;
+      if (getToken() !== myToken) return null;
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), token: myToken, data: data })); } catch (e) {}
       renderMe(data);
       return data;
-    }).catch(function () { inflight = null; return null; });
+    }).catch(function () { if (inflightToken === myToken) { inflight = null; inflightToken = ''; } return null; });
     return inflight;
   }
 

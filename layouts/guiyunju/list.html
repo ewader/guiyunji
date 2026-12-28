@@ -54,6 +54,10 @@
   {{- end -}}
   {{- $termLinks = merge $termLinks (dict $t (first 6 $arr)) -}}
 {{- end -}}
+{{- $worldBrief := slice -}}
+{{- range site.Data.shijie.terms -}}
+  {{- $worldBrief = $worldBrief | append (dict "jie" .jie "slug" .slug "stationName" .name) -}}
+{{- end -}}
 {{- $gyj := dict
   "order" $order
   "span" (printf "%d–%d" $y0 $y1)
@@ -65,7 +69,8 @@
   "crops" site.Data.guiyunju.crops
   "recipes" site.Data.guiyunju.recipes
   "lunarMonths" site.Data.lunarnewmoons.months
-  "palette" $palette -}}
+  "palette" $palette
+  "world" $worldBrief -}}
 {{- $css := resources.Get "guiyunju.css" | fingerprint -}}
 {{- $js := resources.Get "guiyunju.js" | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
@@ -432,6 +437,12 @@
         <span class="acc-status" id="accStatus"></span>
         <button class="btn" id="accSync" type="button">同步</button>
         <button class="btn" id="accLogout" type="button">换人</button>
+      </div>
+      <div class="acc-row acc-yz" id="accYz" hidden>
+        <div class="acc-yz-line" id="accYzLine1"><span id="accYzPre">驿籍：</span><b id="accYzAlias"></b><span id="accYzSep"> · </span><a id="accYzStation" href="/yizhan/" target="_blank" rel="noopener"></a></div>
+        <div class="acc-yz-line" id="accYzWallet"></div>
+        <div class="acc-yz-line" id="accYzActions"></div>
+        <div class="acc-yz-line acc-gift-back" id="accGiftBack" hidden><a href="/yizhan/#letters/box" style="color:inherit;text-decoration:underline">小院这边已经备好，回去收下那份心意 →</a></div>
       </div>
       <div class="acc-row acc-file">
         <span class="acc-lbl">存 档</span>

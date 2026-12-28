@@ -531,7 +531,9 @@ async function buildState(env, email, now) {
         title: sealed ? "" : (r.title || ""), theme: r.theme || "", body: sealed ? "" : r.body,
         postage: r.postage, stampDenoms: safeJson(r.stamp_denoms, []),
         sentAt: r.sent_at, arriveAt, hops: r.hops, path, state: r.state, read: !!r.read_at,
-        extra: sealed ? "" : (r.extra || ""), extraBy: sealed ? "" : (r.extra_by || "")
+        extra: sealed ? "" : (r.extra || ""), extraBy: sealed ? "" : (r.extra_by || ""),
+        gift: sealed ? null : (r.gift ? safeJson(r.gift, null) : null),
+        giftState: r.gift_state || ""
       };
       if (r.state === "lost" || r.state === "burned" || r.state === "rescued") { o.lostAt = r.lost_at; o.lostStation = r.lost_station; o.revealAt = r.reveal_at || (arriveAt + D); }
       return o;
@@ -570,12 +572,12 @@ async function farmSummary(env, email) {
     const wh = (d.warehouse && typeof d.warehouse === "object") ? d.warehouse : {};
     Object.keys(wh).forEach(id => {
       const n = Math.floor(Number(wh[id]) || 0);
-      if (n > 0 && CROP_NAMES[id]) market.push({ kind: "crop", id, name: CROP_NAMES[id], n, gain: cropGain(id) });
+      if (n > 0 && hasCatalogName(CROP_NAMES, id)) market.push({ kind: "crop", id, name: CROP_NAMES[id], n, gain: cropGain(id) });
     });
     const ds = (d.dishes && typeof d.dishes === "object") ? d.dishes : {};
     Object.keys(ds).forEach(id => {
       const n = Math.floor(Number(ds[id]) || 0);
-      if (n > 0 && DISH_NAMES[id]) market.push({ kind: "dish", id, name: DISH_NAMES[id], n, gain: 6 });
+      if (n > 0 && hasCatalogName(DISH_NAMES, id)) market.push({ kind: "dish", id, name: DISH_NAMES[id], n, gain: 6 });
     });
     market.sort((a, b) => b.gain - a.gain || b.n - a.n || String(a.name).localeCompare(String(b.name), "zh"));
     return {
@@ -706,6 +708,17 @@ const MUTATIONS = {
     const toStation = Number(body.toStation);
     if (!(Number.isInteger(toStation) && toStation >= 0 && toStation <= 24)) fail("还没选投往哪一驿");
 
+    const giftIn = body.gift && typeof body.gift === "object" ? body.gift : null;
+    let reqGiftKind = "", reqGiftId = "";
+    if (giftIn && (giftIn.kind !== undefined || giftIn.id !== undefined)) {
+      if (giftIn.kind !== "crop" && giftIn.kind !== "dish") fail("这种心意不能随信寄");
+      reqGiftKind = giftIn.kind;
+      reqGiftId = String(giftIn.id || "");
+      if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(reqGiftId)) fail("没有这件物产");
+      if (reqGiftKind === "crop" && !hasCatalogName(CROP_NAMES, reqGiftId)) fail("没有这件作物");
+      if (reqGiftKind === "dish" && !hasCatalogName(DISH_NAMES, reqGiftId)) fail("没有这道吃食");
+    }
+
     const hops = hopsOf(p.station, toStation);
     const path = pathBetween(p.station, toStation);
     const pick = pickStamps(safeJson(p.stamps, {}), hops);
@@ -748,6 +761,19 @@ const MUTATIONS = {
       }
     }
 
+    // 随信小礼：只寄真人过客；分给 NPC 或查无真人时礼物原样留仓，不加邮资
+    let gift = null, giftNotice = "", stockTaken = false;
+    if (reqGiftId) {
+      if (toNpc || !toEmail) {
+        giftNotice = "这一驿暂时没有可托礼的真人过客，心意已原样留在你的仓里。";
+      } else {
+        if (!(await hasFarmItem(env, auth.email, reqGiftKind, reqGiftId))) {
+          fail("归云居仓里已经没有这一样了（未扣邮票）");
+        }
+        gift = { kind: reqGiftKind, id: reqGiftId, n: 1, name: reqGiftKind === "dish" ? DISH_NAMES[reqGiftId] : CROP_NAMES[reqGiftId] };
+      }
+    }
+
     // 丢信：5%；forceLose 仅开发环境可用
     let lostHop = null;
     if (env.YZ_DEV === "1" && body.forceLose) lostHop = 1;
@@ -774,23 +800,33 @@ const MUTATIONS = {
       fail("邮票不够，去行囊里的邮册补票");
     }
 
+    if (gift) {
+      try { stockTaken = await addFarmItem(env, auth.email, gift.kind, gift.id, -1, now); }
+      catch (e) { console.error("gift deduct error", e && e.message); stockTaken = false; }
+      if (!stockTaken) {
+        await refundSendStamps(env, auth.email, used, today);
+        fail("仓里这一样刚好被用掉了，本次未寄出");
+      }
+    }
+
+    let newLetterId = 0;
     try {
-      await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, lost_hop, state) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 'transit')")
-        .bind(auth.email, p.alias, p.station, toEmail, toAlias, toStation, toNpc, replyAlias ? 1 : 0, title, theme, text, hops, JSON.stringify(stampDenoms), now, hops, JSON.stringify(path), lostHop).run();
+      const insRes = await env.DB.prepare("INSERT INTO yz_letters (from_email, from_alias, from_station, to_email, to_alias, to_station, to_npc, is_reply, title, theme, body, postage, stamp_denoms, sent_at, hops, path, lost_hop, state, gift, gift_state) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 'transit', ?18, ?19)")
+        .bind(auth.email, p.alias, p.station, toEmail, toAlias, toStation, toNpc, replyAlias ? 1 : 0, title, theme, text, hops, JSON.stringify(stampDenoms), now, hops, JSON.stringify(path), lostHop, gift ? JSON.stringify(gift) : null, gift ? "pending" : "").run();
+      if (insRes && insRes.meta && insRes.meta.last_row_id) newLetterId = Number(insRes.meta.last_row_id) || 0;
     } catch (e) {
-      /* 补偿加回邮票并退回当日额度 */
-      try {
-        await env.DB.prepare(
-          "UPDATE yz_players SET stamps = json_set(stamps, " +
-          "'$.\"1\"', COALESCE(json_extract(stamps, '$.\"1\"'), 0) + ?1, " +
-          "'$.\"2\"', COALESCE(json_extract(stamps, '$.\"2\"'), 0) + ?2, " +
-          "'$.\"4\"', COALESCE(json_extract(stamps, '$.\"4\"'), 0) + ?3, " +
-          "'$.\"8\"', COALESCE(json_extract(stamps, '$.\"8\"'), 0) + ?4), " +
-          "sent_count = CASE WHEN sent_day = ?5 AND sent_count > 0 THEN sent_count - 1 ELSE sent_count END WHERE email = ?6"
-        ).bind(used["1"], used["2"], used["4"], used["8"], today, auth.email).run();
-      } catch (e2) { console.error("send_letter refund error", e2 && e2.message); }
+      /* INSERT 失败：若已扣仓先补回仓，再退邮票与当日额度 */
+      if (stockTaken) {
+        try { await addFarmItem(env, auth.email, gift.kind, gift.id, 1, now); }
+        catch (e2) { console.error("gift return stock error", e2 && e2.message); }
+      }
+      await refundSendStamps(env, auth.email, used, today);
       throw e;
     }
+    if (gift) {
+      await logLedger(env, auth.email, "gift_out", gift.kind + ":" + gift.id, -1, newLetterId, now);
+    }
+    return { giftSent: !!gift, giftNotice };
   },
 
   async read_letter(env, auth, body, now) {
@@ -830,6 +866,11 @@ const MUTATIONS = {
       if (!extra) fail("续一句再送，或选原样送达");
       if (extra.length > 30) fail("续句限 30 字");
       if (badText(extra)) fail("不留外链、联系方式与不合驿规的字眼");
+    }
+    /* 预检原信仍在 lost 状态再删失物行，避免 batch 内 UPDATE 0 行导致信物两失 */
+    if (mode !== "burn" && Number(item.letter_id) > 0) {
+      const orig = await env.DB.prepare("SELECT id FROM yz_letters WHERE id = ?1 AND state = 'lost'").bind(item.letter_id).first();
+      if (!orig) fail("原信状态已变化，暂不能转寄");
     }
     /* 先原子删 yz_lost 抢占归属，再把后续写操作放进一次事务 batch */
     const del = await env.DB.prepare("DELETE FROM yz_lost WHERE id = ?1").bind(id).run();
@@ -952,8 +993,8 @@ const MUTATIONS = {
     const kind = body.kind === "dish" ? "dish" : "crop";
     const id = String(body.id || "");
     if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(id)) fail("没有这件收成");
-    if (kind === "crop" && !CROP_NAMES[id]) fail("没有这件收成");
-    if (kind === "dish" && !DISH_NAMES[id]) fail("没有这件收成");
+    if (kind === "crop" && !hasCatalogName(CROP_NAMES, id)) fail("没有这件收成");
+    if (kind === "dish" && !hasCatalogName(DISH_NAMES, id)) fail("没有这件收成");
     const gain = kind === "dish" ? 6 : cropGain(id);
     const today = dayKey(now);
     const row = await env.DB.prepare("SELECT data FROM gyj_saves WHERE email = ?1").bind(auth.email).first();
@@ -984,6 +1025,50 @@ const MUTATIONS = {
       await refundSellStock(env, path, now, auth.email);
       throw e;
     }
+  },
+
+  async claim_gift(env, auth, body, now) {
+    const lid = Number(body.letterId);
+    if (!Number.isInteger(lid) || lid <= 0) fail("信件编号不对");
+    const row = await env.DB.prepare("SELECT id, to_email, state, gift, gift_state FROM yz_letters WHERE id = ?1 AND to_email = ?2").bind(lid, auth.email).first();
+    if (!row) fail("查无这封信");
+    if (row.state !== "delivered") fail("信还在路上，到了才能拆这份心意");
+    const gift = safeJson(row.gift, null);
+    const giftOk = !!gift && (gift.kind === "dish" ? hasCatalogName(DISH_NAMES, gift.id) : (gift.kind === "crop" ? hasCatalogName(CROP_NAMES, gift.id) : false));
+    if (!giftOk) fail("这封信里没有可收的随礼");
+
+    const cas = await env.DB.prepare("UPDATE yz_letters SET gift_state = 'claimed' WHERE id = ?1 AND to_email = ?2 AND state = 'delivered' AND gift_state = 'pending' AND gift IS NOT NULL").bind(lid, auth.email).run();
+    if (!cas.meta || cas.meta.changes !== 1) fail("这份心意已经收过或已心领了");
+
+    const safeReset = async () => {
+      try {
+        await env.DB.prepare("UPDATE yz_letters SET gift_state = 'pending' WHERE id = ?1 AND to_email = ?2 AND gift_state = 'claimed'").bind(lid, auth.email).run();
+      } catch (e2) { console.error("gift_state restore error", e2 && e2.message); }
+    };
+
+    let saveRow = null, readFailed = false;
+    try { saveRow = await env.DB.prepare("SELECT data FROM gyj_saves WHERE email = ?1").bind(auth.email).first(); }
+    catch (e) { readFailed = true; console.error("gyj_saves read error", e && e.message); }
+    if (readFailed || !saveRow) {
+      await safeReset();
+      if (readFailed) fail("入账没成功，心意还在信里，稍后再点一次");
+      return { giftNeedFarm: true, giftLetterId: lid };
+    }
+    let ok = false;
+    try { ok = await addFarmItem(env, auth.email, gift.kind, gift.id, 1, now); }
+    catch (e) { console.error("gift credit error", e && e.message); }
+    if (!ok) { await safeReset(); fail("入账没成功，心意还在信里，稍后再点一次"); }
+
+    await logLedger(env, auth.email, "gift_in", gift.kind + ":" + gift.id, 1, lid, now);
+    return { claimedGift: { id: lid, kind: gift.kind, itemId: gift.id, name: gift.name || "" } };
+  },
+
+  async keep_gift(env, auth, body, now) {
+    const lid = Number(body.letterId);
+    if (!Number.isInteger(lid) || lid <= 0) fail("信件编号不对");
+    const upd = await env.DB.prepare("UPDATE yz_letters SET gift_state = 'kept' WHERE id = ?1 AND to_email = ?2 AND state = 'delivered' AND gift_state = 'pending' AND gift IS NOT NULL").bind(lid, auth.email).run();
+    if (!upd.meta || upd.meta.changes !== 1) fail("这份心意已经处理过了");
+    return { keptGift: true };
   },
 
   async visit(env, auth, body, now) {
@@ -1017,6 +1102,59 @@ async function refundSellStock(env, path, now, email) {
     await env.DB.prepare("UPDATE gyj_saves SET data = json_set(data, ?1, COALESCE(json_extract(data, ?1), 0) + 1), rev = rev + 1, updated_at = ?2 WHERE email = ?3")
       .bind(path, now, email).run();
   } catch (e) { console.error("sell refund error", e && e.message); }
+}
+
+function hasCatalogName(map, id) {
+  return typeof id === "string" && Object.prototype.hasOwnProperty.call(map, id);
+}
+
+function farmPath(kind, id) {
+  const box = kind === "dish" ? "dishes" : "warehouse";
+  return "$." + box + '."' + id + '"';
+}
+
+async function hasFarmItem(env, email, kind, id) {
+  try {
+    const row = await env.DB.prepare("SELECT data FROM gyj_saves WHERE email = ?1").bind(email).first();
+    if (!row || !row.data) return false;
+    const d = JSON.parse(row.data);
+    const box = kind === "dish" ? (d && d.dishes) : (d && d.warehouse);
+    return !!(box && Math.floor(Number(box[id]) || 0) >= 1);
+  } catch { return false; }
+}
+
+async function addFarmItem(env, email, kind, id, delta, now) {
+  const path = farmPath(kind, id);
+  let r;
+  if (delta < 0) {
+    /* 编号参数 ?N 指向固定槽位：?1=path ?2=带符号delta ?3=now ?4=email ?5=扣减绝对值 */
+    r = await env.DB.prepare("UPDATE gyj_saves SET data = json_set(data, ?1, CAST(COALESCE(json_extract(data, ?1), 0) AS INTEGER) + ?2), rev = rev + 1, updated_at = ?3 WHERE email = ?4 AND CAST(COALESCE(json_extract(data, ?1), 0) AS INTEGER) >= ?5")
+      .bind(path, delta, now, email, -delta).run();
+  } else {
+    r = await env.DB.prepare("UPDATE gyj_saves SET data = json_set(data, ?1, CAST(COALESCE(json_extract(data, ?1), 0) AS INTEGER) + ?2), rev = rev + 1, updated_at = ?3 WHERE email = ?4")
+      .bind(path, delta, now, email).run();
+  }
+  return !!(r.meta && r.meta.changes === 1);
+}
+
+async function refundSendStamps(env, email, used, today) {
+  try {
+    await env.DB.prepare(
+      "UPDATE yz_players SET stamps = json_set(stamps, " +
+      "'$.\"1\"', COALESCE(json_extract(stamps, '$.\"1\"'), 0) + ?1, " +
+      "'$.\"2\"', COALESCE(json_extract(stamps, '$.\"2\"'), 0) + ?2, " +
+      "'$.\"4\"', COALESCE(json_extract(stamps, '$.\"4\"'), 0) + ?3, " +
+      "'$.\"8\"', COALESCE(json_extract(stamps, '$.\"8\"'), 0) + ?4), " +
+      "sent_count = CASE WHEN sent_day = ?5 AND sent_count > 0 THEN sent_count - 1 ELSE sent_count END WHERE email = ?6"
+    ).bind(used["1"], used["2"], used["4"], used["8"], today, email).run();
+  } catch (e) { console.error("send_letter refund error", e && e.message); }
+}
+
+async function logLedger(env, email, kind, item, delta, refId, now) {
+  try {
+    await env.DB.prepare("INSERT INTO gyj_ledger (email, kind, item, delta, ref_id, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+      .bind(email, kind, item || "", Number(delta) || 0, Number(refId) || 0, now).run();
+  } catch (e) { console.error("ledger error", kind, e && e.message); }
 }
 
 /* 邮票：1/2/4/8 文，凑够邮资即可，多贴不退 */

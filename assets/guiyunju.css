@@ -637,3 +637,10 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .rain,.gyj .snow,.gyj .leafdrop,.gyj .catkin{animation:none !important;opacity:.16}
   .gyj .sheet{animation:none}
 }
+
+/* 山居帖 · 驿籍与荷包（与驿站同一邮箱档案） */
+.gyj .acc-yz{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px;border:1px solid rgba(91,122,114,.35);background:rgba(91,122,114,.07);margin:6px 0}
+.gyj .acc-yz-line{font-size:12.5px;line-height:1.6;color:var(--ink-soft,#3c3a35);width:100%}
+.gyj .acc-yz-line b{color:var(--ink,#222);font-weight:600}
+.gyj .acc-yz-line a{color:var(--celadon-deep,#46615a)}
+.gyj #accYzActions a{margin-right:12px}
