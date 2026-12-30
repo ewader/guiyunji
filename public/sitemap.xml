@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://www.guiyun.org/posts/suichao-qinggong/</loc>
+    <lastmod>2026-12-30T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/tags/</loc>
+    <lastmod>2026-12-30T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/</loc>
+    <lastmod>2026-12-30T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/</loc>
+    <lastmod>2026-12-30T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/</loc>
+    <lastmod>2026-12-30T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/yishu/</loc>
+    <lastmod>2026-12-30T08:00:00+08:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.guiyun.org/jieqi/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/shiling/bailu/</loc>
-    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/tags/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -37,19 +57,11 @@
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
-    <loc>https://www.guiyun.org/categories/</loc>
-    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://www.guiyun.org/posts/feng-sui/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/shiling/guyu/</loc>
-    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -94,10 +106,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/shiling/qiufen/</loc>
-    <lastmod>2026-12-28T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/posts/</loc>
     <lastmod>2026-12-28T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -218,10 +226,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/jiujiu-xiaohan-tu/</loc>
-    <lastmod>2026-12-21T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/categories/yishu/</loc>
     <lastmod>2026-12-21T08:00:00+08:00</lastmod>
   </url>
   <url>
