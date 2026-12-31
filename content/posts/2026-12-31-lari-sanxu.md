@@ -2,7 +2,7 @@
 title = '腊日本来不在腊月初八'
 date = '2026-12-31T08:00:00+08:00'
 draft = false
-categories = ['传统文化']
+categories = ['岁时节令']
 tags = ['腊日', '腊祭', '三戌', '岁末', '风俗']
 image = '/images/posts/lari-sanxu/cover.jpg'
 images = ['/images/posts/lari-sanxu/cover.jpg']
