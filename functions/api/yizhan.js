@@ -7,7 +7,7 @@
  * 无会话可调：state（游客只读）、auth_request、auth_verify
  * 有会话可调：join / post_note / delete_note / publish_shelf / delete_shelf / send_letter /
  *   read_letter / pick_lost / resolve_pick / post_wall / post_tea / tea_reply /
- *   journal_add / journal_delete / buy_stamp / sell / visit / report / logout
+ *   journal_add / journal_delete / buy_stamp / buy_prop / sell / visit / report / set_doorplate / logout
  * 除 auth_* 与 logout 外，成功都返回完整的 state（前端直接整包替换）。
  *
  * 环境变量：
@@ -18,7 +18,7 @@
  *   YZ_DEV（可选，'1' 时允许 localhost 返回 devCode、send_letter 带 forceLose 强制丢信，便于测试）
  */
 
-import { CROP_NAMES, DISH_NAMES, SELL_TIER2, PAPER_CATALOG, PROP_CATALOG } from "./_catalog.js";
+import { CROP_NAMES, DISH_NAMES, SELL_TIER2, PAPER_CATALOG, PROP_CATALOG, DOORPLATE_CATALOG, ACHIEVEMENT_CATALOG } from "./_catalog.js";
 import { STATIONS, HUB, TERM_WINDOWS } from "./_world.js";
 import { SITE_HOSTS, corsHeaders } from "./_cors.js";
 const MAX_BODY = 16 * 1024;
@@ -171,7 +171,7 @@ async function handlePost({ request, env }) {
     if (action !== "visit") await settleThrottled(env, now);
     const ret = await fn(env, auth, body, now);
     if (action === "visit") return json({ ok: true }, 200, request);
-    const st = await buildState(env, auth.email, now);
+    const st = await buildState(env, auth.email, now, { withAwarded: true });
     if (ret && typeof ret === "object") Object.assign(st, ret);
     return json(Object.assign({ ok: true }, st), 200, request);
   } catch (e) {
@@ -457,7 +457,7 @@ async function scheduleNpcReply(env, letter, at, D) {
 }
 
 /* ============ 读取：拼出前端要的 state ============ */
-async function buildState(env, email, now) {
+async function buildState(env, email, now, opts) {
   const D = dayMs(env);
   const me = email || "";
   const profileRow = me ? await env.DB.prepare("SELECT * FROM yz_players WHERE email = ?1").bind(me).first() : null;
@@ -476,7 +476,8 @@ async function buildState(env, email, now) {
       stamps,
       joinedAt: profileRow.joined_at || null,
       visited: safeJson(profileRow.visited, []),
-      soldToday: profileRow.sold_day === today ? (profileRow.sold_count || 0) : 0
+      soldToday: profileRow.sold_day === today ? (profileRow.sold_count || 0) : 0,
+      doorplate: profileRow.doorplate && hasCatalogName(DOORPLATE_CATALOG, profileRow.doorplate) ? profileRow.doorplate : ""
     };
     try { const owned = await ownedAssets(env, profileRow.email); profile.props = owned.props; profile.papers = owned.papers; }
     catch (e) { console.error("profile assets read error", e && e.message); profile.props = {}; profile.papers = []; }
@@ -552,10 +553,43 @@ async function buildState(env, email, now) {
     try { const sRes = await env.DB.prepare("SELECT term, via, at FROM yz_seals WHERE email = ?1").bind(me).all(); seals = sRes.results || []; }
     catch (e) { console.error("seals read error", e && e.message); seals = []; }
   }
-  return {
+  let achievements = [], awarded = [], achMetrics = {};
+  if (me) {
+    try {
+      const synced = await syncAchievements(env, me, now, seals, profile ? profile.visited : []);
+      awarded = synced.awarded; achMetrics = synced.metrics;
+      const aRes = await env.DB.prepare("SELECT ach_id FROM yz_achievements WHERE email = ?1").bind(me).all();
+      achievements = (aRes.results || []).map(r => r.ach_id);
+      /* 成就可能当场发放门牌装扮，须在 ownedAssets 之后刷新一次，免得当次响应里门牌仍显示未解锁 */
+      if (profile && awarded.length) {
+        try { const owned = await ownedAssets(env, me); profile.props = owned.props; profile.papers = owned.papers; }
+        catch (e) { console.error("profile assets refresh error", e && e.message); }
+      }
+    } catch (e) { console.error("achievements sync error", e && e.message); }
+  }
+  /* 各驿驻驿旅人门牌：只给别号与装扮，不给邮箱；按落户先后排 */
+  const residents = {};
+  try {
+    const dpRes = await env.DB.prepare(
+      "SELECT alias, station, doorplate, joined_at FROM yz_players " +
+      "WHERE alias IS NOT NULL AND alias <> '' AND station IS NOT NULL ORDER BY joined_at ASC, alias ASC"
+    ).all();
+    for (const r of (dpRes.results || [])) {
+      const st = Number(r.station);
+      if (!(Number.isInteger(st) && st >= 0 && st <= 24)) continue;
+      (residents[st] = residents[st] || []).push({
+        alias: r.alias,
+        doorplate: r.doorplate && hasCatalogName(DOORPLATE_CATALOG, r.doorplate) ? r.doorplate : "",
+        joinedAt: r.joined_at || 0
+      });
+    }
+  } catch (e) { console.error("doorplate residents read error", e && e.message); }
+  const out = {
     now, daySeconds: D / 1000, mode: "cloud",
-    profile, notes, shelf, tea, walls, lost, letters, picked, journal, farm, seals
+    profile, notes, shelf, tea, walls, lost, letters, picked, journal, farm, seals, achievements, achMetrics, residents
   };
+  if (opts && opts.withAwarded) out.awarded = awarded;
+  return out;
 }
 function safeJson(s, fallback) { try { const v = JSON.parse(s); return v == null ? fallback : v; } catch { return fallback; } }
 
@@ -1151,6 +1185,18 @@ const MUTATIONS = {
       .bind(kind, id, auth.email, oneLine(body.reason, 40), now).run();
     /* 不自动隐藏，交由站长用 scripts/yizhan-admin.py 人工审核 */
     return { alreadyReported: !ins.meta || ins.meta.changes === 0 };
+  },
+
+  async set_doorplate(env, auth, body, now) {
+    joined(auth);
+    const dp = String(body.doorplate || "");
+    if (dp) {
+      if (!hasCatalogName(DOORPLATE_CATALOG, dp)) fail("没有这款门牌装扮");
+      const row = await env.DB.prepare("SELECT qty FROM yz_props WHERE email = ?1 AND prop_id = ?2").bind(auth.email, dp).first();
+      if (!row || Number(row.qty) < 1) fail("还没集到解锁这款门牌的成就邮票");
+    }
+    await env.DB.prepare("UPDATE yz_players SET doorplate = ?1 WHERE email = ?2").bind(dp, auth.email).run();
+    return {};
   }
 };
 
@@ -1212,7 +1258,8 @@ async function ownedAssets(env, email) {
   const pRows = await env.DB.prepare("SELECT prop_id, qty FROM yz_props WHERE email = ?1 AND qty > 0").bind(email).all();
   for (const r of (pRows.results || [])) {
     const pid = String(r.prop_id || "");
-    if (pid && (Object.prototype.hasOwnProperty.call(PROP_CATALOG, pid) || hasCatalogName(PAPER_CATALOG, pid))) {
+    if (pid && (Object.prototype.hasOwnProperty.call(PROP_CATALOG, pid) ||
+      hasCatalogName(PAPER_CATALOG, pid) || hasCatalogName(DOORPLATE_CATALOG, pid))) {
       props[pid] = Number(r.qty) || 0;
     }
   }
@@ -1239,6 +1286,55 @@ async function tryAwardSeal(env, email, termIndex, via, now) {
     await env.DB.prepare("INSERT OR IGNORE INTO yz_seals (email, term, via, at) VALUES (?1, ?2, ?3, ?4)")
       .bind(email, win.term, via, now).run();
   } catch (e) { console.error("seal award error", e && e.message); }
+}
+
+/* 成就邮票：只按现有业务表统计行为里程碑，达标即落一枚纪念邮票；
+   若该成就附带门牌装扮，则写入 yz_props（纯外观，不发铜钱、不改种田数值）。 */
+async function syncAchievements(env, email, now, sealRows, visited) {
+  if (!email || typeof ACHIEVEMENT_CATALOG !== "object") return { awarded: [], metrics: {} };
+  const r = await env.DB.prepare(
+    "SELECT " +
+    "(SELECT COUNT(*) FROM yz_notes WHERE email = ?1 AND status = 'ok') AS notes, " +
+    "(SELECT COUNT(*) FROM yz_letters WHERE from_email = ?1) AS sent, " +
+    "(SELECT COUNT(*) FROM yz_picked WHERE email = ?1) AS picked, " +
+    "(SELECT COUNT(*) FROM yz_shelf WHERE email = ?1 AND status = 'ok') AS shelf, " +
+    "(SELECT COUNT(*) FROM yz_tea WHERE email = ?1 AND status = 'ok') AS tea, " +
+    "(SELECT COUNT(*) FROM yz_tea_replies WHERE email = ?1 AND status = 'ok') AS teaReplies"
+  ).bind(email).first();
+  const termSet = new Set((sealRows || []).map(s => s.term));
+  let seasonSeals = 0;
+  for (let di = 0; di < 4; di++) {
+    const cnt = STATIONS.filter(s => s.domain === di && termSet.has(s.jie)).length;
+    if (cnt > seasonSeals) seasonSeals = cnt;
+  }
+  const metrics = {
+    notes: Number(r && r.notes) || 0,
+    sent: Number(r && r.sent) || 0,
+    picked: Number(r && r.picked) || 0,
+    seals: (sealRows || []).length,
+    shelf: Number(r && r.shelf) || 0,
+    tea: Number(r && r.tea) || 0,
+    teaReplies: Number(r && r.teaReplies) || 0,
+    visited: Array.isArray(visited) ? visited.length : 0,
+    seasonSeals
+  };
+  const aRes = await env.DB.prepare("SELECT ach_id FROM yz_achievements WHERE email = ?1").bind(email).all();
+  const have = new Set((aRes.results || []).map(x => x.ach_id));
+  const stmts = [], newly = [];
+  for (const aid of Object.keys(ACHIEVEMENT_CATALOG)) {
+    if (have.has(aid)) continue;
+    const a = ACHIEVEMENT_CATALOG[aid];
+    if ((metrics[a.metric] || 0) < Number(a.target)) continue;
+    stmts.push(env.DB.prepare("INSERT OR IGNORE INTO yz_achievements (email, ach_id, at) VALUES (?1, ?2, ?3)")
+      .bind(email, aid, now));
+    if (a.doorplate && hasCatalogName(DOORPLATE_CATALOG, a.doorplate)) {
+      stmts.push(env.DB.prepare("INSERT OR IGNORE INTO yz_props (email, prop_id, qty, acquired_at) VALUES (?1, ?2, 1, ?3)")
+        .bind(email, a.doorplate, now));
+    }
+    newly.push(a.name);
+  }
+  if (stmts.length) await env.DB.batch(stmts);
+  return { awarded: newly, metrics };
 }
 
 async function logLedger(env, email, kind, item, delta, refId, now) {

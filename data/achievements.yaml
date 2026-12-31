@@ -1,0 +1,16 @@
+# 成就邮票目录：只记行为里程碑，不抽卡、不发铜钱、不改种田数值。
+# 判定口径全部来自现有驿站表统计；前四枚解锁对应门牌轻装扮。
+# 改动后运行 python3 scripts/gen-yizhan-catalog.py 并 git add functions/api/_catalog.js
+achievements:
+  - { id: first-note, code: A-01, name: 驿亭初笺, desc: 在驿亭留下一句, metric: notes, target: 1, doorplate: wisteria }
+  - { id: first-letter, code: A-02, name: 初寄鸿雁, desc: 托信使寄出一封信, metric: sent, target: 1, doorplate: bamboo }
+  - { id: first-pick, code: A-03, name: 拾得遗信, desc: 在失物处拾起一封遗落信, metric: picked, target: 1, doorplate: snow }
+  - { id: first-seal, code: A-04, name: 初落驿印, desc: 在当值驿站落第一枚节气印, metric: seals, target: 1, doorplate: lantern }
+  - { id: five-letters, code: A-05, name: 五封驿使, desc: 累计寄出五封信, metric: sent, target: 5 }
+  - { id: note-25, code: A-06, name: 廿五留笺, desc: 在驿亭累计留下廿五张笺, metric: notes, target: 25 }
+  - { id: shelf-3, code: A-07, name: 驿书三笺, desc: 在驿书架贴上三封驿书, metric: shelf, target: 3 }
+  - { id: tea-host, code: A-08, name: 烹茶待客, desc: 在茶棚开一席茶, metric: tea, target: 1 }
+  - { id: tea-reply-5, code: A-09, name: 茶棚对谈, desc: 在茶棚回过五次话, metric: teaReplies, target: 5 }
+  - { id: stations-5, code: A-10, name: 五驿足迹, desc: 到访过五处不同驿站, metric: visited, target: 5 }
+  - { id: season-seals, code: A-11, name: 一季驿印, desc: 集齐任一季六枚驿印, metric: seasonSeals, target: 6 }
+  - { id: letter-25, code: A-12, name: 廿五鸿雁, desc: 累计寄出廿五封信, metric: sent, target: 25 }

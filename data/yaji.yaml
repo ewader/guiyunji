@@ -1,4 +1,5 @@
 # 雅物与信纸目录（铜钱购买外观、集驿印解锁信纸；不卖普通种子、不改种田数值、不做盲盒）
+# 门牌轻装扮只由成就邮票解锁，不售铜钱、不改数值
 # 改动后运行 python3 scripts/gen-yizhan-catalog.py 并 git add functions/api/_catalog.js
 papers:
   - { id: taohua, name: 桃花笺, price: 12, css: paper-taohua, desc: 淡桃色纸边，写给春风与故人 }
@@ -14,3 +15,9 @@ props:
   - { id: shideng, name: 石灯笼, price: 36, limit: 1, art: lantern, desc: 暮色里一点暖 }
   - { id: zhuli, name: 竹篱疏影, price: 40, limit: 1, art: fence, desc: 竹影扫阶尘不动 }
   - { id: wamao, name: 瓦猫镇宅, price: 50, limit: 1, art: cat, desc: 蹲在檐角，替小院看风 }
+
+doorplates:
+  - { id: wisteria, name: 紫藤门牌, art: wisteria, desc: 檐下紫藤垂花，春风来时开门 }
+  - { id: bamboo, name: 竹影门牌, art: bamboo, desc: 竹影扫阶，留三分清幽 }
+  - { id: snow, name: 雪笺门牌, art: snow, desc: 雪落门楣，记一场不期而遇 }
+  - { id: lantern, name: 灯笼门牌, art: lantern, desc: 暮色点一盏，夜里也有归处 }

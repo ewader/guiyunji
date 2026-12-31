@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """生成驿站/世界共享数据：
-  functions/api/_catalog.js        作物/熟食名称、驿市档位（第三期另含雅物/信纸白名单）
+  functions/api/_catalog.js        作物/熟食名称、驿市档位、雅物/信纸/门牌/成就邮票白名单
   functions/api/_world.js          24 节气驿站、四域与精确交节时间窗
   data/shijie_windows.yaml         同一份精确交节时间窗（供 Hugo 模板直接读整数秒）
 
@@ -19,6 +19,7 @@ SRC = os.path.join(ROOT, "data", "guiyunju.yaml")
 SHIJIE_SRC = os.path.join(ROOT, "data", "shijie.yaml")
 SOLARTIMES_SRC = os.path.join(ROOT, "data", "solartimes.yaml")
 YAJI_SRC = os.path.join(ROOT, "data", "yaji.yaml")
+ACHIEVEMENTS_SRC = os.path.join(ROOT, "data", "achievements.yaml")
 OUT = os.path.join(ROOT, "functions", "api", "_catalog.js")
 OUT_WORLD = os.path.join(ROOT, "functions", "api", "_world.js")
 OUT_WIN_YAML = os.path.join(ROOT, "data", "shijie_windows.yaml")
@@ -145,10 +146,10 @@ def build_windows(shijie):
 
 
 def validate_yaji(data):
-    """第三期：校验 data/yaji.yaml，返回规范化 PAPER_CATALOG / PROP_CATALOG / 前端列表。"""
-    papers_list, props_list = [], []
+    """第三期：校验 data/yaji.yaml，返回规范化 PAPER_CATALOG / PROP_CATALOG / DOORPLATE_CATALOG / 前端列表。"""
+    papers_list, props_list, doorplates_list = [], [], []
     seen = set()
-    paper_cat, prop_cat = {}, {}
+    paper_cat, prop_cat, doorplate_cat = {}, {}, {}
     for p in data.get("papers") or []:
         pid = p.get("id") or ""
         if not YAJI_ID_RE.match(pid) or pid in seen:
@@ -189,7 +190,61 @@ def validate_yaji(data):
         desc = p.get("desc") or ""
         prop_cat[pid] = {"name": name, "price": price, "limit": limit, "art": art}
         props_list.append({"id": pid, "name": name, "price": price, "limit": limit, "art": art, "desc": desc})
-    return paper_cat, prop_cat, {"papers": papers_list, "props": props_list}
+    for p in data.get("doorplates") or []:
+        pid = p.get("id") or ""
+        if not YAJI_ID_RE.match(pid) or pid in seen:
+            raise ValueError("门牌装扮 id 非法或重复：" + pid)
+        seen.add(pid)
+        name = p.get("name") or ""
+        art = p.get("art") or ""
+        if not name or art not in ("wisteria", "bamboo", "snow", "lantern"):
+            raise ValueError("门牌装扮 name/art 非法：" + pid)
+        desc = p.get("desc") or ""
+        doorplate_cat[pid] = {"name": name, "art": art}
+        doorplates_list.append({"id": pid, "name": name, "art": art, "desc": desc})
+    return paper_cat, prop_cat, doorplate_cat, {
+        "papers": papers_list, "props": props_list, "doorplates": doorplates_list
+    }
+
+
+ACH_METRICS = {
+    "notes", "sent", "picked", "seals", "shelf", "tea", "teaReplies", "visited", "seasonSeals"
+}
+ACH_CODE_RE = re.compile(r"^A-\d{2}$")
+
+
+def validate_achievements(data, doorplate_cat):
+    """校验 data/achievements.yaml，返回规范化 ACHIEVEMENT_CATALOG 与前端列表。"""
+    cat, front = {}, []
+    seen_ids, seen_codes = set(), set()
+    for a in data.get("achievements") or []:
+        aid = a.get("id") or ""
+        code = a.get("code") or ""
+        name = a.get("name") or ""
+        desc = a.get("desc") or ""
+        metric = a.get("metric") or ""
+        target = a.get("target")
+        dp = a.get("doorplate") or ""
+        if not YAJI_ID_RE.match(aid) or aid in seen_ids:
+            raise ValueError("成就 id 非法或重复：" + aid)
+        seen_ids.add(aid)
+        if not ACH_CODE_RE.match(code) or code in seen_codes:
+            raise ValueError("成就编号非法或重复：" + code)
+        seen_codes.add(code)
+        if not name or not desc:
+            raise ValueError("成就 %s 缺 name/desc" % aid)
+        if metric not in ACH_METRICS:
+            raise ValueError("成就 %s 的 metric 未支持：%s" % (aid, metric))
+        if not isinstance(target, int) or isinstance(target, bool) or not (1 <= target <= 999):
+            raise ValueError("成就 %s 的 target 非法" % aid)
+        if dp and dp not in doorplate_cat:
+            raise ValueError("成就 %s 引用了未知门牌装扮：%s" % (aid, dp))
+        cat[aid] = {"code": code, "name": name, "metric": metric, "target": target, "doorplate": dp}
+        front.append({"id": aid, "code": code, "name": name, "desc": desc,
+                      "metric": metric, "target": target, "doorplate": dp})
+    if not cat:
+        raise ValueError("成就目录不能为空")
+    return cat, front
 
 
 def main():
@@ -231,19 +286,32 @@ def main():
         "export const SELL_TIER2 = new Set(" + json.dumps(SELL_TIER2, ensure_ascii=False) + ");",
         "",
     ]
-    yaji_json_js = None
     if os.path.exists(YAJI_SRC):
         try:
-            paper_cat, prop_cat, yaji_front = validate_yaji(yaml.safe_load(open(YAJI_SRC, encoding="utf-8")) or {})
+            paper_cat, prop_cat, doorplate_cat, yaji_front = validate_yaji(yaml.safe_load(open(YAJI_SRC, encoding="utf-8")) or {})
         except (ValueError, yaml.YAMLError) as e:
             raise SystemExit("雅物目录 data/yaji.yaml 校验失败：" + str(e))
-        yaji_json_js = json.dumps(yaji_front, ensure_ascii=False, separators=(",", ":"))
         catalog_lines += [
             "export const PAPER_CATALOG = " + json.dumps(paper_cat, ensure_ascii=False, indent=2) + ";",
             "",
             "export const PROP_CATALOG = " + json.dumps(prop_cat, ensure_ascii=False, indent=2) + ";",
             "",
+            "export const DOORPLATE_CATALOG = " + json.dumps(doorplate_cat, ensure_ascii=False, indent=2) + ";",
+            "",
         ]
+    else:
+        doorplate_cat = {}
+    if os.path.exists(ACHIEVEMENTS_SRC):
+        try:
+            ach_cat, ach_front = validate_achievements(yaml.safe_load(open(ACHIEVEMENTS_SRC, encoding="utf-8")) or {}, doorplate_cat)
+        except (ValueError, yaml.YAMLError) as e:
+            raise SystemExit("成就目录 data/achievements.yaml 校验失败：" + str(e))
+        catalog_lines += [
+            "export const ACHIEVEMENT_CATALOG = " + json.dumps(ach_cat, ensure_ascii=False, indent=2) + ";",
+            "",
+        ]
+    else:
+        ach_front = []
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("\n".join(catalog_lines))
 

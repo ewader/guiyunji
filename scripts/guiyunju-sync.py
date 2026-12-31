@@ -569,10 +569,14 @@ def check_yaji_world():
             "gen_yizhan_catalog", os.path.join(ROOT, "scripts", "gen-yizhan-catalog.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        mod.validate_yaji(yaml.safe_load(open(yaji_path, encoding="utf-8")) or {})
+        yaji = mod.validate_yaji(yaml.safe_load(open(yaji_path, encoding="utf-8")) or {})
         ok("雅物与信纸目录 data/yaji.yaml 合法")
+        ach_path = os.path.join(ROOT, "data", "achievements.yaml")
+        if os.path.exists(ach_path):
+            mod.validate_achievements(yaml.safe_load(open(ach_path, encoding="utf-8")) or {}, yaji[2])
+            ok("成就邮票目录 data/achievements.yaml 合法")
     except Exception as e:
-        err("data/yaji.yaml 校验失败：%s" % e)
+        err("data/yaji.yaml / achievements.yaml 校验失败：%s" % e)
 
 
 def main():

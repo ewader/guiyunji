@@ -36,7 +36,8 @@
   "years" $years
   "crops" $crops
   "world" (dict "stations" $wStations "domains" site.Data.shijie.domains "hub" $wHub "order" site.Data.shijie.order)
-  "yaji" (dict "papers" $frontPapers "props" site.Data.yaji.props)
+  "yaji" (dict "papers" $frontPapers "props" site.Data.yaji.props "doorplates" site.Data.yaji.doorplates)
+  "achievements" site.Data.achievements.achievements
   "termWindows" site.Data.shijie_windows.windows
   "termActivities" $tActs -}}
 {{- $css := resources.Get "yizhan.css" | fingerprint -}}

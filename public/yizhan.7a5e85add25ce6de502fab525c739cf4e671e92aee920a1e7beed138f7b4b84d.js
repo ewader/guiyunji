@@ -298,6 +298,7 @@ async function api(action, payload, opts) {
     throw err;
   }
   if (res.shelf && res.tea) applyServerState(res, mySeq);
+  if (Array.isArray(res.awarded) && res.awarded.length) toast('邮册新得成就邮票：' + res.awarded.join('、'));
   return res;
 }
 
@@ -311,9 +312,15 @@ const ui = {
   journalText: '', pickLine: '', gateAlias: '', gateStation: 3
 };
 let giftFarmHintLetterId = 0;
-const YAJI = (typeof window !== 'undefined' && window.YZ_SITE_INFO && window.YZ_SITE_INFO.yaji) || { papers: [], props: [] };
+const YAJI = (typeof window !== 'undefined' && window.YZ_SITE_INFO && window.YZ_SITE_INFO.yaji) || { papers: [], props: [], doorplates: [] };
 const YAJI_PAPERS = Array.isArray(YAJI.papers) ? YAJI.papers : [];
 const YAJI_PROPS = Array.isArray(YAJI.props) ? YAJI.props : [];
+const DOORPLATES = Array.isArray(YAJI.doorplates) ? YAJI.doorplates : [];
+const DOORPLATE_MAP = (function () { const m = {}; DOORPLATES.forEach(d => { if (d && d.id) m[d.id] = d; }); return m; })();
+const ACHIEVEMENTS = (function () {
+  const info = (typeof window !== 'undefined' && window.YZ_SITE_INFO) || {};
+  return Array.isArray(info.achievements) ? info.achievements : [];
+})();
 const PAPER_CSS_MAP = (function () {
   const m = {};
   YAJI_PAPERS.forEach(p => { if (p && typeof p.css === 'string' && /^paper-[a-z-]+$/.test(p.css)) m[p.id] = p.css; });
@@ -732,6 +739,49 @@ function viewLetters() {
 }
 
 /* ================= 舆图 · 一驿 ================= */
+function doorplateArtSVG(art) {
+  const ink = '#5d513f', red = '#8a3a2a';
+  let body = `<path d="M5 13 L16 5 L27 13" fill="none" stroke="${ink}" stroke-width="1.5"/><rect x="9" y="14" width="14" height="13" fill="none" stroke="${ink}" stroke-width="1.2"/><line x1="12" y1="19" x2="20" y2="19" stroke="${ink}" stroke-width="1"/>`;
+  if (art === 'wisteria') {
+    body = `<path d="M6 7 Q16 4 26 7" fill="none" stroke="#6b5a44" stroke-width="1.2"/>
+      <path d="M11 7v13M17 6v17M23 7v11" stroke="#6b5a44" stroke-width="1"/>
+      <g fill="#8d6ba0"><circle cx="11" cy="13" r="2"/><circle cx="10" cy="17" r="1.8"/><circle cx="17" cy="12" r="2.2"/><circle cx="16" cy="17" r="1.9"/><circle cx="17" cy="21" r="1.6"/><circle cx="23" cy="13" r="2"/><circle cx="23" cy="17" r="1.7"/></g>`;
+  } else if (art === 'bamboo') {
+    body = `<path d="M10 28V6M21 28V9" stroke="#4b6b4a" stroke-width="1.7"/>
+      <path d="M8 13h4M8 21h4M19 16h4" stroke="#4b6b4a" stroke-width="1"/>
+      <path d="M10 10 Q15 7 17 11 M21 13 Q26 10 28 14 M10 18 Q5 15 3 19" fill="none" stroke="#4b6b4a" stroke-width="1.3"/>`;
+  } else if (art === 'snow') {
+    body = `<g stroke="#6b8296" stroke-width="1.2" fill="none">
+      <path d="M16 5v22M7 10l18 12M25 10L7 22"/>
+      <path d="M14 8l2 2 2-2M14 24l2-2 2 2M8 13l2 1-1 2M24 19l-2-1 1-2"/></g>
+      <circle cx="16" cy="16" r="2" fill="#6b8296"/>`;
+  } else if (art === 'lantern') {
+    body = `<path d="M16 4v4" stroke="${ink}" stroke-width="1.2"/>
+      <ellipse cx="16" cy="17" rx="7" ry="9" fill="#f3e2c2" stroke="${red}" stroke-width="1.4"/>
+      <path d="M12 9h8M12 25h8M16 9v16" stroke="${red}" stroke-width="1"/>
+      <path d="M16 26v3" stroke="${red}" stroke-width="1.2"/>`;
+  }
+  return `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">${body}</svg>`;
+}
+
+function doorplatesHTML(i) {
+  const list = (state.residents && state.residents[i]) || [];
+  const me = state.profile;
+  const items = list.map(r => {
+    const dp = r.doorplate && DOORPLATE_MAP[r.doorplate] ? DOORPLATE_MAP[r.doorplate] : null;
+    const isMe = !!(me && me.alias && me.station === i && me.alias === r.alias);
+    return `<div class="doorplate ${dp ? 'dp-' + esc(dp.art) : ''} ${isMe ? 'me' : ''}">
+      <span class="dp-mark">${doorplateArtSVG(dp ? dp.art : '')}</span>
+      <span class="dp-name">${esc(r.alias)}${isMe ? '<small>（你）</small>' : ''}</span>
+      ${dp ? `<span class="dp-tag">${esc(dp.name)}</span>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="station-doorplates">
+    <div class="spread" style="align-items:baseline"><h3>驻驿门牌</h3><span class="small muted">落户此驿的旅人 · ${list.length} 户</span></div>
+    ${items || '<p class="small muted" style="margin:6px 0 0">这一驿还没有人落户。点上方「从此驿寄信」，或去行囊里挑一处落脚。</p>'}
+  </div>`;
+}
+
 function stationCard(i) {
   const s = ALL[i];
   const dm = s.domain >= 0 ? DOMAINS[s.domain] : null;
@@ -769,6 +819,7 @@ function stationCard(i) {
     </div>
     <p class="flavor">「${s.brief}。」</p>
     <p class="station-jq-link small muted" style="margin:0 0 12px"><a href="${EMBEDDED ? '' : 'https://www.guiyun.org'}/shiling/${i < 24 && s.slug ? s.slug + '/' : ''}" style="color:inherit">${i < 24 ? `${esc(s.jie)}小站：读当令文章 · 去院里种这一节 →` : '二十四节气小站总览：读风物 · 种一畦 · 去驿站 →'}</a></p>
+    ${doorplatesHTML(i)}
     ${shelfHTML}
     <div class="station-cols">
       <section>
@@ -1057,6 +1108,40 @@ function viewTea() {
 }
 
 /* ================= 行囊 ================= */
+function achievementsHTML() {
+  const p = state.profile;
+  const got = new Set(Array.isArray(state.achievements) ? state.achievements : []);
+  const metrics = state.achMetrics || {};
+  const cards = ACHIEVEMENTS.map(a => {
+    const on = got.has(a.id);
+    const cur = Math.min(Math.max(0, Number(metrics[a.metric] || 0)), Number(a.target || 1));
+    const dp = a.doorplate && DOORPLATE_MAP[a.doorplate] ? DOORPLATE_MAP[a.doorplate] : null;
+    return `<div class="ach-card ${on ? 'on' : ''}" title="${esc(a.desc)}">
+      <div class="ach-top"><span class="ach-code">${esc(a.code)}</span>${on ? '<span class="ach-seal">收</span>' : ''}</div>
+      <div class="ach-name">${esc(a.name)}</div>
+      <div class="small muted">${esc(a.desc)}</div>
+      <div class="ach-prog">${on ? '已收入邮册' : (cur + ' / ' + a.target)}</div>
+      ${dp && on ? `<div class="small ach-dp">附「${esc(dp.name)}」</div>` : ''}
+    </div>`;
+  }).join('');
+  const owned = (p && p.props) || {};
+  const curDp = (p && p.doorplate) || '';
+  const dpRows = DOORPLATES.map(d => {
+    const has = Number(owned[d.id] || 0) > 0;
+    return `<button class="dp-choice ${curDp === d.id ? 'on' : ''}" data-action="set-doorplate" data-id="${esc(d.id)}" ${has ? '' : 'disabled'} title="${esc(d.desc || '')}">
+      ${doorplateArtSVG(d.art)}<span>${esc(d.name)}</span><small>${has ? (curDp === d.id ? '悬挂中' : '点击悬挂') : '未解锁'}</small>
+    </button>`;
+  }).join('');
+  return `<section class="panel ach-panel">
+    <h3>成就邮票 <span class="small muted" style="font-weight:400">（已得 ${got.size} / ${ACHIEVEMENTS.length}）</span></h3>
+    <p class="small muted" style="line-height:1.7">不抽卡、不发铜钱：在驿亭留笺、托信使寄信、拾起遗信、落下节气印，都会慢慢在邮册里留下一枚纪念邮票。前四枚另附一款门牌轻装扮。</p>
+    <div class="ach-grid">${cards || '<p class="small muted">成就邮票准备中。</p>'}</div>
+    <h3 style="margin-top:18px">门牌轻装扮 <span class="small muted" style="font-weight:400">（只换外观，不改数值）</span></h3>
+    <div class="dp-choice-grid">${dpRows || '<p class="small muted">门牌准备中。</p>'}</div>
+    ${curDp ? '<div class="row" style="margin-top:10px"><button class="link-btn" data-action="set-doorplate" data-id="">摘下门牌装扮</button></div>' : ''}
+  </section>`;
+}
+
 function viewJournal() {
   const p = state.profile;
   const ti = termInfo(serverNow());
@@ -1149,7 +1234,8 @@ function viewJournal() {
       </div>
       <p class="small muted" style="margin-top:8px">每交一节换一枚节气票，过季下架，只进邮册。当前节气：${ti.name}。</p>
       <p class="small" style="margin-top:8px"><a href="#map/24" style="color:inherit">去归云驿「钱庄与邮册总社」逛雅物铺（信笺与小院陈设） →</a></p>
-    </section>`;
+    </section>
+    ${achievementsHTML()}`;
 }
 
 /* ================= 告示栏 ================= */
@@ -1784,6 +1870,7 @@ function onClick(e) {
     case 'clear-reply': ui.draft.replyTo = null; if ((ui.draft.title || '').startsWith('答：')) ui.draft.title = ''; render(); break;
     case 'buy': simple(async () => { await api('buy_stamp', { denom: Number(el.dataset.denom) }); toast('邮票入了邮册'); }); break;
     case 'buy-prop': simple(async () => { await api('buy_prop', { propId: String(el.dataset.id || '') }); toast('置办好了'); }); break;
+    case 'set-doorplate': simple(async () => { await api('set_doorplate', { doorplate: String(el.dataset.id || '') }); toast('门牌已换好'); }); break;
     case 'sell': simple(async () => { await api('sell', { kind: el.dataset.kind || 'crop', id: el.dataset.id || '' }); toast('卖出，铜钱入袋'); }); break;
     case 'go-write-gift':
       if (!ensureProfile()) break;

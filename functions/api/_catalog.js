@@ -235,3 +235,109 @@ export const PROP_CATALOG = {
     "art": "cat"
   }
 };
+
+export const DOORPLATE_CATALOG = {
+  "wisteria": {
+    "name": "紫藤门牌",
+    "art": "wisteria"
+  },
+  "bamboo": {
+    "name": "竹影门牌",
+    "art": "bamboo"
+  },
+  "snow": {
+    "name": "雪笺门牌",
+    "art": "snow"
+  },
+  "lantern": {
+    "name": "灯笼门牌",
+    "art": "lantern"
+  }
+};
+
+export const ACHIEVEMENT_CATALOG = {
+  "first-note": {
+    "code": "A-01",
+    "name": "驿亭初笺",
+    "metric": "notes",
+    "target": 1,
+    "doorplate": "wisteria"
+  },
+  "first-letter": {
+    "code": "A-02",
+    "name": "初寄鸿雁",
+    "metric": "sent",
+    "target": 1,
+    "doorplate": "bamboo"
+  },
+  "first-pick": {
+    "code": "A-03",
+    "name": "拾得遗信",
+    "metric": "picked",
+    "target": 1,
+    "doorplate": "snow"
+  },
+  "first-seal": {
+    "code": "A-04",
+    "name": "初落驿印",
+    "metric": "seals",
+    "target": 1,
+    "doorplate": "lantern"
+  },
+  "five-letters": {
+    "code": "A-05",
+    "name": "五封驿使",
+    "metric": "sent",
+    "target": 5,
+    "doorplate": ""
+  },
+  "note-25": {
+    "code": "A-06",
+    "name": "廿五留笺",
+    "metric": "notes",
+    "target": 25,
+    "doorplate": ""
+  },
+  "shelf-3": {
+    "code": "A-07",
+    "name": "驿书三笺",
+    "metric": "shelf",
+    "target": 3,
+    "doorplate": ""
+  },
+  "tea-host": {
+    "code": "A-08",
+    "name": "烹茶待客",
+    "metric": "tea",
+    "target": 1,
+    "doorplate": ""
+  },
+  "tea-reply-5": {
+    "code": "A-09",
+    "name": "茶棚对谈",
+    "metric": "teaReplies",
+    "target": 5,
+    "doorplate": ""
+  },
+  "stations-5": {
+    "code": "A-10",
+    "name": "五驿足迹",
+    "metric": "visited",
+    "target": 5,
+    "doorplate": ""
+  },
+  "season-seals": {
+    "code": "A-11",
+    "name": "一季驿印",
+    "metric": "seasonSeals",
+    "target": 6,
+    "doorplate": ""
+  },
+  "letter-25": {
+    "code": "A-12",
+    "name": "廿五鸿雁",
+    "metric": "sent",
+    "target": 25,
+    "doorplate": ""
+  }
+};

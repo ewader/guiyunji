@@ -470,3 +470,29 @@
 .yz .seal-cell small{font-size:10px;line-height:1.2}
 .yz .seal-cell.on{border-color:var(--cinnabar);color:var(--cinnabar);background:color-mix(in srgb, var(--paper) 88%, var(--cinnabar));font-weight:500}
 @media (max-width:860px){.yz .seal-seasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 驻驿门牌与成就邮票 */
+.yz .station-doorplates{margin:12px 0 14px;padding:12px 14px;background:var(--paper-2);border:1px solid var(--line)}
+.yz .station-doorplates h3{margin:0}
+.yz .doorplate{display:flex;align-items:center;gap:9px;padding:7px 10px;margin-top:7px;background:var(--paper);border:1px solid var(--line)}
+.yz .doorplate.me{border-color:var(--cinnabar);background:color-mix(in srgb, var(--paper) 92%, var(--cinnabar))}
+.yz .doorplate .dp-mark{display:flex;flex:none}
+.yz .doorplate .dp-name{font-size:14px;color:var(--ink);font-weight:500}
+.yz .doorplate .dp-name small{font-weight:400;color:var(--muted);font-size:12px}
+.yz .doorplate .dp-tag{margin-left:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 6px}
+.yz .ach-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.yz .ach-card{padding:10px 11px;background:var(--paper-2);border:1px solid var(--line);color:var(--muted)}
+.yz .ach-card.on{border-color:var(--cinnabar);background:color-mix(in srgb, var(--paper-2) 88%, var(--cinnabar));color:var(--ink)}
+.yz .ach-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.08em}
+.yz .ach-code{font-variant-numeric:tabular-nums}
+.yz .ach-seal{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid var(--cinnabar);color:var(--cinnabar);font-size:11px}
+.yz .ach-name{font-size:15px;font-weight:600;margin:6px 0 4px;color:var(--ink)}
+.yz .ach-prog{margin-top:8px;font-size:11px;color:var(--cinnabar)}
+.yz .ach-card:not(.on) .ach-prog{color:var(--muted)}
+.yz .ach-dp{color:var(--cinnabar);margin-top:3px}
+.yz .dp-choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.yz .dp-choice{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.yz .dp-choice small{font-size:11px;color:var(--muted)}
+.yz .dp-choice.on{border-color:var(--cinnabar);background:color-mix(in srgb, var(--paper-2) 90%, var(--cinnabar))}
+.yz .dp-choice:disabled{opacity:.45;cursor:default}
+@media (max-width:860px){.yz .ach-grid,.yz .dp-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
