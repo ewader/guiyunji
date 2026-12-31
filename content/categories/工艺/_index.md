@@ -1,6 +1,6 @@
 +++
 title = '工艺'
-slug = 'gongyi'
+url = '/categories/gongyi/'
 aliases = [
   '/categories/工艺/',
 ]

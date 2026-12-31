@@ -1,6 +1,6 @@
 +++
 title = '艺术'
-slug = 'yishu'
+url = '/categories/yishu/'
 aliases = [
   '/categories/艺术/',
   '/categories/诗词/',

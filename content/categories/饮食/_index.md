@@ -1,6 +1,6 @@
 +++
 title = '饮食'
-slug = 'yinshi'
+url = '/categories/yinshi/'
 aliases = [
   '/categories/饮食/',
   '/categories/茶道/',

@@ -1,6 +1,6 @@
 +++
 title = '岁时节令'
-slug = 'suishi-jieling'
+url = '/categories/suishi-jieling/'
 aliases = [
   '/categories/岁时节令/',
   '/categories/传统节日/',
