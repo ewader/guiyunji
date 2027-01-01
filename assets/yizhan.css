@@ -242,12 +242,21 @@
 .yz .town-bld:hover .th-hl{opacity:.7}
 .yz .town-bld.mine .th-hl{opacity:.8;stroke:#d98a72;stroke-width:1.4;stroke-dasharray:5 4}
 .yz .town-bld.sel .th-hl{opacity:.95;stroke:#c43c2b;stroke-width:2.6;stroke-dasharray:none}
-.yz .town-svg .tw-leg{transform-box:view-box;transform-origin:0 0}
-.yz .town-svg .tw-leg.l1{animation:yzTownLeg .52s ease-in-out infinite}
-.yz .town-svg .tw-leg.l2{animation:yzTownLeg .52s ease-in-out infinite reverse}
-@keyframes yzTownLeg{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-26deg)}}
-.yz .town-svg .tw-bob{animation:yzTownBob .26s ease-in-out infinite}
-@keyframes yzTownBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+/* 步行：按脚的轨迹驱动——支撑相贴地后移，摆动相抬脚前迈；身体随步伐起伏 */
+.yz .town-svg .th-leg{transform-box:view-box;transform-origin:0 0;animation:yzTownStride var(--tw-step,.9s) ease-in-out infinite}
+.yz .town-svg .th-leg.l2{animation-delay:calc(var(--tw-step,.9s) * -0.5)}
+.yz .town-svg .th-arm{transform-box:view-box;transform-origin:0 0;animation:yzTownArm var(--tw-step,.9s) ease-in-out infinite;animation-delay:calc(var(--tw-step,.9s) * -0.5)}
+.yz .town-svg .tw-bob{animation:yzTownBob var(--tw-bob,.45s) ease-in-out infinite}
+@keyframes yzTownStride{
+  0%,100%{transform:translate(3.4px,0) rotate(-3deg)}
+  25%{transform:translate(1.1px,0) rotate(0deg)}
+  50%{transform:translate(-3.4px,0) rotate(3deg)}
+  63%{transform:translate(-2.3px,-2.8px) rotate(2deg)}
+  76%{transform:translate(1.2px,-3.8px) rotate(0deg)}
+  89%{transform:translate(3px,-1.2px) rotate(-1deg)}
+}
+@keyframes yzTownArm{0%,100%{transform:rotate(11deg)}50%{transform:rotate(-11deg)}}
+@keyframes yzTownBob{0%,100%{transform:translateY(.4px)}50%{transform:translateY(-.9px)}}
 .yz .town-svg .tw-move{animation-timing-function:linear;animation-iteration-count:infinite}
 .yz .town-svg .tw-move.tw-r{animation-name:yzTownWalkR}
 .yz .town-svg .tw-move.tw-l{animation-name:yzTownWalkL}
@@ -256,7 +265,7 @@
 @keyframes yzTownWalkL{0%,100%{transform:translateX(0) scaleX(-1)}49.9%{transform:translateX(var(--tw-d,-100px)) scaleX(-1)}50.1%{transform:translateX(var(--tw-d,-100px)) scaleX(1)}99.9%{transform:translateX(0) scaleX(1)}}
 @keyframes yzTownWalkY{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(var(--tw-d,-100px)) scale(.88)}}
 @media (prefers-reduced-motion:reduce){
-  .yz .town-svg .tw-move,.yz .town-svg .tw-leg,.yz .town-svg .tw-bob,.yz .yz-station-detail.flash .station-card{animation:none !important}
+  .yz .town-svg .tw-move,.yz .town-svg .th-leg,.yz .town-svg .th-arm,.yz .town-svg .tw-bob,.yz .yz-station-detail.flash .station-card{animation:none !important}
 }
 .yz .stn:focus{outline:none}
 .yz .stn:focus .dot{stroke-width:4.5;stroke:var(--green)}

@@ -520,16 +520,34 @@ function townYouSign(dx, dy) {
     <text x="0" y="-15.5" text-anchor="middle" font-size="9" fill="#fff6e4">你</text>
   </g>`;
 }
-function townWalker(x, y, mode, dist, dur, delay, robe, sack) {
+function townWalker(x, y, mode, dist, dur, delay, robe, sack, hat) {
   const cls = mode === 'y' ? 'tw-y' : (dist >= 0 ? 'tw-r' : 'tw-l');
-  return `<g transform="translate(${x},${y})"><g class="tw-move ${cls}" style="--tw-d:${dist}px;animation-duration:${dur}s;animation-delay:${delay}s"><g class="tw-bob">
-    <ellipse cx="0" cy="1" rx="7.5" ry="2.3" fill="#2b2118" opacity=".18"/>
-    <g transform="translate(-1.5,-10)"><g class="tw-leg l1"><path d="M0 0 L-2 10" stroke="#3b3128" stroke-width="2.6" stroke-linecap="round"/></g></g>
-    <g transform="translate(1.5,-10)"><g class="tw-leg l2"><path d="M0 0 L2 10" stroke="#4a3e33" stroke-width="2.6" stroke-linecap="round"/></g></g>
-    <path d="M-6.5 -21 Q0 -23 6.5 -21 L6 -9 L-6 -9 Z" fill="${robe}" stroke="#5b4a38" stroke-width=".7"/>
-    ${sack ? '<rect x="-10" y="-20" width="5.5" height="8" rx="1.5" fill="#b5422f" stroke="#7d2b1d" stroke-width=".6"/>' : ''}
-    <circle cx="0" cy="-25.5" r="4.8" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".7"/>
-    <path d="M-4.8 -26.5 Q0 -34 4.8 -26.5 L4.8 -25 Q0 -28 -4.8 -25 Z" fill="#2f2720"/>
+  /* 侧面人形按脚轨迹迈步：支撑相贴地后移，摆动相抬脚前迈；两腿交错半周期 */
+  const STRIDE_ADV = 13.6;
+  let spd = Math.abs(dist) / Math.max(1, dur);
+  if (spd < 10 || spd > 24) spd = 16.5;
+  const step = (STRIDE_ADV / spd).toFixed(3);
+  const bobD = (step / 2).toFixed(3);
+  const realDur = (Math.abs(dist) / spd).toFixed(2);
+  const legHTML = (cls2, shade) => `<g transform="translate(0,-10)"><g class="th-leg ${cls2}">
+    <path d="M-1.6 .2 L-1.4 8.3 L1.5 8.3 L1.7 .2 Z" fill="${shade}" stroke="#2f2820" stroke-width=".4" stroke-linejoin="round"/>
+    <path d="M-1.6 7.5 h3.2 l2.1 .9 q-.2 .8 -2 .8 h-3.3 Z" fill="#2b231b"/>
+  </g></g>`;
+  return `<g transform="translate(${x},${y})"><g class="tw-move ${cls}" style="--tw-d:${dist}px;--tw-step:${step}s;--tw-bob:${bobD}s;animation-duration:${realDur}s;animation-delay:${delay}s"><g class="tw-bob">
+    <ellipse cx=".5" cy="1" rx="6.5" ry="1.8" fill="#2b2118" opacity=".16"/>
+    ${legHTML('l2', '#302922')}
+    <path d="M-4.2 -21.5 Q-.5 -23 3.6 -21.8 L4.6 -8 L-3.8 -8 Z" fill="${robe}" stroke="#5b4a38" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M-4 -13.4 h8.7" stroke="#6e5236" stroke-width="1.6"/>
+    <path d="M2.8 -21.6 L3.9 -13.6" stroke="#5b4a38" stroke-width=".6" fill="none" opacity=".8"/>
+    ${sack ? '<rect x="-8.2" y="-20.5" width="4.6" height="8" rx="1.4" fill="#b5422f" stroke="#7d2b1d" stroke-width=".6"/>' : ''}
+    ${legHTML('l1', '#463c32')}
+    <g transform="translate(1.8,-20)"><g class="th-arm"><path d="M0 0 L.5 8.4" stroke="${robe}" stroke-width="2.8" stroke-linecap="round"/><circle cx=".6" cy="8.7" r="1.3" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".4"/></g></g>
+    <circle cx="1" cy="-26.5" r="3.9" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".7"/>
+    <path d="M4.6 -27.2 l1.4 1.2 l-1.3 .7" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".6" stroke-linejoin="round"/>
+    <circle cx="3.1" cy="-27" r=".55" fill="#3a3028"/>
+    ${hat
+      ? `<path d="M-6.2 -28.8 L1.2 -34.6 L8.2 -28.4 Q1 -30.4 -6.2 -28.8 Z" fill="#cfb27c" stroke="#7d6438" stroke-width=".7" stroke-linejoin="round"/>`
+      : `<path d="M-3.2 -28.4 Q-.5 -33.2 5 -28.4 Q4 -26.6 -3.2 -27.4 Z" fill="#2f2720"/><circle cx="-3.6" cy="-28.2" r="1.5" fill="#2f2720"/>`}
   </g></g></g>`;
 }
 function townHouse(st, x, yb) {
@@ -760,16 +778,16 @@ function townSVG() {
   parts.push(townTree(96, 748, 1.15, '#93ad7c') + townTree(1110, 750, 1.15, '#93ad7c') + townTree(690, 840 - 4, 1.0, '#9fb888') + townTree(468, 838, 0.95, '#9fb888'));
   /* 你的位置（落户在总驿时由 townHub 画小人） */
   /* 街上行走的小人 */
-  parts.push(townWalker(180, 368, 'x', 150, 22, -3, '#6d8c74', true));
+  parts.push(townWalker(180, 368, 'x', 150, 22, -3, '#6d8c74', true, true));
   parts.push(townWalker(760, 392, 'x', -170, 25, -9, '#4f6b8c', false));
-  parts.push(townWalker(420, 400, 'x', 130, 19, -14, '#b5794a', false));
+  parts.push(townWalker(420, 400, 'x', 130, 19, -14, '#b5794a', false, true));
   parts.push(townWalker(960, 372, 'x', -150, 21, -5, '#8b5f7a', true));
-  parts.push(townWalker(90, 392, 'x', 180, 27, -18, '#5f7d68', false));
+  parts.push(townWalker(90, 392, 'x', 180, 27, -18, '#5f7d68', false, true));
   parts.push(townWalker(1090, 398, 'x', -140, 24, -11, '#a8723e', false));
-  parts.push(townWalker(590, 510, 'y', 120, 21, -4, '#5d7d9c', true));
+  parts.push(townWalker(590, 510, 'y', 120, 21, -4, '#5d7d9c', true, true));
   parts.push(townWalker(626, 622, 'y', -120, 24, -13, '#8a6d4b', false));
   parts.push(townWalker(320, 212, 'x', 110, 17, -6, '#b06548', false));
-  parts.push(townWalker(880, 212, 'x', -120, 19, -9, '#6b8c88', false));
+  parts.push(townWalker(880, 212, 'x', -120, 19, -9, '#6b8c88', false, true));
   parts.push(townWalker(240, 534, 'x', 130, 18, -12, '#7c8b52', false));
   return `<svg class="town-svg" id="yzTownSvg" viewBox="0 0 1200 840" role="img" aria-label="归云驿城实景：四街二十四驿房与中央归云驿总驿，街上有行人走动">${parts.join('')}</svg>`;
 }
