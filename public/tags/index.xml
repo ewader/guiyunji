@@ -14,6 +14,13 @@
 		
 			<atom:link href="https://www.guiyun.org/tags/index.xml" rel="self" type="application/rss+xml" />
 			<item>
+				<title>船橹</title>
+				<link>https://www.guiyun.org/tags/%E8%88%B9%E6%A9%B9/</link>
+				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E8%88%B9%E6%A9%B9/</guid>
+				<description></description>
+			</item>
+			<item>
 				<title>春盘</title>
 				<link>https://www.guiyun.org/tags/%E6%98%A5%E7%9B%98/</link>
 				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
@@ -21,10 +28,24 @@
 				<description></description>
 			</item>
 			<item>
+				<title>木船</title>
+				<link>https://www.guiyun.org/tags/%E6%9C%A8%E8%88%B9/</link>
+				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E6%9C%A8%E8%88%B9/</guid>
+				<description></description>
+			</item>
+			<item>
 				<title>岁时食俗</title>
 				<link>https://www.guiyun.org/tags/%E5%B2%81%E6%97%B6%E9%A3%9F%E4%BF%97/</link>
 				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
 				<guid>https://www.guiyun.org/tags/%E5%B2%81%E6%97%B6%E9%A3%9F%E4%BF%97/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>乌篷船</title>
+				<link>https://www.guiyun.org/tags/%E4%B9%8C%E7%AF%B7%E8%88%B9/</link>
+				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E4%B9%8C%E7%AF%B7%E8%88%B9/</guid>
 				<description></description>
 			</item>
 			<item>
@@ -46,6 +67,20 @@
 				<link>https://www.guiyun.org/tags/%E5%85%83%E6%97%A5/</link>
 				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
 				<guid>https://www.guiyun.org/tags/%E5%85%83%E6%97%A5/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>舟</title>
+				<link>https://www.guiyun.org/tags/%E8%88%9F/</link>
+				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E8%88%9F/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>舟楫</title>
+				<link>https://www.guiyun.org/tags/%E8%88%9F%E6%A5%AB/</link>
+				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/tags/%E8%88%9F%E6%A5%AB/</guid>
 				<description></description>
 			</item>
 			<item>

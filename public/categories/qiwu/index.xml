@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Wed, 30 Dec 2026 08:00:00 +0800</lastBuildDate>
+			<lastBuildDate>Fri, 01 Jan 2027 08:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="https://www.guiyun.org/categories/qiwu/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>舟</title>
+				<link>https://www.guiyun.org/posts/zhou-boat/</link>
+				<pubDate>Fri, 01 Jan 2027 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/posts/zhou-boat/</guid>
+				<description>木作的水上交通工具，或刳木或拼板，配篷舱桨橹，载人载物行于江河湖海。</description>
+			</item>
 			<item>
 				<title>帘</title>
 				<link>https://www.guiyun.org/posts/lian-curtain/</link>
