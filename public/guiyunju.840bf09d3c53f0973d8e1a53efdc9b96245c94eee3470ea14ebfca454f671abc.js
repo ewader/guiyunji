@@ -6063,8 +6063,9 @@
 
     var ct = $('craneTag');
     if (ct) {
-      var cw = craneWindow(ctx.today !== undefined ? ctx.today : todayNum()), cnow = Date.now(), ctxt = '';
-      if (cnow >= cw.outAt && cnow < cw.backAt) {
+      var cw = craneWindow(ctx.today !== undefined ? ctx.today : todayNum()), ctxt = '';
+      /* 标签只跟猫的真实去留一致：雨雪天、预览雨雪天时猫都在窝里，不显示「出门了」 */
+      if (craneOutNow()) {
         ct.hidden = false;
         ctxt = window.innerWidth && window.innerWidth <= 480
           ? '小猫出门了 · ' + hhmm(cw.backAt) + ' 回'
@@ -8617,6 +8618,16 @@
     craneAway = away;
     return res;
   }
+  /* 猫此刻是否真的「出门中」：与 syncCraneDom 隐藏睡猫、HUD 标签共用同一判据 */
+  function craneOutNow() {
+    var vwx = viewWeather();
+    if (vwx === 'rain' || vwx === 'snow') return false;
+    if (craneAway === null) {
+      var tn = ctx.today !== undefined ? ctx.today : todayNum(), w = craneWindow(tn);
+      craneAway = !isWet() && Date.now() >= w.outAt && Date.now() < w.backAt;
+    }
+    return !!craneAway;
+  }
   function syncCraneDom() {
     var root = document.querySelector('#scene .crane-root');
     if (!root) return;
@@ -8625,11 +8636,7 @@
     var atNest = periodNow() === 'night' || vwx === 'rain' || vwx === 'snow';
     root.setAttribute('transform', atNest ? 'translate(584,355) scale(.78)' : 'translate(846,342)');
     root.classList.toggle('in-nest', atNest);
-    if (craneAway === null) {
-      var tn = ctx.today !== undefined ? ctx.today : todayNum(), w = craneWindow(tn);
-      craneAway = !isWet() && Date.now() >= w.outAt && Date.now() < w.backAt;
-    }
-    root.classList.toggle('away', !!craneAway && vwx !== 'rain' && vwx !== 'snow');
+    root.classList.toggle('away', craneOutNow());
     var anim = Date.now() < craneAnimUntil;
     root.classList.toggle('justback', anim);
     if (anim) {
@@ -8672,7 +8679,7 @@
     pauseLeft: 0, trip: 0, maxTrip: 3, goHome: false, lastMs: 0
   };
   function catWalkAllowed() {
-    if (craneAway) return false;
+    if (craneOutNow()) return false;
     if (periodNow() === 'night') return false;
     var wx = viewWeather();
     return wx !== 'rain' && wx !== 'snow';
