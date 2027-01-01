@@ -532,7 +532,7 @@ function townWalker(x, y, mode, dist, dur, delay, robe, sack, hat) {
   const step = (STRIDE_ADV / spd).toFixed(3);
   const bobD = (step / 2).toFixed(3);
   /* x 方向往返：去程占 49.9%；y 方向走远淡出：有效行程占 88% */
-  const realDur = (isY ? (Math.abs(dist) / (spd * 0.88)) : (Math.abs(dist) / (spd * 0.499))).toFixed(2);
+  const realDur = (isY ? (Math.abs(dist) / spd) : (Math.abs(dist) / (spd * 0.499))).toFixed(2);
   if (!isY) {
     const legHTML = (cls2, shade) => `<g transform="translate(0,-10)"><g class="th-leg ${cls2}">
       <path d="M-1.6 .2 L-1.4 8.3 L1.5 8.3 L1.7 .2 Z" fill="${shade}" stroke="#2f2820" stroke-width=".4" stroke-linejoin="round"/>
@@ -808,8 +808,8 @@ function townSVG() {
   parts.push(townWalker(960, 372, 'x', -150, 21, -5, '#8b5f7a', true));
   parts.push(townWalker(90, 392, 'x', 180, 27, -18, '#5f7d68', false, true));
   parts.push(townWalker(1090, 398, 'x', -140, 24, -11, '#a8723e', false));
-  parts.push(townWalker(590, 510, 'y', 120, 21, -4, '#5d7d9c', true, true));
-  parts.push(townWalker(626, 622, 'y', -120, 24, -13, '#8a6d4b', false));
+  parts.push(townWalker(578, 648, 'y', -105, 21, -4, '#5d7d9c', true, true));
+  parts.push(townWalker(626, 596, 'y', -95, 24, -13, '#8a6d4b', false));
   parts.push(townWalker(320, 212, 'x', 110, 17, -6, '#b06548', false));
   parts.push(townWalker(880, 212, 'x', -120, 19, -9, '#6b8c88', false, true));
   parts.push(townWalker(240, 534, 'x', 130, 18, -12, '#7c8b52', false));
