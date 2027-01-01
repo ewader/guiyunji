@@ -4354,7 +4354,8 @@
     var host = $('plotsSvg'), html = '';
     for (var i = 0; i < PLOT_POS.length; i++) {
       var p = PLOT_POS[i];
-      var cx = p.x + p.w / 2, cy = p.y + p.h / 2, by = p.y + p.h - 10;
+      /* 作物根部不再贴盒底：荷塘移到水面中心，六畦移到土面中下部，整株落在种植盒中央 */
+      var cx = p.x + p.w / 2, cy = p.y + p.h / 2, by = p.pond ? cy : (p.y + p.h * 0.72);
       if (p.pond) {
         html += '<g class="plot pond-plot" data-i="' + i + '" role="button" tabindex="0" aria-label="' + plotLabel(i) + '">' +
           '<ellipse class="hit" cx="' + cx + '" cy="' + cy + '" rx="' + p.rx + '" ry="' + p.ry + '" fill="transparent"/>' +
@@ -4403,7 +4404,7 @@
           '<path d="M' + (sx + 26) + ' ' + (sy + sh - 5) + ' Q' + (sx + 60) + ' ' + (sy + sh - 8) + ' ' + (sx + 96) + ' ' + (sy + sh - 5) + '" stroke="#8a755a" stroke-width="1" fill="none" opacity=".45"/>' +
         '</g>' +
         '<path class="prog" d="" stroke="rgba(255,232,178,.85)" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
-        '<circle class="ready-dot" data-dot="' + i + '" cx="' + (cx + 48) + '" cy="' + (by - 88) + '" r="5" fill="var(--cinnabar)" stroke="#fff6e4" stroke-width="1.6" style="display:none"/>' +
+        '<circle class="ready-dot" data-dot="' + i + '" cx="' + (cx + 48) + '" cy="' + (p.y + 6) + '" r="5" fill="var(--cinnabar)" stroke="#fff6e4" stroke-width="1.6" style="display:none"/>' +
         '</g>';
     }
     ensureArtDefs();
