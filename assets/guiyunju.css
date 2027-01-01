@@ -642,8 +642,8 @@ body.gyj-sheet-open{overflow:hidden}
   .gyj .acc-row input{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){
-  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-root.justback .crane-wrap,.gyj .crane-bob,.gyj .cat-tail,.gyj .cat-zzz,.gyj .cat-walker .cw-leg,.gyj .cat-walker.walking .cw-body,.gyj .cat-walker .cw-tail,.gyj .crop-in.sway,.gyj .ready-dot,
-  .gyj .lantern,.gyj .swallows,.gyj .kite,.gyj .butterfly,.gyj .dragonfly,.gyj .firefly,.gyj .magpie,.gyj .duck,.gyj .dew,.gyj .boat,.gyj .sky-dragon,.gyj .firecrackers,.gyj .steam-line,.gyj .hen-bob{animation:none}
+  .gyj .cloud,.gyj .smoke,.gyj .ripple,.gyj .crane-wrap,.gyj .crane-root.justback .crane-wrap,.gyj .crane-bob,.gyj .cat-tail,.gyj .cat-zzz,.gyj .cat-walker.walking .cw-leg-fl,.gyj .cat-walker.walking .cw-leg-fr,.gyj .cat-walker.walking .cw-leg-bl,.gyj .cat-walker.walking .cw-leg-br,.gyj .cat-walker.walking .cw-body,.gyj .cat-walker .cw-tail,.gyj .cat-walker.call .cw-head,.gyj .crop-in.sway,.gyj .ready-dot,
+  .gyj .lantern,.gyj .swallows,.gyj .kite,.gyj .butterfly,.gyj .dragonfly,.gyj .firefly,.gyj .magpie,.gyj .duck,.gyj .dew,.gyj .boat,.gyj .sky-dragon,.gyj .firecrackers,.gyj .steam-line,.gyj .hen-bob{animation:none !important}
   .gyj .rain,.gyj .snow,.gyj .leafdrop,.gyj .catkin{animation:none !important;opacity:.16}
   .gyj .sheet{animation:none}
 }

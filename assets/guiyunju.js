@@ -8667,7 +8667,7 @@
     return { x: 846, y: 342, dir: -1 };
   }
   var catWalk = {
-    mode: 'sleep', s: 0, target: 0, speed: 46,
+    mode: 'sleep', s: 0, target: 0, facing: -1, speed: 46,
     sleepLeft: 16000 + Math.random() * 14000,
     pauseLeft: 0, trip: 0, maxTrip: 3, goHome: false, lastMs: 0
   };
@@ -8715,7 +8715,7 @@
     w.classList.toggle('walking', roaming && catWalk.mode === 'walk');
     if (roaming) {
       var pos = catWalkAt(catWalk.s), sc = 0.92;
-      w.setAttribute('transform', 'translate(' + pos.x.toFixed(1) + ',' + pos.y.toFixed(1) + ') scale(' + (pos.dir * sc) + ',' + sc + ')');
+      w.setAttribute('transform', 'translate(' + pos.x.toFixed(1) + ',' + pos.y.toFixed(1) + ') scale(' + (catWalk.facing * sc) + ',' + sc + ')');
     }
   }
   function catWalkTick(ms) {
@@ -8741,6 +8741,9 @@
     }
     if (catWalk.mode === 'walk') {
       var step = catWalk.speed * dt, d = catWalk.target - catWalk.s;
+      /* 朝向跟着实际位移走：折线自右向左，s 增大朝左、回家 s 减小朝右，不倒退 */
+      if (d > 0.01) catWalk.facing = -1;
+      else if (d < -0.01) catWalk.facing = 1;
       if (Math.abs(d) <= step) {
         catWalk.s = catWalk.target;
         catWalk.trip++;
