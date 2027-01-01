@@ -5306,6 +5306,40 @@
       '</g></g></g></g>';
     return s;
   }
+  /* 院中溜达的猫：四足侧身，脚底 y=0，默认朝右；四条腿由 CSS 对角交替迈步 */
+  function catWalkSvg() {
+    var s = '<g id="catWalker" class="cat-walker" opacity="0" aria-hidden="true">';
+    s += '<g class="cw-body">';
+    s += '<ellipse class="cw-shadow" cx="0" cy="1.5" rx="21" ry="4" fill="#1c2a10" opacity=".18"/>';
+    /* 远侧两腿：颜色略深，上段被身躯遮住 */
+    s += '<g class="cw-leg cw-leg-bl"><path d="M-18 -14 Q-22 -8 -18 -2 L-16 0 L-13 -1 Q-16 -7 -13 -14 Z" fill="#c6905a" stroke="#9a8364" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="-15.5" cy="-.3" rx="3" ry="1.7" fill="#f2e5cd" stroke="#9a8364" stroke-width=".6"/></g>';
+    s += '<g class="cw-leg cw-leg-fl"><path d="M4 -15 L3 -2 Q3 0 6 0 L9 0 Q8 -2 8 -15 Z" fill="#c6905a" stroke="#9a8364" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="6" cy="-.3" rx="3" ry="1.7" fill="#f2e5cd" stroke="#9a8364" stroke-width=".6"/></g>';
+    /* 竖起的尾巴，走路时左右轻摆 */
+    s += '<g class="cw-tail">' +
+      '<path d="M-16 -15 C-25 -20 -29 -32 -24 -39 C-21 -42 -17 -40 -18 -35" fill="none" stroke="#9a8364" stroke-width="4.6" stroke-linecap="round"/>' +
+      '<path d="M-16 -15 C-25 -20 -29 -32 -24 -39 C-21 -42 -17 -40 -18 -35" fill="none" stroke="#d9a268" stroke-width="2.9" stroke-linecap="round"/>' +
+      '<path d="M-24 -28 l2.4 -1 M-26 -33 l2.5 -.4" stroke="#bd8a56" stroke-width="1" fill="none" stroke-linecap="round"/></g>';
+    /* 身躯、虎斑与白胸 */
+    s += '<path d="M-17 -15 C-18 -22 -9 -26 4 -25 C13 -24 18 -20 17 -14 C16 -10 6 -9 -5 -10 C-12 -10 -16 -12 -17 -15 Z" fill="#d9a268" stroke="#9a8364" stroke-width="1.05"/>';
+    s += '<path d="M-11 -23 q2.2 4.5 0 9 M-4 -24.5 q2.4 5 0 10 M3 -24 q2.2 5 0 9 M9 -22.5 q1.8 4 0 7" stroke="#bd8a56" stroke-width="1.35" fill="none" stroke-linecap="round" opacity=".85"/>';
+    s += '<path d="M8 -13 q7 -1 10 -2 q-2 4 -8 4 Z" fill="#f8ecd6"/>';
+    /* 近侧两腿 */
+    s += '<g class="cw-leg cw-leg-br"><path d="M-12 -14 Q-16 -8 -12 -2 L-10 0 L-7 -1 Q-10 -7 -7 -14 Z" fill="#d9a268" stroke="#9a8364" stroke-width=".95" stroke-linejoin="round"/><ellipse cx="-9.5" cy="-.3" rx="3.2" ry="1.8" fill="#f8ecd6" stroke="#9a8364" stroke-width=".65"/></g>';
+    s += '<g class="cw-leg cw-leg-fr"><path d="M9 -15 L8 -2 Q8 0 11 0 L14 0 Q13 -2 13 -15 Z" fill="#d9a268" stroke="#9a8364" stroke-width=".95" stroke-linejoin="round"/><ellipse cx="11" cy="-.3" rx="3.2" ry="1.8" fill="#f8ecd6" stroke="#9a8364" stroke-width=".65"/></g>';
+    /* 头、双耳与五官（行走时睁着眼） */
+    s += '<g class="cw-head">' +
+      '<path d="M13 -26 L13 -35 L20 -29 Z" fill="#d9a268" stroke="#9a8364" stroke-width=".95" stroke-linejoin="round"/><path d="M14.5 -30.5 L14.5 -33.5 L18 -29.5 Z" fill="#e9a3a0"/>' +
+      '<path d="M21 -29 L27 -35 L27 -25 Z" fill="#d9a268" stroke="#9a8364" stroke-width=".95" stroke-linejoin="round"/><path d="M23 -29.5 L26 -33 L26 -28 Z" fill="#e9a3a0"/>' +
+      '<ellipse cx="20" cy="-23" rx="9" ry="7.5" fill="#d9a268" stroke="#9a8364" stroke-width="1.02"/>' +
+      '<path d="M16 -28 l1.4 3.6 M20.5 -29 l1.4 3.6 M24.5 -27.5 l1 3" stroke="#bd8a56" stroke-width="1.1" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="23" cy="-20.5" rx="5.4" ry="3.4" fill="#f8ecd6"/>' +
+      '<ellipse cx="21.5" cy="-24.5" rx="1.25" ry="1.55" fill="#3a3832"/><circle cx="21.9" cy="-25" r=".45" fill="#fffdf6"/>' +
+      '<path d="M26.8 -21.6 l2.1 .2 l-1.2 1.5 z" fill="#d88b84"/>' +
+      '<path d="M26.5 -19.6 q-1 1.2 -2.4 .8 M26.5 -19.6 q1.2 1.2 2.4 .4" stroke="#8a7a68" stroke-width=".85" fill="none" stroke-linecap="round"/>' +
+      '<path d="M27 -21 l6 -1.6 M27 -19.8 l6 .6 M14 -21 l-5 -1.6 M14 -19.8 l-5 .6" stroke="#8a7a68" stroke-width=".68" fill="none" opacity=".7" stroke-linecap="round"/>' +
+      '</g></g></g>';
+    return s;
+  }
   function yardSvg(season) {
     var s = '';
     s += wellSvg(season);
@@ -5840,6 +5874,7 @@
     s += yardSvg(season);
     s += catNestSvg(season);
     s += catSvg();
+    s += catWalkSvg();
     s += teaTableSvg(season);
     s += bambooClumpSvg(season);
     s += decoSvg(art.deco, art, season, seed);
@@ -8604,6 +8639,122 @@
         if (r) r.classList.remove('justback');
       }, 2600);
     }
+    syncCatWalkerDom();
+  }
+
+  /* ───────── 小猫院中溜达：沿院内走廊四足行走，走走停停 ───────── */
+  var CAT_WALK_LINE = [
+    [846, 342], [790, 380], [668, 388], [584, 364], [468, 394], [340, 406], [220, 410], [150, 402]
+  ];
+  var CAT_WALK_SEGS = [], CAT_WALK_LEN = 0;
+  (function () {
+    for (var i = 1; i < CAT_WALK_LINE.length; i++) {
+      var a = CAT_WALK_LINE[i - 1], b = CAT_WALK_LINE[i];
+      var len = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+      CAT_WALK_SEGS.push({ a: a, b: b, len: len, start: CAT_WALK_LEN, dx: b[0] - a[0] });
+      CAT_WALK_LEN += len;
+    }
+  })();
+  function catWalkAt(s) {
+    s = Math.max(0, Math.min(CAT_WALK_LEN, s));
+    for (var i = 0; i < CAT_WALK_SEGS.length; i++) {
+      var g = CAT_WALK_SEGS[i];
+      if (s <= g.start + g.len || i === CAT_WALK_SEGS.length - 1) {
+        var t = g.len ? (s - g.start) / g.len : 0;
+        return { x: g.a[0] + (g.b[0] - g.a[0]) * t, y: g.a[1] + (g.b[1] - g.a[1]) * t, dir: g.dx >= 0 ? 1 : -1 };
+      }
+    }
+    return { x: 846, y: 342, dir: -1 };
+  }
+  var catWalk = {
+    mode: 'sleep', s: 0, target: 0, speed: 46,
+    sleepLeft: 16000 + Math.random() * 14000,
+    pauseLeft: 0, trip: 0, maxTrip: 3, goHome: false, lastMs: 0
+  };
+  function catWalkAllowed() {
+    if (craneAway) return false;
+    if (periodNow() === 'night') return false;
+    var wx = viewWeather();
+    return wx !== 'rain' && wx !== 'snow';
+  }
+  function catWalkSettle() {
+    catWalk.mode = 'sleep';
+    catWalk.s = 0;
+    catWalk.goHome = false;
+    catWalk.sleepLeft = 22000 + Math.random() * 26000;
+    syncCatWalkerDom();
+  }
+  function catWalkNextLeg() {
+    if (catWalk.goHome || catWalk.trip >= catWalk.maxTrip) {
+      catWalk.target = 0;
+      catWalk.goHome = true;
+    } else {
+      var lo = Math.max(0, catWalk.s - 380), hi = Math.min(CAT_WALK_LEN, catWalk.s + 380);
+      var t = lo + Math.random() * (hi - lo);
+      if (Math.abs(t - catWalk.s) < 110) t = catWalk.s + (catWalk.s > CAT_WALK_LEN / 2 ? -150 : 150);
+      catWalk.target = Math.max(0, Math.min(CAT_WALK_LEN, t));
+    }
+    catWalk.speed = 42 + Math.random() * 14;
+    catWalk.mode = 'walk';
+    syncCatWalkerDom();
+  }
+  function catWalkBegin() {
+    catWalk.s = 0;
+    catWalk.trip = 0;
+    catWalk.maxTrip = 2 + Math.floor(Math.random() * 3);
+    catWalk.goHome = false;
+    catWalkNextLeg();
+  }
+  function syncCatWalkerDom() {
+    var w = $('catWalker'), r = document.querySelector('#scene .crane-root');
+    if (!w || !r) return;
+    var roaming = (catWalk.mode === 'walk' || catWalk.mode === 'pause') && catWalkAllowed();
+    if (!roaming && catWalk.mode !== 'sleep') { catWalkSettle(); return; }
+    r.classList.toggle('cat-roaming', roaming);
+    w.classList.toggle('on', roaming);
+    w.classList.toggle('walking', roaming && catWalk.mode === 'walk');
+    if (roaming) {
+      var pos = catWalkAt(catWalk.s), sc = 0.92;
+      w.setAttribute('transform', 'translate(' + pos.x.toFixed(1) + ',' + pos.y.toFixed(1) + ') scale(' + (pos.dir * sc) + ',' + sc + ')');
+    }
+  }
+  function catWalkTick(ms) {
+    requestAnimationFrame(catWalkTick);
+    if (!catWalk.lastMs) { catWalk.lastMs = ms; return; }
+    var dt = Math.min(0.1, (ms - catWalk.lastMs) / 1000);
+    catWalk.lastMs = ms;
+    if (document.hidden) return;
+    if (!catWalkAllowed()) {
+      if (catWalk.mode !== 'sleep') catWalkSettle();
+      else syncCatWalkerDom();
+      return;
+    }
+    if (catWalk.mode === 'sleep') {
+      catWalk.sleepLeft -= dt * 1000;
+      if (catWalk.sleepLeft <= 0) catWalkBegin();
+      return;
+    }
+    if (catWalk.mode === 'pause') {
+      catWalk.pauseLeft -= dt * 1000;
+      if (catWalk.pauseLeft <= 0) catWalkNextLeg();
+      return;
+    }
+    if (catWalk.mode === 'walk') {
+      var step = catWalk.speed * dt, d = catWalk.target - catWalk.s;
+      if (Math.abs(d) <= step) {
+        catWalk.s = catWalk.target;
+        catWalk.trip++;
+        if (catWalk.goHome && catWalk.s <= 0.5) catWalkSettle();
+        else {
+          catWalk.mode = 'pause';
+          catWalk.pauseLeft = 1100 + Math.random() * 2400;
+          syncCatWalkerDom();
+        }
+      } else {
+        catWalk.s += (d > 0 ? step : -step);
+        syncCatWalkerDom();
+      }
+    }
   }
   function craneSeedCount(id) {
     return (state.crane && state.crane.seeds && state.crane.seeds[id]) || 0;
@@ -8726,6 +8877,14 @@
     var sceneEl = $('scene');
     if (sceneEl) sceneEl.addEventListener('click', function (e) {
       if (isSheetOpen()) return;
+      var walker = e.target.closest ? e.target.closest('.cat-walker.on') : null;
+      if (walker) {
+        walker.classList.add('call');
+        sfx('cat');
+        toast((CAT_LINES[viewTerm()] || '小猫在院里溜达。') + '（四条腿正走着呢）');
+        setTimeout(function () { walker.classList.remove('call'); }, 1000);
+        return;
+      }
       var crane = e.target.closest ? e.target.closest('.crane') : null;
       if (!crane) return;
       crane.classList.add('call');
@@ -8901,6 +9060,7 @@
       if (!e.key || e.key === TOKEN_KEY) onExternalTokenChange();
     });
     setInterval(checkNewDay, 60000);
+    requestAnimationFrame(catWalkTick);
     window.addEventListener('online', function () {
       if (!authToken) return;
       setStatus('网络回来了，正在核对云端…');
