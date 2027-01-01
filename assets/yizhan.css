@@ -221,14 +221,21 @@
 /* ============ 舆图 ============ */
 .yz .map-wrap{padding:10px 8px 6px;position:relative}
 .yz .map-wrap svg{display:block;width:100%;height:auto;user-select:none}
-.yz .map-scroll{overflow-x:auto;max-width:100%}
-.yz .map-scroll svg{min-width:640px}
+.yz .map-scroll{overflow:hidden;max-width:100%}
+.yz .map-scroll svg{min-width:0}
 .yz .map-hint{display:none;font-size:12px;color:var(--muted);text-align:center;margin:4px 0 2px}
 /* 驿城实景 */
 .yz .town-mode-bar{gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}
 .yz .town-bar-tip{margin-left:4px}
-.yz .town-scroll{overflow-x:auto;max-width:100%}
-.yz .town-svg{display:block;width:100%;height:auto;min-width:840px;user-select:none}
+.yz .town-scroll{overflow:hidden;max-width:100%}
+.yz .town-svg{display:block;width:100%;height:auto;min-width:0;user-select:none}
+.yz .map-legend.season-legend{padding:2px 0 4px;gap:10px}
+.yz .map-legend.season-legend i{width:14px;height:10px;border:1px solid;vertical-align:middle;margin-right:4px}
+.yz .map-legend .now-tip{color:var(--red);font-weight:600}
+.yz .town-svg .th-now{fill:none;stroke:#c43c2b;stroke-width:2.6;stroke-dasharray:7 5;opacity:.9;animation:yzTownNowPulse 2.6s ease-in-out infinite}
+@keyframes yzTownNowPulse{0%,100%{opacity:.9}50%{opacity:.42}}
+.yz .stn .now-ring{fill:none;stroke:#c43c2b;stroke-width:2.4;stroke-dasharray:5 4;opacity:.9;animation:yzMapNowPulse 2.6s ease-in-out infinite}
+@keyframes yzMapNowPulse{0%,100%{opacity:.9}50%{opacity:.42}}
 .yz .yz-station-detail{min-width:0}
 .yz .yz-station-detail.flash .station-card{animation:yzStationFlash 1.2s ease-out}
 @keyframes yzStationFlash{0%,35%{box-shadow:0 0 0 3px rgba(196,60,43,.42)}100%{box-shadow:0 0 0 0 rgba(196,60,43,0)}}
@@ -276,7 +283,7 @@
 @keyframes yzTownWalkL{0%,100%{transform:translateX(0) scaleX(-1)}49.9%{transform:translateX(var(--tw-d,-100px)) scaleX(-1)}50.1%{transform:translateX(var(--tw-d,-100px)) scaleX(1)}99.9%{transform:translateX(0) scaleX(1)}}
 @keyframes yzTownWalkY{0%{transform:translateY(0) scale(1);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translateY(var(--tw-d,-100px)) scale(.82);opacity:0}}
 @media (prefers-reduced-motion:reduce){
-  .yz .town-svg .tw-move,.yz .town-svg .th-leg,.yz .town-svg .th-leg-b,.yz .town-svg .th-arm,.yz .town-svg .tw-bob,.yz .yz-station-detail.flash .station-card{animation:none !important}
+  .yz .town-svg .tw-move,.yz .town-svg .th-leg,.yz .town-svg .th-leg-b,.yz .town-svg .th-arm,.yz .town-svg .tw-bob,.yz .town-svg .th-now,.yz .stn .now-ring,.yz .yz-station-detail.flash .station-card{animation:none !important}
 }
 .yz .stn:focus{outline:none}
 .yz .stn:focus .dot{stroke-width:4.5;stroke:var(--green)}

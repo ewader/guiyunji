@@ -426,26 +426,31 @@ function stampSVG(denom, size = 64) {
 
 function mapSVG() {
   const C = 560, R = 360, parts = [];
+  const curIdx = nowTermIndex(), curSeason = Math.floor(curIdx / 6);
   parts.push(`<defs>
     <radialGradient id="mapWash" cx="50%" cy="50%" r="52%"><stop offset="0%" stop-color="#fbf8ec"/><stop offset="70%" stop-color="#f4ecd8"/><stop offset="100%" stop-color="#eadfc4"/></radialGradient>
     <filter id="mapSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
   </defs>`);
   parts.push(`<rect x="20" y="70" width="1080" height="960" fill="url(#mapWash)" rx="8"/>`);
-  const wedges = [{ from: -90, to: 0, fill: '#a9c49a', op: .42 }, { from: 0, to: 90, fill: '#e3b28a', op: .40 }, { from: 90, to: 180, fill: '#e2c878', op: .40 }, { from: 180, to: 270, fill: '#a9bccb', op: .42 }];
+  const wedges = [{ from: -90, to: 0, fill: '#a9c49a', op: .48 }, { from: 0, to: 90, fill: '#e3b28a', op: .46 }, { from: 90, to: 180, fill: '#e2c878', op: .46 }, { from: 180, to: 270, fill: '#a9bccb', op: .48 }];
   const pt = (deg, r) => [C + r * Math.cos(deg * Math.PI / 180), C + r * Math.sin(deg * Math.PI / 180)];
   let wg = '';
-  wedges.forEach(w => { const [x1, y1] = pt(w.from, 392), [x2, y2] = pt(w.to, 392); wg += `<path d="M${C} ${C} L${x1.toFixed(1)} ${y1.toFixed(1)} A392 392 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${w.fill}" opacity="${w.op}"/>`; });
+  wedges.forEach((w, di) => { const [x1, y1] = pt(w.from, 392), [x2, y2] = pt(w.to, 392); wg += `<path d="M${C} ${C} L${x1.toFixed(1)} ${y1.toFixed(1)} A392 392 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${w.fill}" opacity="${di === curSeason ? '.82' : w.op}"/>`; });
   parts.push(`<g filter="url(#mapSoft)">${wg}</g>`);
+  const cw = wedges[curSeason], [ax, ay] = pt(cw.from, 392), [bx, by] = pt(cw.to, 392);
+  parts.push(`<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} A392 392 0 0 1 ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#c43c2b" stroke-width="4" opacity=".7"/>`);
   parts.push(`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#cbb98e" stroke-width="30" opacity=".32" filter="url(#mapSoft)"/>`);
   DOMAINS.forEach((dm, di) => {
     const midDeg = -90 + (di * 6 + 2.5) * 15; const [x, y] = pt(midDeg, 268);
-    parts.push(`<text x="${x.toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="middle" font-size="30" fill="${dm.color}" opacity=".62" letter-spacing="6" style="font-family:var(--serif)">${dm.name.slice(0, 1)}　${dm.name.slice(1)}</text>`);
+    const on = di === curSeason;
+    parts.push(`<text x="${x.toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="middle" font-size="${on ? 36 : 30}" font-weight="${on ? 600 : 400}" fill="${dm.color}" opacity="${on ? '.95' : '.62'}" letter-spacing="6" style="font-family:var(--serif)">${dm.name.slice(0, 1)}　${dm.name.slice(1)}</text>`);
+    if (on) parts.push(`<text x="${x.toFixed(1)}" y="${(y + 40).toFixed(1)}" text-anchor="middle" font-size="16" fill="#c43c2b" letter-spacing="4">当令</text>`);
   });
   parts.push(`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#5d513f" stroke-width="2.2" opacity=".85"/>`);
   HUBS.forEach(h => { const [x, y] = pt(-90 + h * 15, R); parts.push(`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#8a3a2a" stroke-width="2.4" stroke-dasharray="9 8" opacity=".8"/>`); });
   STATIONS.forEach(s => {
     const a = (-90 + s.i * 15) * Math.PI / 180; const x = C + R * Math.cos(a), y = C + R * Math.sin(a);
-    const dm = DOMAINS[s.domain], hub = HUBS.includes(s.i), sel = ui.sel === s.i;
+    const dm = DOMAINS[s.domain], hub = HUBS.includes(s.i), sel = ui.sel === s.i, isNow = s.i === curIdx;
     const cosv = Math.cos(a); let anchor = 'middle', dx = 0;
     if (cosv > 0.25) { anchor = 'start'; dx = 8; } else if (cosv < -0.25) { anchor = 'end'; dx = -8; }
     const sinv = Math.sin(a); const dy = sinv < -0.3 ? 4 : sinv > 0.3 ? 10 : 6;
@@ -453,7 +458,8 @@ function mapSVG() {
     parts.push(`<g class="stn ${sel ? 'sel' : ''}" data-action="select-station" data-station="${s.i}" tabindex="0" role="button" aria-label="${s.jie}驿 ${s.name}">
       <circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22"/>
       ${sel ? `<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/>` : ''}
-      <circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hub ? 9 : 6.5}" stroke="${dm.color}"/>
+      ${isNow ? `<circle class="now-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17"/>` : ''}
+      <circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hub ? 9 : 6.5}" stroke="${isNow ? '#c43c2b' : dm.color}"${isNow ? ' fill="#c43c2b"' : ''}/>
       <text class="lbl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}">${s.jie}<tspan class="sub"> · ${s.name}</tspan></text>
     </g>`);
   });
@@ -466,7 +472,7 @@ function mapSVG() {
     <text class="hub-lbl" x="${C}" y="${C - 3}" text-anchor="middle" font-size="27" fill="#3b3227">归云驿</text>
     <text class="hub-lbl" x="${C}" y="${C + 22}" text-anchor="middle" font-size="14" fill="#7a6a55">云京 · 总驿</text>
   </g>`);
-  return `<svg viewBox="20 70 1080 960" role="img" aria-label="归云洲驿路舆图：二十四节气驿环列四周，中为归云驿">${parts.join('')}</svg>`;
+  return `<svg viewBox="20 70 1080 960" role="img" aria-label="归云洲驿路舆图：二十四节气驿环列四周、春夏秋冬四季分明，中为归云驿">${parts.join('')}</svg>`;
 }
 
 /* ================= 驿城实景图（驿路） ================= */
@@ -477,6 +483,23 @@ const TOWN_STREETS = [
   { domain: 2, label: '秋陵街 · 六驿', pos: [[130, 520], [280, 520], [430, 520], [130, 640], [280, 640], [430, 640]] },
   { domain: 3, label: '雪原街 · 六驿', pos: [[770, 520], [920, 520], [1070, 520], [770, 640], [920, 640], [1070, 640]] }
 ];
+/* 四季街分区：春台/荷浦/秋陵/雪原按春夏秋冬分色，随当前节气点亮当令一街 */
+const SEASON_PAL = [
+  { wash: '#dce9cf', edge: '#6f9a68', word: '春', deco: '#e2a3ae', tree: '#a8c48c' },
+  { wash: '#f2dcc6', edge: '#c87a5a', word: '夏', deco: '#8fae78', tree: '#7fae74' },
+  { wash: '#efdfb3', edge: '#b99343', word: '秋', deco: '#cf8b45', tree: '#d5a04f' },
+  { wash: '#d8e3ec', edge: '#6f8ea6', word: '冬', deco: '#fbf8ee', tree: '#b7c6c4' }
+];
+const TOWN_ZONES = [
+  { di: 0, x: 0, y: 120, w: 505, h: 228, labelX: 24, labelY: 96 },
+  { di: 1, x: 695, y: 120, w: 505, h: 228, labelX: 1030, labelY: 96 },
+  { di: 2, x: 0, y: 410, w: 505, h: 278, labelX: 24, labelY: 398 },
+  { di: 3, x: 695, y: 410, w: 505, h: 278, labelX: 1030, labelY: 398 }
+];
+function nowTermIndex() {
+  const idx = JIE_ORDER.indexOf(termInfo(serverNow()).name);
+  return idx >= 0 ? idx : 21;
+}
 function townPlaque(dx, dy, r, minePlaque, bw, official) {
   const w = bw || 44;
   const art = r && r.doorplate && DOORPLATE_MAP[r.doorplate] ? DOORPLATE_MAP[r.doorplate].art : '';
@@ -574,11 +597,12 @@ function townWalker(x, y, mode, dist, dur, delay, robe, sack, hat) {
       : `<path d="M-4.2 -28.2 Q-4 -32.5 0 -32.5 Q4 -32.5 4.2 -28.2 L4.2 -26.8 Q0 -28 -4.2 -26.8 Z" fill="#2f2720"/>`}
   </g></g></g>`;
 }
-function townHouse(st, x, yb) {
+function townHouse(st, x, yb, curIdx) {
   const i = st.i;
   const s = st;
   const roof = TOWN_ROOF[s.domain];
   const sel = ui.sel === i;
+  const isNow = i === curIdx;
   const mine = hasProfile() && state.profile.station === i;
   const res = (state && state.residents && state.residents[i]) || [];
   const plaques = [];
@@ -590,6 +614,7 @@ function townHouse(st, x, yb) {
   const show = plaques.slice(0, tooMany ? 3 : 4);
   let out = `<g class="th-b town-bld ${sel ? 'sel' : ''} ${mine ? 'mine' : ''}" data-action="select-station" data-station="${i}" tabindex="0" role="button" aria-label="${esc(s.jie)}驿 ${esc(s.name)}">`;
   out += `<ellipse cx="${x}" cy="${yb + 2}" rx="70" ry="7" fill="#5a4b36" opacity=".14"/>`;
+  if (isNow) out += `<ellipse class="th-now" cx="${x}" cy="${yb + 1}" rx="82" ry="14"/>`;
   out += `<ellipse class="th-hl" cx="${x}" cy="${yb + 1}" rx="78" ry="12"/>`;
   out += `<g transform="translate(${x},${yb})">`;
   /* 地面合围的短篱 */
@@ -624,6 +649,11 @@ function townHouse(st, x, yb) {
     out += `<path d="M0 -88 V-104" stroke="#8a3a2a" stroke-width="1.8"/>` +
       `<path d="M0 -104 h30 l-6 6 6 6 h-30 z" fill="#c43c2b"/>` +
       `<text x="12" y="-95" text-anchor="middle" font-size="9" fill="#fff6e4">我家</text>`;
+  }
+  if (isNow) {
+    out += `<path d="M56 -88 V-110" stroke="#8a3a2a" stroke-width="1.6"/>` +
+      `<path d="M56 -109 h22 l-5 5 5 5 h-22 z" fill="#c43c2b"/>` +
+      `<text x="65" y="-100" text-anchor="middle" font-size="8.5" fill="#fff6e4">今</text>`;
   }
   out += '</g>';
   /* 门口站立的小人：位置在房前巷路上，不遮墙面门牌 */
@@ -739,6 +769,7 @@ function townPaifang(x, y) {
 }
 function townSVG() {
   const parts = [];
+  const curIdx = nowTermIndex(), curSeason = Math.floor(curIdx / 6);
   parts.push(`<defs>
     <linearGradient id="twSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f2e2"/><stop offset="1" stop-color="#eee4cb"/></linearGradient>
     <linearGradient id="twGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece3cc"/><stop offset="1" stop-color="#e2d7bc"/></linearGradient>
@@ -748,6 +779,12 @@ function townSVG() {
   parts.push('<path d="M0 138 C 120 112 230 104 340 118 C 450 130 560 104 670 114 C 790 124 880 100 990 114 C 1080 126 1150 118 1200 124 L1200 170 L0 170 Z" fill="#aebcA2" opacity=".55"/>');
   parts.push('<circle cx="170" cy="48" r="22" fill="#f3dcae" opacity=".85"/>');
   parts.push('<rect x="0" y="120" width="1200" height="720" fill="url(#twGround)"/>');
+  /* 春夏秋冬四街区底色：当令一街加朱框点亮 */
+  TOWN_ZONES.forEach(z => {
+    const pal = SEASON_PAL[z.di], on = z.di === curSeason;
+    parts.push(`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${pal.wash}" opacity="${on ? '.78' : '.42'}"/>`);
+    parts.push(`<rect x="${z.x + 2}" y="${z.y + 2}" width="${z.w - 4}" height="${z.h - 4}" fill="none" stroke="${on ? '#c43c2b' : pal.edge}" stroke-width="${on ? '2.6' : '1'}" stroke-dasharray="${on ? 'none' : '7 7'}" opacity="${on ? '.85' : '.38'}"/>`);
+  });
   /* 城外草地与田垄 */
   parts.push('<path d="M0 688 L1200 688 L1200 730 C 1000 722 860 738 700 730 C 520 722 320 738 0 726 Z" fill="#cfd6b4" opacity=".7"/>');
   for (let i = 0; i < 7; i++) parts.push(`<path d="M${30 + i * 38} 704 l 28 -4 M${700 + i * 62} 706 l 34 -4" stroke="#b6bf97" stroke-width="2" opacity=".6"/>`);
@@ -768,20 +805,33 @@ function townSVG() {
     stones += `<ellipse cx="${sx}" cy="${sy}" rx="${3 + (k % 3)}" ry="1.8" fill="#cfc2a5" opacity=".6"/>`;
   }
   parts.push(stones);
-  /* 街区名牌（放在房子上檐之外的空地，不压屋顶） */
-  TOWN_STREETS.forEach(st => {
-    const lx = st.domain % 2 === 0 ? 24 : 1176;
-    const ly = st.domain < 2 ? 96 : 424;
-    parts.push(`<text x="${lx}" y="${ly}" text-anchor="${st.domain % 2 === 0 ? 'start' : 'end'}" font-size="12" fill="${DOMAINS[st.domain].color}" letter-spacing="2" opacity=".9">${esc(st.label)}</text>`);
+  /* 四季街名牌：大字季名＋街名，当季加朱印「当令」 */
+  TOWN_ZONES.forEach(z => {
+    const pal = SEASON_PAL[z.di], on = z.di === curSeason;
+    const badgeX = z.x > 0 ? z.labelX - 46 : z.labelX + 196;
+    parts.push(`<text x="${z.labelX}" y="${z.labelY}" text-anchor="start" font-size="28" font-weight="600" fill="${on ? '#c43c2b' : pal.edge}" opacity="${on ? 1 : .9}" style="font-family:var(--serif)">${pal.word}</text>`);
+    parts.push(`<text x="${z.labelX + 38}" y="${z.labelY - 2}" text-anchor="start" font-size="13" fill="${pal.edge}" letter-spacing="1.5">${esc(TOWN_STREETS[z.di].label)}</text>`);
+    if (on) parts.push(`<g transform="translate(${badgeX},${z.labelY - 13})"><rect x="-22" y="-11" width="44" height="16" rx="2" fill="#c43c2b"/><text x="0" y="1" text-anchor="middle" font-size="10" fill="#fff6e4">当令</text></g>`);
   });
-  /* 树木点缀 */
-  parts.push(townTree(36, 344, 0.9, '#9fb48a') + townTree(1166, 342, 0.95, '#9fb48a'));
-  parts.push(townTree(52, 688, 1.05, '#a9b88f') + townTree(1146, 690, 1.05, '#a9b88f'));
-  parts.push(townTree(508, 176, 0.85, '#93ab7c') + townTree(692, 176, 0.85, '#93ab7c'));
+  /* 四季风物点缀：春花、夏荷、秋叶、冬雪 */
+  TOWN_ZONES.forEach(z => {
+    const pal = SEASON_PAL[z.di], yy = z.di < 2 ? 382 : 676;
+    for (let k = 0; k < 9; k++) {
+      const px = z.x + 42 + (z.w - 84) * k / 8, py = yy + ((k * 11) % 9) - 4;
+      if (z.di === 0) parts.push(`<ellipse cx="${px.toFixed(1)}" cy="${py}" rx="3.6" ry="2" fill="${pal.deco}" opacity=".7" transform="rotate(${k * 37} ${px.toFixed(1)} ${py})"/>`);
+      else if (z.di === 1) parts.push(`<path d="M${(px - 4).toFixed(1)} ${py} q4 -3 8 0 q-4 3 -8 0Z" fill="${pal.deco}" opacity=".55"/>`);
+      else if (z.di === 2) parts.push(`<path d="M${(px - 3.5).toFixed(1)} ${py} q3.5 -4 7 0 q-3.5 2 -7 0Z" fill="${pal.deco}" opacity=".7"/>`);
+      else parts.push(`<circle cx="${px.toFixed(1)}" cy="${py}" r="2.4" fill="${pal.deco}" opacity=".95"/>`);
+    }
+  });
+  /* 树木按四季变色 */
+  parts.push(townTree(36, 344, 0.9, SEASON_PAL[0].tree) + townTree(1166, 342, 0.95, SEASON_PAL[1].tree));
+  parts.push(townTree(52, 688, 1.05, SEASON_PAL[2].tree) + townTree(1146, 690, 1.05, SEASON_PAL[3].tree));
+  parts.push(townTree(508, 176, 0.85, SEASON_PAL[0].tree) + townTree(692, 176, 0.85, SEASON_PAL[1].tree));
   /* 房屋（后景排先画） */
   TOWN_STREETS.forEach(st => {
     const list = STATIONS.filter(s => s.domain === st.domain).sort((a, b) => a.i - b.i);
-    st.pos.forEach((p, k) => { if (list[k]) parts.push(townHouse(list[k], p[0], p[1])); });
+    st.pos.forEach((p, k) => { if (list[k]) parts.push(townHouse(list[k], p[0], p[1], curIdx)); });
   });
   /* 总驿与街市摆设（摆在路缘与广场，不挤行人道） */
   parts.push(townHub(600, 336));
@@ -813,7 +863,7 @@ function townSVG() {
   parts.push(townWalker(320, 212, 'x', 110, 17, -6, '#b06548', false));
   parts.push(townWalker(880, 212, 'x', -120, 19, -9, '#6b8c88', false, true));
   parts.push(townWalker(240, 534, 'x', 130, 18, -12, '#7c8b52', false));
-  return `<svg class="town-svg" id="yzTownSvg" viewBox="0 0 1200 840" role="img" aria-label="归云驿城实景：四街二十四驿房与中央归云驿总驿，街上有行人走动">${parts.join('')}</svg>`;
+  return `<svg class="town-svg" id="yzTownSvg" viewBox="0 0 1200 840" role="img" aria-label="归云驿城实景：春夏秋冬四街二十四驿房与中央归云驿总驿，当前第${curIdx + 1}节气驿已点亮">${parts.join('')}</svg>`;
 }
 
 /* ================= 公共片段 ================= */
@@ -1220,6 +1270,11 @@ function sealsPanelHTML() {
 
 function viewMap() {
   const town = ui.mapMode !== 'map';
+  const tiNow = termInfo(serverNow()), curIdx = nowTermIndex();
+  const seasonLegend = `<div class="map-legend season-legend">
+    ${SEASON_PAL.map((p, di) => `<span><i class="s${di}" style="background:${p.wash};border-color:${p.edge}"></i>${p.word}·${esc(DOMAINS[di].name)}</span>`).join('')}
+    <span class="now-tip">当令：${esc(tiNow.name)} · ${esc(STATIONS[curIdx].name)}</span>
+  </div>`;
   return `${sealsPanelHTML()}
   <div class="row town-mode-bar">
     <button class="pill-tab ${town ? 'on' : ''}" data-action="map-mode" data-mode="town">驿城实景</button>
@@ -1230,14 +1285,16 @@ function viewMap() {
   <div class="map-layout">
     <section class="card map-wrap" id="yzMapCard">
       ${town ? `<div class="town-scroll">${townSVG()}</div>
+      ${seasonLegend}
       <div class="map-legend">
         <span><i class="mine"></i>朱牌＝你的门牌</span>
         <span><i class="off"></i>青框牌＝驿丞宅</span>
         <span><i class="mi"></i>米牌＝落户旅人的门牌</span>
-        <span>每街六驿 · 共二十四驿</span>
+        <span>挂「今」字旗＝当值节气驿</span>
       </div>
-      <p class="map-hint">小屏可左右滑动看城镇，或直接点下方驿站名单选站。</p>` : `<div class="map-scroll">${mapSVG()}</div>
-      <p class="map-hint">小屏可左右滑动地图放大看站，或直接点下方驿站名单选站。</p>
+      <p class="map-hint">四街依春夏秋冬分色，朱框为当令一街；点房子或下方驿站名单选站。</p>` : `<div class="map-scroll">${mapSVG()}</div>
+      ${seasonLegend}
+      <p class="map-hint">四季扇区随当前节气点亮，朱圈为当值节气驿；点下方名单选站。</p>
       <div class="map-legend">
         <span><i></i>环驿官道 · 每段一日</span>
         <span><i class="dash"></i>御道 · 一日达归云驿</span>
