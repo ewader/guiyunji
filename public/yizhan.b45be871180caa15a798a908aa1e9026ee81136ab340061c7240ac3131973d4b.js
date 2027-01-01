@@ -477,7 +477,7 @@ const TOWN_STREETS = [
   { domain: 2, label: '秋陵街 · 六驿', pos: [[130, 520], [280, 520], [430, 520], [130, 640], [280, 640], [430, 640]] },
   { domain: 3, label: '雪原街 · 六驿', pos: [[770, 520], [920, 520], [1070, 520], [770, 640], [920, 640], [1070, 640]] }
 ];
-function townPlaque(dx, dy, r, minePlaque, bw) {
+function townPlaque(dx, dy, r, minePlaque, bw, official) {
   const w = bw || 44;
   const art = r && r.doorplate && DOORPLATE_MAP[r.doorplate] ? DOORPLATE_MAP[r.doorplate].art : '';
   const full = String(r && r.alias || '') || '无名';
@@ -487,9 +487,9 @@ function townPlaque(dx, dy, r, minePlaque, bw) {
   const cut = full.length > maxChars + 1 ? full.slice(0, maxChars - 1) + '…' : full;
   const estW = cut.length * fs;
   const tl = estW > avail ? ` textLength="${avail}" lengthAdjust="spacingAndGlyphs"` : '';
-  const fill = minePlaque ? '#c43c2b' : '#f7edd8';
-  const stroke = minePlaque ? '#7d2b1d' : '#9c7d52';
-  let s = `<rect x="${dx - w / 2}" y="${dy - 7}" width="${w}" height="14" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="${minePlaque ? 1.1 : 0.8}"/>`;
+  const fill = minePlaque ? '#c43c2b' : (official ? '#e3ece0' : '#f7edd8');
+  const stroke = minePlaque ? '#7d2b1d' : (official ? '#5d7d62' : '#9c7d52');
+  let s = `<rect x="${dx - w / 2}" y="${dy - 7}" width="${w}" height="14" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="${minePlaque ? 1.1 : 0.9}"/>`;
   if (art) s += `<g transform="translate(${(dx - w / 2 + 2).toFixed(1)},${(dy - 5.4).toFixed(1)}) scale(0.36)">${doorplateArtSVG(art)}</g>`;
   s += `<text x="${art ? (dx - w / 2 + 15 + avail / 2).toFixed(1) : dx}" y="${dy + 3}" text-anchor="middle" font-size="${fs}" fill="${minePlaque ? '#fff6e4' : '#4a3b28'}"${tl}>${esc(cut)}</text>`;
   return s;
@@ -539,10 +539,9 @@ function townHouse(st, x, yb) {
   const sel = ui.sel === i;
   const mine = hasProfile() && state.profile.station === i;
   const res = (state && state.residents && state.residents[i]) || [];
-  let plaques = [];
-  if (mine) {
-    plaques.push({ alias: state.profile.alias, doorplate: state.profile.doorplate || '', me: true });
-  }
+  const plaques = [];
+  if (mine) plaques.push({ alias: state.profile.alias, doorplate: state.profile.doorplate || '', me: true });
+  plaques.push({ alias: s.resident || (s.jie + '驿丞'), doorplate: '', official: true });
   res.forEach(r => { if (r && r.alias && !(mine && r.alias === state.profile.alias)) plaques.push({ alias: r.alias, doorplate: r.doorplate || '', me: false }); });
   const slots = [{ x: -36, y: -44 }, { x: -36, y: -26 }, { x: 36, y: -44 }, { x: 36, y: -26 }];
   const tooMany = plaques.length > 4;
@@ -572,7 +571,7 @@ function townHouse(st, x, yb) {
     `<circle cx="-3.5" cy="-15" r="1.2" fill="#e8c36a"/><circle cx="3.5" cy="-15" r="1.2" fill="#e8c36a"/>`;
   if (mine) out += `<path d="M-11 -29 h22 v7 q-11 -4 -22 0 Z" fill="#f5c96e" opacity=".45"/>`;
   slots.forEach((p, k) => {
-    if (show[k]) out += townPlaque(p.x, p.y, show[k], show[k].me);
+    if (show[k]) out += townPlaque(p.x, p.y, show[k], show[k].me, 44, show[k].official);
     else out += townWindow(p.x, p.y);
   });
   if (tooMany) out += `<rect x="18" y="-15" width="40" height="11" rx="2" fill="#f7edd8" stroke="#9c7d52" stroke-width="0.6"/><text x="38" y="-7" text-anchor="middle" font-size="7.5" fill="#6b5638">共${plaques.length}户</text>`;
@@ -1191,8 +1190,9 @@ function viewMap() {
       ${town ? `<div class="town-scroll">${townSVG()}</div>
       <div class="map-legend">
         <span><i class="mine"></i>朱牌＝你的门牌</span>
-        <span><i></i>淡牌＝该驿落户旅人的门牌</span>
-        <span>每条街六驿 · 共二十四驿</span>
+        <span><i class="off"></i>青框牌＝驿丞宅</span>
+        <span><i class="mi"></i>米牌＝落户旅人的门牌</span>
+        <span>每街六驿 · 共二十四驿</span>
       </div>
       <p class="map-hint">小屏可左右滑动看城镇，或直接点下方驿站名单选站。</p>` : `<div class="map-scroll">${mapSVG()}</div>
       <p class="map-hint">小屏可左右滑动地图放大看站，或直接点下方驿站名单选站。</p>

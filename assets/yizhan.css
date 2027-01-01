@@ -233,6 +233,8 @@
 .yz .yz-station-detail.flash .station-card{animation:yzStationFlash 1.2s ease-out}
 @keyframes yzStationFlash{0%,35%{box-shadow:0 0 0 3px rgba(196,60,43,.42)}100%{box-shadow:0 0 0 0 rgba(196,60,43,0)}}
 .yz .map-legend i.mine{width:16px;height:10px;border:1px solid #7d2b1d;background:#c43c2b;vertical-align:middle}
+.yz .map-legend i.off{width:16px;height:10px;border:1px solid #5d7d62;background:#e3ece0;vertical-align:middle}
+.yz .map-legend i.mi{width:16px;height:10px;border:1px solid #9c7d52;background:#f7edd8;vertical-align:middle}
 .yz .town-bld{cursor:pointer}
 .yz .town-bld:focus{outline:none}
 .yz .town-bld:focus .th-hl{opacity:.85}
