@@ -521,33 +521,57 @@ function townYouSign(dx, dy) {
   </g>`;
 }
 function townWalker(x, y, mode, dist, dur, delay, robe, sack, hat) {
-  const cls = mode === 'y' ? 'tw-y' : (dist >= 0 ? 'tw-r' : 'tw-l');
-  /* 侧面人形按脚轨迹迈步：支撑相贴地后移，摆动相抬脚前迈；两腿交错半周期 */
+  const isY = mode === 'y';
+  const cls = isY ? 'tw-y' : (dist >= 0 ? 'tw-r' : 'tw-l');
+  /* 步速与位移速度对齐：腿一个步态周期身体前进 STRIDE_ADV 单位 */
   const STRIDE_ADV = 13.6;
+  const targetSpd = isY ? 14 : 16.5;
   let spd = Math.abs(dist) / Math.max(1, dur);
-  if (spd < 10 || spd > 24) spd = 16.5;
+  spd = spd * 2.4;
+  if (spd < 13 || spd > 20) spd = targetSpd;
   const step = (STRIDE_ADV / spd).toFixed(3);
   const bobD = (step / 2).toFixed(3);
-  const realDur = (Math.abs(dist) / spd).toFixed(2);
-  const legHTML = (cls2, shade) => `<g transform="translate(0,-10)"><g class="th-leg ${cls2}">
-    <path d="M-1.6 .2 L-1.4 8.3 L1.5 8.3 L1.7 .2 Z" fill="${shade}" stroke="#2f2820" stroke-width=".4" stroke-linejoin="round"/>
-    <path d="M-1.6 7.5 h3.2 l2.1 .9 q-.2 .8 -2 .8 h-3.3 Z" fill="#2b231b"/>
+  /* x 方向往返：去程占 49.9%；y 方向走远淡出：有效行程占 88% */
+  const realDur = (isY ? (Math.abs(dist) / (spd * 0.88)) : (Math.abs(dist) / (spd * 0.499))).toFixed(2);
+  if (!isY) {
+    const legHTML = (cls2, shade) => `<g transform="translate(0,-10)"><g class="th-leg ${cls2}">
+      <path d="M-1.6 .2 L-1.4 8.3 L1.5 8.3 L1.7 .2 Z" fill="${shade}" stroke="#2f2820" stroke-width=".4" stroke-linejoin="round"/>
+      <path d="M-1.6 7.5 h3.2 l2.1 .9 q-.2 .8 -2 .8 h-3.3 Z" fill="#2b231b"/>
+    </g></g>`;
+    return `<g transform="translate(${x},${y})"><g class="tw-move ${cls}" style="--tw-d:${dist}px;--tw-step:${step}s;--tw-bob:${bobD}s;animation-duration:${realDur}s;animation-delay:${delay}s"><g class="tw-bob">
+      <ellipse cx=".5" cy="1" rx="6.5" ry="1.8" fill="#2b2118" opacity=".16"/>
+      ${legHTML('l2', '#302922')}
+      <path d="M-4.2 -21.5 Q-.5 -23 3.6 -21.8 L4.6 -8 L-3.8 -8 Z" fill="${robe}" stroke="#5b4a38" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M-4 -13.4 h8.7" stroke="#6e5236" stroke-width="1.6"/>
+      <path d="M2.8 -21.6 L3.9 -13.6" stroke="#5b4a38" stroke-width=".6" fill="none" opacity=".8"/>
+      ${sack ? '<rect x="-8.2" y="-20.5" width="4.6" height="8" rx="1.4" fill="#b5422f" stroke="#7d2b1d" stroke-width=".6"/>' : ''}
+      ${legHTML('l1', '#463c32')}
+      <g transform="translate(1.8,-20)"><g class="th-arm"><path d="M0 0 L.5 8.4" stroke="${robe}" stroke-width="2.8" stroke-linecap="round"/><circle cx=".6" cy="8.7" r="1.3" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".4"/></g></g>
+      <circle cx="1" cy="-26.5" r="3.9" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".7"/>
+      <path d="M4.6 -27.2 l1.4 1.2 l-1.3 .7" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".6" stroke-linejoin="round"/>
+      <circle cx="3.1" cy="-27" r=".55" fill="#3a3028"/>
+      ${hat
+        ? `<path d="M-6.2 -28.8 L1.2 -34.6 L8.2 -28.4 Q1 -30.4 -6.2 -28.8 Z" fill="#cfb27c" stroke="#7d6438" stroke-width=".7" stroke-linejoin="round"/>`
+        : `<path d="M-3.2 -28.4 Q-.5 -33.2 5 -28.4 Q4 -26.6 -3.2 -27.4 Z" fill="#2f2720"/><circle cx="-3.6" cy="-28.2" r="1.5" fill="#2f2720"/>`}
+    </g></g></g>`;
+  }
+  /* 背面远行的小人：两腿左右分立、交替抬脚，慢慢走远再淡入，不倒退 */
+  const backLeg = (cls2, shade, lx) => `<g transform="translate(${lx},-10)"><g class="th-leg-b ${cls2}">
+    <path d="M-1.5 .2 L-1.3 8.3 L1.3 8.3 L1.5 .2 Z" fill="${shade}" stroke="#2f2820" stroke-width=".4"/>
+    <path d="M-1.5 7.6 h3 l1 .9 q-2 .8 -4 0 Z" fill="#2b231b"/>
   </g></g>`;
   return `<g transform="translate(${x},${y})"><g class="tw-move ${cls}" style="--tw-d:${dist}px;--tw-step:${step}s;--tw-bob:${bobD}s;animation-duration:${realDur}s;animation-delay:${delay}s"><g class="tw-bob">
-    <ellipse cx=".5" cy="1" rx="6.5" ry="1.8" fill="#2b2118" opacity=".16"/>
-    ${legHTML('l2', '#302922')}
-    <path d="M-4.2 -21.5 Q-.5 -23 3.6 -21.8 L4.6 -8 L-3.8 -8 Z" fill="${robe}" stroke="#5b4a38" stroke-width=".8" stroke-linejoin="round"/>
-    <path d="M-4 -13.4 h8.7" stroke="#6e5236" stroke-width="1.6"/>
-    <path d="M2.8 -21.6 L3.9 -13.6" stroke="#5b4a38" stroke-width=".6" fill="none" opacity=".8"/>
-    ${sack ? '<rect x="-8.2" y="-20.5" width="4.6" height="8" rx="1.4" fill="#b5422f" stroke="#7d2b1d" stroke-width=".6"/>' : ''}
-    ${legHTML('l1', '#463c32')}
-    <g transform="translate(1.8,-20)"><g class="th-arm"><path d="M0 0 L.5 8.4" stroke="${robe}" stroke-width="2.8" stroke-linecap="round"/><circle cx=".6" cy="8.7" r="1.3" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".4"/></g></g>
-    <circle cx="1" cy="-26.5" r="3.9" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".7"/>
-    <path d="M4.6 -27.2 l1.4 1.2 l-1.3 .7" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".6" stroke-linejoin="round"/>
-    <circle cx="3.1" cy="-27" r=".55" fill="#3a3028"/>
+    <ellipse cx="0" cy="1" rx="6" ry="1.8" fill="#2b2118" opacity=".16"/>
+    ${backLeg('l2', '#302922', -1.7)}
+    <path d="M-4.6 -21.6 Q0 -23 4.6 -21.6 L4.6 -8 L-4.6 -8 Z" fill="${robe}" stroke="#5b4a38" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M0 -21.5 V-8.5" stroke="#5b4a38" stroke-width=".5" opacity=".45"/>
+    <path d="M-4.6 -13.4 h9.2" stroke="#6e5236" stroke-width="1.5"/>
+    ${backLeg('l1', '#463c32', 1.7)}
+    <rect x="-3.8" y="-20" width="7.6" height="7.5" rx="1.8" fill="${sack ? '#b5422f' : '#a8763e'}" stroke="#5d4229" stroke-width=".7"/>
+    <circle cx="0" cy="-26.5" r="3.9" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".7"/>
     ${hat
-      ? `<path d="M-6.2 -28.8 L1.2 -34.6 L8.2 -28.4 Q1 -30.4 -6.2 -28.8 Z" fill="#cfb27c" stroke="#7d6438" stroke-width=".7" stroke-linejoin="round"/>`
-      : `<path d="M-3.2 -28.4 Q-.5 -33.2 5 -28.4 Q4 -26.6 -3.2 -27.4 Z" fill="#2f2720"/><circle cx="-3.6" cy="-28.2" r="1.5" fill="#2f2720"/>`}
+      ? `<path d="M-6.5 -28.8 Q0 -35 6.5 -28.8 Z" fill="#cfb27c" stroke="#7d6438" stroke-width=".7"/><ellipse cx="0" cy="-28.4" rx="7.2" ry="2" fill="#cfb27c" stroke="#7d6438" stroke-width=".6"/>`
+      : `<path d="M-4.2 -28.2 Q-4 -32.5 0 -32.5 Q4 -32.5 4.2 -28.2 L4.2 -26.8 Q0 -28 -4.2 -26.8 Z" fill="#2f2720"/>`}
   </g></g></g>`;
 }
 function townHouse(st, x, yb) {
