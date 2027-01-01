@@ -8,6 +8,14 @@ image = '/images/posts/winter-solstice-dongzhi/cover.jpg'
 images = ['/images/posts/winter-solstice-dongzhi/cover.jpg']
 url = '/posts/winter-solstice-dongzhi/'
 slug = 'winter-solstice-dongzhi'
+sources = [
+  '《月令七十二候集解》',
+  '《周礼》',
+  '宋·孟元老《东京梦华录》',
+  '《后汉书·礼仪志》',
+  '唐·杜甫《小至》',
+  '唐·白居易《邯郸冬至夜思家》',
+]
 +++
 晌午的日头落到堂屋门槛上，晒了小半晌，影子还是拖得老长，没翻过门槛去。手插在袖筒里，脚下垫着草荐，凉气照样从地皮往上走。这日的白昼短，吃完两顿饭，日头就斜到西墙头了。
 

@@ -8,6 +8,16 @@ image = '/images/posts/major-cold-dahan/cover.jpg'
 images = ['/images/posts/major-cold-dahan/cover.jpg']
 url = '/posts/major-cold-dahan/'
 slug = 'major-cold-dahan'
+sources = [
+  '《月令七十二候集解》',
+  '《诗经·豳风·七月》',
+  '《周礼》',
+  '《礼记》',
+  '《礼记·月令》',
+  '宋·邵雍《大寒吟》',
+  '唐·杜甫《阁夜》',
+  '宋·陆游《大寒》',
+]
 +++
 腊月二十三，糖瓜一下锅就化，得趁热抹在灶君的嘴上，抹完这一下，一年的好话坏话都算替他说完了。院里那口大水缸早冻实，拿铁锹凿，一下一个白点，凿上半天才见水。
 

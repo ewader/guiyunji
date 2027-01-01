@@ -8,6 +8,15 @@ image = '/images/posts/jiujiu-xiaohan-tu/cover.jpg'
 images = ['/images/posts/jiujiu-xiaohan-tu/cover.jpg']
 url = '/posts/jiujiu-xiaohan-tu/'
 slug = 'jiujiu-xiaohan-tu'
+sources = [
+  '唐·杜甫《小至》',
+  '宋·苏轼《冬至日独游吉祥寺》',
+  '明·刘侗、于奕正《帝京景物略》',
+  '元·杨允孚《滦京杂咏》',
+  '清·富察敦崇《燕京岁时记》',
+  '清·让廉《京都风俗志》',
+  '清·吴振棫《养吉斋丛录》',
+]
 +++
 冬至前一夜，天黑得早。旧时人家这天要把一张纸贴在窗上或墙上：纸上画一枝素梅，细线勾出花瓣，一瓣一瓣数过去，正好八十一个。第二天冬至，早起蘸一点朱砂，把最上面一瓣染红。此后每天一瓣，等八十一瓣都染遍，窗外柳条也该软了。
 
