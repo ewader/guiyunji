@@ -305,7 +305,7 @@ async function api(action, payload, opts) {
 /* ================= 界面状态 ================= */
 function freshDraft() { return { title: '', theme: '山中来信', body: '', mode: 'shelf', toStation: null, replyTo: null, forcedLose: false, giftKey: '', paper: '' }; }
 const ui = {
-  view: 'home', sel: 3, boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all',
+  view: 'home', sel: 3, mapMode: 'town', boxTab: 'in', lettersTab: 'shelf', lettersFilter: 'all',
   teaShed: 'all', teaSel: null, teaCompose: false, modal: null, draft: freshDraft(),
   auth: freshAuth(), pending: 0, syncing: false,
   noteText: '', noteSign: '留笺', wallText: '', teaTitle: '', teaBody: '', teaReply: '', teaShedSel: 0,
@@ -467,6 +467,312 @@ function mapSVG() {
     <text class="hub-lbl" x="${C}" y="${C + 22}" text-anchor="middle" font-size="14" fill="#7a6a55">云京 · 总驿</text>
   </g>`);
   return `<svg viewBox="20 70 1080 960" role="img" aria-label="归云洲驿路舆图：二十四节气驿环列四周，中为归云驿">${parts.join('')}</svg>`;
+}
+
+/* ================= 驿城实景图（驿路） ================= */
+const TOWN_ROOF = ['#7d8f74', '#b36950', '#b3944d', '#6f889b'];
+const TOWN_STREETS = [
+  { domain: 0, label: '春台街 · 六驿', pos: [[130, 196], [280, 196], [430, 196], [130, 316], [280, 316], [430, 316]] },
+  { domain: 1, label: '荷浦街 · 六驿', pos: [[770, 196], [920, 196], [1070, 196], [770, 316], [920, 316], [1070, 316]] },
+  { domain: 2, label: '秋陵街 · 六驿', pos: [[130, 520], [280, 520], [430, 520], [130, 640], [280, 640], [430, 640]] },
+  { domain: 3, label: '雪原街 · 六驿', pos: [[770, 520], [920, 520], [1070, 520], [770, 640], [920, 640], [1070, 640]] }
+];
+function townPlaque(dx, dy, r, minePlaque, bw) {
+  const w = bw || 44;
+  const art = r && r.doorplate && DOORPLATE_MAP[r.doorplate] ? DOORPLATE_MAP[r.doorplate].art : '';
+  const full = String(r && r.alias || '') || '无名';
+  const fs = 8.5;
+  const avail = art ? w - 15 : w - 5;
+  const maxChars = Math.max(2, Math.floor((avail * 1.18) / fs));
+  const cut = full.length > maxChars + 1 ? full.slice(0, maxChars - 1) + '…' : full;
+  const estW = cut.length * fs;
+  const tl = estW > avail ? ` textLength="${avail}" lengthAdjust="spacingAndGlyphs"` : '';
+  const fill = minePlaque ? '#c43c2b' : '#f7edd8';
+  const stroke = minePlaque ? '#7d2b1d' : '#9c7d52';
+  let s = `<rect x="${dx - w / 2}" y="${dy - 7}" width="${w}" height="14" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="${minePlaque ? 1.1 : 0.8}"/>`;
+  if (art) s += `<g transform="translate(${(dx - w / 2 + 2).toFixed(1)},${(dy - 5.4).toFixed(1)}) scale(0.36)">${doorplateArtSVG(art)}</g>`;
+  s += `<text x="${art ? (dx - w / 2 + 15 + avail / 2).toFixed(1) : dx}" y="${dy + 3}" text-anchor="middle" font-size="${fs}" fill="${minePlaque ? '#fff6e4' : '#4a3b28'}"${tl}>${esc(cut)}</text>`;
+  return s;
+}
+function townWindow(dx, dy) {
+  return `<rect x="${dx - 8}" y="${dy - 7}" width="16" height="14" fill="#e8d7b2" stroke="#8b6f47" stroke-width="1"/>` +
+    `<path d="M${dx} ${dy - 7} v14 M${dx - 8} ${dy} h16" stroke="#8b6f47" stroke-width="0.8"/>`;
+}
+function townLantern(dx, dy) {
+  return `<g transform="translate(${dx},${dy})"><line x1="0" y1="-6" x2="0" y2="-2" stroke="#6b5238" stroke-width="1"/>` +
+    `<ellipse cx="0" cy="3" rx="4.5" ry="5.5" fill="#d9503c" stroke="#8a2c1e" stroke-width="0.8"/>` +
+    `<path d="M-3 -1 h6 M-3 7 h6" stroke="#e8c36a" stroke-width="1"/></g>`;
+}
+function townPersonStand(dx, dy, robe) {
+  return `<g transform="translate(${dx},${dy})">
+    <ellipse cx="0" cy="1" rx="7" ry="2.2" fill="#2b2118" opacity=".18"/>
+    <path d="M-2.5 -9 L-3 0 M2.5 -9 L3 0" stroke="#3b3128" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-6 -20 Q0 -22 6 -20 L5.5 -8 L-5.5 -8 Z" fill="${robe}" stroke="#5b4a38" stroke-width=".7"/>
+    <circle cx="0" cy="-24.5" r="4.6" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".7"/>
+    <path d="M-4.6 -25.5 Q0 -33 4.6 -25.5 L4.6 -24.5 Q0 -27 -4.6 -24.5 Z" fill="#2f2720"/>
+  </g>`;
+}
+function townYouSign(dx, dy) {
+  return `<g transform="translate(${dx},${dy})">
+    <ellipse cx="0" cy="1" rx="8" ry="2.4" fill="#3a2f25" opacity=".16"/>
+    <line x1="0" y1="0" x2="0" y2="-13" stroke="#6b5238" stroke-width="1.8"/>
+    <rect x="-11" y="-25" width="22" height="13" rx="1.5" fill="#c43c2b" stroke="#7d2b1d" stroke-width="1"/>
+    <text x="0" y="-15.5" text-anchor="middle" font-size="9" fill="#fff6e4">你</text>
+  </g>`;
+}
+function townWalker(x, y, mode, dist, dur, delay, robe, sack) {
+  const cls = mode === 'y' ? 'tw-y' : (dist >= 0 ? 'tw-r' : 'tw-l');
+  return `<g transform="translate(${x},${y})"><g class="tw-move ${cls}" style="--tw-d:${dist}px;animation-duration:${dur}s;animation-delay:${delay}s"><g class="tw-bob">
+    <ellipse cx="0" cy="1" rx="7.5" ry="2.3" fill="#2b2118" opacity=".18"/>
+    <g transform="translate(-1.5,-10)"><g class="tw-leg l1"><path d="M0 0 L-2 10" stroke="#3b3128" stroke-width="2.6" stroke-linecap="round"/></g></g>
+    <g transform="translate(1.5,-10)"><g class="tw-leg l2"><path d="M0 0 L2 10" stroke="#4a3e33" stroke-width="2.6" stroke-linecap="round"/></g></g>
+    <path d="M-6.5 -21 Q0 -23 6.5 -21 L6 -9 L-6 -9 Z" fill="${robe}" stroke="#5b4a38" stroke-width=".7"/>
+    ${sack ? '<rect x="-10" y="-20" width="5.5" height="8" rx="1.5" fill="#b5422f" stroke="#7d2b1d" stroke-width=".6"/>' : ''}
+    <circle cx="0" cy="-25.5" r="4.8" fill="#f0d9b5" stroke="#5b4a38" stroke-width=".7"/>
+    <path d="M-4.8 -26.5 Q0 -34 4.8 -26.5 L4.8 -25 Q0 -28 -4.8 -25 Z" fill="#2f2720"/>
+  </g></g></g>`;
+}
+function townHouse(st, x, yb) {
+  const i = st.i;
+  const s = st;
+  const roof = TOWN_ROOF[s.domain];
+  const sel = ui.sel === i;
+  const mine = hasProfile() && state.profile.station === i;
+  const res = (state && state.residents && state.residents[i]) || [];
+  let plaques = [];
+  if (mine) {
+    plaques.push({ alias: state.profile.alias, doorplate: state.profile.doorplate || '', me: true });
+  }
+  res.forEach(r => { if (r && r.alias && !(mine && r.alias === state.profile.alias)) plaques.push({ alias: r.alias, doorplate: r.doorplate || '', me: false }); });
+  const slots = [{ x: -36, y: -44 }, { x: -36, y: -26 }, { x: 36, y: -44 }, { x: 36, y: -26 }];
+  const tooMany = plaques.length > 4;
+  const show = plaques.slice(0, tooMany ? 3 : 4);
+  let out = `<g class="th-b town-bld ${sel ? 'sel' : ''} ${mine ? 'mine' : ''}" data-action="select-station" data-station="${i}" tabindex="0" role="button" aria-label="${esc(s.jie)}驿 ${esc(s.name)}">`;
+  out += `<ellipse cx="${x}" cy="${yb + 2}" rx="70" ry="7" fill="#5a4b36" opacity=".14"/>`;
+  out += `<ellipse class="th-hl" cx="${x}" cy="${yb + 1}" rx="78" ry="12"/>`;
+  out += `<g transform="translate(${x},${yb})">`;
+  /* 地面合围的短篱 */
+  out += `<rect x="-66" y="-2" width="132" height="6" fill="#b8a98e" stroke="#96876d" stroke-width="0.7"/>`;
+  /* 墙体与屋顶 */
+  out += `<rect x="-58" y="-66" width="116" height="66" fill="#f4ecd8" stroke="#b59c74" stroke-width="1.1"/>`;
+  out += `<path d="M-74 -62 L-58 -86 L58 -86 L74 -62 Q0 -72 -74 -62 Z" fill="${roof}" stroke="#54493b" stroke-width="1.1" stroke-linejoin="round"/>`;
+  out += `<path d="M-50 -78 Q0 -85 50 -78 M-60 -70 Q0 -77 60 -70" fill="none" stroke="#fff6e4" stroke-width="0.8" opacity=".28"/>`;
+  out += `<path d="M-58 -87 H58" stroke="#4b4236" stroke-width="3" stroke-linecap="round"/>`;
+  /* 节气幌子 */
+  out += `<line x1="-64" y1="-94" x2="-64" y2="-44" stroke="#6b5238" stroke-width="1.6"/>` +
+    `<rect x="-72" y="-92" width="16" height="32" fill="#fbf4e2" stroke="${mine ? '#c43c2b' : '#8a6a45'}" stroke-width="1"/>` +
+    `<text x="-64" y="-79.5" text-anchor="middle" font-size="9.5" fill="#4a3b28">${esc(s.jie.slice(0, 1))}</text>` +
+    `<text x="-64" y="-67.5" text-anchor="middle" font-size="9.5" fill="#4a3b28">${esc(s.jie.slice(1, 2))}</text>`;
+  /* 门楣匾（驿名） */
+  out += `<rect x="-38" y="-64" width="76" height="15" rx="1.5" fill="#3a2f25" stroke="#c8ae7d" stroke-width="0.9"/>` +
+    `<text x="0" y="-53" text-anchor="middle" font-size="11" fill="#f6e7c4" letter-spacing="1">${esc(s.name)}</text>`;
+  /* 门与门牌 */
+  out += `<rect x="-12" y="-30" width="24" height="30" fill="#7c5738" stroke="#5a3d24" stroke-width="1.1"/>` +
+    `<line x1="0" y1="-29" x2="0" y2="0" stroke="#5a3d24" stroke-width="1"/>` +
+    `<circle cx="-3.5" cy="-15" r="1.2" fill="#e8c36a"/><circle cx="3.5" cy="-15" r="1.2" fill="#e8c36a"/>`;
+  if (mine) out += `<path d="M-11 -29 h22 v7 q-11 -4 -22 0 Z" fill="#f5c96e" opacity=".45"/>`;
+  slots.forEach((p, k) => {
+    if (show[k]) out += townPlaque(p.x, p.y, show[k], show[k].me);
+    else out += townWindow(p.x, p.y);
+  });
+  if (tooMany) out += `<rect x="18" y="-15" width="40" height="11" rx="2" fill="#f7edd8" stroke="#9c7d52" stroke-width="0.6"/><text x="38" y="-7" text-anchor="middle" font-size="7.5" fill="#6b5638">共${plaques.length}户</text>`;
+  /* 檐角灯笼 */
+  out += townLantern(-52, -58) + townLantern(52, -58);
+  /* 你的房子：朱旗与门灯 */
+  if (mine) {
+    out += `<path d="M0 -88 V-104" stroke="#8a3a2a" stroke-width="1.8"/>` +
+      `<path d="M0 -104 h30 l-6 6 6 6 h-30 z" fill="#c43c2b"/>` +
+      `<text x="12" y="-95" text-anchor="middle" font-size="9" fill="#fff6e4">我家</text>`;
+  }
+  out += '</g>';
+  /* 门口站立的小人：位置在房前巷路上，不遮墙面门牌 */
+  if (mine) out += townPersonStand(x - 26, yb + 21, '#c9553c') + townYouSign(x + 27, yb + 22);
+  else if (res.length) out += townPersonStand(x - 26, yb + 21, '#6f8a72');
+  out += '</g>';
+  return out;
+}
+function townHub(x, yb) {
+  const sel = ui.sel === 24;
+  const mine = hasProfile() && state.profile.station === 24;
+  const res = (state && state.residents && state.residents[24]) || [];
+  let s = `<g class="th-b town-bld ${sel ? 'sel' : ''} ${mine ? 'mine' : ''}" data-action="select-station" data-station="24" tabindex="0" role="button" aria-label="归云驿 云京总驿">`;
+  s += `<ellipse cx="${x}" cy="${yb + 4}" rx="118" ry="12" fill="#5a4b36" opacity=".16"/>`;
+  s += `<ellipse class="th-hl" cx="${x}" cy="${yb + 2}" rx="124" ry="17"/>`;
+  s += `<g transform="translate(${x},${yb})">`;
+  /* 两侧院墙（朱墙黛瓦） */
+  s += `<rect x="-108" y="-32" width="28" height="32" fill="#c57a63" stroke="#8f4a36" stroke-width="0.9"/><rect x="80" y="-32" width="28" height="32" fill="#c57a63" stroke="#8f4a36" stroke-width="0.9"/>`;
+  s += `<path d="M-112 -33 h36 M76 -33 h36" stroke="#54493b" stroke-width="3.6" stroke-linecap="round"/>`;
+  /* 台基与三级台阶 */
+  s += `<rect x="-90" y="-5" width="180" height="7" fill="#cfc3a8" stroke="#96876d" stroke-width="0.9"/>`;
+  s += `<path d="M-34 2 h68 v4 h-68 Z M-38 6 h76 v4 h-76 Z" fill="#d8ccb2" stroke="#96876d" stroke-width="0.8"/>`;
+  /* 主殿墙体与重檐 */
+  s += `<rect x="-80" y="-98" width="160" height="96" fill="#f3e7d0" stroke="#b59c74" stroke-width="1.3"/>`;
+  s += `<rect x="-80" y="-98" width="8" height="96" fill="#a6533c"/><rect x="72" y="-98" width="8" height="96" fill="#a6533c"/>`;
+  s += `<path d="M-96 -94 L-84 -118 L84 -118 L96 -94 Q0 -106 -96 -94 Z" fill="#8b6b4a" stroke="#4f4234" stroke-width="1.3" stroke-linejoin="round"/>`;
+  s += `<path d="M-72 -116 L-48 -148 L48 -148 L72 -116 Q0 -126 -72 -116 Z" fill="#7c5c3d" stroke="#4f4234" stroke-width="1.3" stroke-linejoin="round"/>`;
+  s += `<path d="M-50 -149 H50" stroke="#4b4236" stroke-width="4.5" stroke-linecap="round"/>`;
+  s += `<circle cx="0" cy="-155" r="5.5" fill="#d9b86a" stroke="#7d5d22" stroke-width="1.2"/>`;
+  /* 大匾与大门 */
+  s += `<rect x="-54" y="-90" width="108" height="24" rx="2" fill="#3a2f25" stroke="#d9b86a" stroke-width="1.5"/>` +
+    `<text x="0" y="-72.5" text-anchor="middle" font-size="18" fill="#f6e7c4" letter-spacing="4">归云驿</text>`;
+  s += `<rect x="-27" y="-60" width="54" height="60" fill="#7c4a2d" stroke="#5a3218" stroke-width="1.6"/>` +
+    `<line x1="0" y1="-59" x2="0" y2="0" stroke="#5a3218" stroke-width="1.5"/>` +
+    `<circle cx="-8" cy="-34" r="2" fill="#e8c36a"/><circle cx="8" cy="-34" r="2" fill="#e8c36a"/>` +
+    `<path d="M-25 -58 h50 v9 q-25 -7 -50 0 Z" fill="#f5c96e" opacity=".38"/>`;
+  /* 墙上的牌与灯笼 */
+  s += mine ? townPlaque(-55, -50, { alias: state.profile.alias, doorplate: state.profile.doorplate || '' }, true, 38)
+    : townPlaque(-55, -50, { alias: '云京', doorplate: '' }, false, 38);
+  s += townPlaque(55, -50, { alias: res.length ? (res.length + '户') : '待落户', doorplate: '' }, false, 38);
+  s += townLantern(-38, -44) + townLantern(38, -44);
+  /* 门前大旗（驿旗） */
+  s += `<path d="M-96 -30 V-124" stroke="#6b4b2f" stroke-width="2.4"/><path d="M-96 -122 h36 l-7 8 7 8 h-36 z" fill="#c43c2b"/><text x="-80" y="-108" text-anchor="middle" font-size="10" fill="#fff6e4">驿</text>`;
+  if (mine) s += `<path d="M96 -30 V-110" stroke="#6b4b2f" stroke-width="2"/><path d="M96 -108 h26 l-5 6 5 6 h-26 z" fill="#c43c2b"/><text x="107" y="-97" text-anchor="middle" font-size="8.5" fill="#fff6e4">家</text>`;
+  s += '</g>';
+  /* 门前的住户/你 */
+  if (mine) s += townPersonStand(x - 30, yb + 20, '#c9553c') + townYouSign(x + 30, yb + 21);
+  else s += townPersonStand(x + 30, yb + 20, '#5c6f8c');
+  s += '</g>';
+  return s;
+}
+function townCart(x, y) {
+  return `<g transform="translate(${x},${y})">
+    <ellipse cx="0" cy="3" rx="30" ry="4" fill="#3a2f25" opacity=".15"/>
+    <line x1="-6" y1="-9" x2="28" y2="-1" stroke="#6e4f30" stroke-width="2.2"/>
+    <rect x="-27" y="-33" width="34" height="21" rx="2" fill="#c9a678" stroke="#6e4f30" stroke-width="1.2"/>
+    <path d="M-30 -33 Q-10 -46 10 -33 Z" fill="#8a6a45" stroke="#5d4229" stroke-width="1.1"/>
+    <circle cx="-11" cy="-5" r="9" fill="#d9c7a4" stroke="#5d4229" stroke-width="2"/>
+    <circle cx="-11" cy="-5" r="2" fill="#5d4229"/>
+    <path d="M-11 -14 V4 M-20 -5 H-2" stroke="#7c5a38" stroke-width="1"/>
+    <line x1="6" y1="-24" x2="6" y2="-40" stroke="#7c4a2d" stroke-width="1.5"/>
+    <path d="M6 -40 h13 l-3 4 3 4 h-13 z" fill="#c43c2b"/>
+  </g>`;
+}
+function townTrough(x, y) {
+  return `<g transform="translate(${x},${y})">
+    <ellipse cx="0" cy="2" rx="22" ry="3" fill="#3a2f25" opacity=".12"/>
+    <rect x="-15" y="-6" width="30" height="7" rx="1" fill="#b5ae9c" stroke="#6e675a" stroke-width="1"/>
+    <ellipse cx="0" cy="-6" rx="15" ry="2.4" fill="#7fa0a0" opacity=".8"/>
+    <rect x="-22" y="-24" width="4" height="20" fill="#7c5a38" stroke="#5d4229" stroke-width="0.6"/>
+    <rect x="18" y="-24" width="4" height="20" fill="#7c5a38" stroke="#5d4229" stroke-width="0.6"/>
+  </g>`;
+}
+function townStall(x, y, color, word) {
+  return `<g transform="translate(${x},${y})">
+    <ellipse cx="0" cy="2" rx="32" ry="4" fill="#3a2f25" opacity=".13"/>
+    <line x1="-22" y1="-38" x2="-22" y2="0" stroke="#7c5a38" stroke-width="2"/>
+    <line x1="22" y1="-38" x2="22" y2="0" stroke="#7c5a38" stroke-width="2"/>
+    ${townPersonStand(0, -4, '#5f7d68')}
+    <path d="M-30 -38 L-22 -50 L22 -50 L30 -38 Z" fill="${color}" stroke="#5d4a35" stroke-width="1"/>
+    <rect x="-24" y="-15" width="48" height="11" fill="#b58b5c" stroke="#6e4f30" stroke-width="1"/>
+    <rect x="-21" y="-4" width="3" height="4" fill="#6e4f30"/><rect x="18" y="-4" width="3" height="4" fill="#6e4f30"/>
+    <line x1="30" y1="0" x2="30" y2="-64" stroke="#7c5a38" stroke-width="1.6"/>
+    <rect x="23" y="-63" width="14" height="28" fill="#fbf4e2" stroke="#8a6a45" stroke-width="0.9"/>
+    <text x="30" y="-44" text-anchor="middle" font-size="11" fill="#5a3b22">${esc(word)}</text>
+  </g>`;
+}
+function townLampPost(x, y) {
+  return `<g transform="translate(${x},${y})">
+    <line x1="0" y1="0" x2="0" y2="-52" stroke="#5d4a35" stroke-width="2.2"/>
+    <path d="M0 -52 h12" stroke="#5d4a35" stroke-width="1.8"/>
+    ${townLantern(12, -45)}
+  </g>`;
+}
+function townTree(x, y, scale, col) {
+  return `<g transform="translate(${x},${y}) scale(${scale})">
+    <ellipse cx="0" cy="1" rx="18" ry="4" fill="#4a5b3c" opacity=".12"/>
+    <path d="M-2 0 L-1 -22 L1 -22 L2 0 Z" fill="#6e5236"/>
+    <ellipse cx="0" cy="-34" rx="20" ry="19" fill="${col}" stroke="#6c7d5f" stroke-width="1" stroke-opacity=".6"/>
+    <ellipse cx="-9" cy="-24" rx="12" ry="10" fill="${col}" opacity=".9"/>
+    <ellipse cx="9" cy="-25" rx="12" ry="11" fill="${col}" opacity=".9"/>
+  </g>`;
+}
+function townPaifang(x, y) {
+  return `<g transform="translate(${x},${y})">
+    <ellipse cx="0" cy="2" rx="62" ry="5" fill="#3a2f25" opacity=".14"/>
+    <path d="M-40 0 V-46 M40 0 V-46" stroke="#7c4a2d" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-52 -44 H52 M-46 -34 H46" stroke="#7c4a2d" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M-56 -44 Q-40 -62 -26 -58 Q0 -64 26 -58 Q40 -62 56 -44 Q28 -50 0 -49 Q-28 -50 -56 -44 Z" fill="#6f5237" stroke="#4a3623" stroke-width="1.1"/>
+    <rect x="-32" y="-42" width="64" height="15" rx="1.5" fill="#3a2f25" stroke="#d9b86a" stroke-width="1"/>
+    <text x="0" y="-31" text-anchor="middle" font-size="10.5" fill="#f6e7c4" letter-spacing="2">云京城</text>
+  </g>`;
+}
+function townSVG() {
+  const parts = [];
+  parts.push(`<defs>
+    <linearGradient id="twSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f2e2"/><stop offset="1" stop-color="#eee4cb"/></linearGradient>
+    <linearGradient id="twGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece3cc"/><stop offset="1" stop-color="#e2d7bc"/></linearGradient>
+  </defs>`);
+  parts.push('<rect x="0" y="0" width="1200" height="840" fill="url(#twSky)"/>');
+  parts.push('<path d="M0 118 C 90 82 160 66 250 84 C 330 100 410 54 510 70 C 610 86 690 44 790 62 C 890 80 960 58 1060 78 C 1120 90 1170 86 1200 92 L1200 170 L0 170 Z" fill="#c9d2bf" opacity=".6"/>');
+  parts.push('<path d="M0 138 C 120 112 230 104 340 118 C 450 130 560 104 670 114 C 790 124 880 100 990 114 C 1080 126 1150 118 1200 124 L1200 170 L0 170 Z" fill="#aebcA2" opacity=".55"/>');
+  parts.push('<circle cx="170" cy="48" r="22" fill="#f3dcae" opacity=".85"/>');
+  parts.push('<rect x="0" y="120" width="1200" height="720" fill="url(#twGround)"/>');
+  /* 城外草地与田垄 */
+  parts.push('<path d="M0 688 L1200 688 L1200 730 C 1000 722 860 738 700 730 C 520 722 320 738 0 726 Z" fill="#cfd6b4" opacity=".7"/>');
+  for (let i = 0; i < 7; i++) parts.push(`<path d="M${30 + i * 38} 704 l 28 -4 M${700 + i * 62} 706 l 34 -4" stroke="#b6bf97" stroke-width="2" opacity=".6"/>`);
+  /* 街道层 */
+  const road = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e4dac2" stroke="#cbbd9f" stroke-width="0.9"/>`;
+  parts.push(road(0, 204, 505, 16) + road(695, 204, 505, 16));
+  parts.push(road(0, 322, 505, 14) + road(695, 322, 505, 14));
+  parts.push(road(0, 526, 505, 16) + road(695, 526, 505, 16));
+  parts.push(road(0, 650, 1200, 20));
+  parts.push(road(0, 348, 1200, 64));
+  parts.push(road(560, 336, 80, 324));
+  parts.push(road(197, 196, 16, 128) + road(347, 196, 16, 128) + road(837, 196, 16, 128) + road(987, 196, 16, 128));
+  parts.push(road(197, 520, 16, 126) + road(347, 520, 16, 126) + road(837, 520, 16, 126) + road(987, 520, 16, 126));
+  /* 街石碎点（固定算式，避免每次渲染跳动） */
+  let stones = '';
+  for (let k = 0; k < 46; k++) {
+    const sx = (k * 137) % 1160 + 20, sy = 354 + (k * 53) % 52;
+    stones += `<ellipse cx="${sx}" cy="${sy}" rx="${3 + (k % 3)}" ry="1.8" fill="#cfc2a5" opacity=".6"/>`;
+  }
+  parts.push(stones);
+  /* 街区名牌（放在房子上檐之外的空地，不压屋顶） */
+  TOWN_STREETS.forEach(st => {
+    const lx = st.domain % 2 === 0 ? 24 : 1176;
+    const ly = st.domain < 2 ? 96 : 424;
+    parts.push(`<text x="${lx}" y="${ly}" text-anchor="${st.domain % 2 === 0 ? 'start' : 'end'}" font-size="12" fill="${DOMAINS[st.domain].color}" letter-spacing="2" opacity=".9">${esc(st.label)}</text>`);
+  });
+  /* 树木点缀 */
+  parts.push(townTree(36, 344, 0.9, '#9fb48a') + townTree(1166, 342, 0.95, '#9fb48a'));
+  parts.push(townTree(52, 688, 1.05, '#a9b88f') + townTree(1146, 690, 1.05, '#a9b88f'));
+  parts.push(townTree(508, 176, 0.85, '#93ab7c') + townTree(692, 176, 0.85, '#93ab7c'));
+  /* 房屋（后景排先画） */
+  TOWN_STREETS.forEach(st => {
+    const list = STATIONS.filter(s => s.domain === st.domain).sort((a, b) => a.i - b.i);
+    st.pos.forEach((p, k) => { if (list[k]) parts.push(townHouse(list[k], p[0], p[1])); });
+  });
+  /* 总驿与街市摆设（摆在路缘与广场，不挤行人道） */
+  parts.push(townHub(600, 336));
+  parts.push(townTrough(726, 346));
+  parts.push(townCart(418, 692) + townCart(772, 692));
+  parts.push(townStall(236, 694, '#8c5a45', '茶') + townStall(964, 694, '#4f6b8c', '酒'));
+  parts.push(townLampPost(556, 344) + townLampPost(644, 344) + townLampPost(532, 508) + townLampPost(668, 508));
+  /* 牌坊 */
+  parts.push(townPaifang(600, 476));
+  /* 小河、木桥与柳树（城外的南端） */
+  parts.push('<path d="M0 742 C 180 724 320 756 500 744 C 700 730 860 762 1020 744 C 1100 736 1160 738 1200 742 L1200 812 C 1040 798 900 820 740 806 C 560 790 380 818 200 804 C 110 796 50 802 0 806 Z" fill="#a9c4c0" stroke="#8aa8a4" stroke-width="1"/>');
+  parts.push('<path d="M40 770 q 40 -4 80 0 M320 778 q 50 -5 100 0 M860 774 q 50 -5 100 0 M1040 768 q 40 -4 80 0" fill="none" stroke="#dcebe8" stroke-width="1.6" opacity=".7"/>');
+  parts.push(`<g transform="translate(600,772)">
+    <path d="M-46 -18 Q0 -34 46 -18 L46 -6 Q0 -22 -46 -6 Z" fill="#b58b5c" stroke="#6e4f30" stroke-width="1.2"/>
+    <path d="M-36 -16 V4 M-12 -20 V0 M12 -20 V0 M36 -16 V4" stroke="#7c5a38" stroke-width="2"/>
+    <path d="M-46 -18 Q0 -34 46 -18" fill="none" stroke="#6e4f30" stroke-width="1.6"/>
+  </g>`);
+  parts.push(townTree(96, 748, 1.15, '#93ad7c') + townTree(1110, 750, 1.15, '#93ad7c') + townTree(690, 840 - 4, 1.0, '#9fb888') + townTree(468, 838, 0.95, '#9fb888'));
+  /* 你的位置（落户在总驿时由 townHub 画小人） */
+  /* 街上行走的小人 */
+  parts.push(townWalker(180, 368, 'x', 150, 22, -3, '#6d8c74', true));
+  parts.push(townWalker(760, 392, 'x', -170, 25, -9, '#4f6b8c', false));
+  parts.push(townWalker(420, 400, 'x', 130, 19, -14, '#b5794a', false));
+  parts.push(townWalker(960, 372, 'x', -150, 21, -5, '#8b5f7a', true));
+  parts.push(townWalker(90, 392, 'x', 180, 27, -18, '#5f7d68', false));
+  parts.push(townWalker(1090, 398, 'x', -140, 24, -11, '#a8723e', false));
+  parts.push(townWalker(590, 510, 'y', 120, 21, -4, '#5d7d9c', true));
+  parts.push(townWalker(626, 622, 'y', -120, 24, -13, '#8a6d4b', false));
+  parts.push(townWalker(320, 212, 'x', 110, 17, -6, '#b06548', false));
+  parts.push(townWalker(880, 212, 'x', -120, 19, -9, '#6b8c88', false));
+  parts.push(townWalker(240, 534, 'x', 130, 18, -12, '#7c8b52', false));
+  return `<svg class="town-svg" id="yzTownSvg" viewBox="0 0 1200 840" role="img" aria-label="归云驿城实景：四街二十四驿房与中央归云驿总驿，街上有行人走动">${parts.join('')}</svg>`;
 }
 
 /* ================= 公共片段 ================= */
@@ -872,15 +1178,29 @@ function sealsPanelHTML() {
 }
 
 function viewMap() {
-  return `${sealsPanelHTML()}<div class="map-layout">
-    <section class="card map-wrap">
-      <div class="map-scroll">${mapSVG()}</div>
+  const town = ui.mapMode !== 'map';
+  return `${sealsPanelHTML()}
+  <div class="row town-mode-bar">
+    <button class="pill-tab ${town ? 'on' : ''}" data-action="map-mode" data-mode="town">驿城实景</button>
+    <button class="pill-tab ${town ? '' : 'on'}" data-action="map-mode" data-mode="map">环驿舆图</button>
+    ${hasProfile() ? `<button class="btn tiny ghost" data-action="goto-my-home">去我家</button>` : ''}
+    <span class="small muted town-bar-tip">${town ? '点房子看这驿的门牌与驿壁 · 挂「我家」朱旗的是你的房子' : '圆环官道邮路图 · 每段一日'}</span>
+  </div>
+  <div class="map-layout">
+    <section class="card map-wrap" id="yzMapCard">
+      ${town ? `<div class="town-scroll">${townSVG()}</div>
+      <div class="map-legend">
+        <span><i class="mine"></i>朱牌＝你的门牌</span>
+        <span><i></i>淡牌＝该驿落户旅人的门牌</span>
+        <span>每条街六驿 · 共二十四驿</span>
+      </div>
+      <p class="map-hint">小屏可左右滑动看城镇，或直接点下方驿站名单选站。</p>` : `<div class="map-scroll">${mapSVG()}</div>
       <p class="map-hint">小屏可左右滑动地图放大看站，或直接点下方驿站名单选站。</p>
       <div class="map-legend">
         <span><i></i>环驿官道 · 每段一日</span>
         <span><i class="dash"></i>御道 · 一日达归云驿</span>
         <span>同驿亦一日 · 最远八日 · 邮资一日一文</span>
-      </div>
+      </div>`}
       <div class="st-list">
         <div class="st-list-title">二十四驿一览（点选）</div>
         <div class="st-list-grid">
@@ -889,7 +1209,7 @@ function viewMap() {
         </div>
       </div>
     </section>
-    ${stationCard(ui.sel)}
+    <div id="yzStationDetail" class="yz-station-detail">${stationCard(ui.sel)}</div>
   </div>`;
 }
 
@@ -1609,6 +1929,7 @@ function render() {
   }
   lastModalKey = mk;
   syncCooldownTimer();
+  if (ui.view === 'map' && ui.mapMode !== 'map') initTownScroll();
 }
 
 function toast(msg) {
@@ -1702,14 +2023,59 @@ function scheduleSyncRetry(attempt) {
   }, 2000);
 }
 
+function initTownScroll() {
+  if (ui.townScrollDone) return;
+  const sc = document.querySelector('.town-scroll');
+  if (!sc) return;
+  ui.townScrollDone = true;
+  centerTownOn(ui.sel);
+}
+function centerTownOn(i) {
+  try {
+    if (typeof window === 'undefined' || (window.innerWidth || 1024) > 900) return;
+    const sc = document.querySelector('.town-scroll');
+    const g = document.querySelector('#yzTownSvg .town-bld[data-station="' + i + '"]');
+    if (!sc || !g || sc.scrollWidth <= sc.clientWidth + 4) return;
+    const ell = g.querySelector('ellipse');
+    const cx = ell ? Number(ell.getAttribute('cx')) : 600;
+    const left = (cx / 1200) * sc.scrollWidth - sc.clientWidth / 2;
+    if (sc.scrollTo) sc.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    else sc.scrollLeft = Math.max(0, left);
+  } catch (e) {}
+}
 function selectStation(i) {
   ui.sel = Number(i);
-  render();
+  ui.mapSelTouched = true;
+  let townPartial = false;
+  if (ui.view === 'map' && ui.mapMode !== 'map' && document.getElementById('yzTownSvg') && document.getElementById('yzStationDetail')) {
+    /* 驿城实景只局部刷新选中态与右侧驿站卡：不重建 SVG，小人的走路动画不被打断 */
+    townPartial = true;
+    document.querySelectorAll('#yzTownSvg .town-bld').forEach(g => {
+      g.classList.toggle('sel', Number(g.getAttribute('data-station')) === ui.sel);
+    });
+    document.querySelectorAll('#yzMapCard .st-list-btn').forEach(b => {
+      b.classList.toggle('on', Number(b.getAttribute('data-station')) === ui.sel);
+    });
+    const detail = document.getElementById('yzStationDetail');
+    detail.innerHTML = stationCard(ui.sel);
+    detail.classList.remove('flash');
+    void detail.offsetWidth;
+    detail.classList.add('flash');
+  } else {
+    render();
+  }
   syncHash(false);
-  const sc = document.querySelector('.station-card');
-  if (sc && sc.getBoundingClientRect) {
-    const r = sc.getBoundingClientRect();
-    if (r.top < 0 || r.top > (window.innerHeight || 800) * 0.6) { try { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+  centerTownOn(ui.sel);
+  if (townPartial && typeof window !== 'undefined' && (window.innerWidth || 1024) <= 900) {
+    const box = document.getElementById('yzStationDetail');
+    if (box && box.scrollIntoView) { try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+  }
+  if (!townPartial) {
+    const sc = document.querySelector('.station-card');
+    if (sc && sc.getBoundingClientRect) {
+      const r = sc.getBoundingClientRect();
+      if (r.top < 0 || r.top > (window.innerHeight || 800) * 0.6) { try { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+    }
   }
   if (hasProfile() && !(state.profile.visited || []).includes(ui.sel)) {
     const st = ui.sel;
@@ -1852,11 +2218,28 @@ function onClick(e) {
       if (el.dataset.view === 'write') { if (!ensureProfile()) break; ui.draft = freshDraft(); ui.view = 'write'; render(); scrollTop(); break; }
       const v = el.dataset.view;
       ui.view = v; ui.modal = null;
+      if (v === 'map' && !ui.mapSelTouched && hasProfile()) ui.sel = Number(state.profile.station);
       if (ui.view === 'tea') { ui.teaSel = null; ui.teaCompose = false; }
       render(); syncHash(); scrollTop();
       break;
     }
     case 'select-station': selectStation(Number(el.dataset.station)); break;
+    case 'map-mode': {
+      ui.mapMode = el.dataset.mode === 'map' ? 'map' : 'town';
+      ui.townScrollDone = false;
+      render();
+      break;
+    }
+    case 'goto-my-home': {
+      if (!hasProfile()) break;
+      const target = Number(state.profile.station);
+      ui.sel = target;
+      ui.mapSelTouched = true;
+      if (ui.view !== 'map') { ui.view = 'map'; render(); syncHash(); centerTownOn(target); break; }
+      if (ui.mapMode === 'map') { render(); syncHash(); }
+      else selectStation(target);
+      break;
+    }
     case 'goto-station': {
       ui.sel = Number(el.dataset.station); ui.view = 'map'; render(); syncHash(); scrollTop();
       if (hasProfile()) api('visit', { station: ui.sel }, { silent: true }).then(() => {
@@ -2079,7 +2462,7 @@ function onKeydown(e) {
     }
   }
   if (inYz && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) {
-    const stn = e.target.closest('.stn[data-action="select-station"]');
+    const stn = e.target.closest('.stn[data-action="select-station"], .th-b[data-action="select-station"]');
     if (stn && stn.tagName.toLowerCase() === 'g') { e.preventDefault(); selectStation(Number(stn.dataset.station)); }
   }
 }
