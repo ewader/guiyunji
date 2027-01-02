@@ -5129,6 +5129,27 @@
       '<path d="M0 32.5 L0 41 M-3 41 L0 44 L3 41 M-2 44 L0 50 M2 44 L0 50" stroke="#d24a34" stroke-width="1.07" fill="none"/>' +
       '</g></g>';
   }
+  /* ── 院中石板路旁的木柱路灯：石座、木柱、挑臂、纸灯罩，黄昏入夜亮起 ── */
+  function lampSvg() {
+    var s = '<g class="yard-lamp" transform="translate(690,578) scale(.82)">';
+    s += '<defs><radialGradient id="gyjLampGlowG"><stop offset="0" stop-color="#ffd98a" stop-opacity=".62"/>' +
+      '<stop offset="55%" stop-color="#ffcf78" stop-opacity=".18"/><stop offset="100%" stop-color="#ffcf78" stop-opacity="0"/></radialGradient></defs>';
+    s += '<ellipse cx="0" cy="2" rx="13" ry="3.2" fill="#1c2a10" opacity=".2"/>';
+    s += '<path d="M-10 0 L-8 -8 L8 -8 L10 0 Z" fill="url(#stoneG)" stroke="#8a8070" stroke-width="1"/>';
+    s += '<ellipse cx="0" cy="-8" rx="8" ry="2.6" fill="#c8c2b2" stroke="#8a8070" stroke-width=".9"/>';
+    s += '<path d="M-2.4 -8 L-2.4 -68 L2.4 -68 L2.4 -8 Z" fill="url(#woodDarkG)" stroke="#6f5a42" stroke-width=".9"/>';
+    s += '<path d="M-1 -10 V-67" stroke="#d6a972" stroke-width=".8" opacity=".5"/>';
+    s += '<path d="M0 -68 Q 8 -76 20 -74 L20 -66" stroke="#6f5a42" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    s += '<circle class="lamp-glow" cx="20" cy="-54" r="56" fill="url(#gyjLampGlowG)"/>';
+    s += '<path d="M11 -66 L29 -66 L27 -43 L13 -43 Z" fill="#f7e6bc" stroke="#8a755a" stroke-width="1"/>';
+    s += '<path class="lamp-paper" d="M13 -64 L27 -64 L25.6 -45 L14.4 -45 Z" fill="#f8ebc9"/>';
+    s += '<path d="M20 -64 V-45 M13 -55 H27" stroke="#9a8364" stroke-width=".7" opacity=".65" fill="none"/>';
+    s += '<path d="M9 -66 Q20 -72 31 -66 Z" fill="#5e5b50" stroke="#4e4a3e" stroke-width=".8"/>';
+    s += '<circle cx="20" cy="-71" r="1.8" fill="#8a755a"/>';
+    s += '<path d="M12 -42 H28" stroke="#8a755a" stroke-width="1.4" stroke-linecap="round"/>';
+    s += '<path d="M20 -42 v3.5" stroke="#8a755a" stroke-width=".9"/>';
+    return s + '</g>';
+  }
 
   /* ── 柿子树下的石桌、竹椅与茶具 ── */
   function bambooChairSvg(mirror) {
@@ -5872,6 +5893,7 @@
     s += pondSvg(art.pond, seed);
     s += grassSvg(season);
     s += yardSvg(season);
+    s += lampSvg();
     s += catNestSvg(season);
     s += catSvg();
     s += catWalkSvg();
