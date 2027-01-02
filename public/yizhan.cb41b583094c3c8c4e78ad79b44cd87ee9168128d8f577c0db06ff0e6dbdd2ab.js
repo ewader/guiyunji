@@ -475,27 +475,79 @@ function mapSVG() {
   return `<svg viewBox="20 70 1080 960" role="img" aria-label="归云洲驿路舆图：二十四节气驿环列四周、春夏秋冬四季分明，中为归云驿">${parts.join('')}</svg>`;
 }
 
-/* ================= 驿城实景图（驿路） ================= */
+/* ================= 驿城实景图（五岛：中宫归云驿，四岛环春夏秋冬） ================= */
 const TOWN_ROOF = ['#7d8f74', '#b36950', '#b3944d', '#6f889b'];
 const TOWN_STREETS = [
-  { domain: 0, label: '春台街 · 六驿', pos: [[130, 196], [280, 196], [430, 196], [130, 316], [280, 316], [430, 316]] },
-  { domain: 1, label: '荷浦街 · 六驿', pos: [[770, 196], [920, 196], [1070, 196], [770, 316], [920, 316], [1070, 316]] },
-  { domain: 2, label: '秋陵街 · 六驿', pos: [[130, 520], [280, 520], [430, 520], [130, 640], [280, 640], [430, 640]] },
-  { domain: 3, label: '雪原街 · 六驿', pos: [[770, 520], [920, 520], [1070, 520], [770, 640], [920, 640], [1070, 640]] }
+  { domain: 0, label: '春台岛 · 六驿', pos: [[130, 196], [280, 196], [430, 196], [130, 316], [280, 316], [430, 316]], ox: 280, oy: 256 },
+  { domain: 1, label: '荷浦岛 · 六驿', pos: [[770, 196], [920, 196], [1070, 196], [770, 316], [920, 316], [1070, 316]], ox: 920, oy: 256 },
+  { domain: 2, label: '秋陵岛 · 六驿', pos: [[130, 520], [280, 520], [430, 520], [130, 640], [280, 640], [430, 640]], ox: 280, oy: 580 },
+  { domain: 3, label: '雪原岛 · 六驿', pos: [[770, 520], [920, 520], [1070, 520], [770, 640], [920, 640], [1070, 640]], ox: 920, oy: 580 }
 ];
-/* 四季街分区：春台/荷浦/秋陵/雪原按春夏秋冬分色，随当前节气点亮当令一街 */
+/* 四季岛分区：春台/荷浦/秋陵/雪原分列西北、东北、西南、东南，随当前节气点亮当令一岛 */
 const SEASON_PAL = [
   { wash: '#dce9cf', edge: '#6f9a68', word: '春', deco: '#e2a3ae', tree: '#a8c48c' },
   { wash: '#f2dcc6', edge: '#c87a5a', word: '夏', deco: '#8fae78', tree: '#7fae74' },
   { wash: '#efdfb3', edge: '#b99343', word: '秋', deco: '#cf8b45', tree: '#d5a04f' },
   { wash: '#d8e3ec', edge: '#6f8ea6', word: '冬', deco: '#fbf8ee', tree: '#b7c6c4' }
 ];
-const TOWN_ZONES = [
-  { di: 0, x: 0, y: 120, w: 505, h: 228, labelX: 24, labelY: 96 },
-  { di: 1, x: 695, y: 120, w: 505, h: 228, labelX: 1030, labelY: 96 },
-  { di: 2, x: 0, y: 410, w: 505, h: 278, labelX: 24, labelY: 398 },
-  { di: 3, x: 695, y: 410, w: 505, h: 278, labelX: 1030, labelY: 398 }
+const TOWN_ISLANDS = [
+  { di: 0, cx: 275, cy: 280, rx: 235, ry: 172, s: 0.82, lx: 96, ly: 404, seed: 1 },
+  { di: 1, cx: 1125, cy: 280, rx: 235, ry: 172, s: 0.82, lx: 946, ly: 404, seed: 2 },
+  { di: 2, cx: 275, cy: 710, rx: 235, ry: 172, s: 0.82, lx: 96, ly: 834, seed: 3 },
+  { di: 3, cx: 1125, cy: 710, rx: 235, ry: 172, s: 0.82, lx: 946, ly: 834, seed: 4 }
 ];
+const TOWN_HUB_ISLAND = { cx: 700, cy: 495, rx: 145, ry: 155, s: 0.86 };
+const TOWN_ZONES = TOWN_ISLANDS.map(z => ({ di: z.di, x: z.cx - z.rx, y: z.cy - z.ry, w: z.rx * 2, h: z.ry * 2, labelX: z.lx, labelY: z.ly }));
+function townIslandPath(cx, cy, rx, ry, seed) {
+  const n = 16, pts = [];
+  for (let k = 0; k < n; k++) {
+    const a = Math.PI * 2 * k / n;
+    const wob = 1 + 0.018 * Math.sin(a * 3 + seed * 1.7) + 0.008 * Math.cos(a * 5 - seed);
+    pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob]);
+  }
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let k = 0; k < n; k++) {
+    const p0 = pts[(k - 1 + n) % n], p1 = pts[k], p2 = pts[(k + 1) % n], p3 = pts[(k + 2) % n];
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)}` +
+      ` ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)}` +
+      ` ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d + ' Z';
+}
+function townBridge(x1, y1, x2, y2) {
+  const w = Math.hypot(x2 - x1, y2 - y1), mid = w / 2, n = Math.max(4, Math.round(w / 16));
+  const deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  let s = `<g transform="translate(${x1},${y1}) rotate(${deg.toFixed(1)})">`;
+  s += `<ellipse cx="${mid}" cy="13" rx="${w / 2 + 6}" ry="5" fill="#7a9c9a" opacity=".3"/>`;
+  s += `<path d="M0 4 Q${mid} -20 ${w.toFixed(1)} 4 L${w.toFixed(1)} 11 Q${mid} -13 0 11 Z" fill="#c9a678" stroke="#7c5a38" stroke-width="1"/>`;
+  for (let k = 1; k < n; k++) {
+    const t = k / n, px = (w * t).toFixed(1), a = 48 * t * (1 - t);
+    s += `<line x1="${px}" y1="${(4 - a).toFixed(1)}" x2="${px}" y2="${(11 - a).toFixed(1)}" stroke="#8a6a45" stroke-width=".8"/>`;
+  }
+  s += `<path d="M0 -6 Q${mid} -30 ${w.toFixed(1)} -6" fill="none" stroke="#7c5a38" stroke-width="1.6"/>`;
+  s += `<path d="M0 -2 Q${mid} -26 ${w.toFixed(1)} -2" fill="none" stroke="#a8865c" stroke-width=".9"/>`;
+  for (let k = 0; k <= n; k += 2) {
+    const t = k / n, px = (w * t).toFixed(1), a = 48 * t * (1 - t);
+    s += `<line x1="${px}" y1="${(4 - a).toFixed(1)}" x2="${px}" y2="${(-6 - a).toFixed(1)}" stroke="#7c5a38" stroke-width="1.4"/>`;
+  }
+  return s + '</g>';
+}
+function townDock(x, y, down) {
+  const d = down ? 1 : -1;
+  return `<g transform="translate(${x},${y})">
+    <rect x="-34" y="${d > 0 ? 3 : -9}" width="68" height="6" rx="1" fill="#c9a678" stroke="#7c5a38" stroke-width=".9"/>
+    <rect x="-30" y="${d > 0 ? 9 : -15}" width="8" height="6" fill="#b08b5c" stroke="#7c5a38" stroke-width=".6"/>
+    <rect x="22" y="${d > 0 ? 9 : -15}" width="8" height="6" fill="#b08b5c" stroke="#7c5a38" stroke-width=".6"/>
+  </g>`;
+}
+function townBoat(x, y, flip) {
+  return `<g transform="translate(${x},${y}) scale(${flip ? -1 : 1},1)">` +
+    `<ellipse cx="0" cy="6" rx="34" ry="4" fill="#7ea4a1" opacity=".35"/>` +
+    `<path d="M-34 0 Q0 13 34 0 Q0 5 -34 0 Z" fill="#8a6a45" stroke="#5d4229" stroke-width="1"/>` +
+    `<path d="M-24 0 L-20 -10 L20 -10 L24 0 Z" fill="#efe4c9" stroke="#8a6a45" stroke-width=".9"/>` +
+    `<line x1="0" y1="-10" x2="0" y2="-32" stroke="#6e4f30" stroke-width="1.6"/>` +
+    `<path d="M0 -30 Q17 -24 0 -12 Z" fill="#f7edd8" stroke="#8a6a45" stroke-width=".8"/></g>`;
+}
 function nowTermIndex() {
   const idx = JIE_ORDER.indexOf(termInfo(serverNow()).name);
   return idx >= 0 ? idx : 21;
@@ -772,98 +824,96 @@ function townSVG() {
   const curIdx = nowTermIndex(), curSeason = Math.floor(curIdx / 6);
   parts.push(`<defs>
     <linearGradient id="twSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f2e2"/><stop offset="1" stop-color="#eee4cb"/></linearGradient>
-    <linearGradient id="twGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece3cc"/><stop offset="1" stop-color="#e2d7bc"/></linearGradient>
+    <linearGradient id="twWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7e6e2"/><stop offset="1" stop-color="#bfd5d2"/></linearGradient>
   </defs>`);
-  parts.push('<rect x="0" y="0" width="1200" height="840" fill="url(#twSky)"/>');
-  parts.push('<path d="M0 118 C 90 82 160 66 250 84 C 330 100 410 54 510 70 C 610 86 690 44 790 62 C 890 80 960 58 1060 78 C 1120 90 1170 86 1200 92 L1200 170 L0 170 Z" fill="#c9d2bf" opacity=".6"/>');
-  parts.push('<path d="M0 138 C 120 112 230 104 340 118 C 450 130 560 104 670 114 C 790 124 880 100 990 114 C 1080 126 1150 118 1200 124 L1200 170 L0 170 Z" fill="#aebcA2" opacity=".55"/>');
-  parts.push('<circle cx="170" cy="48" r="22" fill="#f3dcae" opacity=".85"/>');
-  parts.push('<rect x="0" y="120" width="1200" height="720" fill="url(#twGround)"/>');
-  /* 春夏秋冬四街区底色：当令一街加朱框点亮 */
-  TOWN_ZONES.forEach(z => {
-    const pal = SEASON_PAL[z.di], on = z.di === curSeason;
-    parts.push(`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${pal.wash}" opacity="${on ? '.78' : '.42'}"/>`);
-    parts.push(`<rect x="${z.x + 2}" y="${z.y + 2}" width="${z.w - 4}" height="${z.h - 4}" fill="none" stroke="${on ? '#c43c2b' : pal.edge}" stroke-width="${on ? '2.6' : '1'}" stroke-dasharray="${on ? 'none' : '7 7'}" opacity="${on ? '.85' : '.38'}"/>`);
-  });
-  /* 城外草地与田垄 */
-  parts.push('<path d="M0 688 L1200 688 L1200 730 C 1000 722 860 738 700 730 C 520 722 320 738 0 726 Z" fill="#cfd6b4" opacity=".7"/>');
-  for (let i = 0; i < 7; i++) parts.push(`<path d="M${30 + i * 38} 704 l 28 -4 M${700 + i * 62} 706 l 34 -4" stroke="#b6bf97" stroke-width="2" opacity=".6"/>`);
-  /* 街道层 */
-  const road = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e4dac2" stroke="#cbbd9f" stroke-width="0.9"/>`;
-  parts.push(road(0, 204, 505, 16) + road(695, 204, 505, 16));
-  parts.push(road(0, 322, 505, 14) + road(695, 322, 505, 14));
-  parts.push(road(0, 526, 505, 16) + road(695, 526, 505, 16));
-  parts.push(road(0, 650, 1200, 20));
-  parts.push(road(0, 348, 1200, 64));
-  parts.push(road(560, 336, 80, 324));
-  parts.push(road(197, 196, 16, 128) + road(347, 196, 16, 128) + road(837, 196, 16, 128) + road(987, 196, 16, 128));
-  parts.push(road(197, 520, 16, 126) + road(347, 520, 16, 126) + road(837, 520, 16, 126) + road(987, 520, 16, 126));
-  /* 街石碎点（固定算式，避免每次渲染跳动） */
-  let stones = '';
-  for (let k = 0; k < 46; k++) {
-    const sx = (k * 137) % 1160 + 20, sy = 354 + (k * 53) % 52;
-    stones += `<ellipse cx="${sx}" cy="${sy}" rx="${3 + (k % 3)}" ry="1.8" fill="#cfc2a5" opacity=".6"/>`;
+  parts.push('<rect x="0" y="0" width="1400" height="980" fill="url(#twSky)"/>');
+  parts.push('<path d="M0 78 C 105 46 185 34 290 52 C 385 68 478 28 595 42 C 710 56 805 20 920 38 C 1035 56 1130 30 1240 48 C 1308 58 1360 54 1400 60 L1400 98 L0 98 Z" fill="#c9d2bf" opacity=".6"/>');
+  parts.push('<path d="M0 90 C 140 68 268 60 396 74 C 525 86 653 62 782 72 C 920 82 1026 62 1155 74 C 1260 84 1342 78 1400 82 L1400 100 L0 100 Z" fill="#aebca2" opacity=".55"/>');
+  parts.push('<circle cx="196" cy="38" r="22" fill="#f3dcae" opacity=".85"/>');
+  parts.push('<rect x="0" y="76" width="1400" height="904" fill="url(#twWater)"/>');
+  /* 水面细纹（固定算式，避免每次渲染跳动） */
+  for (let k = 0; k < 56; k++) {
+    const wx = 24 + (k * 173) % 1352, wy = 110 + (k * 97) % 830;
+    parts.push(`<path d="M${wx} ${wy} q 14 -3 28 0" fill="none" stroke="#e9f2ef" stroke-width="1.5" opacity=".55"/>`);
   }
-  parts.push(stones);
-  /* 四季街名牌：大字季名＋街名，当季加朱印「当令」 */
-  TOWN_ZONES.forEach(z => {
+  /* 五岛：四季度各居一角，归云驿居中；当令一岛朱框实线点亮 */
+  const hub = TOWN_HUB_ISLAND;
+  parts.push(`<path d="${townIslandPath(hub.cx, hub.cy, hub.rx + 9, hub.ry + 8, 9)}" fill="#dcc9a2" stroke="#b7a37c" stroke-width="1.2" opacity=".9"/>`);
+  parts.push(`<path d="${townIslandPath(hub.cx, hub.cy, hub.rx, hub.ry, 9)}" fill="#efe4c8" fill-opacity=".94" stroke="#b08b5c" stroke-width="1.6"/>`);
+  TOWN_ISLANDS.forEach(z => {
     const pal = SEASON_PAL[z.di], on = z.di === curSeason;
-    const badgeX = z.x > 0 ? z.labelX - 46 : z.labelX + 196;
-    parts.push(`<text x="${z.labelX}" y="${z.labelY}" text-anchor="start" font-size="28" font-weight="600" fill="${on ? '#c43c2b' : pal.edge}" opacity="${on ? 1 : .9}" style="font-family:var(--serif)">${pal.word}</text>`);
-    parts.push(`<text x="${z.labelX + 38}" y="${z.labelY - 2}" text-anchor="start" font-size="13" fill="${pal.edge}" letter-spacing="1.5">${esc(TOWN_STREETS[z.di].label)}</text>`);
-    if (on) parts.push(`<g transform="translate(${badgeX},${z.labelY - 13})"><rect x="-22" y="-11" width="44" height="16" rx="2" fill="#c43c2b"/><text x="0" y="1" text-anchor="middle" font-size="10" fill="#fff6e4">当令</text></g>`);
+    parts.push(`<path d="${townIslandPath(z.cx, z.cy, z.rx + 9, z.ry + 8, z.seed)}" fill="#dcc9a2" stroke="#b7a37c" stroke-width="1.2" opacity=".85"/>`);
+    parts.push(`<path d="${townIslandPath(z.cx, z.cy, z.rx, z.ry, z.seed)}" fill="${pal.wash}" fill-opacity="${on ? '.94' : '.78'}" stroke="${on ? '#c43c2b' : pal.edge}" stroke-width="${on ? '3' : '1.4'}" stroke-dasharray="${on ? 'none' : '8 6'}" opacity="${on ? 1 : .82}"/>`);
   });
-  /* 四季风物点缀：春花、夏荷、秋叶、冬雪 */
-  TOWN_ZONES.forEach(z => {
-    const pal = SEASON_PAL[z.di], yy = z.di < 2 ? 382 : 676;
+  /* 四座斜向木桥：由四岛岸头通往中央归云驿 */
+  parts.push(townBridge(486, 350, 582, 408) + townBridge(914, 350, 818, 408));
+  parts.push(townBridge(486, 650, 582, 582) + townBridge(914, 650, 818, 582));
+  /* 四岛渡口 */
+  parts.push(townDock(275, 452, true) + townDock(1125, 452, true));
+  parts.push(townDock(275, 538, false) + townDock(1125, 538, false));
+  /* 岛内巷道与房屋 */
+  const road = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e4dac2" stroke="#cbbd9f" stroke-width="0.9"/>`;
+  TOWN_ISLANDS.forEach(z => {
+    const st0 = TOWN_STREETS[z.di];
+    const g = `translate(${z.cx},${z.cy}) scale(${z.s}) translate(${-st0.ox},${-st0.oy})`;
+    parts.push(`<g transform="${g}">`);
+    const st = st0, xs = st.pos.map(p => p[0]), ys = Array.from(new Set(st.pos.map(p => p[1])));
+    const minX = Math.min(...xs) - 60, maxX = Math.max(...xs) + 60;
+    ys.forEach(y => parts.push(road(minX, y + 6, maxX - minX, 14)));
+    [xs[0] + 67, xs[2] - 83].forEach(x => parts.push(road(x, ys[0] - 8, 16, ys[ys.length - 1] - ys[0] + 24)));
+    {
+      const list = STATIONS.filter(s => s.domain === st.domain).sort((a, b) => a.i - b.i);
+      st.pos.forEach((p, k) => { if (list[k]) parts.push(townHouse(list[k], p[0], p[1], curIdx)); });
+    }
+    parts.push('</g>');
+  });
+  /* 中宫广场 */
+  parts.push(road(592, 480, 216, 62) + road(680, 520, 40, 100));
+  parts.push(townHub(700, 495));
+  parts.push(townTrough(770, 552));
+  parts.push(townStall(638, 608, '#8c5a45', '茶') + townStall(762, 608, '#4f6b8c', '酒'));
+  parts.push(townLampPost(608, 530) + townLampPost(792, 530));
+  parts.push(townPaifang(700, 626));
+  /* 四季岛名牌：大字季名＋岛名，当季加朱印「当令」 */
+  TOWN_ISLANDS.forEach(z => {
+    const pal = SEASON_PAL[z.di], on = z.di === curSeason;
+    parts.push(`<text x="${z.lx}" y="${z.ly}" text-anchor="start" font-size="28" font-weight="600" fill="${on ? '#c43c2b' : pal.edge}" opacity="${on ? 1 : .9}" style="font-family:var(--serif)">${pal.word}</text>`);
+    parts.push(`<text x="${z.lx + 38}" y="${z.ly - 2}" text-anchor="start" font-size="13" fill="${pal.edge}" letter-spacing="1.5">${esc(TOWN_STREETS[z.di].label)}</text>`);
+    if (on) parts.push(`<g transform="translate(${z.lx + 214},${z.ly - 13})"><rect x="-22" y="-11" width="44" height="16" rx="2" fill="#c43c2b"/><text x="0" y="1" text-anchor="middle" font-size="10" fill="#fff6e4">当令</text></g>`);
+  });
+  /* 四季风物点缀：春花、夏荷、秋叶、冬雪，沿岸一排 */
+  TOWN_ISLANDS.forEach(z => {
+    const pal = SEASON_PAL[z.di], yy = z.cy + z.ry - 24;
     for (let k = 0; k < 9; k++) {
-      const px = z.x + 42 + (z.w - 84) * k / 8, py = yy + ((k * 11) % 9) - 4;
+      const px = z.cx - 168 + 336 * k / 8, py = yy + ((k * 11) % 9) - 4;
       if (z.di === 0) parts.push(`<ellipse cx="${px.toFixed(1)}" cy="${py}" rx="3.6" ry="2" fill="${pal.deco}" opacity=".7" transform="rotate(${k * 37} ${px.toFixed(1)} ${py})"/>`);
       else if (z.di === 1) parts.push(`<path d="M${(px - 4).toFixed(1)} ${py} q4 -3 8 0 q-4 3 -8 0Z" fill="${pal.deco}" opacity=".55"/>`);
       else if (z.di === 2) parts.push(`<path d="M${(px - 3.5).toFixed(1)} ${py} q3.5 -4 7 0 q-3.5 2 -7 0Z" fill="${pal.deco}" opacity=".7"/>`);
       else parts.push(`<circle cx="${px.toFixed(1)}" cy="${py}" r="2.4" fill="${pal.deco}" opacity=".95"/>`);
     }
   });
-  /* 树木按四季变色 */
-  parts.push(townTree(36, 344, 0.9, SEASON_PAL[0].tree) + townTree(1166, 342, 0.95, SEASON_PAL[1].tree));
-  parts.push(townTree(52, 688, 1.05, SEASON_PAL[2].tree) + townTree(1146, 690, 1.05, SEASON_PAL[3].tree));
-  parts.push(townTree(508, 176, 0.85, SEASON_PAL[0].tree) + townTree(692, 176, 0.85, SEASON_PAL[1].tree));
-  /* 房屋（后景排先画） */
-  TOWN_STREETS.forEach(st => {
-    const list = STATIONS.filter(s => s.domain === st.domain).sort((a, b) => a.i - b.i);
-    st.pos.forEach((p, k) => { if (list[k]) parts.push(townHouse(list[k], p[0], p[1], curIdx)); });
+  /* 树木按四季变色，沿岸角点缀 */
+  TOWN_ISLANDS.forEach(z => {
+    const pal = SEASON_PAL[z.di], ty = z.cy - 4;
+    parts.push(townTree(z.cx - z.rx + 34, ty, 0.78, pal.tree) + townTree(z.cx + z.rx - 34, ty, 0.78, pal.tree));
   });
-  /* 总驿与街市摆设（摆在路缘与广场，不挤行人道） */
-  parts.push(townHub(600, 336));
-  parts.push(townTrough(726, 346));
-  parts.push(townCart(418, 692) + townCart(772, 692));
-  parts.push(townStall(236, 694, '#8c5a45', '茶') + townStall(964, 694, '#4f6b8c', '酒'));
-  parts.push(townLampPost(556, 344) + townLampPost(644, 344) + townLampPost(532, 508) + townLampPost(668, 508));
-  /* 牌坊 */
-  parts.push(townPaifang(600, 476));
-  /* 小河、木桥与柳树（城外的南端） */
-  parts.push('<path d="M0 742 C 180 724 320 756 500 744 C 700 730 860 762 1020 744 C 1100 736 1160 738 1200 742 L1200 812 C 1040 798 900 820 740 806 C 560 790 380 818 200 804 C 110 796 50 802 0 806 Z" fill="#a9c4c0" stroke="#8aa8a4" stroke-width="1"/>');
-  parts.push('<path d="M40 770 q 40 -4 80 0 M320 778 q 50 -5 100 0 M860 774 q 50 -5 100 0 M1040 768 q 40 -4 80 0" fill="none" stroke="#dcebe8" stroke-width="1.6" opacity=".7"/>');
-  parts.push(`<g transform="translate(600,772)">
-    <path d="M-46 -18 Q0 -34 46 -18 L46 -6 Q0 -22 -46 -6 Z" fill="#b58b5c" stroke="#6e4f30" stroke-width="1.2"/>
-    <path d="M-36 -16 V4 M-12 -20 V0 M12 -20 V0 M36 -16 V4" stroke="#7c5a38" stroke-width="2"/>
-    <path d="M-46 -18 Q0 -34 46 -18" fill="none" stroke="#6e4f30" stroke-width="1.6"/>
-  </g>`);
-  parts.push(townTree(96, 748, 1.15, '#93ad7c') + townTree(1110, 750, 1.15, '#93ad7c') + townTree(690, 840 - 4, 1.0, '#9fb888') + townTree(468, 838, 0.95, '#9fb888'));
-  /* 你的位置（落户在总驿时由 townHub 画小人） */
-  /* 街上行走的小人 */
-  parts.push(townWalker(180, 368, 'x', 150, 22, -3, '#6d8c74', true, true));
-  parts.push(townWalker(760, 392, 'x', -170, 25, -9, '#4f6b8c', false));
-  parts.push(townWalker(420, 400, 'x', 130, 19, -14, '#b5794a', false, true));
-  parts.push(townWalker(960, 372, 'x', -150, 21, -5, '#8b5f7a', true));
-  parts.push(townWalker(90, 392, 'x', 180, 27, -18, '#5f7d68', false, true));
-  parts.push(townWalker(1090, 398, 'x', -140, 24, -11, '#a8723e', false));
-  parts.push(townWalker(578, 648, 'y', -105, 21, -4, '#5d7d9c', true, true));
-  parts.push(townWalker(626, 596, 'y', -95, 24, -13, '#8a6d4b', false));
-  parts.push(townWalker(320, 212, 'x', 110, 17, -6, '#b06548', false));
-  parts.push(townWalker(880, 212, 'x', -120, 19, -9, '#6b8c88', false, true));
-  parts.push(townWalker(240, 534, 'x', 130, 18, -12, '#7c8b52', false));
-  return `<svg class="town-svg" id="yzTownSvg" viewBox="0 0 1200 840" role="img" aria-label="归云驿城实景：春夏秋冬四街二十四驿房与中央归云驿总驿，当前第${curIdx + 1}节气驿已点亮">${parts.join('')}</svg>`;
+  parts.push(townTree(616, 372, 0.72, '#9fb888') + townTree(784, 372, 0.72, '#9fb888'));
+  /* 水道行舟 */
+  parts.push(townBoat(275, 495, false) + townBoat(1125, 495, true));
+  parts.push(townBoat(545, 242, true) + townBoat(855, 742, false));
+  /* 街上行走的小人（都在第二排房基前的空地，避开屋顶、名牌与岛岸） */
+  parts.push(townWalker(146, 358, 'x', 120, 20, -3, '#6d8c74', true, true));
+  parts.push(townWalker(430, 368, 'x', -120, 22, -9, '#4f6b8c', false));
+  parts.push(townWalker(1116, 358, 'x', -120, 20, -5, '#8b5f7a', true));
+  parts.push(townWalker(1250, 368, 'x', -110, 22, -12, '#a8723e', false));
+  parts.push(townWalker(146, 788, 'x', 120, 20, -7, '#5f7d68', false, true));
+  parts.push(townWalker(430, 798, 'x', -120, 22, -15, '#b5794a', false, true));
+  parts.push(townWalker(1116, 788, 'x', -120, 20, -4, '#6b8c88', false, true));
+  parts.push(townWalker(1250, 798, 'x', -110, 22, -11, '#7c8b52', false));
+  parts.push(townWalker(668, 560, 'y', -70, 18, -4, '#5d7d9c', true, true));
+  parts.push(townWalker(620, 528, 'x', 150, 20, -6, '#b06548', false));
+  parts.push(townWalker(775, 528, 'x', -120, 18, -10, '#8a6d4b', false));
+  return `<svg class="town-svg" id="yzTownSvg" viewBox="0 0 1400 980" role="img" aria-label="归云驿城五岛实景：春夏秋冬四岛环列四方、中为归云驿总驿，二十四驿房分列四岛，当前第${curIdx + 1}节气驿已点亮">${parts.join('')}</svg>`;
 }
 
 /* ================= 公共片段 ================= */
@@ -1292,7 +1342,7 @@ function viewMap() {
         <span><i class="mi"></i>米牌＝落户旅人的门牌</span>
         <span>挂「今」字旗＝当值节气驿</span>
       </div>
-      <p class="map-hint">四街依春夏秋冬分色，朱框为当令一街；点房子或下方驿站名单选站。</p>` : `<div class="map-scroll">${mapSVG()}</div>
+      <p class="map-hint">五岛以归云驿居中、四岛环春夏秋冬，朱框为当令一岛；点房子或下方驿站名单选站。</p>` : `<div class="map-scroll">${mapSVG()}</div>
       ${seasonLegend}
       <p class="map-hint">四季扇区随当前节气点亮，朱圈为当值节气驿；点下方名单选站。</p>
       <div class="map-legend">
