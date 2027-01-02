@@ -2,15 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.guiyun.org/tags/</loc>
-    <lastmod>2027-01-01T08:00:00+08:00</lastmod>
+    <lastmod>2027-01-02T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/categories/</loc>
-    <lastmod>2027-01-01T08:00:00+08:00</lastmod>
+    <lastmod>2027-01-02T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/categories/gongyi/</loc>
+    <lastmod>2027-01-02T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/</loc>
-    <lastmod>2027-01-01T08:00:00+08:00</lastmod>
+    <lastmod>2027-01-02T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/zao-mo/</loc>
+    <lastmod>2027-01-02T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/posts/</loc>
+    <lastmod>2027-01-02T08:00:00+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guiyun.org/tags/%E6%96%87%E6%88%BF/</loc>
+    <lastmod>2027-01-02T08:00:00+08:00</lastmod>
   </url>
   <url>
     <loc>https://www.guiyun.org/categories/qiwu/</loc>
@@ -18,10 +34,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/wuxin-pan/</loc>
-    <lastmod>2027-01-01T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/posts/</loc>
     <lastmod>2027-01-01T08:00:00+08:00</lastmod>
   </url>
   <url>
@@ -186,10 +198,6 @@
   </url>
   <url>
     <loc>https://www.guiyun.org/posts/mao-bi/</loc>
-    <lastmod>2026-12-26T08:00:00+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://www.guiyun.org/categories/gongyi/</loc>
     <lastmod>2026-12-26T08:00:00+08:00</lastmod>
   </url>
   <url>
