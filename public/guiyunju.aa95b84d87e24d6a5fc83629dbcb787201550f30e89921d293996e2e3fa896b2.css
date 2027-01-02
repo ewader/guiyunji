@@ -184,7 +184,7 @@
 .gyj .crane{cursor:pointer}
 .gyj .crane.call .crane-head{animation:gyjCall 1.1s ease-out;transform-box:fill-box;transform-origin:bottom right}
 @keyframes gyjCall{0%,100%{transform:translate(0,0) rotate(0)}35%{transform:translate(-4px,-9px) rotate(-14deg)}}
-/* 院中溜达的四足小猫：对角步态，配身体起伏与尾巴摆动 */
+/* 院中溜达的四足小猫：对角步态，落脚后蹬、抬脚前迈，配身体起伏与尾巴摆动 */
 .gyj .crane-root.cat-roaming{opacity:0;pointer-events:none}
 .gyj .cat-walker{opacity:0;transition:opacity .45s ease;pointer-events:none}
 .gyj .cat-walker.on{opacity:1;pointer-events:auto;cursor:pointer}
@@ -194,11 +194,11 @@
 .gyj .cat-walker .cw-leg-fr{transform-origin:11px -15px}
 .gyj .cat-walker .cw-leg-bl{transform-origin:-15px -14px}
 .gyj .cat-walker .cw-leg-br{transform-origin:-9px -14px}
-.gyj .cat-walker.walking .cw-leg-fl,.gyj .cat-walker.walking .cw-leg-br{animation:gyjCatStep .56s ease-in-out infinite}
-.gyj .cat-walker.walking .cw-leg-fr,.gyj .cat-walker.walking .cw-leg-bl{animation:gyjCatStep .56s ease-in-out infinite reverse}
-@keyframes gyjCatStep{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
-.gyj .cat-walker.walking .cw-body{animation:gyjCatWalkBob .28s ease-in-out infinite}
-@keyframes gyjCatWalkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.gyj .cat-walker.walking .cw-leg-fl,.gyj .cat-walker.walking .cw-leg-br{animation:gyjCatStep .34s linear infinite}
+.gyj .cat-walker.walking .cw-leg-fr,.gyj .cat-walker.walking .cw-leg-bl{animation:gyjCatStep .34s linear infinite;animation-delay:-.17s}
+@keyframes gyjCatStep{0%{transform:translateY(0) rotate(-17deg)}48%{transform:translateY(0) rotate(17deg)}72%{transform:translateY(-2.6px) rotate(0deg)}100%{transform:translateY(0) rotate(-17deg)}}
+.gyj .cat-walker.walking .cw-body{animation:gyjCatWalkBob .17s ease-in-out infinite}
+@keyframes gyjCatWalkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1px)}}
 .gyj .cat-walker .cw-tail{transform-box:view-box;transform-origin:-16px -15px;animation:gyjCatWalkTail 2.6s ease-in-out infinite alternate}
 @keyframes gyjCatWalkTail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
 .gyj .cat-walker.call .cw-head{animation:gyjCall .9s ease-out;transform-box:view-box;transform-origin:15px -18px}

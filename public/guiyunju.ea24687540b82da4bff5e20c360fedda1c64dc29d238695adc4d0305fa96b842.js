@@ -5309,8 +5309,8 @@
   /* 院中溜达的猫：四足侧身，脚底 y=0，默认朝右；四条腿由 CSS 对角交替迈步 */
   function catWalkSvg() {
     var s = '<g id="catWalker" class="cat-walker" opacity="0" aria-hidden="true">';
-    s += '<g class="cw-body">';
     s += '<ellipse class="cw-shadow" cx="0" cy="1.5" rx="21" ry="4" fill="#1c2a10" opacity=".18"/>';
+    s += '<g class="cw-body">';
     /* 远侧两腿：颜色略深，上段被身躯遮住 */
     s += '<g class="cw-leg cw-leg-bl"><path d="M-18 -14 Q-22 -8 -18 -2 L-16 0 L-13 -1 Q-16 -7 -13 -14 Z" fill="#c6905a" stroke="#9a8364" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="-15.5" cy="-.3" rx="3" ry="1.7" fill="#f2e5cd" stroke="#9a8364" stroke-width=".6"/></g>';
     s += '<g class="cw-leg cw-leg-fl"><path d="M4 -15 L3 -2 Q3 0 6 0 L9 0 Q8 -2 8 -15 Z" fill="#c6905a" stroke="#9a8364" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="6" cy="-.3" rx="3" ry="1.7" fill="#f2e5cd" stroke="#9a8364" stroke-width=".6"/></g>';
@@ -8674,7 +8674,7 @@
     return { x: 846, y: 342, dir: -1 };
   }
   var catWalk = {
-    mode: 'sleep', s: 0, target: 0, facing: -1, speed: 46,
+    mode: 'sleep', s: 0, target: 0, facing: -1, speed: 28,
     sleepLeft: 16000 + Math.random() * 14000,
     pauseLeft: 0, trip: 0, maxTrip: 3, goHome: false, lastMs: 0
   };
@@ -8701,7 +8701,7 @@
       if (Math.abs(t - catWalk.s) < 110) t = catWalk.s + (catWalk.s > CAT_WALK_LEN / 2 ? -150 : 150);
       catWalk.target = Math.max(0, Math.min(CAT_WALK_LEN, t));
     }
-    catWalk.speed = 42 + Math.random() * 14;
+    catWalk.speed = 25 + Math.random() * 6;
     catWalk.mode = 'walk';
     syncCatWalkerDom();
   }
