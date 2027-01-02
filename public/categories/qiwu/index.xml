@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Fri, 01 Jan 2027 08:00:00 +0800</lastBuildDate>
+			<lastBuildDate>Sat, 02 Jan 2027 08:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="https://www.guiyun.org/categories/qiwu/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>烛</title>
+				<link>https://www.guiyun.org/posts/zhu-candle/</link>
+				<pubDate>Sat, 02 Jan 2027 08:00:00 +0800</pubDate>
+				<guid>https://www.guiyun.org/posts/zhu-candle/</guid>
+				<description>以蜂蜡或白蜡凝成烛身、内裹芯线，燃烧蜡油取明的条状照明物。</description>
+			</item>
 			<item>
 				<title>舟</title>
 				<link>https://www.guiyun.org/posts/zhou-boat/</link>
